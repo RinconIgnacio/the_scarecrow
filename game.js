@@ -245,7 +245,7 @@ function reset(first){
  P.recordings=0;cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
  focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
- Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
+ Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
  C.g.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);amb.intensity=P.nv?1.55:.63;amb.color.set(P.nv?0x95aebc:0x92b9d0);scene.fog.density=P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
@@ -359,7 +359,7 @@ function alarm(){
  if(C.state==='hunt')return;
  const b=bAt(P.pos);if(!b)return;
  if(C.state==='wait'||C.state==='flyby'||C.pos.distanceTo(P.pos)>42){
-  C.pos.copy(b.dOut);C.pos.z+=14;C.y=0;C.g.visible=true;C.fly=false;
+  C.pos.copy(b.dOut);C.pos.z+=14;C.y=0;C.g.visible=true;C.fly=false;C.approach=null;
  }
  C.last.copy(P.pos);C.tgt.copy(P.pos);C.search=15;C.state='search';C.aware=.35;
  tone(85,28,2,.4);burst(.58,190,.35);
@@ -541,18 +541,16 @@ function cUpdate(dt){
    if(pd>40&&!C.fly&&see&&!bAt(C.pos))C.fly=true}
   if(C.fly){
    speed=Math.max(speed,10);
-   const building=goal&&bAt(goal);
-   if(building)goal=building.dOut.clone().add(new THREE.Vector3(0,0,5));
-   const landing=!goal||C.pos.distanceTo(goal)<5;
-   goalY=landing?0:8;
-   if(landing&&C.y<.6){C.fly=false;C.stuck=0}
-   // Do not descend onto a roof if the player moves out of sight.
-   if(landing&&flightHeight(goal,0)>0){
-    const roof=blds.find(b=>Math.abs(C.pos.x-b.cx)<b.w/2+5&&Math.abs(C.pos.z-b.cz)<b.d/2+5);
-    if(roof){
-     goal=roof.dOut.clone().add(new THREE.Vector3(0,0,5));goalY=8
-    }
+   // Keep the approach even if the player moves or disappears during descent.
+   if(!C.approach){
+    const target=goal||C.pos;
+    const building=blds.find(b=>Math.abs(target.x-b.cx)<b.w/2+4&&Math.abs(target.z-b.cz)<b.d/2+4);
+    if(building)C.approach=building.dOut.clone().add(new THREE.Vector3(0,0,5));
    }
+   if(C.approach)goal=C.approach;
+   const landing=(!goal||C.pos.distanceTo(goal)<5)&&flightHeight(null,0)===0;
+   goalY=landing?0:8;
+   if(landing&&C.y<.6){C.fly=false;C.stuck=0;C.approach=null}
   }
  }
  if(C.fly){

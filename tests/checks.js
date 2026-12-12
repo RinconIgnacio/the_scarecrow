@@ -60,6 +60,14 @@ function runChecks(){
   }
   aim(.4,77.5,truck);check(P.won&&!S.running,'win');$('win').classList.add('hide');
   reset(true);S.running=true;tick(156);check(C.state==='flyby'&&C.g.visible,'flyby');
+  check(farm.update(7.08,false)>.35,'lightning');
+  check(farm.update(7.08,true)===0,'reduced motion lightning');
+  for(const b of blds){
+   reset(true);P.hidden=wards[0];C.state='roam';C.fly=true;C.g.visible=true;C.y=12;
+   C.pos.set(b.cx+b.w/2+2,0,b.cz);C.tgt.copy(C.pos);
+   for(let i=0;i<360;i++)cUpdate(1/60);
+   check(!C.fly&&C.y<1,'roof landing '+b.name)
+  }
   for(const hz of [20,60,144]){
    for(const b of blds){
     reset(true);P.pos.set(b.cx,0,b.cz);C.state='hunt';C.g.visible=true;C.y=0;C.pos.copy(b.dOut);C.yaw=Math.PI;C.last.copy(P.pos);
