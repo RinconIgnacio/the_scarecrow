@@ -231,10 +231,10 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   geo.computeVertexNormals();mat.side=THREE.DoubleSide;return mesh(parent,geo,mat);
  }
  function creature(C){
-  const skin=surface('dirt',0xae8958,1,1,.012),leather=surface('dirt',0x594537,1,1,.007);
+  const skin=surface('dirt',0x8a7650,1,1,.014),leather=surface('dirt',0x4a3a2c,1,1,.008);
   skin.specular.setHex(0x191510);skin.shininess=9;
-  const cloth=surface('sack',0x493c34,5,4,.006),felt=surface('sack',0x362e2b,1,1,.002);
-  const membrane=surface('sack',0x683d30,2,2,.004);
+  const cloth=surface('sack',0x352a22,5,4,.008),felt=surface('sack',0x362e2b,1,1,.002);
+  const membrane=surface('dirt',0x4f3b2b,2,2,.01);
   // Thin ragged patches transmit the moon behind the wing.
   membrane.alphaMap=canvasTex(256,128,g=>{
    g.fillStyle='white';g.fillRect(0,0,256,128);g.fillStyle='black';
@@ -243,7 +243,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    }
   });
   membrane.alphaTest=.46;
-  const twine=surface('straw',0xb39860,2,1,.003),scarf=surface('sack',0x671f16,4,1,.006);
+  const twine=surface('straw',0xb39860,2,1,.003),scarf=surface('sack',0x2c221b,4,1,.006);
   const shirt=surface('sack',0x504434,3,3,.004);
   // A single tapered fibre mesh per joint keeps the torn outline inexpensive.
   function fibres(parent,mat,count,make){
@@ -258,7 +258,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
    g.computeVertexNormals();mat.side=THREE.DoubleSide;mesh(parent,g,mat)
   }
-  C.tor=group(C.g,0,1.15,0);
+  C.tor=group(C.g,0,1.15,0);C.tor.scale.x=.88;
   const p=C.tor;
   oval(p,skin,0,.51,0,.27,.42,.16);
   oval(p,leather,0,.06,0,.274,.205,.169);
@@ -303,17 +303,29 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   C.tails=group(p,-.147,.92,.194);
   patch(C.tails,scarf,14,19,(u,v)=>[-.17*v+.145*u,.014*Math.sin(13*u)-v*(.55+.03*Math.sin(49*u)),.104*Math.sin(3*v)+.018*Math.cos(13*u+7*v)]);
   C.head=group(p,0,1.12,.083);
-  const h=C.head;
+  const h=C.head;h.scale.set(1.14,1.24,1.14);
   oval(h,skin,0,.015,-.017,.163,.208,.161);
-  const face=surface('face',0xffffff,1,1,.006);
-  face.emissiveMap=face.map;face.emissive.setHex(0x2f241a);face.shininess=25;face.specular.setHex(0x31211c);
-  patch(h,face,66,60,(u,v)=>{
+  const face=surface('face',0xd2c2a6,1,1,.006);
+  face.emissiveMap=face.map;face.emissive.setHex(0x0b0806);face.shininess=14;face.specular.setHex(0x31211c);
+  const mask=patch(h,face,66,60,(u,v)=>{
    const x=u*2-1,y=1-v*2;
    const bulge=(a,b,w,d)=>Math.exp(-((x-a)**2/w+(y-b)**2/d));
    const width=.173*(1-.36*v**4);
    const z=.164*Math.sqrt(Math.max(0,1-x*x))+.043*bulge(0,.11,.037,.13)
     +.024*bulge(0,-.36,.32,.06)-.025*bulge(Math.sign(x)*.46,.53,.04,.037);
    return [x*width,.196*y,z*(1-.24*y*y)+.017];
+  });
+  // Raise the painted brow, nose and cheekbones and sink the sockets and mouth so light shapes the face.
+  new THREE.ImageLoader().load('assets/face.webp',img=>{
+   const n=64,c=document.createElement('canvas');c.width=c.height=n;
+   const g=c.getContext('2d');g.filter='blur(1px)';g.drawImage(img,0,0,n,n);
+   const d=g.getImageData(0,0,n,n).data,pos=mask.geometry.attributes.position;
+   for(let j=0;j<=60;j++)for(let i=0;i<=66;i++){
+    const u=i/66,v=j/60,k=(Math.min(n-1,v*n|0)*n+Math.min(n-1,u*n|0))*4;
+    const lum=(d[k]+d[k+1]+d[k+2])/765,at=j*67+i;
+    pos.setZ(at,pos.getZ(at)+(lum-.4)*.06*Math.sin(pi*u)*Math.sin(pi*v))
+   }
+   pos.needsUpdate=true;mask.geometry.computeVertexNormals()
   });
 
   const hat=group(h,0,.158,0);hat.rotation.x=-.09;hat.rotation.z=-.046;
