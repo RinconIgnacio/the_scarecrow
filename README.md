@@ -1,1 +1,46 @@
-# the_scarecrow-
+# The Scarecrow
+
+An original first-person horror game that runs in the browser, built with **Three.js** and plain JavaScript in a single HTML file.
+
+Your truck dies on a dirt road between cornfields. You have no weapons — only a cheap camcorder with night vision and a dying battery. Find the **keys** in the house, the **gas can** in the barn and the **fan belt** in the chapel, then get back to the truck without being seen.
+
+> In-game text is in Spanish.
+
+## Features
+- **3D world** built procedurally with Three.js: farmhouse, barn, chapel, road, cornfields, trees, moonlight and dynamic shadows
+- **Creature AI** with a state machine — `roam` → `search` → `hunt`, plus scripted `flyby` events
+- **Stealth system**: crouching in the corn makes you almost invisible; sprinting makes noise
+- **Found-footage HUD**: REC indicator, timestamp, battery meter, night-vision filter, film grain and vignette
+- **Survival resources**: stamina bar and a camcorder battery that drains while night vision is on
+- **Objective tracker**, hiding spots, pause / game-over / win screens
+- **Procedural textures** drawn on `<canvas>` at runtime (no image assets) and Web Audio sound
+
+## Controls
+| Key | Action |
+|---|---|
+| W A S D | Move |
+| Mouse | Look |
+| Shift | Run |
+| C / Ctrl | Crouch |
+| F | Night vision |
+| E | Use / hide |
+
+Requires keyboard and mouse. Headphones recommended.
+
+## Run it
+Open `index.html` in a modern browser (Three.js loads from a CDN, so an internet connection is needed).
+
+Or play it online via GitHub Pages: **Settings → Pages → Deploy from branch → `main` / root**.
+
+## How it was built
+Designed and iterated with AI-assisted development (Claude). I directed the game design, mechanics and atmosphere, then tested, debugged and tuned the AI behavior, difficulty and controls.
+
+## What I learned
+- 3D scene setup in Three.js: cameras, lighting, shadow maps, fog and materials
+- First-person controls with pointer lock and simple collision detection
+- Building enemy behavior as a finite-state machine
+- Game loop timing with `requestAnimationFrame`
+- Using AI as a development partner while staying responsible for testing and design decisions
+
+## Note
+The Scarecrow, its creature and its story are original. Three.js is used under the MIT license.
