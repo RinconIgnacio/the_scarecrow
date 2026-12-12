@@ -1,2 +1,4 @@
 boards.webp, roof.webp, soil.webp, stone.webp and their -n normal maps are 1k scans from Poly Haven (polyhaven.com),
 released under CC0 1.0: weathered_planks, rusty_corrugated_iron, dry_ground_01 and rustic_stone_wall.
+barrel, crate, tyre, spade, jerrycan, rocker, stump and lantern .glb are Poly Haven models (CC0 1.0): barrel_03 (repainted rust), wooden_crate_01,
+old_tyre, rusted_spade_01, metal_jerrycan, Rockingchair_01, tree_stump_01 and Lantern_01, repacked as GLB with 512 px textures.
