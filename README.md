@@ -9,7 +9,7 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 ## Story
 A year ago your brother Tomás vanished while filming the abandoned Ibarra farm. His last tape ended on Route 9, and that is exactly where your truck dies. The game opens with a letterboxed cutscene, then plays in four chapters: **The Farm**, **The Harvest**, **The Wings** and **The Bell**. Each repair part you find moves the story on. The third one rings the chapel bell and wakes the creature on the road.
 
-Tomás hid **five tapes** around the farm: at the well, the silos, the empty post in the north-east field, the cemetery and his camp by the road. Each one plays a subtitled recording and adds to the log in the pause menu. Escape with all five to unlock the true ending. Press Space, Enter, Esc or E, or tap **Skip**, to skip any cutscene.
+Tomás hid **five tapes** around the farm: at the well, the silos, the empty post in the north-east field, the cemetery and his camp by the road. Each one plays a subtitled recording and adds to the log in the pause menu. Escape with all five to unlock the true ending. Press Space or Enter, or tap **Skip**, to skip any cutscene.
 
 ## Features
 - **Storm on Route 9** lights up the wind pump and glints off rainwater in the tire tracks. Listen for the thunder just after the flash. Reduced motion turns off lightning and walking sway.
@@ -18,6 +18,7 @@ Tomás hid **five tapes** around the farm: at the well, the silos, the empty pos
 - **Creature AI** with a state machine — `roam` → `search` → `hunt`, plus scripted `flyby` events
 - **Stealth system**: crouching in the corn makes you almost invisible; sprinting makes noise
 - **Found-footage HUD**: REC indicator, timestamp, battery meter, night-vision filter, film grain and vignette
+- **Empty bottles** lie around the farm. Carry up to three and press G (or tap G) to throw one. The creature goes to check the breaking glass unless it can already see you.
 - **Survival resources** include stamina and a battery shared by night vision and the directional microphone.
 - **Cinematic cutscenes** use the game's own camera, creature, storm and truck, with lightning timed to each shot
 - **Objective tracker**, hiding spots, pause / game-over / win screens
@@ -34,6 +35,7 @@ Tomás hid **five tapes** around the farm: at the well, the silos, the empty pos
 | C / Ctrl | Crouch |
 | F | Night vision |
 | E | Use / hide |
+| G | Throw a bottle |
 | Q | Raise / lower camera |
 | Z | Toggle 2× optical zoom and directional listening |
 | Esc | Pause |
