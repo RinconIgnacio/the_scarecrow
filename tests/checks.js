@@ -67,6 +67,9 @@ function runChecks(){
   }
   check($('obj').textContent.includes(STORY.tapes.length+'/'+STORY.tapes.length),'tape count');
   showLog();check($('log').children.length===STORY.tapes.length&&!$('logWrap').hidden,'tape log');
+  const belt=inter.find(o=>o.id==='correa'),padKey=inter.find(o=>o.kind==='padkey');
+  aim(belt.pos.x,belt.pos.z+1.5,belt);check(!P.got.correa&&belt.on&&padlock.visible,'belt padlocked');
+  aim(padKey.pos.x,padKey.pos.z+1.2,padKey);check(P.unlocked&&!padlock.visible&&$('obj').querySelectorAll('.ok').length===1,'padlock key');
   for(const o of inter.filter(o=>o.kind==='obj')){
    aim(o.pos.x,o.pos.z+1.5,o);if(cnt()===3)break;
    tick();check(P.got[o.id]&&!o.mesh.visible&&C.state==='search'&&$('chapter').classList.contains('on'),'collect '+o.id);C.state='wait';C.timer=500

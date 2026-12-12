@@ -2,7 +2,7 @@
 
 A first-person horror game that runs in the browser, built with **Three.js** and plain JavaScript with local assets and an optional standalone HTML build.
 
-Your truck dies on a dirt road between cornfields. You have no weapons — only a cheap camcorder with night vision and a dying battery. Find the **keys** in the house, the **gas can** in the barn and the **fan belt** in the chapel, then get back to the truck without being seen.
+Your truck dies on a dirt road between cornfields. You have no weapons — only a cheap camcorder with night vision and a dying battery. Find the **keys** in the house and the **gas can** in the barn. The **fan belt** is padlocked to the chapel altar, so find the rusty key in the cemetery first. Then get back to the truck without being seen.
 
 > Choose **EN** or **ES** on the title screen or in Settings. Spanish is the default. General, Display and Camera preferences are saved locally when browser storage is available.
 

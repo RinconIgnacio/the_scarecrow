@@ -114,6 +114,14 @@ function bottleMesh(){
  return g
 }
 for(const [x,z] of STORY.bottles){const b=bottleMesh();b.rotation.z=Math.PI/2;item('bottle','botella','Tomar botella',b,x,.05,z)}
+{const k=new THREE.Group(),rust=glow(0x8a4a24);const r=new THREE.Mesh(new THREE.TorusGeometry(.07,.016,6,14),rust);r.rotation.x=Math.PI/2;k.add(r);
+ farm.cube(k,rust,0,0,.15,.03,.014,.17);farm.cube(k,rust,.03,0,.21,.04,.014,.03);
+ item('padkey','candado','Tomar la llave oxidada',k,STORY.padlockKey.x,.06,STORY.padlockKey.z)}
+// A brass padlock and a chain hold the belt to the altar until the key is found.
+const padlock=new THREE.Group();padlock.position.set(-13.4,1.04,-80);scene.add(padlock);
+farm.cube(padlock,glow(0xb08a3a),.05,-.06,.3,.13,.15,.06);
+const shackle=new THREE.Mesh(new THREE.TorusGeometry(.045,.013,6,12,Math.PI),M.metal);shackle.position.set(.05,.03,.3);padlock.add(shackle);
+for(let i=0;i<5;i++){const link=new THREE.Mesh(new THREE.TorusGeometry(.032,.009,5,10),M.metal);link.position.set(.05,0,.17+.033*i-.13);link.rotation.y=i%2?0:Math.PI/2;padlock.add(link)}
 const post=new THREE.Group();post.position.set(STORY.post.x,0,STORY.post.z);post.rotation.y=.4;scene.add(post);
 farm.rod(post,farm.wood,[0,0,0],[.04,3.4,0],.1,.075);farm.rod(post,farm.wood,[-1.25,2.62,0],[1.25,2.5,0],.065);
 // The ropes were cut, not untied.
@@ -123,7 +131,7 @@ const recLight=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshB
 recLight.position.set(-.55,.22,-.45);recLight.visible=false;post.add(recLight);
 farm.halo(recLight,0,0,0,.5,0xff2a1a,.9);
 for(const o of inter){
- const pickup=farm.halo(o.mesh,0,o.kind==='bat'||o.kind==='tape'||o.kind==='bottle'?.11:o.id==='gasolina'?.28:.055,0,.46,0xffde90,.7);
+ const pickup=farm.halo(o.mesh,0,o.kind==='bat'||o.kind==='tape'||o.kind==='bottle'||o.kind==='padkey'?.11:o.id==='gasolina'?.28:.055,0,.46,0xffde90,.7);
  pickup.name='pickup';
 }
 const wards=[];
@@ -266,16 +274,17 @@ function reset(first){
  clearInput();P.bob=P.step=P.sway=0;nextThunder=8.7;shelter=null;
  for(const mark of marks){mark.time=0;mark.done=false}
  P.recordings=0;cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
- focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.tapes=[];P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
+ focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.unlocked=false;padlock.visible=true;P.tapes=[];P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
  C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);amb.intensity=P.nv?1.55:.63;amb.color.set(P.nv?0x95aebc:0x92b9d0);scene.fog.density=P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
 function updObj(){
- const places={llaves:'Casa',gasolina:'Granero',correa:'Capilla'};
+ const places={llaves:'Casa',gasolina:'Granero',candado:'Cementerio',correa:'Capilla'};
+ const done=k=>k==='candado'?P.unlocked:P.got[k];
  $('obj').innerHTML=cnt()===3?tr('Vuelve a la camioneta'):Object.keys(places).map(k=>
-  `<div class="${P.got[k]?'ok':''}">${tr(places[k])} · ${tr(NAMES[k])}</div>`).join('')
+  `<div class="${done(k)?'ok':''}">${tr(places[k])} · ${tr(k==='candado'?'la llave del candado':NAMES[k])}</div>`).join('')
   +`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`
   +(P.bottles?`<div class="tapes">${tr('Botellas')} ${P.bottles} · ${TOUCH?'G':'[G]'} ${tr('lanzar')}</div>`:'');
 }
@@ -452,6 +461,8 @@ let focus=null;
 function use(){if(P.hidden){const w=P.hidden;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';burst(.3,600,.2);return}
  if(!focus?.on)return;const o=focus;focus=null;
  if(o.kind==='bat'){o.on=false;o.mesh.visible=false;P.bat=Math.min(1,P.bat+.4);tone(700,1000,.2,.12,'triangle');msg('Batería +40%',2)}
+ else if(o.kind==='obj'&&o.id==='correa'&&!P.unlocked){msg('La correa está encadenada al altar. El candado necesita una llave.',3.5);burst(.25,1400,.12,'bandpass',3);tone(320,300,.12,.08,'square')}
+ else if(o.kind==='padkey'){o.on=false;o.mesh.visible=false;P.unlocked=true;padlock.visible=false;updObj();tone(420,640,.3,.12,'triangle');msg('Una llave oxidada sobre una tumba sin nombre. Abre el candado de la capilla.',4)}
  else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;updObj();tone(520,880,.4,.15,'triangle');const n=cnt();msg(n<3?()=>tr('Tienes {item}. Algo se movió allá afuera.').replace('{item}',tr(NAMES[o.id])):'Ya tienes todo. Vuelve a la camioneta.',3.5);alarm();
   if(n<3)chapter(n);else play('finale',afterFinale)}
  else if(o.kind==='bottle'){if(P.bottles>=3){msg('No puedes cargar más botellas',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bottles++;updObj();tone(1900,1700,.08,.06,'triangle');if(P.bottles===1)msg('Lanza la botella con G para distraerlo',3.5)}
@@ -851,7 +862,7 @@ function world(dt,T){
  if(!cut)beam.intensity=P.hidden||!P.raised?0:P.nv?.52:.55;
  moon.position.set(camera.position.x+23,32,camera.position.z-69);moon.target.position.set(camera.position.x,0,camera.position.z);
  candle.intensity=1+Math.sin(T*13)*.12+Math.random()*.15;lantern.intensity=.65+Math.sin(T*7)*.08+(Math.random()<.02?-.5:0);
- if(!cut)head.intensity=Math.random()<.015?.4:3; for(const o of inter)if(['bat','obj','tape','bottle'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
+ if(!cut)head.intensity=Math.random()<.015?.4:3; for(const o of inter)if(['bat','obj','tape','bottle','padkey'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
  if(subT>0){subT-=dt;if(subT<=0)$('sub').classList.remove('on')}
 }
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;

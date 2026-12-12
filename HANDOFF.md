@@ -14,6 +14,8 @@ GitHub main and Pages now contain the imported PC checkpoint at `9b5d1ea`. The s
 
 Claude added the storyline after the Codex session stopped at its usage limit. Codex's unsaved silos, well, cemetery and valley work is committed as found, along with the two foliage textures it generated but never copied into assets (`crown.webp`, `meadow.webp`). **story.js** holds the chapters, Tomás's five tapes and every cutscene shot as data. game.js plays them through `play(name, done)` and stages each shot with a named cue (`sputter`, `flyby`, `bell`, `stand`, `ignite`, `drive`, `watch`, `rec`). Lightning lands on cue by shifting the storm clock (`cineOffset`). English for every story line lives in language.js, and a playtest check fails if one is missing. The desktop and touch playtests each pass 91 checks. Frames of every scene were rendered and reviewed. A real phone, real-time playback with sound and a full human playthrough remain unverified.
 
+Local scripts and the stylesheet load with a `?v=` version so returning browsers never mix cached and new files. Bump it in index.html on every release. bundle.py strips it and fails if any script is left un-inlined.
+
 ## Play now
 
 Open the separately supplied **The-Scarecrow.html** in Chrome or Edge with hardware acceleration enabled. It includes all assets. The source ZIP is for editing and deployment. Its entry point is **index.html**. Keep the assets directory and its filenames intact.

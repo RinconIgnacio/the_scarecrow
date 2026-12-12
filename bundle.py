@@ -16,18 +16,19 @@ def uri(path):
 
 
 def script(match):
-    code = (root / match[1]).read_text(encoding='utf8')
+    code = (root / match[1].split('?')[0]).read_text(encoding='utf8')
     return '<script>' + code.replace('</script>', '<\\/script>') + '</script>'
 
 
 html = (root / 'index.html').read_text(encoding='utf8')
 css = (root / 'style.css').read_text(encoding='utf8')
 css = re.sub(r'url\((assets/[^)]+)\)', lambda m: 'url(' + uri(root / m[1]) + ')', css)
-html = html.replace('<link rel="stylesheet" href="style.css">', '<style>' + css + '</style>')
+html = re.sub(r'<link rel="stylesheet" href="style\.css(\?v=\w+)?">', lambda m: '<style>' + css + '</style>', html)
 textures = {'assets/' + p.name: uri(p) for p in (root/'assets').glob('*.webp') if p.stem != 'cover'}
 loader = '<script>const textures=' + json.dumps(textures) + ';THREE.DefaultLoadingManager.setURLModifier(url=>textures[url]||url);</script>'
-html = html.replace('<script src="farm.js">', loader + '<script src="farm.js">')
+html = re.sub(r'<script src="farm\.js', lambda m: loader + m[0], html)
 html = re.sub(r'<script src="([^"]+)"></script>', script, html)
+assert '<script src=' not in html and 'href="style.css' not in html, 'a script or stylesheet was not inlined'
 licenses = '\n'.join(p.read_text(encoding='utf8') for p in sorted((root/'assets').glob('*.txt')))
 html = html.replace('</body>', '<script type="text/plain" id="licenses">' + licenses + '</script></body>')
 out.write_text(html, encoding='utf8')
