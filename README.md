@@ -70,3 +70,11 @@ Designed and iterated with AI-assisted development (Claude). I directed the game
 
 ## Note
 The current visual pass includes AI-generated artwork and a procedural enemy adapted from a supplied visual reference. Three.js r128 uses the MIT license. Anton, Barlow Condensed, Lacquer and Share Tech Mono are bundled under the SIL Open Font License. See the notices in assets/.
+
+### Crows and sound
+
+The title animates the original artwork and respects reduced motion. In a new run each of the three front roof slopes gets one or two crows. Walking within 7 m or sprinting within 14 m of a perch triggers flight. These distances use the ground plane. The birds are ambient and do not affect enemy AI.
+
+The ♫ button starts or mutes menu music. A first click elsewhere in the menu also enables it, except when starting the game. The music slider is independent of master volume. The title fades in over 6 seconds and fades out over 1.4 seconds on Play.
+
+The licensed effects and credits are in assets/audio and assets/audio-credits.txt. The private menu recording is intentionally excluded from Git. For a local build place the authorized Take 2 MP3 at assets/audio/music/hunt.mp3 before running bundle.py. Without it the menu remains playable in silence. The standalone HTML embeds all local MP3s, including any private recording present at build time. Keep that build private until distribution rights are confirmed.

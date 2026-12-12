@@ -1,0 +1,64 @@
+The Scarecrow · Sound effects
+Source clips converted to MP3, some trimmed, level adjusted, filtered or pitch shifted in game. Each file retains the license below.
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+rain.mp3 · ylmir  · CC0 · https://opengameart.org/content/rain-loopable
+thunder.mp3 · inspectorj InspectorJ (www.jshaw.co.uk) “Thunder, Very Close, Rain, 01.wav” · CC BY 3.0 · https://opengameart.org/content/thunder-very-close-rain-01
+flap.mp3 · vishwajai  · CC0 · https://opengameart.org/content/dragon-flap-0
+caw.mp3 · zeroisnotnull  · CC0 · https://opengameart.org/content/crow-caw
+door.mp3 · fractilegames  · CC BY 3.0 · https://opengameart.org/content/creaky-light-wooden-door
+shut.mp3 · fractilegames  · CC BY 3.0 · https://opengameart.org/content/creaky-light-wooden-door
+lock.mp3 · cough-e  · CC0 · https://opengameart.org/content/door-lock-sounds
+keys.mp3 · cough-e  · CC0 · https://opengameart.org/content/door-lock-sounds
+engine.mp3 · looneybits  · CC0 · https://opengameart.org/content/car-engine-start-up-02
+glass.mp3 · spookymodem  · CC BY 3.0 · https://opengameart.org/content/breaking-bottle
+bottle.mp3 · sinny  · CC0 · https://opengameart.org/content/glass-bottle-open-close
+heart.mp3 · qubodup  · CC0 · https://opengameart.org/content/heartbeat-single-sound
+switch.mp3 · lfa  · CC0 · https://opengameart.org/content/mouse-click
+camera.mp3 · themightyglider  · CC0 · https://opengameart.org/content/camera
+crickets.mp3 · dklon  · CC BY 3.0 · https://opengameart.org/content/crickets
+bell.mp3 · qubodup © 2008–2010 Ulrich Metzner, DKB Dreierin, edited by qubodup · CC BY-SA 3.0 · https://opengameart.org/content/church-bell
+swish.mp3 · artisticdude  · CC0 · https://opengameart.org/content/swishes-sound-pack
+eagle1.mp3 · qubodup pla1554alaska · CC BY 3.0 · https://opengameart.org/content/bald-eagle-screams
+eagle2.mp3 · qubodup pla1554alaska · CC BY 3.0 · https://opengameart.org/content/bald-eagle-screams
+wood0.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+wood1.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+wood2.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+Derived from footstep-wood.wav by swuing
+https://freesound.org/people/swuing/sounds/38876/
+
+http://creativecommons.org/licenses/by/3.0/
+boots0.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+boots1.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+boots2.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+Derived from footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+http://creativecommons.org/licenses/by/3.0/
+water0.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+water1.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+water2.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+Derived from Water Footsteps by EminYILDIRIM
+https://freesound.org/people/EminYILDIRIM/sounds/608663/
+
+And footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+http://creativecommons.org/licenses/by/3.0/
+
+grass0.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+grass1.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+grass2.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+Derived from footstep-grass.wav by swuing
+https://freesound.org/people/swuing/sounds/38874/
+
+http://creativecommons.org/licenses/by/3.0/
+gravel0.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+gravel1.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+gravel2.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
+Derived from Pack: Gravel Footsteps by Ali_6868
+https://freesound.org/people/Ali_6868/packs/21608/
+
+https://creativecommons.org/publicdomain/zero/1.0/

@@ -68,7 +68,7 @@ html.touch #msg{top:46%;font-size:20px}
 html.touch #obj{font-size:18px}
 html.touch #stam{bottom:auto;top:66%}
 html.touch #cross{display:none}
-</style><link rel="stylesheet" href="style.css?v=9"></head><body>
+</style><link rel="stylesheet" href="style.css?v=10"></head><body>
 <div id="game"></div>
 <canvas id="noise" width="160" height="90"></canvas><div id="vig"></div><div id="slit"></div><div id="flash"></div>
 <div class="hud" id="hud" hidden>
@@ -88,7 +88,7 @@ html.touch #cross{display:none}
 <div id="start">
  <div class="br tl"></div><div class="br tr"></div><div class="br bl"></div><div class="br brr"></div>
  <div class="readout top left"><span class="record">REC</span> 00:00:00</div>
- <div class="readout top right"><span class="locale quick"><button data-lang="es" lang="es" aria-label="Español">ES</button><span>/</span><button data-lang="en" lang="en" aria-label="English">EN</button></span>SP <span class="battery"></span></div>
+ <div class="readout top right"><button id="musicToggle" title="Música / Music" aria-label="Música / Music" aria-pressed="false">♫</button><span class="locale quick"><button data-lang="es" lang="es" aria-label="Español">ES</button><span>/</span><button data-lang="en" lang="en" aria-label="English">EN</button></span>SP <span class="battery"></span></div>
  <main>
   <h1><span>THE</span> <strong>SCARECROW</strong></h1>
   <nav>
@@ -129,6 +129,7 @@ html.touch #cross{display:none}
   <div class="sheet" id="general">
    <div class="language"><span data-en="Language">Idioma</span><span class="locale"><button data-lang="es" lang="es">Español</button><button data-lang="en" lang="en">English</button></span></div>
 <label><span data-en="Master volume">Volumen general</span><input id="volume" type="range" min="0" max="100" step="1" value="80"><output for="volume"></output></label>
+<label><span data-en="Menu music">Música del menú</span><input id="musicVolume" type="range" min="0" max="100" step="1" value="40"><output for="musicVolume"></output></label>
 <label><span data-en="Show objectives">Mostrar objetivos</span><input id="showObjectives" type="checkbox" checked></label>
 <label><span data-en="Crosshair">Punto de mira</span><input id="reticle" type="checkbox" checked></label>
 
@@ -158,17 +159,19 @@ html.touch #cross{display:none}
 <!-- Bump ?v= on every release so returning browsers never mix cached and new files. -->
 <script src="assets/three.min.js"></script>
 <script src="assets/GLTFLoader.js"></script>
-<script src="weather.js?v=9"></script>
-<script src="valley.js?v=9"></script>
-<script src="silo.js?v=9"></script>
-<script src="orchard.js?v=9"></script>
-<script src="memorial.js?v=9"></script>
-<script src="farm.js?v=9"></script>
-<script src="grass.js?v=9"></script>
-<script src="props.js?v=9"></script>
-<script src="story.js?v=9"></script>
-<script src="language.js?v=9"></script>
-<script src="game.js?v=9"></script>
+<script src="weather.js?v=10"></script>
+<script src="valley.js?v=10"></script>
+<script src="silo.js?v=10"></script>
+<script src="orchard.js?v=10"></script>
+<script src="memorial.js?v=10"></script>
+<script src="farm.js?v=10"></script>
+<script src="grass.js?v=10"></script>
+<script src="props.js?v=10"></script>
+<script src="story.js?v=10"></script>
+<script src="language.js?v=10"></script>
+<script src="audio.js?v=10"></script>
+<script src="crows.js?v=10"></script>
+<script src="game.js?v=10"></script>
 
 <!-- Animated cover: localized cloth and hair motion with a static fallback. -->
 <script>
@@ -207,13 +210,13 @@ html.touch #cross{display:none}
   // Vertical cross-sections traced on cover.webp (1672 x 941).
   // Each column has a fixed upper/lower edge and a moving fabric center.
   // The outer tips lag behind the attachment points as a gust passes.
-  const strips=[];
-  function fringe(points,phase){
+  const strips=[],leadWing=[];
+  function fringe(points,phase,target=strips){
    for(let i=1;i<points.length;i++){
     const [x0,...left]=points[i-1], [x1,...right]=points[i];
     for(let x=x0;x<x1;x++){
      const [top,mid,end,amp]=left.map((v,j)=>v+(right[j]-v)*(x-x0)/(x1-x0));
-     strips.push({x,top:Math.round(top),mid:Math.round(mid),end:Math.round(end),
+     target.push({x,top:Math.round(top),mid:Math.round(mid),end:Math.round(end),
       amp,delay:phase+(x-points.at(-1)[0])*.013});
     }
    }
@@ -229,22 +232,30 @@ html.touch #cross{display:none}
           [1170,666,705,753,9],[1200,655,682,735,5],[1235,623,670,730,0]],-.65);
   // Sample only inside the traced silhouettes. Interpolate between rows
   // for subpixel motion without seams between neighboring columns.
-  const patch=ctx.getImageData(1028,388,240,375);
-  const source=patch.data.slice(),stride=patch.width*4;
-  function cloth(t,gust){
-   const pixels=patch.data;
-   for(const {x,top,mid,end,amp,delay} of strips){
-    const wave=t*2.35+delay;
-    const dy=amp*gust*(.72*Math.sin(wave)+.28*Math.sin(1.8*wave+t*.32));
-    for(let y=top;y<end;y++){
-     const weight=y<mid+dy?(y-top)/(mid+dy-top):(end-y)/(end-mid-dy);
-     const offset=-dy*weight,row=Math.floor(offset),mix=offset-row;
-     const dst=(y-388)*stride+(x-1028)*4,src=dst+row*stride;
-     for(let c=0;c<3;c++)pixels[dst+c]=source[src+c]*(1-mix)+source[src+stride+c]*mix;
+  fringe([[842,281,345,385,0],[878,265,327,380,22],[918,255,318,390,28],
+          [953,273,341,391,19],[1009,320,363,395,0]],0,leadWing);
+  fringe([[990,344,386,456,0],[1037,322,400,470,15],[1072,323,409,477,19],
+          [1094,343,411,462,0]],0,leadWing);
+  function motionPatch(x0,y0,w,h,columns){
+   const patch=ctx.getImageData(x0,y0,w,h),source=patch.data.slice(),stride=w*4;
+   return function draw(t,gust,flapping=false){
+    const pixels=patch.data;
+    for(const {x,top,mid,end,amp,delay} of columns){
+     const wave=t*2.35+delay;
+     const dy=flapping?amp*gust*Math.sin(t*6+delay*.25):
+      amp*gust*(.72*Math.sin(wave)+.28*Math.sin(1.8*wave+t*.32));
+     for(let y=top;y<end;y++){
+      const weight=y<mid+dy?(y-top)/(mid+dy-top):(end-y)/(end-mid-dy);
+      const offset=-dy*weight,row=Math.floor(offset),mix=offset-row;
+      const dst=(y-y0)*stride+(x-x0)*4,src=dst+row*stride;
+      for(let c=0;c<3;c++)pixels[dst+c]=source[src+c]*(1-mix)+source[src+stride+c]*mix;
+     }
     }
-   }
-   ctx.putImageData(patch,1028,388);
+    ctx.putImageData(patch,x0,y0);
+   };
   }
+  const cloth=motionPatch(1028,388,240,375,strips);
+  const crow=motionPatch(840,252,256,228,leadWing);
   function hair(t,gust){
    ctx.drawImage(art,1290,194,130,82,1290,194,130,82);
    for(let i=0;i<23;i++){
@@ -261,6 +272,33 @@ html.touch #cross{display:none}
    }
   }
   let frame=0,last=-Infinity,wasStill=null;
+  // A loose flock rises from the distant farm and passes under the lead crow.
+  function sky(t){
+   ctx.save();
+   for(let i=0;i<6;i++){
+    const u=(t/12+.41-i*.038+1)%1;
+    const x=984-560*u+19*Math.sin(i*8);
+    const y=596-100*u+17*Math.sin(i*4.3+u*4);
+    const wing=Math.sin(t*(10+i*.39)+i*4);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(5+17*u,5+17*u);
+    ctx.globalAlpha=.84*Math.min(1,u*9,(1-u)*6);
+    ctx.fillStyle='#200e0b';
+    ctx.beginPath();
+    ctx.ellipse(0,0,.31,.12,-.15,0,Math.PI*2);
+    ctx.fill();
+    for(const side of [-1,1]){
+     ctx.save();ctx.scale(side,1);
+     ctx.beginPath();ctx.moveTo(0,0);
+     ctx.quadraticCurveTo(.36,-.38-.35*wing,1,-.22-.65*wing);
+     ctx.quadraticCurveTo(.57,-.1-.36*wing,0,.09);
+     ctx.fill();ctx.restore();
+    }
+    ctx.restore();
+   }
+   ctx.restore();
+  }
   function tick(now){
    frame=0;
    if(document.hidden||menu.classList.contains('hide')||menu.hidden)return;
@@ -272,7 +310,10 @@ html.touch #cross{display:none}
    }
    if(!still&&now-last>=1000/30){
     const t=now/1000,gust=.73+.27*Math.sin(t*.77+.7);
+    ctx.drawImage(art,380,447,650,186,380,447,650,186);
     cloth(t,gust);
+    crow(t,.62+.38*Math.sin(t*1.3),true);
+    sky(t);
     hair(t,gust);
     last=now;
    }

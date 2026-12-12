@@ -22,6 +22,27 @@ function runChecks(){
   tick(3);check(focus===o,'focus '+o.kind+' '+o.id+' actual '+focus?.id);button('E')
  }
  try{
+  // Exercise the real flock independently of the player's random starting view.
+  const roof=new THREE.Group(),flushed=[];
+  const birds=createCrows(roof,blds,p=>flushed.push(p.clone()));
+  for(const sprint of [false,true]){
+   birds.reset();
+   const perched=roof.children.filter(o=>o.visible);
+   check(perched.length>=3&&perched.length<=6,'random roof perches');
+   const bird=perched[0],origin=bird.position.clone();
+   const player={pos:origin.clone(),sprint:false};
+   player.pos.y=0;player.pos.z+=10;
+   birds.update(.2,player,0);
+   check(origin.equals(bird.position),'walking ten metres away');
+   player.sprint=sprint;
+   if(!sprint)player.pos.z-=5;
+   flushed.length=0;
+   birds.update(.2,player,.2);
+   check(bird.position.y>origin.y&&flushed.some(p=>p.equals(origin)),sprint?'running flush':'close flush');
+   const count=flushed.length;
+   birds.update(.2,player,.4);
+   check(count===flushed.length,'one call per takeoff');
+  }
   $('start').classList.add('hide');$('tc').classList.add('on');$('hud').hidden=false;
   document.querySelector('[data-lang=en]').click();check($('go').textContent.trim()==='Play','English');
   document.querySelector('[data-lang=es]').click();check($('go').textContent.trim()==='Jugar','Spanish');
