@@ -9,7 +9,7 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 ## Story
 A year ago your brother Tomás vanished while filming the abandoned Ibarra farm. His last tape ended on Route 9, and that is exactly where your truck dies. The game opens with a letterboxed cutscene, then plays in four chapters: **The Farm**, **The Harvest**, **The Wings** and **The Bell**. Each repair part you find moves the story on. The third one rings the chapel bell and wakes the creature on the road.
 
-Tomás hid **five tapes** around the farm: at the well, the silos, the empty post in the north-east field, the cemetery and his camp by the road. Each one plays a subtitled recording and adds to the log in the pause menu. Escape with all five to unlock the true ending. Press Space, Enter, Esc or E, or tap **Skip**, to skip any cutscene.
+Tomás hid **five tapes** around the farm: at the well, the silos, the empty post in the north-east field, the cemetery and his camp by the road. Each one plays a subtitled recording and adds to the log in the pause menu. Escape with all five to unlock the true ending. Press Space or Enter, or tap **Skip**, to skip any cutscene.
 
 ## Features
 - **Storm on Route 9** lights up the wind pump and glints off rainwater in the tire tracks. Listen for the thunder just after the flash. Reduced motion turns off lightning and walking sway.

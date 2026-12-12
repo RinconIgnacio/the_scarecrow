@@ -80,7 +80,8 @@ function runChecks(){
   document.querySelector('[data-lang=en]').click();check(lines.every(l=>tr(l)!==l),'story translated');document.querySelector('[data-lang=es]').click();
   $('go').onclick();check(cut?.name==='intro'&&$('hud').hidden,'intro');
   tick(Math.ceil(STORY.scenes.intro.reduce((t,s)=>t+s.dur,0)*30)+8);check(!cut&&S.running&&C.state==='wait'&&!C.g.visible,'intro ends');
-  $('go').onclick();press('Escape');check(!cut&&S.running&&!$('hud').hidden,'skip intro');
+  $('go').onclick();press('KeyE');check(cut?.name==='intro','E does not skip');press('Space');check(!cut&&S.running&&!$('hud').hidden,'skip intro');
+  $('go').onclick();window.dispatchEvent(new Event('blur'));press('Space');check(!S.running&&!$('pause').classList.contains('hide'),'focus lost in a scene pauses after it');$('pause').classList.add('hide');S.running=true;
   for(const b of blds){
    reset(true);P.hidden=wards[0];C.state='roam';C.fly=true;C.g.visible=true;C.y=12;
    C.pos.set(b.cx+b.w/2+2,0,b.cz);C.tgt.copy(C.pos);

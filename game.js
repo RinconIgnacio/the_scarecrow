@@ -396,7 +396,7 @@ function act(code){if(!S.running||P.dead)return;
  }
  if(code==='KeyE')use()}
 addEventListener('keydown',e=>{
- if(cut){if(!e.repeat&&['Space','Enter','Escape','KeyE'].includes(e.code)){e.preventDefault();endCut()}return}
+ if(cut){if(!e.repeat&&['Space','Enter'].includes(e.code)){e.preventDefault();endCut()}return}
  if(!S.running||P.dead||e.repeat)return;
  if(e.code==='Escape'){pauseGame();return}
  keys[e.code]=true;
@@ -406,16 +406,18 @@ addEventListener('mousedown',()=>mouseDown=true);addEventListener('mouseup',()=>
 addEventListener('mousemove',e=>{if(!S.running||P.dead)return;if(document.pointerLockElement||mouseDown){P.yaw-=e.movementX*.000022*aimSensitivity();P.pitch=clamp(P.pitch-e.movementY*lookDirection()*.000022*aimSensitivity(),-1.4,1.4)}});
 function lock(){try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function pauseGame(){
+ // Losing focus mid-scene pauses as soon as the scene hands back control.
+ if(cut){away=true;return}
  if(!S.running||P.dead||P.won)return;
  S.running=false;AC?.suspend();clearInput();$('tc').classList.remove('on');
- document.exitPointerLock?.();showLog();$('pause').classList.remove('hide');
+ document.exitPointerLock?.();showLog();$('sub').classList.remove('on');subT=0;$('pause').classList.remove('hide');
 }
 addEventListener('blur',pauseGame);
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
 function begin(id){$(id).classList.add('hide');$('hud').hidden=false;initAudio();AC?.resume();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
 $('go').onclick=()=>{reset(true);begin('start');play('intro',afterIntro)};
 $('resume').onclick=()=>begin('pause');
-$('retry').onclick=()=>{reset(false);begin('over');chapter(0)};$('again').onclick=()=>{reset(true);begin('win')};
+$('retry').onclick=()=>{reset(false);begin('over');chapter(0)};$('again').onclick=()=>{reset(true);begin('win');play('intro',afterIntro)};
 renderer.domElement.addEventListener('click',()=>{if(!TOUCH&&S.running&&!document.pointerLockElement)lock()});
 // ---------- touch controls ----------
 const joy={id:null,x:0,y:0,cx:0,cy:0},look={id:null,x:0,y:0};let tRun=false;
@@ -454,7 +456,7 @@ function showWin(){document.exitPointerLock?.();
  const m=S.t/60|0,s=S.t%60|0;$('winT').textContent=`● ${tr('PRUEBAS')} ${P.recordings}/3 · ${tr('CINTAS')} ${P.tapes.length}/${STORY.tapes.length} · ${m}:${String(s).padStart(2,'0')}`;
  $('winTruth').hidden=P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide')}
 function die(){
- $('hud').hidden=true;$('tc').classList.remove('on');P.dead=true;weatherAudio();S.deadT=0;P.hidden=null;$('slit').style.display='none';screech(1);
+ $('hud').hidden=true;$('tc').classList.remove('on');$('sub').classList.remove('on');subT=0;P.dead=true;weatherAudio();S.deadT=0;P.hidden=null;$('slit').style.display='none';screech(1);
  // Face the attacker on its actual approach, including when backed into a corner.
  const direction=C.pos.clone().sub(P.pos);
  if(direction.lengthSq()<.001)direction.set(-Math.sin(P.yaw),0,-Math.cos(P.yaw));
@@ -466,7 +468,7 @@ function die(){
 // ---------- cutscenes ----------
 // A scene is a list of shots from story.js. While one plays the game is paused,
 // the HUD gives way to letterbox bars and any skip key ends the scene.
-let cut=null,cineOffset=0,subT=0,currentSub,truckSpeed=0;
+let cut=null,away=false,cineOffset=0,subT=0,currentSub,truckSpeed=0;
 const V3=a=>new THREE.Vector3(...a);
 function subtitle(text,s){currentSub=typeof text==='function'?text:()=>tr(text);$('sub').textContent=currentSub();$('sub').classList.add('on');subT=s}
 function chapter(i){
@@ -502,7 +504,7 @@ const CUES={
 };
 function play(name,done){
  cut={name,shots:STORY.scenes[name],i:-1,clock:0,done};
- S.running=false;clearInput();$('hud').hidden=true;$('tc').classList.remove('on');$('chapter').classList.remove('on');
+ away=false;setNV(false);S.running=false;clearInput();$('hud').hidden=true;$('tc').classList.remove('on');$('chapter').classList.remove('on');
  document.body.classList.add('cine');beam.intensity=0;camera.fov=48;camera.updateProjectionMatrix();
  nextShot()
 }
@@ -529,7 +531,7 @@ function endCut(){
  document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;
  scene.done()
 }
-function resumePlay(){S.running=true;$('hud').hidden=false;if(TOUCH)$('tc').classList.add('on')}
+function resumePlay(){S.running=true;$('hud').hidden=false;if(TOUCH)$('tc').classList.add('on');if(away){away=false;pauseGame()}}
 function afterIntro(){
  Object.assign(C,{state:'wait',timer:9,y:30,fly:false});C.pos.set(-90,0,20);C.g.visible=false;
  resumePlay();chapter(0);msg('La camioneta no arranca. Sigue el camino hasta la casa.',4)
@@ -798,6 +800,7 @@ document.addEventListener('localechange',()=>{
  dstr=dateStamp();updObj();
  if(msgT>0)$('msg').textContent=currentMessage();
  if(subT>0)$('sub').textContent=currentSub();
+ showLog();
  $('prompt').textContent=finder.textContent='';
 });
 reset(true);camera.position.set(.4,1.62,75);
