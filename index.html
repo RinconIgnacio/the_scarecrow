@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>The Scarecrow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -47,6 +47,27 @@ button:hover{background:#ff5a4a}button:focus-visible{outline:3px solid #fff;outl
 .hide{display:none!important}
 @media(max-width:600px){.br{width:34px;height:34px}#obj{font-size:18px}#rec{font-size:24px}}
 @media(prefers-reduced-motion:reduce){#msg{transition:none}}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html.touch,html.touch body{touch-action:none;position:fixed;inset:0;width:100%;height:100%}
+html.touch .scr{touch-action:pan-y}
+canvas,img{-webkit-user-drag:none;user-drag:none}
+#tc{position:fixed;inset:0;display:none;pointer-events:none;font-family:VT323,monospace}
+html.touch #tc.on{display:block}
+#joy{position:absolute;left:calc(28px + env(safe-area-inset-left));bottom:calc(28px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);pointer-events:auto}
+#knob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35)}
+.tb{position:absolute;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;pointer-events:auto;padding:0;min-height:0;letter-spacing:0}
+.tb.act{background:rgba(255,48,48,.55)}
+#tbE{right:calc(24px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));width:74px;height:74px;font-size:30px}
+#tbRun{right:calc(108px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom))}
+#tbC{right:calc(24px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}
+#tbF{right:calc(108px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom))}
+#tbP{left:50%;top:calc(14px + env(safe-area-inset-top));margin-left:-22px;width:44px;height:44px;font-size:18px}
+html.touch #prompt{bottom:auto;top:62%}
+html.touch #ts{bottom:auto;top:calc(72px + env(safe-area-inset-top));font-size:18px}
+html.touch #msg{top:46%;font-size:20px}
+html.touch #obj{font-size:18px}
+html.touch #stam{bottom:auto;top:66%}
+html.touch #cross{display:none}
 </style></head><body>
 <div id="game"></div>
 <canvas id="noise" width="160" height="90"></canvas><div id="vig"></div><div id="slit"></div><div id="flash"></div>
@@ -58,6 +79,10 @@ button:hover{background:#ff5a4a}button:focus-visible{outline:3px solid #fff;outl
  <div id="ts"></div><div id="cross"></div><div id="stam"><i id="stamfill"></i></div>
  <div id="prompt"></div><div id="msg"></div>
 </div>
+<div id="tc"><div id="joy"><div id="knob"></div></div>
+ <button class="tb" id="tbE" aria-label="Usar">E</button><button class="tb" id="tbRun" aria-label="Correr">RUN</button>
+ <button class="tb" id="tbC" aria-label="Agacharse">C</button><button class="tb" id="tbF" aria-label="Visión nocturna">NV</button>
+ <button class="tb" id="tbP" aria-label="Pausa">II</button></div>
 <div class="scr" id="start"><div class="card">
  <h1>THE SCARECROW</h1><p class="sub">● CINTA 07 · RUTA 9 · 23:47</p>
  <p>Tu camioneta se murió en un camino de tierra entre maizales. Antes de que se apagara la radio, alguien habló de “algo con alas” sobre los campos. No tienes armas. Solo una videocámara con visión nocturna y poca batería.</p>
@@ -74,16 +99,17 @@ button:hover{background:#ff5a4a}button:focus-visible{outline:3px solid #fff;outl
 {
 const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 if(typeof THREE==='undefined'){$('note').textContent='No se pudo cargar el motor 3D. Revisa tu conexión y recarga.';throw 0}
-if(matchMedia('(pointer:coarse)').matches)$('note').textContent='Este juego necesita teclado y ratón.';
+const TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+if(TOUCH){document.documentElement.classList.add('touch');$('note').textContent='Celular: joystick izquierdo para moverte, desliza en la pantalla para mirar. RUN corre, C agacha, NV visión nocturna, E usar. Mejor en horizontal y con audífonos.'}
 // ---------- render ----------
 const renderer=new THREE.WebGLRenderer({antialias:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1:1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('game').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x04060b);scene.fog=new THREE.FogExp2(0x04060b,.05);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,320);camera.rotation.order='YXZ';
 const amb=new THREE.AmbientLight(0x2a3a55,.4);const moon=new THREE.DirectionalLight(0x8da4d4,.6);
-moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:160});
+moon.castShadow=true;moon.shadow.mapSize.set(TOUCH?1024:2048,TOUCH?1024:2048);Object.assign(moon.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:160});
 scene.add(amb,moon,moon.target);
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
 const L=c=>new THREE.MeshLambertMaterial({color:c});
@@ -213,26 +239,46 @@ const keys={};let mouseDown=false;
 function reset(first){P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?16:10,aware:0,lost:0,search:0,stuck:0,fly:false,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),phase:0,twitch:0,stepAcc:0});
- C.g.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj()}
+ C.g.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);amb.intensity=P.nv?1.7:.4;amb.color.set(P.nv?0x8899aa:0x2a3a55);scene.fog.density=P.nv?.03:.05;$('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.22:.09}
 function updObj(){$('obj').innerHTML=['llaves','gasolina','correa'].map(k=>`<div class="${P.got[k]?'ok':''}">${NAMES[k]}</div>`).join('')}
 let msgT=0;function msg(t,s=3){$('msg').textContent=t;$('msg').style.opacity=1;msgT=s}
 const cnt=()=>Object.keys(P.got).length;
 // ---------- input ----------
-addEventListener('keydown',e=>{keys[e.code]=true;if(!S.running)return;
- if(e.code==='KeyF'){if(P.bat<=0)msg('Sin batería');else{setNV(!P.nv);tone(1800,1800,.05,.08,'square')}}
- if(e.code==='KeyC'||e.code==='ControlLeft')P.crouch=!P.crouch;
- if(e.code==='KeyE')use();if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
+function act(code){if(!S.running)return;
+ if(code==='KeyF'){if(P.bat<=0)msg('Sin batería');else{setNV(!P.nv);tone(1800,1800,.05,.08,'square')}}
+ if(code==='KeyC'||code==='ControlLeft')P.crouch=!P.crouch;
+ if(code==='KeyE')use()}
+addEventListener('keydown',e=>{keys[e.code]=true;if(!S.running)return;act(e.code);if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('mousedown',()=>mouseDown=true);addEventListener('mouseup',()=>mouseDown=false);
 addEventListener('mousemove',e=>{if(!S.running||P.dead)return;if(document.pointerLockElement||mouseDown){P.yaw-=e.movementX*.0022;P.pitch=clamp(P.pitch-e.movementY*.0022,-1.4,1.4)}});
 function lock(){try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK&&S.running&&!P.dead&&!P.won){S.running=false;$('pause').classList.remove('hide')}});
-function begin(id){$(id).classList.add('hide');initAudio();if(AC&&AC.state==='suspended')AC.resume();S.running=true;S.started=true;lock()}
+function begin(id){$(id).classList.add('hide');initAudio();if(AC&&AC.state==='suspended')AC.resume();S.running=true;S.started=true;if(TOUCH)$('tc').classList.add('on');else lock()}
 $('go').onclick=()=>{reset(true);begin('start');msg('La camioneta no arranca. Busca lo que falta.',4)};
 $('resume').onclick=()=>begin('pause');
 $('retry').onclick=()=>{reset(false);begin('over')};$('again').onclick=()=>{reset(true);begin('win')};
 renderer.domElement.addEventListener('click',()=>{if(S.running&&!document.pointerLockElement)lock()});
+// ---------- touch controls ----------
+const joy={id:null,x:0,y:0,cx:0,cy:0},look={id:null,x:0,y:0};let tRun=false;
+if(TOUCH){const J=$('joy'),K=$('knob'),R=58;
+ const setK=()=>K.style.transform=`translate(${joy.x*R}px,${joy.y*R}px)`;
+ J.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0],b=J.getBoundingClientRect();joy.id=t.identifier;joy.cx=b.left+b.width/2;joy.cy=b.top+b.height/2;joy.x=joy.y=0},{passive:false});
+ addEventListener('touchmove',e=>{for(const t of e.changedTouches){
+  if(t.identifier===joy.id){let dx=(t.clientX-joy.cx)/R,dy=(t.clientY-joy.cy)/R;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;setK()}
+  else if(t.identifier===look.id&&S.running&&!P.dead){P.yaw-=(t.clientX-look.x)*.0055;P.pitch=clamp(P.pitch-(t.clientY-look.y)*.0055,-1.4,1.4);look.x=t.clientX;look.y=t.clientY}}
+  if(!(e.target.closest&&e.target.closest('.scr')))e.preventDefault()},{passive:false});
+ for(const ev of ['gesturestart','gesturechange','gestureend','contextmenu','selectstart','dragstart'])addEventListener(ev,e=>e.preventDefault(),{passive:false});
+ let lastT=0;addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<350&&!(e.target.closest&&e.target.closest('button')))e.preventDefault();lastT=n},{passive:false});
+ const end=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0;setK()}if(t.identifier===look.id)look.id=null}};
+ addEventListener('touchend',end);addEventListener('touchcancel',end);
+ renderer.domElement.addEventListener('touchstart',e=>{const t=e.changedTouches[0];if(look.id===null){look.id=t.identifier;look.x=t.clientX;look.y=t.clientY}e.preventDefault()},{passive:false});
+ const tap=(id,fn)=>$(id).addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn()},{passive:false});
+ tap('tbE',()=>act('KeyE'));tap('tbF',()=>{act('KeyF');$('tbF').classList.toggle('act',P.nv)});tap('tbC',()=>{act('KeyC');$('tbC').classList.toggle('act',P.crouch)});
+ tap('tbP',()=>{if(S.running){S.running=false;$('tc').classList.remove('on');$('pause').classList.remove('hide')}});
+ $('tbRun').addEventListener('touchstart',e=>{e.preventDefault();tRun=true;$('tbRun').classList.add('act')},{passive:false});
+ const stopRun=e=>{tRun=false;$('tbRun').classList.remove('act')};$('tbRun').addEventListener('touchend',stopRun);$('tbRun').addEventListener('touchcancel',stopRun)}
 // ---------- interaction ----------
 let focus=null;
 function use(){if(P.hidden){const w=P.hidden;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';burst(.3,600,.2);return}
@@ -241,9 +287,9 @@ function use(){if(P.hidden){const w=P.hidden;P.hidden=null;P.pos.copy(w.front);P
  else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;updObj();tone(520,880,.4,.15,'triangle');const n=cnt();msg(n<3?`Tienes ${NAMES[o.id]}. Algo se movió allá afuera.`:'Ya tienes todo. Vuelve a la camioneta.',3.5);C.aware=Math.max(C.aware,.3)}
  else if(o.kind==='ward'){P.hidden=o;P.crouch=false;$('slit').style.display='block';burst(.3,500,.2);if(C.state==='hunt'&&sees(true))C.sawHide=true}
  else if(o.kind==='truck'){const miss=['llaves','gasolina','correa'].filter(k=>!P.got[k]);if(miss.length)msg('Faltan: '+miss.map(k=>NAMES[k]).join(', '),3);else win()}}
-function win(){P.won=true;S.running=false;document.exitPointerLock&&document.exitPointerLock();if(AC){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(30,AC.currentTime);o.frequency.linearRampToValueAtTime(70,AC.currentTime+2);g.gain.setValueAtTime(.2,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+3);o.connect(g).connect(master);o.start();o.stop(AC.currentTime+3.1)}
+function win(){P.won=true;S.running=false;$('tc').classList.remove('on');document.exitPointerLock&&document.exitPointerLock();if(AC){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(30,AC.currentTime);o.frequency.linearRampToValueAtTime(70,AC.currentTime+2);g.gain.setValueAtTime(.2,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+3);o.connect(g).connect(master);o.start();o.stop(AC.currentTime+3.1)}
  const m=S.t/60|0,s=S.t%60|0;$('winT').textContent=`● GRABACIÓN GUARDADA · ${m}:${String(s).padStart(2,'0')}`;$('win').classList.remove('hide')}
-function die(){P.dead=true;S.deadT=0;P.hidden=null;$('slit').style.display='none';screech(1);
+function die(){P.dead=true;$('tc').classList.remove('on');S.deadT=0;P.hidden=null;$('slit').style.display='none';screech(1);
  const f=new THREE.Vector3(-Math.sin(P.yaw),0,-Math.cos(P.yaw));C.pos.set(P.pos.x+f.x*1.05,0,P.pos.z+f.z*1.05);C.y=0;C.yaw=Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z);C.g.visible=true}
 // ---------- creature AI ----------
 const inCorn=p=>cornAt(p.x,p.z);
@@ -304,8 +350,9 @@ function pUpdate(dt){
  if(P.hidden){const w=P.hidden;camera.position.set(w.pos.x-Math.sin(w.camYaw)*.1,1.6,w.pos.z-Math.cos(w.camYaw)*.1);P.yaw=clamp(P.yaw,w.camYaw-.5,w.camYaw+.5);P.pitch=clamp(P.pitch,-.3,.3);P.moving=false;return}
  const fw=new THREE.Vector3(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),rt=new THREE.Vector3(Math.cos(P.yaw),0,-Math.sin(P.yaw)),dir=new THREE.Vector3();
  if(keys.KeyW||keys.ArrowUp)dir.add(fw);if(keys.KeyS||keys.ArrowDown)dir.sub(fw);if(keys.KeyD||keys.ArrowRight)dir.add(rt);if(keys.KeyA||keys.ArrowLeft)dir.sub(rt);
+ if(joy.id!==null&&Math.hypot(joy.x,joy.y)>.15){dir.addScaledVector(fw,-joy.y).addScaledVector(rt,joy.x)}
  P.moving=dir.lengthSq()>0;const corn=inCorn(P.pos);
- P.sprint=P.moving&&(keys.ShiftLeft||keys.ShiftRight)&&!P.tired&&!P.crouch;
+ P.sprint=P.moving&&(keys.ShiftLeft||keys.ShiftRight||tRun)&&!P.tired&&!P.crouch;
  if(P.sprint){P.stam-=dt/6;if(P.stam<=0){P.stam=0;P.tired=true}}else{P.stam=Math.min(1,P.stam+dt/9);if(P.stam>.3)P.tired=false}
  const sp=(P.crouch?1.6:P.sprint?6.4:3.2)*(corn?.85:1);
  if(P.moving){dir.normalize();P.pos.addScaledVector(dir,sp*dt);collide(P.pos,.35);P.bob+=sp*dt*1.9;P.step+=sp*dt;
@@ -319,7 +366,7 @@ const months=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV',
 reset(true);camera.position.set(.4,1.62,75);
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
  if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);cUpdate(dt);
-  if(P.nv){P.bat-=dt/110;if(P.bat<=0){P.bat=0;setNV(false);msg('Batería agotada',2.5)}}
+  if(P.nv){P.bat-=dt/110;if(P.bat<=0){P.bat=0;setNV(false);$('tbF').classList.remove('act');msg('Batería agotada',2.5)}}
   focus=null;if(!P.hidden){let best=2.8;const f3=new THREE.Vector3();camera.getWorldDirection(f3);for(const o of inter){if(!o.on)continue;const v=o.pos.clone().sub(camera.position),d=v.length();if(d<best&&(d<1||v.normalize().dot(f3)>.72)){best=d;focus=o}}}
   $('prompt').textContent=P.hidden?'[E] Salir':focus?('[E] '+(focus.kind==='truck'?(cnt()===3?'Reparar y arrancar':'Revisar la camioneta'):focus.label)):'';
   const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z),danger=C.state==='hunt'?1:C.state==='wait'?0:clamp(1-pd/22,0,1);

@@ -13,6 +13,7 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 - **Found-footage HUD**: REC indicator, timestamp, battery meter, night-vision filter, film grain and vignette
 - **Survival resources**: stamina bar and a camcorder battery that drains while night vision is on
 - **Objective tracker**, hiding spots, pause / game-over / win screens
+- **Desktop and mobile controls**: pointer-lock mouse look on desktop; virtual joystick, swipe-to-look and touch buttons on phones, with lighter rendering settings for mobile GPUs
 - **Procedural textures** drawn on `<canvas>` at runtime (no image assets) and Web Audio sound
 
 ## Controls
@@ -25,7 +26,9 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 | F | Night vision |
 | E | Use / hide |
 
-Requires keyboard and mouse. Headphones recommended.
+**On phones / tablets:** left joystick to move, swipe the screen to look, and on-screen buttons for **RUN**, **C** (crouch), **NV** (night vision) and **E** (use / hide). Best in landscape.
+
+Headphones recommended.
 
 ## Run it
 Open `index.html` in a modern browser (Three.js loads from a CDN, so an internet connection is needed).
