@@ -88,6 +88,54 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    }
   }
  }
+ // The wind pump from the cover sits beyond the first break in the fence.
+ const towerX=16,towerZ=49;
+ const mill=group(scene,towerX,0,towerZ);
+ const frame=new THREE.InstancedMesh(new THREE.BoxGeometry(),iron,36);
+ let section=0;
+ function bar(a,b,width){
+  const direction=b.clone().sub(a),pose=new THREE.Object3D();
+  pose.position.lerpVectors(a,b,.5);pose.scale.set(width,direction.length(),width);
+  pose.quaternion.setFromUnitVectors(new V(0,1,0),direction.normalize());
+  pose.updateMatrix();frame.setMatrixAt(section++,pose.matrix)
+ }
+ const corner=(i,h)=>new V(i%3===0?1:-1,0,i<2?1:-1).multiplyScalar(1.12-h*.083).setY(h);
+ for(let i=0;i<4;i++){
+  const foot=corner(i,0);
+  bar(foot,corner(i,11),.12);
+  cols.push({x0:towerX+foot.x-.08,x1:towerX+foot.x+.08,z0:towerZ+foot.z-.08,z1:towerZ+foot.z+.08});
+  for(let j=0;j<4;j++){
+   const next=(i+1)%4,h=2.5+j*2;
+   bar(corner(i,h),corner(next,h),.068);
+   bar(corner(j%2?next:i,h),corner(j%2?i:next,h+2),.046)
+  }
+ }
+ frame.count=section;frame.castShadow=true;mill.add(frame);
+ cube(mill,wood,0,10.5,0,1.66,.14,1.66);
+ const pump=group(mill,0,11.5,0);pump.rotation.y=-.23;
+ rod(pump,iron,[0,0,.85],[0,0,-3.4],.089);
+ cube(pump,paint,0,0,-3,.08,1,1.37);
+ const rotor=group(pump,0,0,.78);
+ ring(rotor,iron,0,0,0,1.35,.045);ring(rotor,iron,0,0,0,2.48,.04);
+ const vanes=new THREE.InstancedMesh(new THREE.BoxGeometry(),surface('dirt',0x8a8372),30);
+ const blade=new THREE.Object3D();
+ for(let i=0;i<15;i++){
+  const a=2*pi*i/15;
+  blade.position.set(-Math.sin(a)*1.94,Math.cos(a)*1.94,0);
+  blade.rotation.set(0,.44,a,'ZXY');blade.scale.set(.57,1.78,.045);blade.updateMatrix();
+  vanes.setMatrixAt(i*2,blade.matrix);
+  blade.position.multiplyScalar(.48);blade.rotation.y=0;blade.scale.set(.045,1.88,.04);
+  blade.updateMatrix();vanes.setMatrixAt(i*2+1,blade.matrix)
+ }
+ rotor.add(vanes);oval(rotor,iron,0,0,.07,.28,.28,.21);
+ const lampPost=group(scene,-6,5.9,46);
+ rod(lampPost,iron,[0,0,0],[1.68,.28,0],.053);
+ rod(lampPost,iron,[1.68,.28,0],[1.68,-.1,0],.038);
+ mesh(lampPost,new THREE.ConeGeometry(.43,.3,14),iron,1.68,-.13,0);
+ oval(lampPost,lamp,1.68,-.32,0,.17,.11,.17);
+ halo(lampPost,1.68,-.38,0,3.8,0xffab51,.75);
+ const sodium=new THREE.PointLight(0xff8e39,3.3,13,1.4);
+ sodium.position.set(1.68,-.58,0);lampPost.add(sodium);
  // Crooked fence runs leave openings at the field paths.
  for(const [x,z,count] of [[-4.9,51,6],[5.4,45,10],[-5.2,-45,7],[5.3,-52,7],[-5.3,-84,4],[5.3,13,5]]){
   for(let i=0;i<=count;i++){
@@ -117,16 +165,34 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  sign(-3.8,42,'← CASA');sign(4,4,'GRANERO →');sign(-3.8,-53,'← CAPILLA');
  // Truck body, bed, glazing, wheel hubs and light assemblies.
  const truck=group(scene,2.5,0,80);
- const enamel=plain(0x9d402a),chrome=new THREE.MeshPhongMaterial({color:0x89918a,specular:0xeeeeee});
+ const enamel=surface('dirt',0xbd4a30,1,1,.0015),chrome=surface('dirt',0x918d87,1,1,.002);
+ enamel.specular.setHex(0x322a24);chrome.specular.setHex(0x67645e);chrome.shininess=54;
+ const windshield=new THREE.MeshPhongMaterial({color:0x0d1921,specular:0x111a21,shininess:21});
+ const shade=new THREE.MeshBasicMaterial({map:haloMap,color:0x000000,transparent:true,opacity:.98,depthWrite:false});
+ const shadow=mesh(truck,new THREE.PlaneGeometry(5,9),shade,0,.025,0);
+ shadow.rotation.x=-pi/2;shadow.renderOrder=1;
  cube(truck,iron,0,.48,0,1.68,.22,5.1);
  cube(truck,enamel,0,.87,-1,2,.72,3.3);
  cube(truck,enamel,0,1.23,-1.9,1.86,.15,1.44);
- cube(truck,glass,0,1.59,-.22,1.86,.8,1.53);
+ const cab=cube(truck,windshield,0,1.59,-.22,1.86,.8,1.53);
+ const xyz=cab.geometry.attributes.position;
+ for(let i=0;i<xyz.count;i++){
+  if(xyz.getZ(i)<0&&xyz.getY(i)>0)xyz.setZ(i,xyz.getZ(i)+.27)
+ }
+ cab.geometry.computeVertexNormals();
+ for(const s of [-1,1]){
+  rod(truck,tar,[s*.67,1.34,-.967],[s*.12,1.42,-.936],.019);
+  rod(truck,chrome,[s*.65,1.32,-2.59],[s*.65,1.32,-1.16],.013);
+  cube(truck,chrome,s*.943,1.245,-.16,.046,.047,1.45);
+  cube(truck,tar,s*.958,.86,-.27,.114,.029,1.25);
+ }
+ rod(truck,iron,[.91,1.25,-1.15],[1.06,2.58,-.95],.012,.004);
  cube(truck,enamel,0,2,-.22,2.02,.09,1.74);
  cube(truck,wood,0,.69,1.63,2,.22,2.04);
  cube(truck,enamel,0,.98,2.56,2,.55,.13);
  for(const s of [-1,1]){
-  for(const z of [.53,-.99])cube(truck,enamel,.94*s,1.58,z,.09,.8,.11);
+  cube(truck,enamel,.94*s,1.58,.53,.09,.8,.11);
+  cube(truck,enamel,.94*s,1.62,-.855,.092,.84,.11).rotation.x=.33;
   cube(truck,enamel,s*.932,.98,1.6,.15,.55,1.94);
   cube(truck,chrome,s*.935,1.26,1.6,.16,.035,2);
   cube(truck,chrome,s*1.01,1.13,.23,.05,.05,.21);
@@ -134,6 +200,8 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   cube(truck,lit(0xff3712),s*.81,.98,2.64,.24,.24,.05);
   for(const z of [-1.69,1.78]){
    const r=ring(truck,tar,s,.48,z,.35,.145);r.rotation.y=pi/2;
+   const fender=mesh(truck,new THREE.TorusGeometry(.54,.064,6,24,pi),enamel,s*1.01,.48,z);
+   fender.rotation.y=pi/2;
    rod(truck,chrome,[s,.48,z],[s*1.12,.48,z],.23,.23,20);
    rod(truck,iron,[s*1.12,.48,z],[s*1.16,.48,z],.125);
   }
@@ -144,7 +212,12 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  }
  cube(truck,tar,0,.93,-2.68,1.1,.48,.09);
  for(let i=0;i<6;i++)cube(truck,chrome,0,.73+i*.076,-2.73,1.08,.024,.03);
- halo(truck,-.76,1,-2.8,2.5);
+ halo(truck,-.76,1,-2.8,4.2,0xffb354,.91);
+ const license=canvasTex(256,96,g=>{
+  g.fillStyle='#b1aa86';g.fillRect(0,0,256,96);g.fillStyle='#262625';g.font='bold 58px monospace';g.fillText('R9  047',8,70)
+ });
+ const plate=mesh(truck,new THREE.PlaneGeometry(.54,.2),new THREE.MeshLambertMaterial({map:license}),0,.55,-2.78);
+ plate.rotation.y=pi;
  cols.push({x0:1.4,x1:3.6,z0:77.2,z1:82.8,low:1});
  const head=new THREE.SpotLight(0xffcd84,3,48,.44,.8,1);
  head.position.set(1.74,1,77.16);head.target.position.set(.8,0,62);scene.add(head,head.target);
@@ -317,6 +390,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   }
  }
  function decorateBuilding(b,h,rise){
+  weather.shelter(b);
   const {cx:x,cz:z,w,d,name}=b,front=z+d/2;
   const barn=name==='granero',chapel=name==='capilla';
   const plank=surface('boards',barn?0xc05438:chapel?0xa49f96:0xfff7dd,Math.round(w/3),1);
@@ -571,8 +645,10 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  // use one cutout per plant, grouped into separately culled field cells.
  const cells=[];
  function crops(fields,cornAt){
-  const positions=[],colors=[];
-  function vertex(v,c){positions.push(...v);colors.push(c,c*.76,c*.37)}
+  const positions=[],colors=[],leafUV=[];
+  function vertex(v,c,u=0,w=0){
+   positions.push(...v);colors.push(c,c*.91,c*.63);leafUV.push(u,w)
+  }
   for(let i=0;i<3;i++){
    const a=i*2*pi/3,b=a+2*pi/3;
    const root=t=>[.021*Math.cos(t),0,.021*Math.sin(t)];
@@ -581,13 +657,13 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   for(let i=0;i<13;i++){
    const a=i*2.42,y=.22+i*.18,len=rnd(.6,.94)*(1-i*.024);
    function leaf(t,s){
-    const w=.072*s*Math.sin(pi*t)**.6,r=t*len;
-    return [r*Math.cos(a)-w*Math.sin(a),y+(.53+i*.018)*t-1.01*t*t+.21*Math.sin(t*pi),r*Math.sin(a)+w*Math.cos(a)];
+    const w=.074*s*Math.sin(pi*t)**.6,r=t*len;
+    return [r*Math.cos(a)-w*Math.sin(a),y+(.53+i*.018)*t-1.01*t*t+.21*Math.sin(t*pi)+w*.38*Math.sin(8*t+a),r*Math.sin(a)+w*Math.cos(a)];
    }
    for(let k=0;k<5;k++){
     const t=k/5,d=t+.2;
     for(const [u,s] of [[t,-1],[t,1],[d,1],[t,-1],[d,1],[d,-1]])
-     vertex(leaf(u,s),(.42+i*.028)*(1+.14*s));
+     vertex(leaf(u,s),(.79+i*.025)*(1+.15*s),u,(1+s)*.5);
    }
   }
   for(let i=0;i<9;i++){
@@ -598,7 +674,9 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   const close=new THREE.BufferGeometry();
   close.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   close.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));close.computeVertexNormals();
-  const stalk=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  close.setAttribute('uv',new THREE.Float32BufferAttribute(leafUV,2));
+  const stalk=new THREE.MeshLambertMaterial({map:new THREE.TextureLoader().load('assets/straw.webp'),vertexColors:true,side:THREE.DoubleSide});
+  stalk.map.repeat.set(.65,.08);
   stalk.onBeforeCompile=shader=>{
    shader.uniforms.wind=time;
    shader.vertexShader='uniform float wind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
@@ -647,6 +725,9 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  function update(t,steady){
   motes.position.set(camera.position.x+Math.sin(t*.31)*3,Math.sin(t*.7)*.25,camera.position.z);
   motes.rotation.y=.02*t;
+  mill.visible=camera.position.distanceToSquared(mill.position)<95*95;
+  rotor.rotation.z=-.47*t+.18*Math.sin(t*.86);
+  sodium.intensity=3.3+.19*Math.sin(t*5.1);
   return weather.update(t,steady);
  }
  // The farm is mostly static. Batch boxes by material within each
@@ -662,7 +743,10 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   }
   const nearby=[];
   for(const m of scene.children){
-   if(m.isInstancedMesh&&m.geometry.type==='CylinderGeometry')nearby.push([m,m.geometry.boundingSphere]);
+   if(!m.isInstancedMesh||!m.geometry.boundingSphere)continue;
+   if(m.geometry.type==='CylinderGeometry'||m.geometry.type==='BoxGeometry'){
+    nearby.push([m,m.geometry.boundingSphere.clone().translate(m.position)]);
+   }
   }
   for(const batch of groups.values()){
    if(batch.length<3)continue;

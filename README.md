@@ -7,6 +7,8 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 > Choose **EN** or **ES** on the title screen or in Settings. Spanish is the default. General, Display and Camera preferences are saved locally when browser storage is available.
 
 ## Features
+- **Storm on Route 9** lights up the wind pump and glints off rainwater in the tire tracks. Listen for the thunder just after the flash. Reduced motion turns off lightning and walking sway.
+- **Environmental sound** changes with shelter and terrain. Rain softens as you enter a building and drops to a murmur when you hide in a wardrobe.
 - **3D world** built procedurally with Three.js: farmhouse, barn, chapel, road, cornfields, trees, moonlight and dynamic shadows
 - **Creature AI** with a state machine — `roam` → `search` → `hunt`, plus scripted `flyby` events
 - **Stealth system**: crouching in the corn makes you almost invisible; sprinting makes noise
@@ -45,7 +47,7 @@ Run `python -m http.server 3000` in this folder and open http://localhost:3000/.
 
 ## Playtesting
 
-From the repository root, `python tests/playtest.py` generates a separate `playtest.html`. Open it in a desktop browser and reload with touch emulation enabled to exercise both input paths. The checks use scripted positions and time steps with drawing disabled. Verify the actual artwork, frame rate and sound separately in the game.
+From the repository root, `python tests/playtest.py` generates a separate `playtest.html`. Open it in a desktop browser and reload with touch emulation enabled to exercise both input paths. The checks use scripted positions and time steps with drawing disabled. The checks include safe landings beside all three roofs and lightning with reduced motion. Verify the actual artwork, frame rate and sound separately in the game.
 
 ## How it was built
 Designed and iterated with AI-assisted development (Claude). I directed the game design, mechanics and atmosphere, then tested, debugged and tuned the AI behavior, difficulty and controls.

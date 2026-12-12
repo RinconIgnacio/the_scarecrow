@@ -22,6 +22,8 @@ Keep the sunset poster, distressed lettering and Spanish opening. The English sw
 
 Use the poster's orange for recording and active actions. Reserve phosphor green for night vision. Keep moonlight cool so warm light draws the eye to the truck, interiors and pickups.
 
+The storm should help the player read the road. Let the sky reflect in the wheel ruts and keep the wind pump visible above the corn. Muffle rain under cover. Keep the flash off for reduced motion.
+
 ## Typography
 
 Lacquer carries the title, Anton the actions, Barlow Condensed the instructions and Share Tech Mono the instruments. Use the bundled fonts.

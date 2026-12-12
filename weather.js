@@ -16,7 +16,8 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
   vec3 stormColor(vec3 v){
    vec3 lightDir=normalize(vec3(.31,.34,-1.));
    float d=distance(v,lightDir);
-   float lon=atan(v.x,-v.z)-.30;
+   float angle=atan(v.x,-v.z)-.30;
+   float lon=atan(sin(angle),cos(angle));
    vec2 uv=vec2(.5+sin(lon*.5)*.67,v.y*1.25+.022);
    float back=smoothstep(1.45,2.6,abs(lon));
    uv.x=mix(uv.x,.24+.21*sin(lon),back);
@@ -73,9 +74,14 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
  }
  rainGeo.setAttribute('position',new THREE.Float32BufferAttribute(seeds,3));
  rainGeo.setAttribute('tip',new THREE.Float32BufferAttribute(ends,1));
+ const roofs=[];
+ function shelter({cx,cz,w,d}){
+  roofs.push(new THREE.Vector4(cx,cz,w/2+.4,d/2+.4))
+ }
  const rain=new THREE.LineSegments(rainGeo,new THREE.ShaderMaterial({
-  uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  uniforms:{...uniforms,roofs:{value:roofs}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
   vertexShader:`attribute float tip; varying float alpha; uniform float stormTime,flash;
+   uniform vec4 roofs[3];
    void main(){
     vec3 box=vec3(26.,11.,26.);
     vec3 velocity=vec3(1.6,-10.-position.y*.34,.45);
@@ -83,9 +89,10 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
     float dist=length(drop);
     drop+=velocity*tip*(.012+.0006*position.x);
     vec3 world=drop+cameraPosition;
-    bool inside=abs(world.x+32.)<7.3&&abs(world.z-30.)<6.5 ||
-     abs(world.x-36.)<9.4&&abs(world.z+12.)<7.4 ||
-     abs(world.x+14.)<5.3&&abs(world.z+72.)<9.4;
+    bool inside=false;
+    for(int i=0;i<3;i++){
+     inside=inside||all(lessThan(abs(world.xz-roofs[i].xy),roofs[i].zw));
+    }
     alpha=(inside||world.y<0.)?0.:(.15+flash*.2)*smoothstep(.45,1.65,dist)*(1.-smoothstep(4.,13.,dist))*(1.-tip*.85);
     gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
    }`,
@@ -111,7 +118,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
    transformed.x+=position.y*position.y*.45*sin(stormTime*2.4+instanceMatrix[3].z*.9);
   `)
  };
- const pose=new THREE.Object3D();
+ const pose=new THREE.Object3D(),patches=[];
  for(let z=-120;z<120;z+=20){
   const geo=grassGeo.clone();
   geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.3,0),14);
@@ -123,13 +130,18 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
    pose.scale.setScalar(rnd(.38,1.36));pose.rotation.y=rnd(0,Math.PI);
    pose.updateMatrix();patch.setMatrixAt(i,pose.matrix)
   }
-  scene.add(patch)
+  scene.add(patch);patches.push(patch)
  }
  function update(t,steady){
   sky.position.copy(camera.position);time.value=t;
+  for(const patch of patches){
+   const distance=camera.position.distanceTo(patch.position);
+   patch.visible=distance<74;
+   patch.count=Math.floor(patch.instanceMatrix.count*THREE.MathUtils.clamp((70-distance)/38,.12,1))
+  }
   const age=(t+24)%31;
   flash.value=steady?0:Math.exp(-age*4)*Math.min(1,age*20);
   return flash.value
  }
- return {time,sky,ground,road,update}
+ return {time,sky,ground,road,update,shelter}
 }
