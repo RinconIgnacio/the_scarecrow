@@ -169,73 +169,15 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   cols.push({x0:x-.1,x1:x+.1,z0:z-.1,z1:z+.1,low:1});
  }
  sign(-3.8,42,'← CASA');sign(4,4,'GRANERO →');sign(-3.8,-53,'← CAPILLA');
- // Truck body, bed, glazing, wheel hubs and light assemblies.
+ // Truck: the body is a CC0 model placed by props.js; the ground shadow and the one working headlamp stay here.
  const truck=group(scene,2.5,0,80);
- const enamel=surface('dirt',0xbd4a30,1,1,.0015),chrome=surface('dirt',0x918d87,1,1,.002);
- // Sun-faded paint with rust blotches, scratches and road mud thrown up along the bottom.
- enamel.color.setHex(0x9b8f86);
- enamel.map=canvasTex(256,256,g=>{
-  g.fillStyle='#a8452e';g.fillRect(0,0,256,256);
-  for(let i=0;i<70;i++){g.fillStyle=`rgba(${rnd(90,140)|0},${rnd(40,62)|0},${rnd(22,34)|0},${rnd(.15,.55)})`;
-   g.beginPath();g.ellipse(rnd(0,256),rnd(0,256),rnd(2,22),rnd(2,14),rnd(0,pi),0,2*pi);g.fill()}
-  for(let i=0;i<90;i++){g.fillStyle=`rgba(210,170,140,${rnd(.05,.2)})`;g.fillRect(rnd(0,256),rnd(0,256),rnd(4,40),1)}
-  const mud=g.createLinearGradient(0,256,0,120);mud.addColorStop(0,'rgba(52,40,28,.85)');mud.addColorStop(1,'rgba(52,40,28,0)');
-  g.fillStyle=mud;g.fillRect(0,0,256,256)});
- enamel.specular.setHex(0x322a24);chrome.specular.setHex(0x67645e);chrome.shininess=54;
- const windshield=new THREE.MeshPhongMaterial({color:0x0d1921,specular:0x111a21,shininess:21});
  const shade=new THREE.MeshBasicMaterial({map:haloMap,color:0x000000,transparent:true,opacity:.98,depthWrite:false});
  const shadow=mesh(truck,new THREE.PlaneGeometry(5,9),shade,0,.025,0);
  shadow.rotation.x=-pi/2;shadow.renderOrder=1;
- cube(truck,iron,0,.48,0,1.68,.22,5.1);
- cube(truck,enamel,0,.87,-1,2,.72,3.3);
- cube(truck,enamel,0,1.23,-1.9,1.86,.15,1.44);
- const cab=cube(truck,windshield,0,1.59,-.22,1.86,.8,1.53);
- const xyz=cab.geometry.attributes.position;
- for(let i=0;i<xyz.count;i++){
-  if(xyz.getZ(i)<0&&xyz.getY(i)>0)xyz.setZ(i,xyz.getZ(i)+.27)
- }
- cab.geometry.computeVertexNormals();
- for(const s of [-1,1]){
-  rod(truck,tar,[s*.67,1.34,-.967],[s*.12,1.42,-.936],.019);
-  rod(truck,chrome,[s*.65,1.32,-2.59],[s*.65,1.32,-1.16],.013);
-  cube(truck,chrome,s*.943,1.245,-.16,.046,.047,1.45);
-  cube(truck,tar,s*.958,.86,-.27,.114,.029,1.25);
- }
- rod(truck,iron,[.91,1.25,-1.15],[1.06,2.58,-.95],.012,.004);
- cube(truck,enamel,0,2,-.22,2.02,.09,1.74);
- cube(truck,wood,0,.69,1.63,2,.22,2.04);
- cube(truck,enamel,0,.98,2.56,2,.55,.13);
- for(const s of [-1,1]){
-  cube(truck,enamel,.94*s,1.58,.53,.09,.8,.11);
-  cube(truck,enamel,.94*s,1.62,-.855,.092,.84,.11).rotation.x=.33;
-  cube(truck,enamel,s*.932,.98,1.6,.15,.55,1.94);
-  cube(truck,chrome,s*.935,1.26,1.6,.16,.035,2);
-  cube(truck,chrome,s*1.01,1.13,.23,.05,.05,.21);
-  cube(truck,iron,s*1.07,1.4,-.84,.24,.17,.1);
-  cube(truck,lit(0xff3712),s*.81,.98,2.64,.24,.24,.05);
-  for(const z of [-1.69,1.78]){
-   const r=ring(truck,tar,s,.48,z,.35,.145);r.rotation.y=pi/2;
-   const fender=mesh(truck,new THREE.TorusGeometry(.54,.064,6,24,pi),enamel,s*1.01,.48,z);
-   fender.rotation.y=pi/2;
-   rod(truck,chrome,[s,.48,z],[s*1.12,.48,z],.23,.23,20);
-   rod(truck,iron,[s*1.12,.48,z],[s*1.16,.48,z],.125);
-  }
-  const h=s<0?lamp:iron;
-  rod(truck,chrome,[s*.76,1,-2.64],[s*.76,1,-2.71],.19,.19,24);
-  rod(truck,h,[s*.76,1,-2.71],[s*.76,1,-2.72],.156,.156,24);
-  cube(truck,chrome,0,.53,s*2.68,2.11,.17,.15);
- }
- cube(truck,tar,0,.93,-2.68,1.1,.48,.09);
- for(let i=0;i<6;i++)cube(truck,chrome,0,.73+i*.076,-2.73,1.08,.024,.03);
- halo(truck,-.76,1,-2.8,4.2,0xffb354,.91);
- const license=canvasTex(256,96,g=>{
-  g.fillStyle='#b1aa86';g.fillRect(0,0,256,96);g.fillStyle='#262625';g.font='bold 58px monospace';g.fillText('R9  047',8,70)
- });
- const plate=mesh(truck,new THREE.PlaneGeometry(.54,.2),new THREE.MeshLambertMaterial({map:license}),0,.55,-2.78);
- plate.rotation.y=pi;
+ halo(truck,-.72,.96,-2.62,3.6,0xffb354,.91);
  cols.push({x0:1.4,x1:3.6,z0:77.2,z1:82.8,low:1});
  const head=new THREE.SpotLight(0xffcd84,3,48,.44,.8,1);
- head.position.set(1.74,1,77.16);head.target.position.set(.8,0,62);scene.add(head,head.target);
+ head.position.set(1.78,.96,77.3);head.target.position.set(.8,0,62);scene.add(head,head.target);
  const beam=new THREE.SpotLight(0xffefcf,1.65,19,.61,1,1.4);
  beam.position.set(.14,-.15,0);beam.target.position.set(0,-.16,-1);camera.add(beam,beam.target);scene.add(camera);
  // Folded cloth and patagium surfaces are parametrically sampled grids.

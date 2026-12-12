@@ -100,6 +100,7 @@ const NAMES={llaves:'las llaves',gasolina:'el bidón de gasolina',correa:'la cor
  for(const a of [-1,1])farm.cube(g,glow(0x61170e),0,.27,.128,.027,.43,.02).rotation.z=a*.78;
  farm.rod(g,M.dark,[-.18,.54,0],[-.2,.61,0],.047);
  item('obj','gasolina','Tomar el bidón de gasolina',g,41.2,0,-17.6);
+ props.model('pickup',m=>{m.scale.setScalar(2.7);m.position.y=1.24;m.rotation.y=Math.PI;farm.truck.add(m)});
  // The scanned jerrycan replaces the boxy stand-in once it loads; the pickup halo stays.
  props.model('jerrycan',m=>{for(const c of g.children)if(c.name!=='pickup')c.visible=false;m.rotation.y=.4;g.add(m)})}
 {const t=new THREE.Mesh(new THREE.TorusGeometry(.18,.025,6,22),glow(0x2a2a2a));t.rotation.x=Math.PI/2;item('obj','correa','Tomar la correa del ventilador',t,-13.4,1.04,-80)}
@@ -535,7 +536,7 @@ function chapter(i){
  card.classList.remove('on');void card.offsetWidth;card.classList.add('on')
 }
 // Tail lights only glow once the engine catches.
-const tail=[-1,1].map(s=>farm.halo(farm.truck,s*.81,.98,2.75,1.3,0xff2a12,.85));
+const tail=[-1,1].map(s=>farm.halo(farm.truck,s*.85,.9,2.62,1.3,0xff2a12,.85));
 function moveTruck(d){farm.truck.position.z-=d;head.position.z-=d;head.target.position.z-=d}
 function standAt(x,z,yaw){
  Object.assign(C,{y:0,yaw,fly:false,approach:null});C.pos.set(x,0,z);C.g.visible=true;
