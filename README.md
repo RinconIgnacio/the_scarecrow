@@ -11,7 +11,7 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 - **Creature AI** with a state machine — `roam` → `search` → `hunt`, plus scripted `flyby` events
 - **Stealth system**: crouching in the corn makes you almost invisible; sprinting makes noise
 - **Found-footage HUD**: REC indicator, timestamp, battery meter, night-vision filter, film grain and vignette
-- **Survival resources**: stamina bar and a camcorder battery that drains while night vision is on
+- **Survival resources** include stamina and a battery shared by night vision and the directional microphone.
 - **Objective tracker**, hiding spots, pause / game-over / win screens
 - **Desktop and mobile controls**: pointer-lock mouse look on desktop; virtual joystick, swipe-to-look and touch buttons on phones, with lighter rendering settings for mobile GPUs
 - **Camera evidence** with zoom, infrared markings and battery rewards
@@ -27,17 +27,25 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 | F | Night vision |
 | E | Use / hide |
 | Q | Raise / lower camera |
-| Z | Toggle zoom |
+| Z | Toggle 2× optical zoom and directional listening |
 | Esc | Pause |
 
 **On phones / tablets:** left joystick to move, swipe the screen to look, and on-screen buttons for **RUN**, **C** (crouch), **NV** (night vision) and **E** (use / hide). CAM toggles the camera and 2× toggles zoom. Best in landscape.
 
-Headphones recommended.
+Headphones recommended. Zoom in to listen for footsteps and wingbeats in front of you. A wall blocks amplification. The meter pulses with the sound and the battery counter shows remaining seconds at the current draw. Optical zoom still works when the battery runs out.
+
+Center a mark with night vision and zoom for 1.65 seconds to record it and restore up to 25% charge. Sprinting cancels zoom. Lowering the camera saves power and makes you harder to spot.
+
+The creature follows loud footsteps even after losing sight of you. Walls muffle sound. Use the rear crawl gaps to break a chase. The reduced motion setting also softens the capture sequence.
 
 ## Run it
 Run `python -m http.server 3000` in this folder and open http://localhost:3000/. For offline play, run `python bundle.py` and open `The-Scarecrow.html`. See [HANDOFF.md](HANDOFF.md) for PC setup and deployment.
 
-Or play it online via GitHub Pages: **Settings → Pages → Deploy from branch → `main` / root**.
+[Play on GitHub Pages](https://rinconignacio.github.io/the_scarecrow/). Pages serves the root of `main`.
+
+## Playtesting
+
+From the repository root, `python tests/playtest.py` generates a separate `playtest.html`. Open it in a desktop browser and reload with touch emulation enabled to exercise both input paths. The checks use scripted positions and time steps with drawing disabled. Verify the actual artwork, frame rate and sound separately in the game.
 
 ## How it was built
 Designed and iterated with AI-assisted development (Claude). I directed the game design, mechanics and atmosphere, then tested, debugged and tuned the AI behavior, difficulty and controls.

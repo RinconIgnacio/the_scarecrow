@@ -1,0 +1,35 @@
+---
+name: The Scarecrow
+description: A recovered camcorder tape from a rural road.
+colors:
+  primary: "#ff5039"
+  ink: "#eee9da"
+  night: "#19292e"
+typography:
+  title:
+    fontFamily: "Lacquer"
+    fontSize: "120px"
+  readout:
+    fontFamily: "Share Tech Mono"
+    fontSize: "22px"
+---
+
+## Overview
+
+Keep the sunset poster, distressed lettering and Spanish opening. The English switch changes the same menus, signs and prompts in place.
+
+## Colors
+
+Use the poster's orange for recording and active actions. Reserve phosphor green for night vision. Keep moonlight cool so warm light draws the eye to the truck, interiors and pickups.
+
+## Typography
+
+Lacquer carries the title, Anton the actions, Barlow Condensed the instructions and Share Tech Mono the instruments. Use the bundled fonts.
+
+## Layout
+
+Keep the play area full screen. Anchor power at top right and the tape clock at left. Separate interaction prompts from zoom and recording feedback. Leave the face unobstructed during capture.
+
+## Components
+
+Pair keyboard actions with touch controls. Keep camera settings functional, including reduced motion during capture. Put runtime translations in language.js and paired menu text in index.html.

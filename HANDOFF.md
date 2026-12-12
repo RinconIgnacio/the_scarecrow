@@ -6,6 +6,10 @@ Base commit `a108f9d3dc2194872646aa25f0cdb96babfe1030` includes touch controls.
 
 This bundle contains the complete game on main and game-checkpoint. Check git status and git fetch origin before publishing changes.
 
+## Development branch · 12 December 2026
+
+GitHub main and Pages now contain the imported PC checkpoint at `9b5d1ea`. The subsequent work on `game-checkpoint` adds directional listening, better flight and pursuit animation, a capture close-up, distance culling for trees and fixes to pickup lighting, hiding and chase collision. The original artwork and all license files remain in assets. The README covers the repeatable browser checks.
+
 ## Play now
 
 Open the separately supplied **The-Scarecrow.html** in Chrome or Edge with hardware acceleration enabled. It includes all assets. The source ZIP is for editing and deployment. Its entry point is **index.html**. Keep the assets directory and its filenames intact.
