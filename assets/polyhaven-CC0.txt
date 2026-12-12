@@ -1,0 +1,2 @@
+boards.webp, roof.webp, soil.webp, stone.webp and their -n normal maps are 1k scans from Poly Haven (polyhaven.com),
+released under CC0 1.0: weathered_planks, rusty_corrugated_iron, dry_ground_01 and rustic_stone_wall.
