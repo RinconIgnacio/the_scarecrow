@@ -170,7 +170,7 @@ html.touch #cross{display:none}
 <script src="language.js?v=9"></script>
 <script src="game.js?v=9"></script>
 
-<!-- Animated cover: stronger, localized wind motion with a static fallback. -->
+<!-- Animated cover: localized cloth and hair motion with a static fallback. -->
 <script>
 (function(){
  const menu=document.getElementById('start');
@@ -204,26 +204,60 @@ html.touch #cross{display:none}
   }
   layout();
   addEventListener('resize',layout,{passive:true});
-  // Flexible strips at the trailing edge of the robe; all coordinates
-  // are normalized to the original art, with fixed boundaries.
-  const xs=w/1672,ys=h/941;
-  const anchors=[930,1040,1110,1190,1270,1360,1440].map(x=>Math.round(x*xs));
-  const weights=[0,.24,.82,1,.78,.22,0];
-  const top=Math.round(480*ys),bottom=Math.round(870*ys);
-  const step=Math.max(1,Math.round(2*ys));
-  function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
-  function cloth(t){
-   const gust=.68+.32*Math.sin(t*.77+.7);
-   for(let y=top;y<bottom;y+=step){
-    const dh=Math.min(step,bottom-y),row=(y+dh*.5)/ys;
-    const envelope=smooth((row-480)/95)*smooth((870-row)/115);
-    const edge=envelope*gust*(38*Math.sin(t*2.65-row*.025)+18*Math.sin(t*4.1-row*.045)+18*Math.sin(t*1.47-row*.011));
-    let prev=anchors[0];
-    for(let i=1;i<anchors.length;i++){
-     const next=anchors[i]+Math.round(xs*weights[i]*edge);
-     ctx.drawImage(art,anchors[i-1],y,anchors[i]-anchors[i-1],dh,prev,y,next-prev,dh);
-     prev=next;
+  // Vertical cross-sections traced on cover.webp (1672 x 941).
+  // Each column has a fixed upper/lower edge and a moving fabric center.
+  // The outer tips lag behind the attachment points as a gust passes.
+  const strips=[];
+  function fringe(points,phase){
+   for(let i=1;i<points.length;i++){
+    const [x0,...left]=points[i-1], [x1,...right]=points[i];
+    for(let x=x0;x<x1;x++){
+     const [top,mid,end,amp]=left.map((v,j)=>v+(right[j]-v)*(x-x0)/(x1-x0));
+     strips.push({x,top:Math.round(top),mid:Math.round(mid),end:Math.round(end),
+      amp,delay:phase+(x-points.at(-1)[0])*.013});
     }
+   }
+  }
+  // Sleeve thread, upper tails and lower hem. Keep clear of the hand,
+  // wind pump, foreground stalks and the solid body of the coat.
+  fringe([[1060,520,550,580,0],[1080,495,543,566,10],[1130,460,520,550,8],
+          [1155,424,465,523,5],[1185,390,417,445,0]],.4);
+  fringe([[1030,605,660,680,0],[1050,598,658,680,14],[1080,580,643,680,17],
+          [1120,555,602,666,13],[1170,552,600,665,10],[1220,551,584,640,5],
+          [1264,512,547,620,0]],0);
+  fringe([[1066,709,733,760,0],[1100,690,724,750,9],[1140,668,710,745,12],
+          [1170,666,705,753,9],[1200,655,682,735,5],[1235,623,670,730,0]],-.65);
+  // Sample only inside the traced silhouettes. Interpolate between rows
+  // for subpixel motion without seams between neighboring columns.
+  const patch=ctx.getImageData(1028,388,240,375);
+  const source=patch.data.slice(),stride=patch.width*4;
+  function cloth(t,gust){
+   const pixels=patch.data;
+   for(const {x,top,mid,end,amp,delay} of strips){
+    const wave=t*2.35+delay;
+    const dy=amp*gust*(.72*Math.sin(wave)+.28*Math.sin(1.8*wave+t*.32));
+    for(let y=top;y<end;y++){
+     const weight=y<mid+dy?(y-top)/(mid+dy-top):(end-y)/(end-mid-dy);
+     const offset=-dy*weight,row=Math.floor(offset),mix=offset-row;
+     const dst=(y-388)*stride+(x-1028)*4,src=dst+row*stride;
+     for(let c=0;c<3;c++)pixels[dst+c]=source[src+c]*(1-mix)+source[src+stride+c]*mix;
+    }
+   }
+   ctx.putImageData(patch,1028,388);
+  }
+  function hair(t,gust){
+   ctx.drawImage(art,1290,194,130,82,1290,194,130,82);
+   for(let i=0;i<23;i++){
+    const root=201+i*.8,length=43+32*Math.sin(i*7.3)**2;
+    const phase=t*2.35+i*.074;
+    const lift=gust*(14*Math.sin(phase)+5*Math.sin(phase*1.8));
+    const tip=root+14+9*Math.sin(i*3.7)+lift;
+    ctx.beginPath();
+    ctx.moveTo(1296,root);
+    ctx.bezierCurveTo(1312,root+14,1300+length*.6,tip+12*Math.cos(phase),1296+length,tip);
+    ctx.strokeStyle=i%4?'rgba(255,231,202,.46)':'rgba(255,250,237,.85)';
+    ctx.lineWidth=i%4?.72:1.15;
+    ctx.stroke();
    }
   }
   let frame=0,last=-Infinity,wasStill=null;
@@ -236,7 +270,12 @@ html.touch #cross{display:none}
     menu.dataset.coverMotion=still?'reduced':'active';
     wasStill=still;
    }
-   if(!still&&now-last>=1000/30){cloth(now/1000);last=now}
+   if(!still&&now-last>=1000/30){
+    const t=now/1000,gust=.73+.27*Math.sin(t*.77+.7);
+    cloth(t,gust);
+    hair(t,gust);
+    last=now;
+   }
    frame=requestAnimationFrame(tick);
   }
   function sync(){
