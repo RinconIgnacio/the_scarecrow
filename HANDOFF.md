@@ -4,7 +4,7 @@
 Target repository [RinconIgnacio/the_scarecrow](https://github.com/RinconIgnacio/the_scarecrow)  
 Base commit `a108f9d3dc2194872646aa25f0cdb96babfe1030` includes touch controls.
 
-The Cloud GitHub credentials returned HTTP 403 for writes. The checkpoint is local. No branch was published and no deployment was made from Cloud.
+This bundle contains the complete game on main and game-checkpoint. Check git status and git fetch origin before publishing changes.
 
 ## Play now
 
@@ -15,7 +15,7 @@ Open the separately supplied **The-Scarecrow.html** in Chrome or Edge with hardw
 The easiest way to preserve Git history is to download **The-Scarecrow.bundle**. Install Git for Windows, open PowerShell in the download folder, and run the following commands. Choose a fresh folder if you already have a checkout.
 
 ```powershell
-git clone -b game-checkpoint ./The-Scarecrow.bundle the_scarecrow_pc
+git clone -b main ./The-Scarecrow.bundle the_scarecrow_pc
 cd the_scarecrow_pc
 git remote set-url origin https://github.com/RinconIgnacio/the_scarecrow.git
 git fetch origin
@@ -32,13 +32,13 @@ Open http://127.0.0.1:3000/ and press **Jugar**. Press Ctrl+C in the terminal to
 
 1. Use a GitHub account with write access. If you lack access, use a fork you control and set origin to your fork URL.
 2. Check `git log --oneline HEAD..origin/main`. If it shows new commits, merge origin/main into the checkpoint branch, resolve any conflicts and repeat the checks below.
-3. From the bundle checkout, run `git push -u origin game-checkpoint`. Open a pull request into main, review it, and merge when ready.
+3. From the bundle checkout, run `git push -u origin HEAD:game-checkpoint`. Open a pull request into main, review it, and merge when ready.
 4. In the repository, choose **Settings → Pages → Deploy from a branch → main → / (root) → Save**. Pages configuration may require an administrator. If Pages already deploys that branch and folder, check its deployment status.
 5. Verify the URL shown by GitHub Pages. For the original repository the expected default is https://rinconignacio.github.io/the_scarecrow/ . Check that the menu, textures, audio and touch controls load from the project subpath.
 
 ## Checkpoint contents
 
-- Spanish interface, sunset poster art, camera overlay, controls, pause and settings with browser storage.
+- English and Spanish interface, sunset poster art, camera overlay, controls, pause and settings with browser storage.
 - Moonlit road, pickup, wind-driven corn, animated sky, farmhouse, barn and chapel with distinct interiors.
 - Enemy modeled in Three.js using the supplied sheet as a reference, with a generated face texture, a layered coat and articulated wings. The underlying geometry is procedural. There is no imported rigged GLB.
 - Unarmed survival loop. Collect keys, fuel and a belt, then return to the truck. Pickups attract the creature. Hide in wardrobes or crouch through the rear escape gaps.
@@ -47,6 +47,7 @@ Open http://127.0.0.1:3000/ and press **Jugar**. Press Ctrl+C in the terminal to
 ## Where to edit
 
 - **index.html** and **style.css** contain the menu, HUD and responsive controls.
+- **language.js** contains dynamic translations. Menu labels live in index.html. Choose ES or EN on the title screen or open General in Settings. Display controls include render scale, brightness, grain and shadows. Camera controls include field of view, sensitivity, inverted Y and reduced motion. Reset affects the active tab and preserves language.
 - **game.js** handles interactions, movement, camera, settings, AI, sound and the main loop.
 - **farm.js** constructs the scenery, crop cells, materials, creature and lighting.
 - **assets/** contains art, bundled Three.js r128, fonts and license notices.
@@ -60,4 +61,4 @@ Before release, check the first flyby, scene brightness, wing clipping near wall
 
 ## Prompt for the next Codex session
 
-> Continue The Scarecrow from this local game-checkpoint branch. Read HANDOFF.md and README.md first. Inspect git status, remotes and the diff against origin/main. Preserve local changes and do not overwrite newer upstream work. Run the game locally, check the browser console, and playtest the full unarmed survival loop on desktop and a phone viewport. Preserve the Spanish UI, sunset title art, camera evidence mechanic, stealth, crawl exits and touch controls. Prioritize reproducible bugs, frame rate, enemy navigation and chase balance. Keep the setting and story original. Rebuild the offline HTML with bundle.py after edits. Commit the verified changes, push the checkpoint branch to my GitHub repository, and open a pull request. Report the PR URL and remaining GitHub Pages steps. Do not force-push or merge automatically.
+> Continue The Scarecrow from this local main branch. Read HANDOFF.md and README.md first. Inspect git status, remotes and the diff against origin/main. Preserve local changes and do not overwrite newer upstream work. Run the game locally, check the browser console, and playtest the full unarmed survival loop on desktop and a phone viewport. Preserve both English and Spanish, sunset title art, camera evidence mechanic, stealth, crawl exits and touch controls. Prioritize reproducible bugs, frame rate, enemy navigation and chase balance. Keep the setting and story original. Rebuild the offline HTML with bundle.py after edits. Commit the verified changes, push the checkpoint branch to my GitHub repository, and open a pull request. Report the PR URL and remaining GitHub Pages steps. Do not force-push or merge automatically.

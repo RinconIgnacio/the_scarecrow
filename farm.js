@@ -132,10 +132,15 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
   const p=group(scene,x,0,z);
   rod(p,wood,[0,0,0],[0,2.1,0],.085);
   cube(p,wood,0,1.68,0,2.4,.59,.1);
-  const map=canvasTex(512,128,g=>{
-   g.fillStyle='#ffebb8';g.font='bold 66px monospace';g.textAlign='center';g.fillText(text,256,88);
-   g.clearRect(0,68,512,2);
-  });
+  const map=canvasTex(512,128,()=>{});
+  const drawSign=()=>{
+   const g=map.image.getContext('2d');
+   g.clearRect(0,0,512,128);
+   g.fillStyle='#ffebb8';g.font='bold 66px monospace';g.textAlign='center';g.fillText(language.translate(text),256,88,486);
+   g.clearRect(0,68,512,2);map.needsUpdate=true;
+  };
+  drawSign();
+  document.addEventListener('localechange',drawSign);
   const label=mesh(p,new THREE.PlaneGeometry(2.4,.59),new THREE.MeshBasicMaterial({map,transparent:true,opacity:.76}),0,1.68,.056);
   label.rotation.z=-.015;p.rotation.z=.065;p.rotation.y=-Math.sign(x)*.22;
   cols.push({x0:x-.1,x1:x+.1,z0:z-.1,z1:z+.1,low:1});

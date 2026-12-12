@@ -85,58 +85,74 @@ html.touch #cross{display:none}
 <div id="start">
  <div class="br tl"></div><div class="br tr"></div><div class="br bl"></div><div class="br brr"></div>
  <div class="readout top left"><span class="record">REC</span> 00:00:00</div>
- <div class="readout top right">SP <span class="battery"></span></div>
+ <div class="readout top right"><span class="locale quick"><button data-lang="es" lang="es" aria-label="Español">ES</button><span>/</span><button data-lang="en" lang="en" aria-label="English">EN</button></span>SP <span class="battery"></span></div>
  <main>
   <h1><span>THE</span> <strong>SCARECROW</strong></h1>
   <nav>
-   <button id="go"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 2L21 12 4 22Z"/></svg>Jugar</button>
-   <button id="how"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M4 9h2m2 0h2m2 0h2m2 0h3M4 12h2m2 0h2m2 0h2m2 0h3M7 15h10"/></svg>Controles</button>
-   <button id="options"><svg viewBox="0 0 24 24"><path d="M2 6h5m4 0h11M2 12h12m4 0h4M2 18h3m4 0h13"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg>Ajustes</button>
+   <button id="go"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 2L21 12 4 22Z"/></svg><span data-en="Play">Jugar</span></button>
+   <button id="how"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M4 9h2m2 0h2m2 0h2m2 0h3M4 12h2m2 0h2m2 0h2m2 0h3M7 15h10"/></svg><span data-en="Controls">Controles</span></button>
+   <button id="options"><svg viewBox="0 0 24 24"><path d="M2 6h5m4 0h11M2 12h12m4 0h4M2 18h3m4 0h13"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg><span data-en="Settings">Ajustes</span></button>
   </nav>
  </main>
- <div class="readout bottom left"><svg viewBox="0 0 28 20"><rect x="1" y="2" width="26" height="16" rx="2"/><circle cx="8" cy="10" r="3"/><circle cx="20" cy="10" r="3"/><path d="M8 13h12"/></svg>CINTA 07 <i></i> RUTA 9 <i></i> 23:47</div>
- <div class="readout bottom right" id="note"><svg viewBox="0 0 24 24"><path d="M3 16v-5a9 9 0 0 1 18 0v5"/><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="16" y="12" width="5" height="9" rx="1"/></svg>Se recomienda usar audífonos</div>
+ <div class="readout bottom left"><svg viewBox="0 0 28 20"><rect x="1" y="2" width="26" height="16" rx="2"/><circle cx="8" cy="10" r="3"/><circle cx="20" cy="10" r="3"/><path d="M8 13h12"/></svg><span data-en="TAPE 07">CINTA 07</span> <i></i> <span data-en="ROUTE 9">RUTA 9</span> <i></i> 23:47</div>
+ <div class="readout bottom right" id="note"><svg viewBox="0 0 24 24"><path d="M3 16v-5a9 9 0 0 1 18 0v5"/><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="16" y="12" width="5" height="9" rx="1"/></svg><span data-en="Headphones recommended">Se recomienda usar audífonos</span></div>
 </div>
 <dialog id="panel">
  <section id="controls">
-  <h2>Controles</h2>
-  <p>Tu camioneta se averió. Recupera las llaves en la casa, el bidón de gasolina en el granero y la correa en la capilla. Vuelve a la camioneta.</p>
-  <p class="mobile">Usa el joystick para moverte y desliza para mirar. Pulsa RUN para correr, C para agacharte y E para interactuar. CAM sube o baja la cámara, NV activa la visión nocturna y 2× activa el zoom.</p>
+  <h2 id="controlsTitle"><span data-en="Controls">Controles</span></h2>
+  <p><span data-en="Your truck broke down. Find the keys in the farmhouse, the gas can in the barn and the fan belt in the chapel. Get back to the truck.">Tu camioneta se averió. Recupera las llaves en la casa, el bidón de gasolina en el granero y la correa en la capilla. Vuelve a la camioneta.</span></p>
+  <p class="mobile"><span data-en="Move with the joystick and swipe to look. Use RUN to sprint, C to crouch and E to interact. CAM raises or lowers the camera, NV toggles night vision and 2× zooms in.">Usa el joystick para moverte y desliza para mirar. Pulsa RUN para correr, C para agacharte y E para interactuar. CAM sube o baja la cámara, NV activa la visión nocturna y 2× activa el zoom.</span></p>
   <div class="keys">
-   <span><b>WASD</b>Moverse</span>
-   <span><b>Ratón</b>Mirar</span>
-   <span><b>Shift</b>Correr</span>
-   <span><b>C / Ctrl</b>Agacharse</span>
-   <span><b>Q</b>Subir / bajar cámara</span>
+   <span><b>WASD</b><span data-en="Move">Moverse</span></span>
+   <span><b><span data-en="Mouse">Ratón</span></b><span data-en="Look">Mirar</span></span>
+   <span><b>Shift</b><span data-en="Sprint">Correr</span></span>
+   <span><b>C / Ctrl</b><span data-en="Crouch">Agacharse</span></span>
+   <span><b>Q</b><span data-en="Raise / lower camera">Subir / bajar cámara</span></span>
    <span><b>Z</b>Zoom</span>
-   <span><b>F</b>Visión nocturna</span>
-   <span><b>E</b>Usar / esconderse</span>
-   <span><b>Esc</b>Pausa</span>
+   <span><b>F</b><span data-en="Night vision">Visión nocturna</span></span>
+   <span><b>E</b><span data-en="Use / hide">Usar / esconderse</span></span>
+   <span><b>Esc</b><span data-en="Pause">Pausa</span></span>
   </div>
-  <p>Agáchate en el maíz para ocultarte. Si corres, te oirá. Graba las marcas con zoom y visión nocturna para recuperar batería.</p>
+  <p><span data-en="Crouch in the corn to hide. Run and it will hear you. Record the markings with zoom and night vision to restore battery power.">Agáchate en el maíz para ocultarte. Si corres, te oirá. Graba las marcas con zoom y visión nocturna para recuperar batería.</span></p>
  </section>
  <section id="settings">
-  <h2>Ajustes</h2>
-  <label>Volumen<input id="volume" type="range" value="80"><output for="volume">80%</output></label>
-  <label>Sensibilidad<input id="sensitivity" type="range" min="10" max="200" value="100"><output for="sensitivity">100%</output></label>
-  <label>Brillo<input id="brightness" type="range" min="65" max="175" value="100"><output for="brightness">100%</output></label>
-  <label>Grano de película<input id="grain" type="checkbox" checked></label>
-  <label>Sombras dinámicas<input id="shadows" type="checkbox" checked></label>
+  <header><h2 id="settingsTitle" data-en="Settings"><span data-en="Settings">Ajustes</span></h2><span class="tape">● &nbsp; REC &nbsp; / &nbsp; 07</span></header>
+  <div class="tabs">
+   <button data-page="general" aria-pressed="true" data-en="General">General</button>
+   <button data-page="video" aria-pressed="false" data-en="Display">Imagen</button>
+   <button data-page="camera" aria-pressed="false" data-en="Camera">Cámara</button>
+  </div>
+  <div class="sheet" id="general">
+   <div class="language"><span data-en="Language">Idioma</span><span class="locale"><button data-lang="es" lang="es">Español</button><button data-lang="en" lang="en">English</button></span></div>
+<label><span data-en="Master volume">Volumen general</span><input id="volume" type="range" min="0" max="100" step="1" value="80"><output for="volume"></output></label>
+<label><span data-en="Show objectives">Mostrar objetivos</span><input id="showObjectives" type="checkbox" checked></label>
+<label><span data-en="Crosshair">Punto de mira</span><input id="reticle" type="checkbox" checked></label>
+
+  </div>
+  <div class="sheet" id="video" hidden>
+<label><span data-en="Brightness">Brillo</span><input id="brightness" type="range" min="65" max="175" step="1" value="100"><output for="brightness"></output></label>
+<label><span data-en="Render scale">Resolución interna</span><input id="resolution" type="range" min="50" max="100" step="5" value="100"><output for="resolution"></output></label>
+<label><span data-en="Film grain">Grano de película</span><input id="grain" type="checkbox" checked></label>
+<label><span data-en="Dynamic shadows">Sombras dinámicas</span><input id="shadows" type="checkbox" checked></label>
+
+   <p data-en="Lower the render scale or turn off shadows for smoother gameplay.">Para mejorar la fluidez, baja la resolución interna o desactiva las sombras.</p>
+  </div>
+  <div class="sheet" id="camera" hidden>
+<label><span data-en="Look sensitivity">Sensibilidad</span><input id="sensitivity" type="range" min="10" max="200" step="1" value="100"><output for="sensitivity"></output></label>
+<label><span data-en="Field of view">Campo de visión</span><input id="fov" type="range" min="55" max="90" step="1" value="70"><output for="fov"></output></label>
+<label><span data-en="Invert vertical look">Invertir eje Y</span><input id="invert" type="checkbox" ></label>
+<label><span data-en="Reduce camera motion">Reducir movimiento</span><input id="steady" type="checkbox" ></label>
+
+   <p data-en="Reduced motion removes head bob, chase shake and sprint zoom.">Reduce el movimiento al caminar, las sacudidas y el cambio de zoom al correr.</p>
+  </div>
  </section>
- <form method="dialog"><button>← Volver</button></form>
+ <form method="dialog"><button data-en="← Back">← Volver</button><button type="button" id="defaults" data-en="Reset this tab">Restablecer pestaña</button></form>
 </dialog>
-<div class="scr hide" id="pause"><div class="card"><h1>PAUSA</h1><p class="sub">● CINTA DETENIDA</p><button id="resume">CONTINUAR</button><button id="pauseHow">Controles</button><button id="pauseOptions">Ajustes</button></div></div>
-<div class="scr hide" id="over"><div class="card"><h1>FIN DE LA CINTA</h1><p class="sub" id="overT">● SEÑAL PERDIDA</p><p>La grabación termina en un borrón de alas y dientes.</p><button id="retry">REBOBINAR</button></div></div>
-<div class="scr hide" id="win"><div class="card"><h1>ESCAPASTE</h1><p class="sub" id="winT"></p><p>El motor tose, prende, y los faros barren el maíz. En el retrovisor, dos puntos ámbar se quedan quietos en el camino. Esperando.</p><button id="again">JUGAR DE NUEVO</button></div></div>
-<script>
-for (const output of document.querySelectorAll('#settings output')) {
- const field = document.getElementById(output.htmlFor[0]);
- const display = () => {output.value = field.value + '%'};
- field.addEventListener('input', display);
- window.addEventListener('pageshow', display);
-}
-</script>
+<div class="scr hide" id="pause"><div class="card"><h1><span data-en="PAUSED">PAUSA</span></h1><p class="sub"><span data-en="● TAPE PAUSED">● CINTA DETENIDA</span></p><button id="resume"><span data-en="RESUME">CONTINUAR</span></button><button id="pauseHow"><span data-en="Controls">Controles</span></button><button id="pauseOptions"><span data-en="Settings">Ajustes</span></button></div></div>
+<div class="scr hide" id="over"><div class="card"><h1><span data-en="END OF TAPE">FIN DE LA CINTA</span></h1><p class="sub" id="overT"><span data-en="● SIGNAL LOST">● SEÑAL PERDIDA</span></p><p><span data-en="The tape ends in a blur of wings and teeth.">La grabación termina en un borrón de alas y dientes.</span></p><button id="retry"><span data-en="REWIND">REBOBINAR</span></button></div></div>
+<div class="scr hide" id="win"><div class="card"><h1><span data-en="YOU ESCAPED">ESCAPASTE</span></h1><p class="sub" id="winT"></p><p><span data-en="The engine sputters to life. Headlights sweep across the corn. In the rearview mirror, two amber dots linger on the road. Waiting.">El motor tose, prende, y los faros barren el maíz. En el retrovisor, dos puntos ámbar se quedan quietos en el camino. Esperando.</span></p><button id="again"><span data-en="PLAY AGAIN">JUGAR DE NUEVO</span></button></div></div>
 <script src="assets/three.min.js"></script>
 <script src="farm.js"></script>
+<script src="language.js"></script>
 <script src="game.js"></script>
 </body></html>
