@@ -117,12 +117,44 @@ item('truck','t','',new THREE.Object3D(),1.2,1,79);
 const C={g:new THREE.Group(),pos:new THREE.Vector3(),yaw:0,y:0};scene.add(C.g);
 farm.creature(C);
 // ---------- audio ----------
-let AC=null,master,nb;
+let AC=null,master,nb,rainFilter,weatherGain,shelter,nextThunder;
 function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}master=AC.createGain();master.gain.value=$('volume').value/100;master.connect(AC.destination);
  nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- const n=AC.createBufferSource();n.buffer=nb;n.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;const g=AC.createGain();g.gain.value=.14;n.connect(f).connect(g).connect(master);n.start();
+ // Stereo rain with short, uneven impacts on top of the diffuse hiss.
+ const rain=AC.createBufferSource();
+ rain.buffer=AC.createBuffer(2,AC.sampleRate*4,AC.sampleRate);
+ for(let channel=0;channel<2;channel++){
+  const samples=rain.buffer.getChannelData(channel);
+  let splash=0;
+  const decay=Math.exp(-1/(.007*AC.sampleRate));
+  for(let i=0;i<samples.length;i++){
+   splash=Math.random()<85/AC.sampleRate?rnd(.08,.78):splash*decay;
+   samples[i]=(.16+splash)*(Math.random()*2-1);
+  }
+ }
+ rain.loop=true;rainFilter=AC.createBiquadFilter();rainFilter.frequency.value=5000;
+ weatherGain=AC.createGain();weatherGain.gain.value=0;
+ rain.connect(rainFilter).connect(weatherGain).connect(master);rain.start();
+ const n=AC.createBufferSource();n.buffer=nb;n.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;const g=AC.createGain();g.gain.value=.9;n.connect(f).connect(g).connect(weatherGain);n.start();
  const l=AC.createOscillator();l.frequency.value=.07;const lg=AC.createGain();lg.gain.value=240;l.connect(lg).connect(f.frequency);l.start()}
-function burst(dur,fr,vol,type='lowpass',q=1){if(!AC||vol<.002)return;const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=fr;f.Q.value=q;const g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
+function weatherAudio(room){
+ if(!AC)return;
+ const cover=P.dead||P.won?'end':P.hidden?'wardrobe':room?'inside':'open';
+ if(shelter!==cover){
+  shelter=cover;
+  rainFilter.frequency.setTargetAtTime(P.hidden?510:room?1350:5200,AC.currentTime,.16);
+  weatherGain.gain.setTargetAtTime(cover==='end'?0:P.hidden?.045:room?.09:.15,AC.currentTime,.18);
+ }
+ // The storm is about 580 m away. Its light reaches the farm 1.7 seconds before the sound.
+ if(!P.dead&&!P.won&&S.t>=nextThunder){
+  nextThunder+=31;
+  const level=P.hidden?.27:room?.5:1;
+  burst(.48,720,.31*level);
+  burst(3.1,142,1.2*level,'lowpass',1,.09);
+  burst(3.8,86,.83*level,'lowpass',1,.61);
+ }
+}
+function burst(dur,fr,vol,type='lowpass',q=1,delay=0){if(!AC||vol<.002)return;const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=fr;f.Q.value=q;const g=AC.createGain(),t=AC.currentTime+delay;s.loop=true;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
 function tone(f0,f1,dur,vol,type='sine',delay=0){if(!AC||vol<.002)return;const o=AC.createOscillator();o.type=type;const g=AC.createGain(),t=AC.currentTime+delay;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05)}
 // Only a real footfall or wingbeat can move the mic meter.
 let micLevel=0;
@@ -207,7 +239,7 @@ function clearInput(){
  $('knob').style.transform='';$('tbRun').classList.remove('act');
 }
 function reset(first){
- clearInput();P.bob=P.step=0;
+ clearInput();P.bob=P.step=P.sway=0;nextThunder=8.7;shelter=null;
  for(const mark of marks){mark.time=0;mark.done=false}
  P.recordings=0;cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
  focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.dead=false;P.won=false;
@@ -355,12 +387,12 @@ addEventListener('mousemove',e=>{if(!S.running||P.dead)return;if(document.pointe
 function lock(){try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function pauseGame(){
  if(!S.running||P.dead||P.won)return;
- S.running=false;clearInput();$('tc').classList.remove('on');
+ S.running=false;AC?.suspend();clearInput();$('tc').classList.remove('on');
  document.exitPointerLock?.();$('pause').classList.remove('hide');
 }
 addEventListener('blur',pauseGame);
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
-function begin(id){$(id).classList.add('hide');$('hud').hidden=false;initAudio();if(AC&&AC.state==='suspended')AC.resume();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
+function begin(id){$(id).classList.add('hide');$('hud').hidden=false;initAudio();AC?.resume();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
 $('go').onclick=()=>{reset(true);begin('start');msg('La camioneta no arranca. Sigue el camino hasta la casa.',4)};
 $('resume').onclick=()=>begin('pause');
 $('retry').onclick=()=>{reset(false);begin('over')};$('again').onclick=()=>{reset(true);begin('win')};
@@ -392,10 +424,10 @@ function use(){if(P.hidden){const w=P.hidden;C.sawHide=false;P.hidden=null;P.pos
  else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;updObj();tone(520,880,.4,.15,'triangle');const n=cnt();msg(n<3?()=>tr('Tienes {item}. Algo se movió allá afuera.').replace('{item}',tr(NAMES[o.id])):'Ya tienes todo. Vuelve a la camioneta.',3.5);alarm()}
  else if(o.kind==='ward'){P.hidden=o;$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='block';burst(.3,500,.2);if(C.state==='hunt'&&sees(true))C.sawHide=true}
  else if(o.kind==='truck'){const miss=['llaves','gasolina','correa'].filter(k=>!P.got[k]);if(miss.length)msg(()=>tr('Faltan')+': '+miss.map(k=>tr(NAMES[k])).join(', '),3);else win()}}
-function win(){$('tc').classList.remove('on');P.won=true;S.running=false;document.exitPointerLock&&document.exitPointerLock();if(AC){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(30,AC.currentTime);o.frequency.linearRampToValueAtTime(70,AC.currentTime+2);g.gain.setValueAtTime(.2,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+3);o.connect(g).connect(master);o.start();o.stop(AC.currentTime+3.1)}
+function win(){$('tc').classList.remove('on');P.won=true;weatherAudio();S.running=false;document.exitPointerLock&&document.exitPointerLock();if(AC){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(30,AC.currentTime);o.frequency.linearRampToValueAtTime(70,AC.currentTime+2);g.gain.setValueAtTime(.2,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+3);o.connect(g).connect(master);o.start();o.stop(AC.currentTime+3.1)}
  const m=S.t/60|0,s=S.t%60|0;$('winT').textContent=`● ${tr('PRUEBAS')} ${P.recordings}/3 · ${m}:${String(s).padStart(2,'0')}`;$('win').classList.remove('hide')}
 function die(){
- $('hud').hidden=true;$('tc').classList.remove('on');P.dead=true;S.deadT=0;P.hidden=null;$('slit').style.display='none';screech(1);
+ $('hud').hidden=true;$('tc').classList.remove('on');P.dead=true;weatherAudio();S.deadT=0;P.hidden=null;$('slit').style.display='none';screech(1);
  // Face the attacker on its actual approach, including when backed into a corner.
  const direction=C.pos.clone().sub(P.pos);
  if(direction.lengthSq()<.001)direction.set(-Math.sin(P.yaw),0,-Math.cos(P.yaw));
@@ -580,8 +612,23 @@ function cUpdate(dt){
  C.g.position.set(C.pos.x,C.y,C.pos.z);C.g.rotation.y=C.yaw}
 function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*Math.min(1,t)}
 // ---------- player ----------
+function footfall(room,corn){
+ const strength=P.crouch?.052:P.sprint?.21:.13;
+ burst(.13,rnd(290,440),strength);
+ if(room){
+  const wood=room.name!=='capilla';
+  tone(wood?136:238,wood?74:145,.12,strength*.16,'sine',.012);
+  burst(.095,wood?1150:2200,strength*.45,'bandpass');
+ }else if(corn)burst(.25,2600,strength*.44,'highpass');
+ else{
+  const rut=Math.abs(Math.abs(P.pos.x)-1.15)<.47;
+  burst(.16,rnd(840,1400),strength*.52,'bandpass',.7,.02);
+  if(rut)burst(.23,rnd(2700,3900),strength*.33,'bandpass',.8,.062);
+ }
+}
 function pUpdate(dt){
- if(P.hidden){const w=P.hidden;camera.position.set(w.pos.x-Math.sin(w.camYaw)*.51,1.6,w.pos.z-Math.cos(w.camYaw)*.51);P.yaw=clamp(P.yaw,w.camYaw-.5,w.camYaw+.5);P.pitch=clamp(P.pitch,-.3,.3);P.sprint=P.moving=false;return}
+ const room=bAt(P.pos);weatherAudio(room);
+ if(P.hidden){P.sway=0;const w=P.hidden;camera.position.set(w.pos.x-Math.sin(w.camYaw)*.51,1.6,w.pos.z-Math.cos(w.camYaw)*.51);P.yaw=clamp(P.yaw,w.camYaw-.5,w.camYaw+.5);P.pitch=clamp(P.pitch,-.3,.3);P.sprint=P.moving=false;return}
  const fw=new THREE.Vector3(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),rt=new THREE.Vector3(Math.cos(P.yaw),0,-Math.sin(P.yaw)),dir=new THREE.Vector3();
  if(keys.KeyW||keys.ArrowUp)dir.add(fw);if(keys.KeyS||keys.ArrowDown)dir.sub(fw);if(keys.KeyD||keys.ArrowRight)dir.add(rt);if(keys.KeyA||keys.ArrowLeft)dir.sub(rt);
  if(joy.id!==null&&Math.hypot(joy.x,joy.y)>.15){dir.addScaledVector(fw,-joy.y).addScaledVector(rt,joy.x)}
@@ -589,10 +636,24 @@ function pUpdate(dt){
  P.sprint=P.moving&&(keys.ShiftLeft||keys.ShiftRight||tRun)&&!P.tired&&!P.crouch;
  if(P.sprint){P.stam-=dt/6;if(P.stam<=0){P.stam=0;P.tired=true}}else{P.stam=Math.min(1,P.stam+dt/9);if(P.stam>.3)P.tired=false}
  const sp=(P.crouch?1.6:P.sprint?6.4:3.2)*(corn?.85:1);
- if(P.moving){dir.normalize();P.pos.addScaledVector(dir,sp*dt);collide(P.pos,.35);P.bob+=sp*dt*1.9;P.step+=sp*dt;
-  if(P.step>(P.sprint?1.9:1.5)){P.step=0;burst(.1,P.crouch?250:420,P.crouch?.06:P.sprint?.22:.13);if(corn)burst(.25,2600,.07,'highpass')}}
+ let travel=0;
+ if(P.moving){
+  const x=P.pos.x,z=P.pos.z;
+  dir.normalize();P.pos.addScaledVector(dir,sp*dt);collide(P.pos,.35);
+  travel=Math.min(sp*dt,Math.hypot(P.pos.x-x,P.pos.z-z));
+  const stride=P.sprint?1.9:P.crouch?1.05:1.5;
+  P.bob+=travel*Math.PI/stride;P.step+=travel/stride;
+  if(P.step>=1){P.step-=1;footfall(room,corn)}
+ }
  P.eye+=((P.crouch?1.0:1.62)-P.eye)*Math.min(1,dt*8);
- camera.position.set(P.pos.x,P.eye+(P.moving&&!$('steady').checked?Math.sin(P.bob*2)*(P.sprint?.07:.035):0),P.pos.z)}
+ // The camera settles after each stride without changing the player's aim or collision radius.
+ const amplitude=travel>0?(P.sprint?.057:P.crouch?.013:.03)*(P.zoom?.4:1):0;
+ P.sway+=(amplitude-P.sway)*(1-Math.exp(-dt*10));
+ const steady=$('steady').checked;
+ const lateral=steady?0:Math.sin(P.bob)*P.sway*.63;
+ const rise=steady?0:-Math.cos(2*P.bob)*P.sway+.004*Math.sin(S.t*2.1);
+ camera.position.set(P.pos.x+rt.x*lateral,P.eye+rise,P.pos.z+rt.z*lateral)
+}
 // ---------- loop ----------
 const facing=new THREE.Vector3(),offset=new THREE.Vector3();
 const clock=new THREE.Clock();let hb=0,crick=0,lastStamp="",grainTime=-1;
