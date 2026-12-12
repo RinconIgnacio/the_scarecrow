@@ -207,7 +207,30 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
   const skin=surface('dirt',0xae8958,1,1,.012),leather=surface('dirt',0x594537,1,1,.007);
   skin.specular.setHex(0x191510);skin.shininess=9;
   const cloth=surface('sack',0x493c34,5,4,.006),felt=surface('sack',0x362e2b,1,1,.002);
-  const membrane=surface('sack',0x845340,2,2,.004);
+  const membrane=surface('sack',0x683d30,2,2,.004);
+  // Thin ragged patches transmit the moon behind the wing.
+  membrane.alphaMap=canvasTex(256,128,g=>{
+   g.fillStyle='white';g.fillRect(0,0,256,128);g.fillStyle='black';
+   for(let i=0;i<32;i++){
+    g.beginPath();g.ellipse(rnd(14,242),rnd(-4,62),rnd(.6,3.4),rnd(2,12),rnd(-.36,.36),0,2*pi);g.fill()
+   }
+  });
+  membrane.alphaTest=.46;
+  const twine=surface('straw',0xb39860,2,1,.003),scarf=surface('sack',0x671f16,4,1,.006);
+  const shirt=surface('sack',0x504434,3,3,.004);
+  // A single tapered fibre mesh per joint keeps the torn outline inexpensive.
+  function fibres(parent,mat,count,make){
+   const xyz=[],uv=[];
+   for(let i=0;i<count;i++){
+    const [x,y,z,dx,dy,dz,w]=make(i);
+    xyz.push(x-w,y,z,x+w,y,z,x+dx,y+dy,z+dz);
+    uv.push(0,0,1,0,.5,1)
+   }
+   const g=new THREE.BufferGeometry();
+   g.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+   g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+   g.computeVertexNormals();mat.side=THREE.DoubleSide;mesh(parent,g,mat)
+  }
   C.tor=group(C.g,0,1.15,0);
   const p=C.tor;
   oval(p,skin,0,.51,0,.335,.49,.195);
@@ -224,11 +247,27 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
    });
    if(length>1)C.coat=coat;
   }
+  // A buckled work shirt, wound neckerchief and laced opening.
+  patch(p,shirt,40,26,(u,v)=>{
+   const a=(u-.5)*2*pi,r=.225+.115*Math.sin(pi*v)+.012*Math.sin(19*a+9*v);
+   return [Math.sin(a)*r,.94-v*.77,Math.cos(a)*r*.735]
+  });
+  for(let j=0;j<3;j++){
+   const loop=ring(p,scarf,0,.9+j*.043,.036,.215-j*.013,.05);
+   loop.rotation.set(pi/2+.22-j*.08,.14*Math.sin(j*4),.02)
+  }
+  for(let i=0;i<7;i++){
+   const y=.35+i*.063,z=.233+.03*Math.sin(i*.55);
+   rod(p,twine,[-.052,y,z],[.052,y+.032,z],.004);
+   rod(p,twine,[.052,y,z],[-.052,y+.032,z],.004)
+  }
+  C.tails=group(p,-.147,.92,.194);
+  patch(C.tails,scarf,14,19,(u,v)=>[-.17*v+.145*u,.014*Math.sin(13*u)-v*(.55+.03*Math.sin(49*u)),.104*Math.sin(3*v)+.018*Math.cos(13*u+7*v)]);
   C.head=group(p,0,1.12,.083);
   const h=C.head;
   oval(h,skin,0,.015,-.017,.163,.208,.161);
   const face=surface('face',0xffffff,1,1,.006);
-  face.emissiveMap=face.map;face.emissive.setHex(0x30251c);
+  face.emissiveMap=face.map;face.emissive.setHex(0x2f241a);face.shininess=25;face.specular.setHex(0x31211c);
   patch(h,face,66,60,(u,v)=>{
    const x=u*2-1,y=1-v*2;
    const bulge=(a,b,w,d)=>Math.exp(-((x-a)**2/w+(y-b)**2/d));
@@ -238,7 +277,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
    return [x*width,.196*y,z*(1-.24*y*y)+.017];
   });
   const eye=lit(0xffb53c);
-  const hat=group(h,0,.158,0);hat.rotation.x=.045;hat.rotation.z=-.055;
+  const hat=group(h,0,.158,0);hat.rotation.x=-.09;hat.rotation.z=-.046;
   patch(hat,felt,64,7,(u,v)=>{
    const a=u*2*pi,r=.154+v*.238;
    return [Math.sin(a)*r,v*v*(.038*Math.sin(a)**2-.018*Math.cos(a)),Math.cos(a)*r];
@@ -246,14 +285,26 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
   rod(hat,felt,[0,-.006,0],[0,.18,-.01],.193,.15,36);
   oval(hat,felt,0,.172,-.01,.151,.034,.15);
   rod(hat,leather,[0,.006,0],[0,.055,-.003],.198,.187,36);
+  fibres(hat,twine,132,()=>{
+   const a=rnd(0,2*pi),r=.386;
+   return [Math.sin(a)*r,.038*Math.sin(a)**2-.018*Math.cos(a),Math.cos(a)*r,
+    .038*Math.sin(a),rnd(-.035,.023),.038*Math.cos(a),.004]
+  });
+  for(let j=0;j<2;j++)ring(hat,twine,0,.025+j*.012,0,.197-j*.003,.005).rotation.x=pi/2;
+  fibres(h,felt,120,()=>{
+   const a=rnd(.96,2*pi-.96);
+   return [.177*Math.sin(a),.113,.154*Math.cos(a),rnd(-.061,.061),rnd(-.56,-.21),rnd(-.09,.052),rnd(.002,.013)]
+  });
   for(const s of [-1,1]){
    const side=s<0?'L':'R';
-   oval(h,eye,s*.077,.103,.136,.009,.007,.009);
-   halo(h,s*.077,.103,.145,.086,0xff7316,.54);
+   oval(h,eye,s*.077,.103,.139,.009,.007,.005);
+   oval(h,tar,s*.077,.103,.144,.004,.005,.002);
+   oval(h,lamp,s*.074,.106,.146,.0018,.0018,.001);
+   halo(h,s*.077,.103,.15,.064,0xff6a16,.58);
    oval(h,skin,s*.16,.03,0,.028,.053,.037);
-   rod(h,skin,[s*.135,.018,.11],[s*.118,-.19,.133],.022,.006);
-   oval(p,skin,s*.14,.69,.129,.177,.128,.084);
-   for(let k=0;k<3;k++)oval(p,skin,s*.073,.52-k*.11,.148,.086,.079,.054);
+   fibres(h,leather,38,()=>[s*rnd(.135,.157),rnd(.04,.087),rnd(.065,.094),s*rnd(-.025,.033),rnd(-.31,-.14),rnd(.015,.063),.006]);
+   fibres(p,twine,85,()=>[s*rnd(.24,.38),rnd(.79,.92),rnd(-.11,.08),s*rnd(.04,.31),rnd(-.24,.19),rnd(-.16,.14),rnd(.002,.006)]);
+   patch(p,cloth,10,26,(u,v)=>[s*(.12+.23*u+.085*Math.sin(v*pi)),1.055-v*.73-u*.11,.09+.117*Math.sin(pi*v)+.087*(1-u)+.015*Math.sin(10*u)]);
    rod(p,cloth,[s*.166,.97,.118],[s*.27,.62,.195],.092,.05);
    const leg=C['l'+side]=group(C.g,s*.147,1.15,0);
    rod(leg,leather,[0,0,0],[0,-.55,.045],.141,.096,15);
@@ -265,15 +316,17 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
    const arm=C['a'+side]=group(p,s*.35,.763,0);
    oval(arm,cloth,0,0,0,.151,.155,.147);
    rod(arm,cloth,[0,0,0],[s*.09,-.385,-.06],.135,.106,14);
-   rod(arm,cloth,[s*.09,-.37,-.06],[s*.102,-.78,.055],.107,.093,14);
-   for(let k=0;k<5;k++)rod(arm,cloth,[s*.19,-.22,k*.04-.14],[s*rnd(.14,.21),rnd(-.84,-.53),k*.04-.09],.025,.002);
-   oval(arm,skin,s*.099,-.844,.08,.063,.109,.079);
+   const elbow=C['e'+side]=group(arm,s*.09,-.37,-.06);
+   fibres(elbow,twine,52,()=>[rnd(-.068,.068),-.38,rnd(.08,.158),s*rnd(-.1,.1),rnd(-.24,-.035),rnd(-.07,.09),.004]);
+   rod(elbow,cloth,[0,0,0],[s*.012,-.41,.115],.107,.093,14);
+   for(let k=0;k<5;k++)rod(elbow,cloth,[s*.1,.015,k*.04-.08],[s*rnd(.05,.12),rnd(-.47,-.16),k*.04-.03],.025,.002);
+   oval(elbow,skin,s*.009,-.474,.14,.063,.109,.079);
    for(let k=0;k<4;k++){
-    const x=s*(.047+k*.032),y=-1.04+Math.abs(k-1)*.019;
-    rod(arm,skin,[x,-.9,.09],[x,y,.112],.021,.013);
-    rod(arm,leather,[x,y,.112],[x,y-.04,.158],.013,.001);
+    const x=s*(-.043+k*.032),y=-.67+Math.abs(k-1)*.019;
+    rod(elbow,skin,[x,-.53,.15],[x,y,.172],.021,.013);
+    rod(elbow,leather,[x,y,.172],[x,y-.04,.218],.013,.001);
    }
-   rod(arm,skin,[s*.054,-.82,.113],[s*.027,-.925,.194],.03,.009);
+   rod(elbow,skin,[-s*.036,-.45,.173],[-s*.063,-.555,.254],.03,.009);
    const wing=C['w'+side]=group(p,s*.18,.72,-.23);
    const ribs=[[.03,-.91],[.65,-.68],[1.32,-.35],[2.06,.02],[2.82,.61]];
    const root=[s*.76,1,-.21];
@@ -286,7 +339,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
     patch(wing,membrane,16,8,(u,v)=>{
      const scallop=Math.sin(pi*u);
      return root.map((r,j)=>r*(1-v)+v*(a[j]*u+b[j]*(1-u))+
-       (j===1?.29*scallop*v**4:j===2?-.18*scallop*v:0));
+       (j===1?(.29*scallop+.04*Math.sin(46*u)*scallop)*v**4:j===2?-.18*scallop*v:0));
     });
    }
   }
