@@ -42,7 +42,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  const weather=buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch);
  const {sky,ground,road,time}=weather;
  // Roadside silhouettes share one tapered branch mesh.
- const branches=[],groves=new Map();
+ const crowns=[],branches=[],groves=new Map();
  function limb(a,b,r,t){
   const d=new V().subVectors(b,a),o=new THREE.Object3D();
   o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(new V(0,1,0),d.clone().normalize());
@@ -53,7 +53,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   }
  }
  function tree(x,z,s){
-  branches.length=0;
+  crowns.push([x,z,s]);branches.length=0;
   limb(new V(x,0,z),new V(x+rnd(-.55,.55),s,z+rnd(-.55,.55)),s*.09,4);
   const key=Math.floor(x/28)+','+Math.floor(z/28);
   if(!groves.has(key))groves.set(key,[]);
@@ -134,7 +134,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  mesh(lampPost,new THREE.ConeGeometry(.43,.3,14),iron,1.68,-.13,0);
  oval(lampPost,lamp,1.68,-.32,0,.17,.11,.17);
  halo(lampPost,1.68,-.38,0,3.8,0xffab51,.75);
- const sodium=new THREE.PointLight(0xff8e39,3.3,13,1.4);
+ const sodium=new THREE.PointLight(0xff8e39,4.4,13,1.4);
  sodium.position.set(1.68,-.58,0);lampPost.add(sodium);
  // Crooked fence runs leave openings at the field paths.
  for(const [x,z,count] of [[-4.9,51,6],[5.4,45,10],[-5.2,-45,7],[5.3,-52,7],[-5.3,-84,4],[5.3,13,5]]){
@@ -718,6 +718,9 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    }
   };
  }
+ const context={scene,camera,cols,group,mesh,cube,rod,ring,halo,canvasTex,surface,wood,iron,tar,brass,touch};
+ const landmarks=[buildSilos(context),buildWell(context),buildMemorial(context)];
+ const valley=buildValley(context,crowns,time);
  const dust=new THREE.BufferGeometry();
  dust.setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:420},()=>[rnd(-15,15),rnd(.1,7),rnd(-15,15)]).flat(),3));
  const motes=new THREE.Points(dust,new THREE.PointsMaterial({color:0xffe9bd,size:.02,transparent:true,opacity:.28,depthWrite:false,map:haloMap}));
@@ -727,12 +730,15 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   motes.rotation.y=.02*t;
   mill.visible=camera.position.distanceToSquared(mill.position)<95*95;
   rotor.rotation.z=-.47*t+.18*Math.sin(t*.86);
-  sodium.intensity=3.3+.19*Math.sin(t*5.1);
+  sodium.intensity=4.4+.19*Math.sin(t*5.1);
+  for(const animate of landmarks)animate(t,steady);
+  valley.update();
   return weather.update(t,steady);
  }
  // The farm is mostly static. Batch boxes by material within each
  // 25 m cell, keeping animated props and interactables independent.
  function batchScenery(){
+  valley.shadeGround(ground);
   const groups=new Map(),unit=new THREE.BoxGeometry();
   for(const child of scene.children){
    if(child.isInstancedMesh||child.geometry?.type!=='BoxGeometry'||child.material.transparent)continue;

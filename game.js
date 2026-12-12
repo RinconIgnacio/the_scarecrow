@@ -69,7 +69,10 @@ for(const [x,z] of [[30,-8],[31.3,-8],[30.6,-8.5],[44,-6.5],[44,-8],[40,-17]])bo
 box(2.6,1.5,1.4,M.metal,44,.75,-15,1,1);
 for(let z=-74;z<=-66;z+=2){box(3.2,.9,.6,M.wood2,-16.8,.45,z,1,1);box(3.2,.9,.6,M.wood2,-11.2,.45,z,1,1)}
 box(2.4,1,1,M.white,-14,.5,-80,1,1);
-for(let i=0;i<14;i++)box(.6,rnd(.7,1.1),.18,M.stone,-24-(i%3)*2.2,.45,-62-((i/3)|0)*3.4,1,1);
+for(let i=0;i<14;i++){
+ const x=-24-i%3*2.2,z=-62-Math.floor(i/3)*3.4;
+ cols.push({x0:x-.3,x1:x+.3,z0:z-.09,z1:z+.09,low:1})
+}
 
 // ---------- corn ----------
 const fields=[[8,92,10,104],[8,92,-104,-26],[-92,-8,-50,16],[-92,-8,50,104]];
@@ -507,13 +510,18 @@ function nav(goal){
 }
 // Start climbing before reaching the expanded roof line. Land outside
 // the front entrance and resume pathfinding on foot.
+const airObstacles=[
+ ...blds.map(b=>({...b,height:b.name==='capilla'?20:b.name==='granero'?16:10})),
+ {cx:24,cz:1,w:16,d:7,height:24,dOut:new THREE.Vector3(24,0,7)},
+ {cx:16,cz:49,w:5,d:2,height:17,dOut:new THREE.Vector3(16,0,53)}
+];
 function flightHeight(goal,base){
  let height=base;
  const delta=goal?goal.clone().sub(C.pos).normalize():new THREE.Vector3();
- for(const b of blds){
+ for(const b of airObstacles){
   for(let i=0;i<=16;i+=2){
    if(Math.abs(C.pos.x+i*delta.x-b.cx)<b.w/2+4&&Math.abs(C.pos.z+i*delta.z-b.cz)<b.d/2+4){
-    height=Math.max(height,b.name==='capilla'?20:b.name==='granero'?14:10);break;
+    height=Math.max(height,b.height);break;
    }
   }
  }
@@ -544,7 +552,7 @@ function cUpdate(dt){
    // Keep the approach even if the player moves or disappears during descent.
    if(!C.approach){
     const target=goal||C.pos;
-    const building=blds.find(b=>Math.abs(target.x-b.cx)<b.w/2+4&&Math.abs(target.z-b.cz)<b.d/2+4);
+    const building=airObstacles.find(b=>Math.abs(target.x-b.cx)<b.w/2+4&&Math.abs(target.z-b.cz)<b.d/2+4);
     if(building)C.approach=building.dOut.clone().add(new THREE.Vector3(0,0,5));
    }
    if(C.approach)goal=C.approach;
