@@ -1,3 +1,4 @@
 The-Scarecrow.html
 playtest.html
-/assets/audio/music/
+/assets/audio/music/*
+!/assets/audio/music/hunt.mp3

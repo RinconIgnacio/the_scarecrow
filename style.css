@@ -5,7 +5,7 @@
 :root{--ink:#eee9da;--rec:#ff5039;--pad:clamp(18px,3.4vmin,48px);--inset:calc(var(--pad) * 1.85)}
 body,.hud,.sub,#msg,.keys{font-family:Mono,monospace}
 #game{filter:brightness(var(--light,1))}
-#start{position:fixed;inset:0;background:linear-gradient(90deg,#10030036,transparent 58%),url(assets/cover.webp) center 35%/cover}
+#start{position:fixed;inset:0;background:linear-gradient(90deg,#10030036,transparent 58%),url(assets/cover.webp?v=11) center 35%/cover}
 #start:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0001 2px 3px)}
 #noise{z-index:2;opacity:.065;image-rendering:auto}
 #vig{background:radial-gradient(ellipse,transparent 40%,#000a)}
@@ -65,7 +65,7 @@ html.touch #msg{top:38%;font-size:16px}
 @media(max-width:520px){html.touch #obj{top:110px}html.touch #msg{top:30%}}
 /* Keep the camera lettering readable against the bright horizon on tall screens. */
 @media(max-aspect-ratio: 6/5){
- #start{background-image:linear-gradient(90deg,rgba(10,3,1,.72),rgba(10,3,1,.36) 39%,transparent 75%),url(assets/cover.webp);background-position:74% center}
+ #start{background-image:linear-gradient(90deg,rgba(10,3,1,.72),rgba(10,3,1,.36) 39%,transparent 75%),url(assets/cover.webp?v=11);background-position:74% center}
  nav{filter:drop-shadow(0 2px 5px #000)}
 }
 @media(max-aspect-ratio: 1/1){

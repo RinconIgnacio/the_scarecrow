@@ -22,7 +22,7 @@ def script(match):
 
 html = (root / 'index.html').read_text(encoding='utf8')
 css = (root / 'style.css').read_text(encoding='utf8')
-css = re.sub(r'url\((assets/[^)]+)\)', lambda m: 'url(' + uri(root / m[1]) + ')', css)
+css = re.sub(r'url\((assets/[^)]+)\)', lambda m: 'url(' + uri(root / m[1].split("?")[0]) + ')', css)
 html = re.sub(r'<link rel="stylesheet" href="style\.css(\?v=\w+)?">', lambda m: '<style>' + css + '</style>', html)
 audio = {p.relative_to(root/"assets/audio").with_suffix("").as_posix(): uri(p) for p in (root/"assets/audio").rglob("*.mp3")}
 html = html.replace("</head>", "<script>window.embeddedAudio=" + json.dumps(audio) + "</script></head>")

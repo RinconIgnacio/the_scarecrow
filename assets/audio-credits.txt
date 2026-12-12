@@ -1,5 +1,5 @@
 The Scarecrow · Sound effects
-Source clips converted to MP3, some trimmed, level adjusted, filtered or pitch shifted in game. Each file retains the license below.
+Source clips converted to MP3, some trimmed, level adjusted, filtered or pitch shifted in game. Each effect retains the license below.
 CC0 https://creativecommons.org/publicdomain/zero/1.0/
 CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
 CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
@@ -62,3 +62,6 @@ Derived from Pack: Gravel Footsteps by Ali_6868
 https://freesound.org/people/Ali_6868/packs/21608/
 
 https://creativecommons.org/publicdomain/zero/1.0/
+Menu music · Low Pressure Swells — Low Bass Continuation (Take 2)
+Created with Suno (https://suno.com/). Personal, non-commercial use.
+The Creative Commons licenses for the sound effects do not apply to the music.
