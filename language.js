@@ -26,6 +26,8 @@ const language=(()=>{
   'LA GRANJA':'THE FARM','LA COSECHA':'THE HARVEST','LAS ALAS':'THE WINGS','LA CAMPANA':'THE BELL',
   'Escuchar la cinta':'Play the tape',
   'Tomar botella':'Take the bottle',
+  'Ya te escondiste aquí. Lo va a recordar.':'You hid here before. It will remember.',
+  'Ya no cae con las botellas. Viene hacia donde la lanzaste.':'It no longer falls for the bottles. It is coming to where you threw from.',
   'Cementerio':'Cemetery','la llave del candado':'the padlock key','Tomar la llave oxidada':'Take the rusty key',
   'La correa está encadenada al altar. El candado necesita una llave.':'The belt is chained to the altar. The padlock needs a key.',
   'Una llave oxidada sobre una tumba sin nombre. Abre el candado de la capilla.':'A rusty key on a nameless grave. It opens the chapel padlock.','Botellas':'Bottles','lanzar':'throw','Lanzar':'Throw',

@@ -18,6 +18,7 @@ Tomás hid **five tapes** around the farm: at the well, the silos, the empty pos
 - **Creature AI** with a state machine — `roam` → `search` → `hunt`, plus scripted `flyby` events
 - **Stealth system**: crouching in the corn makes you almost invisible; sprinting makes noise
 - **Found-footage HUD**: REC indicator, timestamp, battery meter, night-vision filter, film grain and vignette
+- **A smarter creature.** When it loses sight of you it runs to where you were heading. It patrols the parts you still need, and the truck once you have them all. It checks hiding places you used before, and finds you if you hide in the same one twice. After two bottles it stops falling for them and comes to where you threw from.
 - **Empty bottles** lie around the farm. Carry up to three and press G (or tap G) to throw one. The creature goes to check the breaking glass unless it can already see you.
 - **Survival resources** include stamina and a battery shared by night vision and the directional microphone.
 - **Cinematic cutscenes** use the game's own camera, creature, storm and truck, with lightning timed to each shot

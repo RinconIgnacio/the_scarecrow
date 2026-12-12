@@ -108,6 +108,23 @@ function runChecks(){
    for(let i=0;i<hz*7&&!P.dead;i++)cUpdate(1/hz);
    check(P.dead,'hay '+hz)
   }
+  const m4=new THREE.Matrix4();let stray=0,blades=0;
+  for(const c of grass.cells)for(let i=0;i<c.full;i++){c.m.getMatrixAt(i,m4);const x=m4.elements[12],z=m4.elements[14];blades++;
+   if(Math.abs(x)<2.4||blds.some(b=>Math.abs(x-b.cx)<b.w/2&&Math.abs(z-b.cz)<b.d/2))stray++}
+  check(blades>50000&&!stray,'grass stays off the road and floors '+blades);
+  // The creature predicts, remembers hiding places, guards parts and learns the bottle trick.
+  reset(true);P.pos.set(90,0,-100);Object.assign(C,{state:'hunt',fly:false,y:0,lost:0,sawHide:false});C.g.visible=true;
+  C.pos.set(0,0,-60);C.last.set(0,0,40);C.pv.set(0,0,3);cUpdate(1/30);check(Math.abs(C.last.z-44.8)<.01&&C.last.x===0,'creature predicts where you ran');
+  let guarded=0;for(let i=0;i<200;i++){const v=roamPick();if(inter.some(o=>o.kind==='obj'&&o.on&&Math.hypot(v.x-o.pos.x,v.z-o.pos.z)<17.5))guarded++}
+  check(guarded>50,'creature guards missing parts '+guarded);
+  reset(true);Object.assign(C,{state:'roam',fly:false,y:0,lures:2});C.g.visible=true;C.pos.set(0,0,20);P.pos.set(0,0,60);
+  check(lure(V3([0,0,10]))&&C.tgt.distanceTo(P.pos)<.01&&C.lures===3,'third bottle sends it to the thrower');
+  for(const [uses,caught] of [[1,false],[2,true]]){
+   reset(true);const w=wards[0];w.used=uses;P.hidden=w;P.pos.copy(w.front);Object.assign(C,{state:'hunt',lost:4.6,fly:false,y:0,sawHide:false});C.g.visible=true;
+   C.last.copy(w.front);C.pos.copy(w.front).add(V3([0,0,6]));collide(C.pos,.45);
+   for(let i=0;i<300&&!P.dead;i++)cUpdate(1/30);
+   check(P.dead===caught&&(caught||!C.check),'hiding place used '+uses+' times')
+  }
   tick(55);check(!$('over').classList.contains('hide'),'death');$('over').classList.add('hide');reset(false);tick();check(!P.dead&&P.bat===.6&&!P.recordings&&inter.every(o=>o.on),'retry');
   P.pos.set(-32,0,24.5);P.yaw=0;C.pos.set(-32,0,25.55);$('steady').checked=true;
   die();tick(25);

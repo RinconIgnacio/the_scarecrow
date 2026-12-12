@@ -99,6 +99,10 @@ function buildValley({scene,camera,cols,canvasTex,touch},crowns,time){
     terrainUV=vec2(.5)+position.xy/256.;`);
    shader.fragmentShader='uniform sampler2D soilMask; varying vec2 terrainUV;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
     #include <map_fragment>
+    // Two more samples at unrelated scales hide the tiling and lay dry and bare patches over the field.
+    vec3 broad=texture2D(map,vUv*.21+vec2(.31,.17)).rgb;
+    float patchy=smoothstep(.3,.62,dot(texture2D(map,terrainUV*2.3+vec2(.13,.41)).rgb,vec3(.333)));
+    diffuseColor.rgb*=mix(vec3(1.),broad*1.75,.45)*mix(vec3(.6,.53,.45),vec3(1.1,1.03,.9),patchy);
     vec3 tint=texture2D(soilMask,terrainUV).rgb;
     diffuseColor.rgb*=mix(vec3(.88,1.,.85),vec3(.70,.53,.39),1.-tint.r)*tint;`)
   }
