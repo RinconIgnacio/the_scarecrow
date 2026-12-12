@@ -66,10 +66,10 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
     float a=texture2D(noiseMap,p).r*.74+texture2D(noiseMap,p*3.7).r*.26;
     float d=distance(v,normalize(vec3(.31,.33,-1.)));
     float cloud=smoothstep(.38,.59,a);
-    float glow=.012/(.017+d*d);
-    vec3 c=mix(vec3(.012,.027,.045),vec3(.15,.24,.26),cloud)*(.53+glow*2.);
+    float glow=.005/(.018+d*d);
+    vec3 c=mix(vec3(.012,.027,.045),vec3(.095,.16,.225),cloud)*(.68+glow*1.65);
     c+=vec3(.48,.73,.78)*(glow*(1.-cloud*.86)+.25*exp(-d*12.));
-    c+=vec3(.84,.87,.8)*(1.-smoothstep(.053,.055,d))*(texture2D(noiseMap,v.xy*12.).r+.56)*(1.-cloud*.55);
+    c+=vec3(.95,.96,.91)*(1.-smoothstep(.038,.041,d))*(texture2D(noiseMap,v.xy*12.).r+.56)*(1.-cloud*.31);
     c=mix(vec3(.096,.16,.18),c,smoothstep(-.02,.18,v.y));
     gl_FragColor=vec4(c,1.);
    }`
@@ -88,7 +88,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
  const road=mesh(scene,new THREE.PlaneGeometry(8.5,260),roadMat,0,.012,0);
  road.castShadow=false;road.rotation.x=-pi/2;
  // Roadside silhouettes share one tapered branch mesh.
- const branches=[];
+ const branches=[],groves=new Map();
  function limb(a,b,r,t){
   const d=new V().subVectors(b,a),o=new THREE.Object3D();
   o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(new V(0,1,0),d.clone().normalize());
@@ -99,13 +99,28 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
   }
  }
  function tree(x,z,s){
+  branches.length=0;
   limb(new V(x,0,z),new V(x+rnd(-.55,.55),s,z+rnd(-.55,.55)),s*.09,4);
+  const key=Math.floor(x/28)+','+Math.floor(z/28);
+  if(!groves.has(key))groves.set(key,[]);
+  groves.get(key).push(...branches);
   cols.push({x0:x-.23,x1:x+.23,z0:z-.23,z1:z+.23});
  }
  for(const [x,z] of [[-26,-82],[-4,-84],[-30,-58],[-22,40],[-44,22],[22,-2],[52,-24],[10,92],[-12,96],[-5,-30],[14,-40],[6.5,53],[-7,63],[-6,4],[7,26],[-10,43],[12,8],[-6,-56]])tree(x,z,rnd(3,5));
  for(let i=-110;i<118;i+=9)for(const s of [-1,1])tree(i,s*rnd(109,117),rnd(3,7));
- const forest=new THREE.InstancedMesh(new THREE.CylinderGeometry(.45,1,1,5),wood,branches.length);
- branches.forEach((b,i)=>forest.setMatrixAt(i,b));forest.frustumCulled=false;forest.castShadow=true;scene.add(forest);
+ // r128 uses the geometry's sphere for both shadow and camera culling.
+ for(const matrices of groves.values()){
+  const geometry=new THREE.CylinderGeometry(.45,1,1,5);
+  const grove=new THREE.InstancedMesh(geometry,wood,matrices.length);
+  const bounds=new THREE.Box3(),box=new THREE.Box3();
+  geometry.computeBoundingBox();
+  matrices.forEach((m,i)=>{
+   grove.setMatrixAt(i,m);
+   bounds.union(box.copy(geometry.boundingBox).applyMatrix4(m))
+  });
+  geometry.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());
+  grove.frustumCulled=grove.castShadow=true;scene.add(grove)
+ }
  for(let z=-110;z<=110;z+=26){
   rod(scene,wood,[-6,0,z],[-6,8,z],.16,.11);
   cols.push({x0:-6.15,x1:-5.85,z0:z-.15,z1:z+.15});
@@ -553,6 +568,9 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
    groups.get(key).push(child);
   }
   const nearby=[];
+  for(const m of scene.children){
+   if(m.isInstancedMesh&&m.geometry.type==='CylinderGeometry')nearby.push([m,m.geometry.boundingSphere]);
+  }
   for(const batch of groups.values()){
    if(batch.length<3)continue;
    const first=batch[0],instances=new THREE.InstancedMesh(unit,first.material,batch.length);
