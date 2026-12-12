@@ -170,16 +170,15 @@ html.touch #cross{display:none}
 <script src="language.js?v=9"></script>
 <script src="game.js?v=9"></script>
 
-<!-- Animated cover: warp only the lower, loose cloth of the original artwork. -->
+<!-- Animated cover: stronger, localized wind motion with a static fallback. -->
 <script>
 (function(){
- const start=document.getElementById('start');
+ const menu=document.getElementById('start');
  const steady=document.getElementById('steady');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- if(!start)return;
- const background=getComputedStyle(start).backgroundImage;
- const imageLayer=background.match(/url\((["']?)(.*?)\1\)\s*$/);
- if(!imageLayer)return;
+ if(!menu)return;
+ const bg=getComputedStyle(menu).backgroundImage;
+ const imageLayer=bg.match(/url\((?:"([^"]*)"|'([^']*)'|([^)]*))\)\s*$/);
  const art=new Image();
  art.onload=function(){
   const canvas=document.createElement('canvas');
@@ -188,37 +187,37 @@ html.touch #cross{display:none}
   if(!ctx)return;
   const w=art.naturalWidth,h=art.naturalHeight;
   if(!w||!h)return;
+  canvas.id='title-cover-motion';
   canvas.width=w;canvas.height=h;
-  const layerStyle='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
-  canvas.style.cssText=layerStyle+'object-fit:cover;';
-  shade.style.cssText=layerStyle;
+  const layer='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+  canvas.style.cssText=layer+'object-fit:cover;display:block;';
+  shade.style.cssText=layer;
   canvas.setAttribute('aria-hidden','true');
   shade.setAttribute('aria-hidden','true');
+  for(const child of menu.children)child.style.zIndex='1';
   ctx.drawImage(art,0,0);
-  start.prepend(canvas,shade);
+  menu.prepend(canvas,shade);
   function layout(){
-   const css=getComputedStyle(start);
+   const css=getComputedStyle(menu);
    canvas.style.objectPosition=css.backgroundPosition.split(',').pop().trim();
-   // Match the original responsive gradient rather than darkening the art twice.
    shade.style.backgroundImage=css.backgroundImage.replace(/,\s*url\(.*\)\s*$/,'');
   }
   layout();
   addEventListener('resize',layout,{passive:true});
-  // Source-space coordinates are normalized against cover.webp (1672 x 941).
-  // The head, hands, wooden post and the rest of the artwork stay untouched.
+  // Flexible strips at the trailing edge of the robe; all coordinates
+  // are normalized to the original art, with fixed boundaries.
   const xs=w/1672,ys=h/941;
-  const anchors=[1000,1080,1200,1320,1410].map(x=>Math.round(x*xs));
-  const weights=[0,.65,1,.32,0];
-  const top=Math.round(520*ys),bottom=Math.round(850*ys);
-  const step=Math.max(1,Math.round(4*ys));
+  const anchors=[930,1040,1110,1190,1270,1360,1440].map(x=>Math.round(x*xs));
+  const weights=[0,.24,.82,1,.78,.22,0];
+  const top=Math.round(480*ys),bottom=Math.round(870*ys);
+  const step=Math.max(1,Math.round(2*ys));
   function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
   function cloth(t){
-   const gust=.55+.45*Math.sin(t*.62+.7);
+   const gust=.68+.32*Math.sin(t*.77+.7);
    for(let y=top;y<bottom;y+=step){
-    const dh=Math.min(step,bottom-y);
-    const row=(y+dh*.5)/ys;
-    const envelope=smooth((row-520)/90)*smooth((850-row)/95);
-    const edge=envelope*(9*Math.sin(t*2.2-row*.018)+5*Math.sin(t*3.6-row*.035)+9*gust*Math.sin(t*1.18-row*.009));
+    const dh=Math.min(step,bottom-y),row=(y+dh*.5)/ys;
+    const envelope=smooth((row-480)/95)*smooth((870-row)/115);
+    const edge=envelope*gust*(38*Math.sin(t*2.65-row*.025)+18*Math.sin(t*4.1-row*.045)+18*Math.sin(t*1.47-row*.011));
     let prev=anchors[0];
     for(let i=1;i<anchors.length;i++){
      const next=anchors[i]+Math.round(xs*weights[i]*edge);
@@ -227,33 +226,33 @@ html.touch #cross{display:none}
     }
    }
   }
-  let frame=0,last=-Infinity,wasStill=false;
+  let frame=0,last=-Infinity,wasStill=null;
   function tick(now){
    frame=0;
-   if(document.hidden||start.classList.contains('hide')||start.hidden)return;
+   if(document.hidden||menu.classList.contains('hide')||menu.hidden)return;
    const still=reduced.matches||!!(steady&&steady.checked);
-   if(still!==wasStill){canvas.hidden=shade.hidden=still;wasStill=still}
-   if(!still&&now-last>=1000/24){
-    cloth(now/1000);
-    last=now;
+   if(still!==wasStill){
+    canvas.style.display=shade.style.display=still?'none':'block';
+    menu.dataset.coverMotion=still?'reduced':'active';
+    wasStill=still;
    }
+   if(!still&&now-last>=1000/30){cloth(now/1000);last=now}
    frame=requestAnimationFrame(tick);
   }
   function sync(){
-   if(document.hidden||start.classList.contains('hide')||start.hidden){
+   if(document.hidden||menu.classList.contains('hide')||menu.hidden){
     if(frame)cancelAnimationFrame(frame);
     frame=0;
-   }else if(!frame){
-    last=-Infinity;
-    frame=requestAnimationFrame(tick);
-   }
+   }else if(!frame){last=-Infinity;frame=requestAnimationFrame(tick)}
   }
-  new MutationObserver(sync).observe(start,{attributes:true,attributeFilter:['class','hidden','style']});
+  new MutationObserver(sync).observe(menu,{attributes:true,attributeFilter:['class','hidden','style']});
   document.addEventListener('visibilitychange',sync);
   sync();
  };
- // Reuse the CSS URL, including the embedded data URI in the offline build.
- art.src=imageLayer[2];
+ art.onerror=function(){menu.dataset.coverMotion='image-error'};
+ // CSS data URI is needed by the offline build; otherwise use the direct path.
+ const src=imageLayer&&(imageLayer[1]||imageLayer[2]||imageLayer[3]);
+ art.src=src||'assets/cover.webp';
 })();
 </script>
 </body></html>
