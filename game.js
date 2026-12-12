@@ -283,13 +283,15 @@ function reset(first){
  C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);amb.intensity=P.nv?1.55:.63;amb.color.set(P.nv?0x95aebc:0x92b9d0);scene.fog.density=P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
+let objT=0;
 function updObj(){
- const places={llaves:'Casa',gasolina:'Granero',candado:'Cementerio',correa:'Capilla'};
+ const before=$('obj').innerHTML,places={llaves:'Casa',gasolina:'Granero',candado:'Cementerio',correa:'Capilla'};
  const done=k=>k==='candado'?P.unlocked:P.got[k];
  $('obj').innerHTML=cnt()===3?tr('Vuelve a la camioneta'):Object.keys(places).map(k=>
   `<div class="${done(k)?'ok':''}">${tr(places[k])} · ${tr(k==='candado'?'la llave del candado':NAMES[k])}</div>`).join('')
   +`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`
   +(P.bottles?`<div class="tapes">${tr('Botellas')} ${P.bottles} · ${TOUCH?'G':'[G]'} ${tr('lanzar')}</div>`:'');
+ if($('obj').innerHTML!==before){$('obj').classList.add('on');objT=6}
 }
 let msgT=0,currentMessage;
 function msg(t,s=3){
@@ -598,6 +600,7 @@ function afterFinale(){
  resumePlay();chapter(3);msg('Vuelve a la camioneta',3)
 }
 function showLog(){
+ $('pauseObj').innerHTML=$('obj').innerHTML;
  $('log').innerHTML=P.tapes.map(i=>`<li>${tr(STORY.tapes[i].line)}</li>`).join('');
  $('logWrap').hidden=!P.tapes.length
 }
@@ -870,6 +873,7 @@ document.addEventListener('localechange',()=>{
 reset(true);camera.position.set(.4,1.62,75);
 // Storm, lights and props keep moving during cutscenes too.
 function world(dt,T){
+ if(objT>0&&(objT-=dt)<=0)$('obj').classList.remove('on');
  const flash=farm.update(S.t+cineOffset+(cut?cut.clock:0),$('steady').checked||reduced.matches);
  moon.intensity=.79+flash*1.65;
  scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);

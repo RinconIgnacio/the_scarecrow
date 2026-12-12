@@ -60,6 +60,7 @@ function runChecks(){
   P.yaw=0;P.pitch=.15;tick();button('G');check(P.bottles===0&&thrown.length===1,'throw');
   tick(45);check(!thrown.length&&C.state==='search'&&C.tgt.z<P.pos.z-8,'bottle lures the creature');
   button('G');check(!thrown.length,'no bottle to throw');C.state='wait';C.timer=500;C.g.visible=false;
+  P.bottles=1;updObj();check($('obj').classList.contains('on'),'objectives show on change');tick(200);check(!$('obj').classList.contains('on'),'objectives leave the view');P.bottles=0;updObj();
   const truck=inter.find(o=>o.kind==='truck');
   aim(.4,77.5,truck);check(!P.won,'truck locked');
   for(const o of inter.filter(o=>o.kind==='tape')){

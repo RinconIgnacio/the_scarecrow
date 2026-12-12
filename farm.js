@@ -166,6 +166,15 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  // Truck body, bed, glazing, wheel hubs and light assemblies.
  const truck=group(scene,2.5,0,80);
  const enamel=surface('dirt',0xbd4a30,1,1,.0015),chrome=surface('dirt',0x918d87,1,1,.002);
+ // Sun-faded paint with rust blotches, scratches and road mud thrown up along the bottom.
+ enamel.color.setHex(0x9b8f86);
+ enamel.map=canvasTex(256,256,g=>{
+  g.fillStyle='#a8452e';g.fillRect(0,0,256,256);
+  for(let i=0;i<70;i++){g.fillStyle=`rgba(${rnd(90,140)|0},${rnd(40,62)|0},${rnd(22,34)|0},${rnd(.15,.55)})`;
+   g.beginPath();g.ellipse(rnd(0,256),rnd(0,256),rnd(2,22),rnd(2,14),rnd(0,pi),0,2*pi);g.fill()}
+  for(let i=0;i<90;i++){g.fillStyle=`rgba(210,170,140,${rnd(.05,.2)})`;g.fillRect(rnd(0,256),rnd(0,256),rnd(4,40),1)}
+  const mud=g.createLinearGradient(0,256,0,120);mud.addColorStop(0,'rgba(52,40,28,.85)');mud.addColorStop(1,'rgba(52,40,28,0)');
+  g.fillStyle=mud;g.fillRect(0,0,256,256)});
  enamel.specular.setHex(0x322a24);chrome.specular.setHex(0x67645e);chrome.shininess=54;
  const windshield=new THREE.MeshPhongMaterial({color:0x0d1921,specular:0x111a21,shininess:21});
  const shade=new THREE.MeshBasicMaterial({map:haloMap,color:0x000000,transparent:true,opacity:.98,depthWrite:false});
@@ -401,6 +410,10 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    }
   }
  }
+ const grime=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:canvasTex(8,128,g=>{
+  const r=g.createLinearGradient(0,128,0,0);
+  r.addColorStop(0,'rgba(16,12,8,.72)');r.addColorStop(.4,'rgba(16,12,8,.28)');r.addColorStop(1,'rgba(16,12,8,0)');
+  g.fillStyle=r;g.fillRect(0,0,8,128)})});
  function decorateBuilding(b,h,rise){
   weather.shelter(b);
   const {cx:x,cz:z,w,d,name}=b,front=z+d/2;
@@ -409,7 +422,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   const pitch=Math.atan2(rise,w/2),ridge=h+rise;
   const windows=new THREE.MeshBasicMaterial({map:canvasTex(128,192,g=>{
    const glow=g.createRadialGradient(45,120,4,62,94,120);
-   glow.addColorStop(0,'#ffe4a7');glow.addColorStop(.57,chapel?'#d58344':'#bc6126');glow.addColorStop(1,'#291922');
+   glow.addColorStop(0,'#f6dcaa');glow.addColorStop(.57,chapel?'#b8784a':'#a0643a');glow.addColorStop(1,'#291922');
    g.fillStyle=glow;g.fillRect(0,0,128,192);
    for(let i=0;i<240;i++){
     g.fillStyle='rgba(37,23,15,'+rnd(.04,.18)+')';
@@ -422,6 +435,17 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    }
   })});
   cube(scene,surface('boards',0x967a57,4,4),x,.005,z,w,.046,d);
+  // Stone footings and a band of rain-splash grime ground each wall, broken at the two doors.
+  const footing=surface('dirt',0x77736a,3,1,.02),off=w/2+.17,run=(a,b)=>[(a+b)/2,b-a];
+  for(const [wz,door,width,turn] of [[front+.17,x,2.4,0],[z-d/2-.17,x+2.35,1.8,pi]])
+   for(const [mx,len] of [run(x-off,door-width/2),run(door+width/2,x+off)]){
+    cube(scene,footing,mx,.2,wz+Math.sign(wz-z)*.05,len,.4,.14);
+    mesh(scene,new THREE.PlaneGeometry(len,1.4),grime,mx,1.1,wz+Math.sign(wz-z)*.01).rotation.y=turn;
+   }
+  for(const s of [-1,1]){
+   cube(scene,footing,x+s*(off+.05),.2,z,.14,.4,d+.48);
+   mesh(scene,new THREE.PlaneGeometry(d+.3,1.4),grime,x+s*(off+.01),1.1,z).rotation.y=s*pi/2;
+  }
   for(const s of [-1,1]){
    const roof=cube(scene,surface('boards',0x4b4944,3,2),x+s*w/4,h+rise/2,z,Math.hypot(w/2,rise)+.96,.21,d+1.15);
    roof.rotation.z=-s*pitch;
@@ -439,7 +463,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    const wx=x+s*w*.296,wy=barn?3:1.85;
    cube(scene,wood,wx,wy,front+.18,1.88,1.82,.15);
    cube(scene,windows,wx,wy,front+.27,1.58,1.52,.05);
-   halo(scene,wx,wy,front+.44,4.9,0xff8a36,.26);
+   halo(scene,wx,wy,front+.44,4.9,0xff8a36,.15);
    cube(scene,wood,wx,wy,front+.31,.075,1.6,.08);
    cube(scene,wood,wx,wy,front+.31,1.68,.087,.08);
    cube(scene,trim,wx,wy-.91,front+.31,2,.1,.4);
