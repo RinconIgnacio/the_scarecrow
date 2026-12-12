@@ -578,21 +578,26 @@ function cUpdate(dt){
  if(!P.hidden&&C.y<1.2&&C.state!=='flyby'&&C.pos.distanceTo(P.pos)<1.4&&
     !blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z,true))return die();
  // sounds
- if(!C.fly&&moved>0){C.stepAcc+=moved;if(C.stepAcc>1.4){C.stepAcc=0;const v=Math.pow(clamp(1-pd/35,0,1),2);creatureSound(.14,170,.5*v)}}
- const air=C.fly||C.state==='flyby';C.phase+=dt*(air?7:(moved/Math.max(dt,1e-4))*2.4);
+ const air=C.fly||C.state==='flyby',cycle=2*Math.PI,pace=2.4;
+ const beat=Math.floor(C.phase/Math.PI);
+ C.phase+=air?dt*7:moved*pace;
+ if(!air&&Math.floor(C.phase/Math.PI)!==beat){
+  creatureSound(.14,170,.5*Math.pow(clamp(1-pd/35,0,1),2))
+ }
  if(air&&Math.sin(C.phase)>=0&&Math.sin(C.phase-dt*7)<0){const v=Math.pow(clamp(1-pd/60,0,1),2);creatureSound(.28,260,.6*v)}
  // Ground motion follows distance travelled. Blend the joints through takeoff and landing.
- const blend=1-Math.exp(-10*dt),sw=Math.sin(C.phase),swing=Math.cos(C.phase);
- C.stride+=((air||!dt?0:clamp(moved/(dt*3),0,1))-C.stride)*blend;
+ const blend=1-Math.exp(-10*dt),sw=Math.sin(C.phase);
+ C.stride+=((air||!dt?0:clamp(moved/(dt*2.2),0,1))-C.stride)*blend;
  C.lift+=((air?1:0)-C.lift)*blend;
  C.alert+=((C.state==='hunt'?1:0)-C.alert)*blend;
- const {lift,alert,stride}=C,step=sw*stride*(.38+.18*alert);
+ const {lift,alert,stride}=C,step=Math.cos(C.phase-.42)*stride;
  const breath=Math.sin(S.t*3.4);
- C.coat.rotation.x=.1*stride+.06*sw-.26*lift;
- C.tails.rotation.set(-.16+.12*sw,.13*breath,.12*swing+.33*lift);
- C.tor.rotation.x=.1+.96*lift+.24*alert*(1-lift);
- C.tor.rotation.y=step*.21;
- C.tor.position.y=1.15+.014*breath+.035*Math.abs(step);
+ const stance=.34;
+ const hip=1.134-stride*(.096-.028*Math.cos(2*C.phase-stance*cycle));
+ C.coat.rotation.set(.08*stride+.042*step-.28*lift,.063*step,.025*stride*sw);
+ C.tails.rotation.set(-.13+.11*Math.sin(C.phase-.71)*stride,.13*breath,.11*step+.33*lift);
+ C.tor.rotation.set(.1+.96*lift+.24*alert*(1-lift),-.117*step,.03*step);
+ C.tor.position.set(-.046*step,hip+.008*breath+.065*sw*lift,0);
  const turn=see?lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),1)-C.yaw:C.state==='search'?.72*Math.sin(S.t*2.5):0;
  C.head.rotation.y+=(clamp(turn,-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
  C.twitch-=dt;
@@ -603,10 +608,21 @@ function cUpdate(dt){
  const spread=lift+(1-lift)*alert*(confined?.08:.54);
  for(const side of ['L','R']){
   const sign=side==='L'?-1:1,knee=C['k'+side],leg=C['l'+side],wing=C['w'+side];
-  knee.rotation.x=.85*Math.max(0,sign*swing)*stride+.51*lift;
-  leg.rotation.x=-sign*step-knee.rotation.x*.5+lift*(.55+.13*sign);
-  C['a'+side].rotation.set(-.3*lift-(1-lift)*(.76*alert-sign*step*.67),0,sign*(.15+.18*alert));
-  C['e'+side].rotation.x=-.13-.35*alert-.16*stride*(1+sign*swing);
+  // The foot travels backwards at body speed in stance. Solve a two-link
+  // leg to meet it, then lift the toe and recover before the next footfall.
+  const phase=(C.phase/cycle+(sign>0?.5:0))%1;
+  const swing=clamp((phase-stance)/(1-stance),0,1),bend=Math.sin(Math.PI*swing);
+  const forward=(stance*.5-phase+swing*swing*(3-2*swing))*cycle/pace*stride;
+  const drop=hip-.13-stride*(.16+.12*alert)*bend*bend;
+  const flex=Math.acos(clamp((drop*drop+forward*forward-.52**2-.5**2)/.52,-1,1));
+  const thigh=-Math.atan2(forward,drop)-Math.atan2(.5*Math.sin(flex),.52+.5*Math.cos(flex));
+  leg.position.y=hip;
+  knee.rotation.x=flex*(1-lift)+.51*lift;
+  leg.rotation.x=thigh*(1-lift)+lift*(.55+.13*sign);
+  C['boot'+side].rotation.x=(-thigh-flex+.39*bend*stride)*(1-lift);
+  const armSwing=-sign*step;
+  C['a'+side].rotation.set(-.28*lift+(1-lift)*(-.47*alert+armSwing*.54),.08*sign*alert,sign*(.13+.1*alert+.043*sw*stride));
+  C['e'+side].rotation.x=-.17-.44*alert-.23*stride*(1-armSwing);
   wing.scale.set(.31+.69*spread,.51+.49*spread,1);
   wing.rotation.set(.1*lift,sign*.74*(1-spread),sign*(-1.13*(1-spread)+sw*.72*lift+.042*breath))
  }

@@ -187,10 +187,10 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   }
   C.tor=group(C.g,0,1.15,0);
   const p=C.tor;
-  oval(p,skin,0,.51,0,.335,.49,.195);
-  oval(p,leather,0,.06,0,.263,.22,.177);
+  oval(p,skin,0,.51,0,.27,.42,.16);
+  oval(p,leather,0,.06,0,.274,.205,.169);
   rod(p,leather,[0,.12,0],[0,.21,0],.245,.235,22).scale.z=.77;
-  cube(p,brass,0,.16,.19,.094,.06,.014);
+  const buckle=ring(p,brass,0,.16,.191,.046,.007);buckle.scale.y=.67;
   rod(p,skin,[0,.76,0],[0,1.12,.04],.184,.128,16);
   // Open duster with two irregular layers and raised lapels.
   for(const [length,radius,y] of [[1.82,.395,.91],[.47,.455,.92]]){
@@ -199,22 +199,34 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
     const a=.53+u*(2*pi-1.06),r=radius+.032*Math.sin(a*18+v*2)+v*v*.16;
     return [r*Math.sin(a),y-v*length+tear[Math.round(u*120)]*v**7-.09*Math.abs(Math.sin(a)),r*.69*Math.cos(a)-v*v*.18];
    });
-   if(length>1)C.coat=coat;
+   if(length>1){
+    // Keep the shoulders pinned as the hem trails behind the pelvis.
+    coat.geometry.translate(0,-y,0);coat.position.y=y;C.coat=coat;
+   }
   }
   // A buckled work shirt, wound neckerchief and laced opening.
-  patch(p,shirt,40,26,(u,v)=>{
-   const a=(u-.5)*2*pi,r=.225+.115*Math.sin(pi*v)+.012*Math.sin(19*a+9*v);
-   return [Math.sin(a)*r,.94-v*.77,Math.cos(a)*r*.735]
-  });
+  function shirtPoint(a,v){
+   const fold=.015*Math.sin(17*a+9*v)+.009*Math.cos(24*v-3*a);
+   const r=.233+.108*Math.sin(pi*v)+fold;
+   return [Math.sin(a)*r,.94-v*.77,Math.cos(a)*(.174+.078*Math.sin(pi*v)+fold*.5)]
+  }
+  patch(p,shirt,64,28,(u,v)=>shirtPoint((u-.5)*2*pi,v));
   for(let j=0;j<3;j++){
    const loop=ring(p,scarf,0,.9+j*.043,.036,.215-j*.013,.05);
    loop.rotation.set(pi/2+.22-j*.08,.14*Math.sin(j*4),.02)
   }
-  for(let i=0;i<7;i++){
-   const y=.35+i*.063,z=.233+.03*Math.sin(i*.55);
-   rod(p,twine,[-.052,y,z],[.052,y+.032,z],.004);
-   rod(p,twine,[.052,y,z],[-.052,y+.032,z],.004)
+  // Sew the crossed laces into the folds of the shirt in one draw.
+  const laces=new THREE.BufferGeometry(),stitches=[],laceUV=[],indices=[];
+  for(let row=0;row<14;row++)for(let i=0;i<=8;i++){
+   const u=i/8,t=.2+Math.floor(row/2)*.095+u*.08;
+   const [x,y,z]=shirtPoint((u-.5)*.29*(row%2?1:-1),t);
+   const bow=z+.003+Math.sin(pi*u)*.014,n=stitches.length/3;
+   stitches.push(x,y-.004,bow,x,y+.004,bow);laceUV.push(u,0,u,1);
+   if(i)indices.push(n-2,n,n-1,n-1,n,n+1)
   }
+  laces.setAttribute('position',new THREE.Float32BufferAttribute(stitches,3));
+  laces.setAttribute('uv',new THREE.Float32BufferAttribute(laceUV,2));
+  laces.setIndex(indices);laces.computeVertexNormals();mesh(p,laces,twine);
   C.tails=group(p,-.147,.92,.194);
   patch(C.tails,scarf,14,19,(u,v)=>[-.17*v+.145*u,.014*Math.sin(13*u)-v*(.55+.03*Math.sin(49*u)),.104*Math.sin(3*v)+.018*Math.cos(13*u+7*v)]);
   C.head=group(p,0,1.12,.083);
@@ -230,7 +242,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
     +.024*bulge(0,-.36,.32,.06)-.025*bulge(Math.sign(x)*.46,.53,.04,.037);
    return [x*width,.196*y,z*(1-.24*y*y)+.017];
   });
-  const eye=lit(0xffb53c);
+
   const hat=group(h,0,.158,0);hat.rotation.x=-.09;hat.rotation.z=-.046;
   patch(hat,felt,64,7,(u,v)=>{
    const a=u*2*pi,r=.154+v*.238;
@@ -251,28 +263,34 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   });
   for(const s of [-1,1]){
    const side=s<0?'L':'R';
-   oval(h,eye,s*.077,.103,.139,.009,.007,.005);
-   oval(h,tar,s*.077,.103,.144,.004,.005,.002);
-   oval(h,lamp,s*.074,.106,.146,.0018,.0018,.001);
-   halo(h,s*.077,.103,.15,.064,0xff6a16,.58);
+   // Let the original painted iris show through the reflected glow.
+   halo(h,s*.077,.103,.144,.052,0xff9728,.49);
+   oval(h,lamp,s*.077-.003,.106,.141,.0017,.0014,.0016);
    oval(h,skin,s*.16,.03,0,.028,.053,.037);
    fibres(h,leather,38,()=>[s*rnd(.135,.157),rnd(.04,.087),rnd(.065,.094),s*rnd(-.025,.033),rnd(-.31,-.14),rnd(.015,.063),.006]);
    fibres(p,twine,85,()=>[s*rnd(.24,.38),rnd(.79,.92),rnd(-.11,.08),s*rnd(.04,.31),rnd(-.24,.19),rnd(-.16,.14),rnd(.002,.006)]);
    patch(p,cloth,10,26,(u,v)=>[s*(.12+.23*u+.085*Math.sin(v*pi)),1.055-v*.73-u*.11,.09+.117*Math.sin(pi*v)+.087*(1-u)+.015*Math.sin(10*u)]);
    rod(p,cloth,[s*.166,.97,.118],[s*.27,.62,.195],.092,.05);
    const leg=C['l'+side]=group(C.g,s*.147,1.15,0);
-   rod(leg,leather,[0,0,0],[0,-.55,.045],.141,.096,15);
-   const knee=C['k'+side]=group(leg,0,-.52,.045);
-   rod(knee,leather,[0,0,0],[0,-.49,-.046],.101,.074,15);
-   rod(knee,felt,[0,-.29,-.03],[0,-.56,-.04],.109,.094,16);
-   oval(knee,leather,0,-.53,.017,.115,.094,.192);
-   oval(knee,tar,0,-.59,.019,.118,.039,.2);
+   rod(leg,leather,[0,0,0],[0,-.55,0],.141,.096,15);
+   const knee=C['k'+side]=group(leg,0,-.52,0);
+   rod(knee,leather,[0,0,0],[0,-.50,0],.101,.074,15);
+   rod(knee,felt,[0,-.29,0],[0,-.54,0],.109,.094,16);
+   const boot=C['boot'+side]=group(knee,0,-.5,0);
+   oval(boot,leather,0,-.03,.049,.115,.094,.192);
+   oval(boot,tar,0,-.09,.051,.118,.039,.2);
    const arm=C['a'+side]=group(p,s*.35,.763,0);
    oval(arm,cloth,0,0,0,.151,.155,.147);
-   rod(arm,cloth,[0,0,0],[s*.09,-.385,-.06],.135,.106,14);
+   patch(arm,cloth,16,16,(u,v)=>{
+    const a=u*2*pi,r=.143-.042*v+.012*Math.sin(25*v+3*Math.sin(a))+.006*Math.cos(8*a);
+    return [s*.09*v+r*Math.cos(a),-.405*v,r*Math.sin(a)-.06*v]
+   });
    const elbow=C['e'+side]=group(arm,s*.09,-.37,-.06);
    fibres(elbow,twine,52,()=>[rnd(-.068,.068),-.38,rnd(.08,.158),s*rnd(-.1,.1),rnd(-.24,-.035),rnd(-.07,.09),.004]);
-   rod(elbow,cloth,[0,0,0],[s*.012,-.41,.115],.107,.093,14);
+   patch(elbow,cloth,16,18,(u,v)=>{
+    const a=2*pi*u,r=.11-.019*v+.013*Math.sin(v*31-3*Math.sin(a))+.014*v**8;
+    return [s*.012*v+r*Math.cos(a),.044-.46*v-.019*Math.sin(7*a)*v**10,.108*v+r*Math.sin(a)]
+   });
    for(let k=0;k<5;k++)rod(elbow,cloth,[s*.1,.015,k*.04-.08],[s*rnd(.05,.12),rnd(-.47,-.16),k*.04-.03],.025,.002);
    oval(elbow,skin,s*.009,-.474,.14,.063,.109,.079);
    for(let k=0;k<4;k++){
