@@ -1,11 +1,17 @@
 // Shared construction tools. All dimensions are in metres, Y is up.
 function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  const V=THREE.Vector3, pi=Math.PI;
- function surface(name,color,u=1,v=u,bump=.015){
-  const tex=new THREE.TextureLoader().load('assets/'+name+'.webp');
-  tex.wrapS=tex.wrapT=THREE.MirroredRepeatWrapping;
-  tex.repeat.set(u,v);tex.anisotropy=4;
-  return new THREE.MeshPhongMaterial({color,map:tex,bumpMap:tex,bumpScale:bump,shininess:9,specular:0x181818});
+ // Photo-scanned surfaces carry a normal map and tile seamlessly; mirroring would flip their normals.
+ const scanned=['boards','roof','soil','stone'];
+ function surface(name,color,u=1,v=u,bump=.015,turn=0){
+  const scan=scanned.includes(name),load=file=>{
+   const tex=new THREE.TextureLoader().load('assets/'+file+'.webp');
+   tex.wrapS=tex.wrapT=scan?THREE.RepeatWrapping:THREE.MirroredRepeatWrapping;
+   tex.repeat.set(u,v);tex.rotation=turn;tex.anisotropy=4;return tex
+  };
+  const tex=load(name);
+  if(!scan)return new THREE.MeshPhongMaterial({color,map:tex,bumpMap:tex,bumpScale:bump,shininess:9,specular:0x181818});
+  return new THREE.MeshPhongMaterial({color,map:tex,normalMap:load(name+'-n'),shininess:9,specular:0x181818});
  }
  const plain=color=>new THREE.MeshLambertMaterial({color});
  const lit=color=>new THREE.MeshBasicMaterial({color});
@@ -436,7 +442,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   })});
   cube(scene,surface('boards',0x967a57,4,4),x,.005,z,w,.046,d);
   // Stone footings and a band of rain-splash grime ground each wall, broken at the two doors.
-  const footing=surface('dirt',0x77736a,3,1,.02),off=w/2+.17,run=(a,b)=>[(a+b)/2,b-a];
+  const footing=surface('stone',0xa39c90,5,.4),off=w/2+.17,run=(a,b)=>[(a+b)/2,b-a];
   for(const [wz,door,width,turn] of [[front+.17,x,2.4,0],[z-d/2-.17,x+2.35,1.8,pi]])
    for(const [mx,len] of [run(x-off,door-width/2),run(door+width/2,x+off)]){
     cube(scene,footing,mx,.2,wz+Math.sign(wz-z)*.05,len,.4,.14);
@@ -447,7 +453,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    mesh(scene,new THREE.PlaneGeometry(d+.3,1.4),grime,x+s*(off+.01),1.1,z).rotation.y=s*pi/2;
   }
   for(const s of [-1,1]){
-   const roof=cube(scene,surface('boards',0x4b4944,3,2),x+s*w/4,h+rise/2,z,Math.hypot(w/2,rise)+.96,.21,d+1.15);
+   const roof=cube(scene,surface('roof',0x8a7f78,3,4,0,pi/2),x+s*w/4,h+rise/2,z,Math.hypot(w/2,rise)+.96,.21,d+1.15);
    roof.rotation.z=-s*pitch;
    for(const side of [-1,1]){
     const f=z+side*(d/2+.17);

@@ -41,9 +41,12 @@ function buildSilos({scene,camera,cols,group,mesh,halo,canvasTex,iron,touch}){
    }
   });
   map.anisotropy=touch?1:4;
-  return new THREE.MeshPhongMaterial({map,bumpMap:map,bumpScale:.014,shininess:22,specular:0x332e26,
+  return new THREE.MeshPhongMaterial({map,normalMap:ribs,color:0xa39a8c,shininess:22,specular:0x332e26,
    emissiveMap:spill,emissive:0x964218})
  }
+ // Photo-scanned corrugation, turned to run in rings around each bin.
+ const ribs=new THREE.TextureLoader().load('assets/roof-n.webp');
+ ribs.wrapS=ribs.wrapT=THREE.RepeatWrapping;ribs.repeat.set(6,10);ribs.rotation=pi/2;
  // Bake the light spill into the cladding instead of adding lights to every crop shader.
  const spill=canvasTex(256,256,g=>{
   g.fillStyle='#000';g.fillRect(0,0,256,256);

@@ -38,7 +38,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
    void main(){gl_FragColor=vec4(stormColor(normalize(dir)),1.);}`
  }));
  sky.castShadow=sky.receiveShadow=false;
- const ground=mesh(scene,new THREE.PlaneGeometry(280,280),surface('straw',0x95836c,68));
+ const ground=mesh(scene,new THREE.PlaneGeometry(280,280),surface('soil',0x948a7c,90));
  ground.rotation.x=-Math.PI/2;ground.castShadow=false;
  const roadMat=surface('tracks',0xd6d1c6,1,26,.012);
  roadMat.specular.setHex(0x1c2429);roadMat.shininess=19;
