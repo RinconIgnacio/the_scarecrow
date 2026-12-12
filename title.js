@@ -4,10 +4,7 @@
  const video=document.getElementById('coverVideo');
  const canvas=document.getElementById('title-cover-motion');
  const toggle=document.getElementById('coverToggle');
- const steady=document.getElementById('steady');
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- try{steady.checked=localStorage.getItem('the-scarecrow.steady')==='true'}catch{}
- let override=null,active=false,fallback=false,frame=0,last=0,watch=0;
+ let wanted=true,active=false,fallback=false,frame=0,last=0,watch=0;
  let draw,art;
  function label(){
   const en=document.documentElement.lang==='en';
@@ -44,7 +41,7 @@
     frame=requestAnimationFrame(tick);
    }
   };
-  art.onerror=()=>{override=false;sync()};
+  art.onerror=()=>{wanted=false;sync()};
   art.src=video.poster;
  }
  function monitor(){
@@ -58,7 +55,6 @@
  }
  function sync(){
   const visible=!document.hidden&&!menu.hidden&&!menu.classList.contains('hide');
-  const wanted=override===null?!(steady.checked||reduced.matches):override;
   const run=visible&&wanted;
   if(run===active&&menu.dataset.coverMotion)return;
   active=run;
@@ -81,11 +77,7 @@
  video.addEventListener('playing',()=>{
   if(active&&!fallback)menu.dataset.coverMotion='video';
  });
- toggle.onclick=()=>{override=!active;sync()};
- function resetPreference(){override=null;sync()}
- steady.addEventListener('change',resetPreference);
- if(reduced.addEventListener)reduced.addEventListener('change',resetPreference);
- else reduced.addListener(resetPreference);
+ toggle.onclick=()=>{wanted=!active;sync()};
  new MutationObserver(sync).observe(menu,{attributes:true,attributeFilter:['class','hidden']});
  document.addEventListener('visibilitychange',sync);
  document.addEventListener('localechange',label);

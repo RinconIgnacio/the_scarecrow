@@ -42,7 +42,7 @@ function createSoundscape(ac,master){
   if(loaded)return;
   loaded=true;
   play('rain',1,{target:filter,loop:true});
-  for(const key of ['engine','flap','eagle1','eagle2','bell','thunder','caw','swish'])load(key);
+  for(const key of ['engine','flap','music/hunt','whistle','roar','bite2','bite3','bell','thunder','caw','swish'])load(key);
  }
  function fade(value,seconds){
   const g=bus.gain,t=ac.currentTime;
@@ -65,5 +65,41 @@ function createSoundscape(ac,master){
   track?.then(s=>s?.stop(ac.currentTime+1.5));
   game();
  }
- return {play,game,music,leave,filter,rain};
+ // Separate buses let capture silence the chase without affecting the roar.
+ function channel(name,loop,offset=0){
+  const gain=ac.createGain(),pan=ac.createStereoPanner();
+  gain.gain.value=0;
+  gain.connect(pan).connect(master);
+  let source=null,revision=0;
+  function stop(seconds){
+   revision++;
+   gain.gain.setTargetAtTime(0,ac.currentTime,seconds/5);
+   if(source)source.stop(ac.currentTime+seconds);
+   source=null;
+  }
+  async function start(){
+   const id=++revision,buffer=await load(name);
+   if(!buffer||id!==revision)return;
+   source=ac.createBufferSource();
+   source.buffer=buffer;source.loop=loop;
+   source.connect(gain);source.start(0,offset);
+  }
+  return {start,stop,level(value,lag){gain.gain.setTargetAtTime(value,ac.currentTime,lag)},
+   position(value){pan.pan.setTargetAtTime(value,ac.currentTime,.045)}};
+ }
+ const score=channel('music/hunt',true,3.75),call=channel('whistle',false);
+ let pursuing=false,whistling=false;
+ function hunt(on,abrupt=false){
+  if(on===pursuing&&!abrupt)return;
+  pursuing=on;
+  if(on){score.start();score.level(.49,.38)}
+  else score.stop(abrupt?.12:1.75);
+ }
+ function whistle(on,level=0,pan=0){
+  if(on&&!whistling)call.start();
+  if(!on&&whistling)call.stop(.09);
+  whistling=on;
+  if(on){call.level(level,.045);call.position(pan)}
+ }
+ return {play,game,music,leave,filter,rain,hunt,whistle};
 }

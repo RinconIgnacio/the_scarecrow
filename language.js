@@ -20,6 +20,7 @@ const language=(()=>{
   'Pasa por debajo':'Crawl through','[C] Agáchate para pasar':'[C] Crouch to crawl through',
   'Tomar las llaves':'Take the keys','Tomar el bidón de gasolina':'Take the gas can','Tomar la correa del ventilador':'Take the fan belt',
   'Tomar batería':'Take battery','Esconderse':'Hide',
+  'Abrir puerta':'Open door','Cerrar puerta':'Close door','Saltar':'Jump',
   'Usar':'Interact','Correr':'Sprint','Agacharse':'Crouch','Visión nocturna':'Night vision','Pausa':'Pause',
   'No se pudo cargar el motor 3D.':'The 3D engine could not load.',
   'CAPÍTULO I':'CHAPTER I','CAPÍTULO II':'CHAPTER II','CAPÍTULO III':'CHAPTER III','CAPÍTULO IV':'CHAPTER IV',

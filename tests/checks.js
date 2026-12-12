@@ -47,6 +47,55 @@ function runChecks(){
   document.querySelector('[data-lang=en]').click();check($('go').textContent.trim()==='Play','English');
   document.querySelector('[data-lang=es]').click();check($('go').textContent.trim()==='Jugar','Spanish');
   S.started=S.running=true;reset(true);C.timer=500;
+  const calls=[],realSound=sound;
+  try{
+   sound={whistle:(on,gain,pan)=>calls.push({on,gain,pan}),hunt:()=>{},play:()=>{}};
+   Object.assign(C,{state:'search',y:0,wasSearching:true,whistleDelay:.05,whistleLeft:0});
+   C.pos.set(P.pos.x+6,0,P.pos.z);
+   searchVoice(.1,0,false,6);
+   check(!calls.at(-1).on,'stationary search is silent');
+   searchVoice(.1,.32,true,6);
+   check(!calls.at(-1).on,'no airborne whistle');
+   searchVoice(.1,.32,false,6);
+   const near=calls.at(-1);
+   check(near.on&&near.pan>.8&&C.nextWhistle>=S.t+50,'rare walking whistle and cooldown');
+   searchVoice(.1,.32,false,38);
+   check(near.gain>calls.at(-1).gain*5,'whistle distance');
+   C.state='hunt';searchVoice(.1,.32,false,6);
+   check(!calls.at(-1).on,'chase stops whistle');
+   C.state='search';searchVoice(.1,.32,false,6);
+   check(!calls.at(-1).on&&C.whistleDelay===Infinity,'cooldown across searches');
+  }finally{sound=realSound}
+  reset(true);C.timer=500;
+  const jump=()=>TOUCH?touch($('tbJump'),'touchstart'):press('Space');
+  jump();tick(8);
+  check(P.airTime>0&&P.altitude>.85&&camera.position.y>2.4,'airborne');
+  const vertical=P.vertical;jump();check(P.vertical===vertical,'no double jump');
+  tick(14);check(!P.airTime&&!P.altitude&&P.land>0,'landing');
+  button('C');jump();check(!P.airTime,'no crouch jump');button('C');
+  for(const d of doors.entries){
+   const b=bAt(new THREE.Vector3(d.x,0,d.z+(d.low?1:-1)));
+   P.crouch=d.low;P.pitch=0;P.yaw=0;
+   P.pos.set(d.x,0,d.z+1.55);tick(2);
+   check(focus===d&&d.label==='Abrir puerta','focus closed '+b.name);
+   if(!d.low){
+    check(blocked(d.x,d.z+1,d.x,d.z-1),'closed door blocks vision');
+    keys.KeyW=true;tick(15);keys.KeyW=false;
+    check(P.pos.z>d.z+.35,'closed door blocks player');
+   }
+   button('E');tick(10);
+   check(d.open&&d.t>0&&d.t<1&&d.leaves[0].pivot.rotation.y!==0,'opening '+b.name);
+   tick(20);
+   check(d.t===1&&!doors.blocks(d.x,d.z+1,d.x,d.z-1),'open passage');
+   keys.KeyW=true;tick(d.low?56:16);keys.KeyW=false;
+   check(P.pos.z<d.z-.6,'cross threshold');
+   P.yaw=Math.PI;tick(3);check(focus===d&&d.label==='Cerrar puerta','inside handle');
+   button('E');tick(26);
+   check(!d.t&&!d.open,'close from opposite side');
+   button('E');tick(30);check(d.t===1&&d.sign===-1,'open away from player');
+   button('E');tick(26);
+  }
+  reset(true);C.timer=500;
   if(TOUCH){
    const r=$('joy').getBoundingClientRect();touch($('joy'),'touchstart');touch($('joy'),'touchmove',1,r.left+r.width/2,r.top);touch($('tbRun'),'touchstart',2)
   }else{press('KeyW');press('ShiftLeft')}
@@ -147,7 +196,7 @@ function runChecks(){
    for(let i=0;i<300&&!P.dead;i++)cUpdate(1/30);
    check(P.dead===caught&&(caught||!C.check),'hiding place used '+uses+' times')
   }
-  tick(55);check(!$('over').classList.contains('hide'),'death');$('over').classList.add('hide');reset(false);tick();check(!P.dead&&P.bat===.6&&!P.recordings&&inter.every(o=>o.on),'retry');
+  tick(76);check(C.g.parent===capture.stage&&$('over').classList.contains('hide'),'feeding shot');tick(125);check(!$('over').classList.contains('hide'),'death');$('over').classList.add('hide');reset(false);tick();check(C.g.parent===scene&&C.hat.visible,'restore creature after capture');check(!P.dead&&P.bat===.6&&!P.recordings&&inter.every(o=>o.on),'retry');
   P.pos.set(-32,0,24.5);P.yaw=0;C.pos.set(-32,0,25.55);$('steady').checked=true;
   die();tick(25);
   check(C.pos.z>P.pos.z&&$('hud').hidden,'unobstructed capture near wall');

@@ -33,21 +33,28 @@ Tomás hid **five tapes** around the farm: at the well, the silos, the empty pos
 | W A S D | Move |
 | Mouse | Look |
 | Shift | Run |
+| Space | Jump during play or skip a cutscene |
 | C / Ctrl | Crouch |
 | F | Night vision |
-| E | Use / hide |
+| E | Use an item, open or close doors, enter or leave a hiding place |
 | G | Throw a bottle |
 | Q | Raise / lower camera |
 | Z | Toggle 2× optical zoom and directional listening |
 | Esc | Pause |
 
-**On phones / tablets:** left joystick to move, swipe the screen to look, and on-screen buttons for **RUN**, **C** (crouch), **NV** (night vision) and **E** (use / hide). CAM toggles the camera and 2× toggles zoom. Best in landscape.
+**On phones / tablets:** left joystick to move, swipe the screen to look, and on-screen buttons for **RUN**, **↑** (jump), **C** (crouch), **NV** (night vision) and **E** (use / hide). CAM toggles the camera and 2× toggles zoom. Best in landscape.
 
 Headphones recommended. Zoom in to listen for footsteps and wingbeats in front of you. A wall blocks amplification. The meter pulses with the sound and the battery counter shows remaining seconds at the current draw. Optical zoom still works when the battery runs out.
 
 Center a mark with night vision and zoom for 1.65 seconds to record it and restore up to 25% charge. Sprinting cancels zoom. Lowering the camera saves power and makes you harder to spot.
 
 The creature follows loud footsteps even after losing sight of you. Walls muffle sound. Use the rear crawl gaps to break a chase. The reduced motion setting also softens the capture sequence.
+
+### Doors, pursuit and capture
+
+The house, barn and chapel each have a pair of front doors and a low rear exit. Press E from either side to move the leaves. Sprint for a quicker push. Closed doors break line of sight, but the creature can force the front doors open. Crouching into a rear exit opens it automatically. Only the player fits. All three hiding places have moving doors.
+
+The creature has a separate flight sound. Its whistle is rare, fades with distance and stops when it leaves a walking search. The chase score fades in on detection and cuts out for the roar. The capture sequence includes blood and dismemberment.
 
 ## Run it
 Run `python -m http.server 3000` in this folder and open http://localhost:3000/. For offline play, run `python bundle.py` and open `The-Scarecrow.html`. See [HANDOFF.md](HANDOFF.md) for PC setup and deployment.
@@ -73,11 +80,11 @@ The current visual pass includes AI-generated artwork and a procedural enemy ada
 
 ### Crows and sound
 
-The title animates the original artwork and respects reduced motion. In a new run each of the three front roof slopes gets one or two crows. Walking within 7 m or sprinting within 14 m of a perch triggers flight. These distances use the ground plane. The birds are ambient and do not affect enemy AI.
+The title starts moving automatically, including when reduced camera motion is enabled. Use the control beside REC to pause it. In a new run each of the three front roof slopes gets one or two crows. Walking within 7 m or sprinting within 14 m of a perch triggers flight. These distances use the ground plane. The birds are ambient and do not affect enemy AI.
 
 The ♫ button starts or mutes menu music. A first click elsewhere in the menu also enables it, except when starting the game. The music slider is independent of master volume. The title fades in over 6 seconds and fades out over 1.4 seconds on Play.
 
-Sound effect licenses and credits are listed in assets/audio-credits.txt. The menu uses **Low Pressure Swells — Low Bass Continuation** (Take 2), created with [Suno](https://suno.com/) for this personal, non-commercial game. The recording in assets/audio/music/hunt.mp3 is included in the standalone build. It is not licensed for commercial use.
+Sound effect licenses and credits are listed in assets/audio-credits.txt. The menu and pursuit use **Low Pressure Swells — Low Bass Continuation** (Take 2), created with [Suno](https://suno.com/) for this personal, non-commercial game. The recording in assets/audio/music/hunt.mp3 is included in the standalone build. It is not licensed for commercial use.
 
 ### Title playback
 

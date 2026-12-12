@@ -14,7 +14,7 @@ function buildProps({scene,cols}){
  }
  function put(file,x,z,{yaw=0,y=0,tilt=0,size=0}={}){
   const g=new THREE.Group();g.position.set(x,y,z);g.rotation.set(tilt,yaw,0,'YXZ');scene.add(g);
-  if(size)cols.push({x0:x-size,x1:x+size,z0:z-size,z1:z+size,low:1});
+  if(size)cols.push({x0:x-size,x1:x+size,z0:z-size,z1:z+size,low:1,top:file==='tyre'?.56:undefined});
   model(file,m=>g.add(m));return g
  }
  // Oil drums along the barn's east wall and beside the farmhouse.

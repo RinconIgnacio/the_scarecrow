@@ -21,8 +21,6 @@ camera.mp3 · themightyglider  · CC0 · https://opengameart.org/content/camera
 crickets.mp3 · dklon  · CC BY 3.0 · https://opengameart.org/content/crickets
 bell.mp3 · qubodup © 2008–2010 Ulrich Metzner, DKB Dreierin, edited by qubodup · CC BY-SA 3.0 · https://opengameart.org/content/church-bell
 swish.mp3 · artisticdude  · CC0 · https://opengameart.org/content/swishes-sound-pack
-eagle1.mp3 · qubodup pla1554alaska · CC BY 3.0 · https://opengameart.org/content/bald-eagle-screams
-eagle2.mp3 · qubodup pla1554alaska · CC BY 3.0 · https://opengameart.org/content/bald-eagle-screams
 wood0.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
 wood1.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
 wood2.mp3 · congusbongus  · CC BY 3.0 · https://opengameart.org/content/footsteps-on-different-surfaces
@@ -62,6 +60,14 @@ Derived from Pack: Gravel Footsteps by Ali_6868
 https://freesound.org/people/Ali_6868/packs/21608/
 
 https://creativecommons.org/publicdomain/zero/1.0/
-Menu music · Low Pressure Swells — Low Bass Continuation (Take 2)
+Menu and chase music · Low Pressure Swells — Low Bass Continuation (Take 2)
 Created with Suno (https://suno.com/). Personal, non-commercial use.
 The Creative Commons licenses for the sound effects do not apply to the music.
+
+roar.mp3 · CC0. Mixed, filtered and retimed from the following two recordings
+trazzz123 · https://opengameart.org/content/cc0-deep-monster-roar
+pauliuw · https://opengameart.org/content/silent-beast-growls4
+bite2.mp3, bite3.mp3 · Tito and StarNinjas · CC0. Trimmed, filtered and retimed
+https://opengameart.org/content/7-eating-crunches
+whistle.mp3 · dklon · CC BY 3.0. Rearranged, pitch shifted and echoed
+https://opengameart.org/content/whistles

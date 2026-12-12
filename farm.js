@@ -188,20 +188,49 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   geo.computeVertexNormals();mat.side=THREE.DoubleSide;return mesh(parent,geo,mat);
  }
  function creature(C){
-  const skin=surface('dirt',0x8a7650,1,1,.014),leather=surface('dirt',0x4a3a2c,1,1,.008);
+  const skin=surface('scales',0x939daa,1,1,.002),leather=surface('dirt',0x392e2c,1,1,.004);
   skin.specular.setHex(0x191510);skin.shininess=9;
-  const cloth=surface('sack',0x352a22,5,4,.008),felt=surface('sack',0x362e2b,1,1,.002);
-  const membrane=surface('dirt',0x4f3b2b,2,2,.01);
-  // Thin ragged patches transmit the moon behind the wing.
-  membrane.alphaMap=canvasTex(256,128,g=>{
-   g.fillStyle='white';g.fillRect(0,0,256,128);g.fillStyle='black';
-   for(let i=0;i<32;i++){
-    g.beginPath();g.ellipse(rnd(14,242),rnd(-4,62),rnd(.6,3.4),rnd(2,12),rnd(-.36,.36),0,2*pi);g.fill()
+  const cloth=surface('duster',0x9b9ca2,2,1,.002),felt=surface('sack',0x1b1a1b,1,1,.002);
+  // Backlit patagium. Veins branch toward the rim, which has ragged holes.
+  // Use one repeatable surface for both sides and keep the pinions solid.
+  const wingMap=canvasTex(768,768,g=>{
+   let seed=704;
+   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+   const base=g.createLinearGradient(0,0,768,0);
+   for(const [x,c] of [[0,'#29191e'],[.04,'#815245'],[.22,'#bc826b'],[.54,'#cea28b'],[.92,'#975f4c'],[1,'#39242c']])base.addColorStop(x,c);
+   g.fillStyle=base;g.fillRect(0,0,768,768);
+   for(let i=0;i<9400;i++){
+    g.fillStyle=i%2?'rgba(56,15,16,.058)':'rgba(246,204,176,.068)';
+    g.beginPath();g.ellipse(random()*768,random()*768,random()*9,random()*17,random(),0,2*pi);g.fill();
+   }
+   function vein(x,y,a,n,w){
+    g.lineWidth=w;g.strokeStyle='rgba(58,18,21,.43)';
+    g.beginPath();g.moveTo(x,y);
+    for(let i=0;i<n;i++){
+     a+=random()*.72-.36;
+     x+=Math.sin(a)*6;y+=Math.cos(a)*6;g.lineTo(x,y);
+     if(w>.56&&random()<.065){
+      g.stroke();vein(x,y,a+(random()-.5)*2.6,n*.45,w*.55);
+      g.lineWidth=w;g.beginPath();g.moveTo(x,y);
+     }
+    }
+    g.stroke();
+   }
+   for(let i=0;i<33;i++)vein(i%2?0:768,random()*750,i%2?1.13:-1.13,63,1.39);
+   g.globalCompositeOperation='destination-out';
+   for(let i=0;i<42;i++){
+    const x=24+random()*720,y=769-random()**3*125,r=2+random()**3*21;
+    g.beginPath();
+    for(let j=0;j<17;j++){
+     const a=2*pi*j/17,d=r*(.6+.58*random());
+     g.lineTo(x+d*Math.cos(a),y+d*.69*Math.sin(a));
+    }
+    g.fillStyle='#000';g.fill();
    }
   });
-  membrane.alphaTest=.46;
-  const twine=surface('straw',0xb39860,2,1,.003),scarf=surface('sack',0x2c221b,4,1,.006);
-  const shirt=surface('sack',0x504434,3,3,.004);
+  const membrane=new THREE.MeshPhongMaterial({map:wingMap,emissiveMap:wingMap,emissive:0x3d3b42,
+   specular:0x20171a,shininess:15,bumpMap:wingMap,bumpScale:.003,alphaTest:.46,side:THREE.DoubleSide});
+  const spar=surface('scales',0x72696a,1,2,.003);
   // A single tapered fibre mesh per joint keeps the torn outline inexpensive.
   function fibres(parent,mat,count,make){
    const xyz=[],uv=[];
@@ -215,147 +244,268 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
    g.computeVertexNormals();mat.side=THREE.DoubleSide;mesh(parent,g,mat)
   }
-  C.tor=group(C.g,0,1.15,0);C.tor.scale.x=.88;
+  // Curved taper along a quadratic spine for fingers, claws and wing hooks.
+  const horn=new THREE.MeshPhongMaterial({color:0x28191a,specular:0x847970,shininess:42});
+  function arc(parent,m,start,control,end,r0,r1){
+   const path=new THREE.QuadraticBezierCurve3(new V(...start),new V(...control),new V(...end));
+   const geom=new THREE.TubeGeometry(path,10,1,9,false);
+   const pos=geom.attributes.position,axis=new V();
+   for(let i=0;i<=10;i++){
+    const center=path.getPointAt(i/10);
+    const radius=r0+(r1-r0)*(i/10)**1.32;
+    for(let j=0;j<=9;j++){
+     const n=i*10+j;
+     axis.fromBufferAttribute(pos,n).sub(center).multiplyScalar(radius).add(center);
+     pos.setXYZ(n,axis.x,axis.y,axis.z);
+    }
+   }
+   geom.computeVertexNormals();mesh(parent,geom,m);
+  }
+  C.tor=group(C.g,0,1.15,0);C.tor.scale.x=.934;
+  // Place the anatomical landmarks and garment panels in atlas space.
+  // The head, chest, collar, sleeves and hat retain separate 3D profiles.
+  const torso=surface('chest',0xabb9cb,1,1,.002);
+  const trousers=surface('trousers',0x8f8f98,1,1,.002);
+  const portrait=surface('hunter',0x939fac,1,1,.002);
+  portrait.specular.setHex(0x141718);portrait.shininess=17;
+  const jacket=portrait.clone();jacket.specular.setHex(0x090908);jacket.color.setHex(0xb0b4c1);
+  function atlas(obj,n,m,sample){
+   const uv=obj.geometry.attributes.uv;
+   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
+    const [x,y]=sample(i/n,j/m);
+    uv.setXY(j*(n+1)+i,x/1024,1-y/1536);
+   }
+   return obj;
+  }
   const p=C.tor;
-  oval(p,skin,0,.51,0,.27,.42,.16);
-  oval(p,leather,0,.06,0,.274,.205,.169);
-  rod(p,leather,[0,.12,0],[0,.21,0],.245,.235,22).scale.z=.77;
-  const buckle=ring(p,brass,0,.16,.191,.046,.007);buckle.scale.y=.67;
-  rod(p,skin,[0,.76,0],[0,1.12,.04],.184,.128,16);
-  // Open duster with two irregular layers and raised lapels.
-  for(const [length,radius,y] of [[1.82,.395,.91],[.47,.455,.92]]){
-   const tear=Array.from({length:121},()=>rnd(0,length*.17));
-   const coat=patch(p,cloth,120,14,(u,v)=>{
-    const a=.53+u*(2*pi-1.06),r=radius+.032*Math.sin(a*18+v*2)+v*v*.16;
-    return [r*Math.sin(a),y-v*length+tear[Math.round(u*120)]*v**7-.09*Math.abs(Math.sin(a)),r*.69*Math.cos(a)-v*v*.18];
-   });
-   if(length>1){
-    // Keep the shoulders pinned as the hem trails behind the pelvis.
-    coat.geometry.translate(0,-y,0);coat.position.y=y;C.coat=coat;
-   }
-  }
-  // A buckled work shirt, wound neckerchief and laced opening.
-  function shirtPoint(a,v){
-   const fold=.015*Math.sin(17*a+9*v)+.009*Math.cos(24*v-3*a);
-   const r=.233+.108*Math.sin(pi*v)+fold;
-   return [Math.sin(a)*r,.94-v*.77,Math.cos(a)*(.174+.078*Math.sin(pi*v)+fold*.5)]
-  }
-  patch(p,shirt,64,28,(u,v)=>shirtPoint((u-.5)*2*pi,v));
-  for(let j=0;j<3;j++){
-   const loop=ring(p,scarf,0,.9+j*.043,.036,.215-j*.013,.05);
-   loop.rotation.set(pi/2+.22-j*.08,.14*Math.sin(j*4),.02)
-  }
-  // Sew the crossed laces into the folds of the shirt in one draw.
-  const laces=new THREE.BufferGeometry(),stitches=[],laceUV=[],indices=[];
-  for(let row=0;row<14;row++)for(let i=0;i<=8;i++){
-   const u=i/8,t=.2+Math.floor(row/2)*.095+u*.08;
-   const [x,y,z]=shirtPoint((u-.5)*.29*(row%2?1:-1),t);
-   const bow=z+.003+Math.sin(pi*u)*.014,n=stitches.length/3;
-   stitches.push(x,y-.004,bow,x,y+.004,bow);laceUV.push(u,0,u,1);
-   if(i)indices.push(n-2,n,n-1,n-1,n,n+1)
-  }
-  laces.setAttribute('position',new THREE.Float32BufferAttribute(stitches,3));
-  laces.setAttribute('uv',new THREE.Float32BufferAttribute(laceUV,2));
-  laces.setIndex(indices);laces.computeVertexNormals();mesh(p,laces,twine);
-  C.tails=group(p,-.147,.92,.194);
-  patch(C.tails,scarf,14,19,(u,v)=>[-.17*v+.145*u,.014*Math.sin(13*u)-v*(.55+.03*Math.sin(49*u)),.104*Math.sin(3*v)+.018*Math.cos(13*u+7*v)]);
-  C.head=group(p,0,1.12,.083);
-  const h=C.head;h.scale.set(1.14,1.24,1.14);
-  oval(h,skin,0,.015,-.017,.163,.208,.161);
-  const face=surface('face',0xd2c2a6,1,1,.006);
-  face.emissiveMap=face.map;face.emissive.setHex(0x0b0806);face.shininess=14;face.specular.setHex(0x31211c);
-  const mask=patch(h,face,66,60,(u,v)=>{
-   const x=u*2-1,y=1-v*2;
-   const bulge=(a,b,w,d)=>Math.exp(-((x-a)**2/w+(y-b)**2/d));
-   const width=.173*(1-.36*v**4);
-   const z=.164*Math.sqrt(Math.max(0,1-x*x))+.043*bulge(0,.11,.037,.13)
-    +.024*bulge(0,-.36,.32,.06)-.025*bulge(Math.sign(x)*.46,.53,.04,.037);
-   return [x*width,.196*y,z*(1-.24*y*y)+.017];
+  const {sin,cos,abs,exp,sqrt,max}=Math, smooth=THREE.MathUtils.smoothstep;
+  const bell=(x,w)=>exp(-(x*x)/(w*w));
+  // Sample both sides of the rib cage together so that the sternum,
+  // abdominal wall and collarbones form one continuous surface.
+  atlas(patch(p,torso,96,84,(u,v)=>{
+   const a=(u-.5)*2*pi,y=.98-.85*v;
+   const chest=bell(y-.708,.212);
+   const r=.211+.162*chest-.107*smooth(y,.813,.987);
+   const x=sin(a)*r,d=abs(x),f=max(0,cos(a));
+   const pec=.066*bell(d-.142,.142)*bell(y-.697+.34*d*d,.104);
+   const ribs=.018*bell(d-.215,.046)*bell(y-.456,.135)*cos(65*y+22*d);
+   const absY=y-.15+.16*d;
+   const muscle=.023*bell(d-.086,.079)*(1+.58*cos(absY*46))*bell(y-.376,.21);
+   const indent=.018*bell(x,.014)*bell(y-.627,.25)+.014*bell(y-.58+.37*d*d,.019);
+   const bone=.027*bell(y-.817-.23*d,.027)-.015*bell(x,.017)*bell(y-.335,.02);
+   return [x,y,cos(a)*(.162+.042*chest)+f*(pec+ribs+muscle+bone-indent)];
+  }),96,84,(u,v)=>[523+490*sin(2*pi*(u-.5)),1536*v]);
+  oval(p,trousers,0,.031,0,.257,.167,.167);
+  rod(p,leather,[0,.103,0],[0,.193,0],.258,.247,36).scale.z=.76;
+  const buckle=ring(p,leather,0,.15,.194,.042,.008);buckle.scale.y=.82;
+  rod(p,brass,[-.04,.15,.2],[.008,.149,.206],.004);
+  for(let i=1;i<5;i++)oval(p,brass,.043*i,.15,.196-.023*i*i*.105,.005,.005,.006);
+  rod(p,skin,[0,.778,0],[0,1.114,.058],.169,.121,28);
+  // The skirt pivots at the belt, independently of the lapels.
+  C.coat=group(p,0,.173,0);
+  const tear=Array.from({length:137},()=>rnd(.001,.138));
+  atlas(patch(C.coat,cloth,136,32,(u,v)=>{
+   const gap=.618+.12*v+.027*sin(6*v),a=gap+u*(2*pi-2*gap);
+   const r=.32+.166*v+.028*cos(a*13+v*1.25)+.017*v*sin(a*27-v*4)+.015*sin(9*v+3*a);
+   return [r*sin(a),.06-v*1.29+v**9*tear[Math.round(u*136)],r*.756*cos(a)-.122*v*v];
+  }),136,32,(u,v)=>[1024*u,1536*v]);
+  fibres(C.coat,cloth,132,()=>{
+   const a=rnd(.85,5.43);
+   return [.43*sin(a),-1.066,.326*cos(a)-.106,rnd(-.042,.042),rnd(-.17,-.04),rnd(-.09,.012),rnd(.002,.013)];
   });
-  // Raise the painted brow, nose and cheekbones and sink the sockets and mouth so light shapes the face.
-  new THREE.ImageLoader().load('assets/face.webp',img=>{
-   const n=64,c=document.createElement('canvas');c.width=c.height=n;
-   const g=c.getContext('2d');g.filter='blur(1px)';g.drawImage(img,0,0,n,n);
-   const d=g.getImageData(0,0,n,n).data,pos=mask.geometry.attributes.position;
-   for(let j=0;j<=60;j++)for(let i=0;i<=66;i++){
-    const u=i/66,v=j/60,k=(Math.min(n-1,v*n|0)*n+Math.min(n-1,u*n|0))*4;
-    const lum=(d[k]+d[k+1]+d[k+2])/765,at=j*67+i;
-    pos.setZ(at,pos.getZ(at)+(lum-.4)*.06*Math.sin(pi*u)*Math.sin(pi*v))
-   }
-   pos.needsUpdate=true;mask.geometry.computeVertexNormals()
+  patch(p,cloth,84,26,(u,v)=>{
+   const gap=.61+.16*sin(pi*v),a=gap+u*(2*pi-2*gap);
+   const r=.309+.109*sin(pi*(.135+.87*v))+.012*cos(18*a+4*v);
+   return [r*sin(a),.988-.892*v-.095*abs(sin(a))*(1-v),r*.759*cos(a)-.027];
   });
-
-  const hat=group(h,0,.158,0);hat.rotation.x=-.09;hat.rotation.z=-.046;
-  patch(hat,felt,64,7,(u,v)=>{
-   const a=u*2*pi,r=.154+v*.238;
-   return [Math.sin(a)*r,v*v*(.038*Math.sin(a)**2-.018*Math.cos(a)),Math.cos(a)*r];
-  });
-  rod(hat,felt,[0,-.006,0],[0,.18,-.01],.193,.15,36);
-  oval(hat,felt,0,.172,-.01,.151,.034,.15);
-  rod(hat,leather,[0,.006,0],[0,.055,-.003],.198,.187,36);
-  fibres(hat,twine,132,()=>{
-   const a=rnd(0,2*pi),r=.386;
-   return [Math.sin(a)*r,.038*Math.sin(a)**2-.018*Math.cos(a),Math.cos(a)*r,
-    .038*Math.sin(a),rnd(-.035,.023),.038*Math.cos(a),.004]
-  });
-  for(let j=0;j<2;j++)ring(hat,twine,0,.025+j*.012,0,.197-j*.003,.005).rotation.x=pi/2;
-  fibres(h,felt,120,()=>{
-   const a=rnd(.96,2*pi-.96);
-   return [.177*Math.sin(a),.113,.154*Math.cos(a),rnd(-.061,.061),rnd(-.56,-.21),rnd(-.09,.052),rnd(.002,.013)]
+  patch(p,leather,64,12,(u,v)=>{
+   const a=.94+u*(2*pi-1.88),r=.238+.038*cos(v*pi)+.017*sin(7*a);
+   return [r*sin(a),1.043-.19*v+.07*cos(a),r*.89*cos(a)];
   });
   for(const s of [-1,1]){
+   atlas(patch(p,jacket,24,38,(u,v)=>{
+    const notch=.057*bell(v-.241,.018)*u;
+    const edge=.128+.079*sin(v*pi)+.026*v;
+    const wide=.157+.092*bell(v-.23,.108)-.086*v;
+    return [s*(edge+wide*u-notch),1.03-.93*v-.101*u,
+     .167+.119*sin(pi*(v+.025))+.064*bell(v-.224,.15)-.044*u-.072*u*u+.011*sin(9*u+6*v)];
+   }),24,38,(u,v)=>[334-60*u,529+911*v]);
+  }
+  C.head=group(p,0,1.126,.069);
+  const h=C.head;h.scale.set(.803,.78,.816);
+  const face=surface('visage',0xc8caca,1,1,.0016);
+  face.shininess=17;face.specular.setHex(0x111216);
+  // Surface coordinates are keyed to the brow, eyes and lip line of the
+  // portrait. Wrap the temples around the skull and round off the jaw.
+  function skull(a,t){
+   const c=cos(a),bone=max(c,0),q=abs(a);
+   const top=sqrt(max(0,1-Math.pow(max(0,(.24-t)/.516),2)));
+   const chin=sqrt(max(0,1-Math.pow(max(0,(t-.65)/.494),2)));
+   const width=top*chin*(1-.152*smooth(t,.46,.97));
+   const arch=.029*bell(t-.29+.15*q,.086)*bell(q-.42,.53);
+   const eye=-.018*bell(q-.393,.17)*bell(t-.344,.067);
+   const nose=.047*bell(a,.142)*bell(t-.456,.16)+.018*bell(a,.225)*bell(t-.499,.043);
+   const lip=.026*bell(a,.35)*bell(t-.651,.075)-.021*bell(a,.3)*bell(t-.693,.045);
+   const cheek=.027*bell(q-.59,.25)*bell(t-.488,.093)+.013*bell(q-.455,.085)*bell(t-.719,.24);
+   const ridge=.014*bell(q-.055-.62*(.3-t),.075)*bell(t-.04,.24);
+   const jaw=.061*bell(a,.45)*bell(t-.92,.15);
+   return [.17*width*sin(a)*(1+.045*bell(t-.5,.09)),.023+(.344-t)*.306,
+    -.008+(.171*c*top*chin)+.048*smooth(t,.7,1.14)-.039*bell(t-.21,.42)*max(-c,0)
+     +bone*(arch+eye+nose+lip+cheek+ridge+jaw)];
+  }
+  const nx=144,ny=94;
+  const skullMesh=patch(h,face,nx,ny,(u,v)=>skull((u-.5)*pi*2,v*1.51-.306));
+  const uv=skullMesh.geometry.attributes.uv;
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+   const a=(i/nx-.5)*2*pi,t=j/ny*1.51-.306;
+   const q=abs(a);
+   const column=q<.737?.618*q:.455+.042*sin((q-.737)*6);
+   const row=t<.346?.27+(t-.346)*.961:.27+(t-.346)*1.153;
+   uv.setXY(j*(nx+1)+i,.505+Math.sign(a)*column,1-row);
+  }
+  const ivory=new THREE.MeshPhongMaterial({map:face.map,color:0xbac1bd,emissive:0x626d73,shininess:46,specular:0xafbec8});
+  for(const s of [-1,1]){
+   const eyeUV=(u,v)=>[.393+(u-.5)*.256,.346-.022*(u-.5)+(v-.5)*.056*sin(u*pi)];
+   atlas(patch(h,ivory,26,12,(u,v)=>{
+    const [a,t]=eyeUV(u,v),[x,y,z]=skull(a,t);
+    return [s*x,y,z+.001+.004*sin(u*pi)*sin(pi*v)];
+   }),26,12,(u,v)=>{
+    const [a,t]=eyeUV(u,v);
+    return [1024*(.505+s*.618*a),1536*(.27+t-.346)];
+   });
+   // Ribbed cheek flaps hinge just below each eye.
+   const flap=C[s<0?'cheekL':'cheekR']=group(h,s*.081,.007,.14);
+   atlas(patch(flap,face,24,24,(u,v)=>{
+    const width=.051+.021*sin(pi*v)-.029*v**3;
+    return [s*(width*u-.013*v),-.173*v-.026*u+.022*u*sin(pi*v),
+     -.081*u+.009*v+.025*v**5+.012*sin(13*u)*sin(pi*v)+.012*sin(pi*v)];
+   }),24,24,(u,v)=>[517+s*(269+210*u-45*v),520+v*989]);
+   oval(h,skin,s*.149,-.002,-.029,.025,.047,.032);
+  }
+  // Fine curved strips, with interleaved light and dark strands at the nape.
+  C.tails=group(h,0,.061,-.062);
+  for(const tint of [0x706755,0x91877b,0xbfb8a8]){
+   const xyz=[],uv=[],tri=[];
+   for(let i=0;i<118;i++){
+    const a=rnd(1.267,2*pi-1.267),length=rnd(.278,.548),w=rnd(.0007,.004);
+    const drift=rnd(-.053,.053),curl=rnd(0,6.28);
+    for(let j=0;j<=10;j++){
+     const v=j/10,k=xyz.length/3;
+     const r=.142+.16*v+.018*sin(14*v+curl)+.027*v*v;
+     const x=r*sin(a)+drift*v,y=-v*length+.008*sin(6*v+curl),z=.03+r*cos(a)-.139*v*v;
+     const dx=w*(1-v*v)*cos(a+curl),dz=w*(1-v*v)*sin(a+curl);
+     xyz.push(x-dx,y,z-dz,x+dx,y,z+dz);uv.push(0,v,1,v);
+     if(j)tri.push(k-2,k-1,k,k,k-1,k+1);
+    }
+   }
+   const strands=new THREE.BufferGeometry();
+   strands.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+   strands.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+   strands.setIndex(tri);strands.computeVertexNormals();
+   mesh(C.tails,strands,new THREE.MeshPhongMaterial({color:tint,side:THREE.DoubleSide,shininess:9}));
+  }
+  const hat=C.hat=group(h,0,.133,-.018);hat.rotation.set(.094,0,-.064);
+  patch(hat,felt,96,14,(u,v)=>{
+   const a=u*2*pi,r=.147+v*(.242+.012*sin(3*a));
+   return [sin(a)*r,v*v*(.083*sin(a)**2-.018*cos(a)+.016*sin(4*a)),cos(a)*r*.97];
+  });
+  atlas(patch(hat,jacket,72,30,(u,v)=>{
+   const a=2*pi*u,r=(.189-.039*v-.016*bell(abs(sin(a))-.43,.24)*v)*sqrt(max(0,1-v**9));
+   return [r*sin(a),.193*v-.031*v**5*bell(sin(a),.26),r*cos(a)-.022*v];
+  }),72,30,(u,v)=>[509+105*sin(2*pi*u)*(1-.25*v),144-126*v]);
+  rod(hat,leather,[0,.006,0],[0,.049,-.004],.192,.184,48);
+  for(const s of [-1,1]){
    const side=s<0?'L':'R';
-   // Let the original painted iris show through the reflected glow.
-   halo(h,s*.077,.103,.144,.052,0xff9728,.49);
-   oval(h,lamp,s*.077-.003,.106,.141,.0017,.0014,.0016);
-   oval(h,skin,s*.16,.03,0,.028,.053,.037);
-   fibres(h,leather,38,()=>[s*rnd(.135,.157),rnd(.04,.087),rnd(.065,.094),s*rnd(-.025,.033),rnd(-.31,-.14),rnd(.015,.063),.006]);
-   fibres(p,twine,85,()=>[s*rnd(.24,.38),rnd(.79,.92),rnd(-.11,.08),s*rnd(.04,.31),rnd(-.24,.19),rnd(-.16,.14),rnd(.002,.006)]);
-   patch(p,cloth,10,26,(u,v)=>[s*(.12+.23*u+.085*Math.sin(v*pi)),1.055-v*.73-u*.11,.09+.117*Math.sin(pi*v)+.087*(1-u)+.015*Math.sin(10*u)]);
-   rod(p,cloth,[s*.166,.97,.118],[s*.27,.62,.195],.092,.05);
-   const leg=C['l'+side]=group(C.g,s*.147,1.15,0);
-   rod(leg,leather,[0,0,0],[0,-.55,0],.141,.096,15);
+   const leg=C['l'+side]=group(C.g,s*.145,1.15,0);
+   atlas(patch(leg,trousers,32,26,(u,v)=>{
+    const a=2*pi*u,r=.139-.037*v+.008*sin(v*34+sin(a)*5)*v+.005*cos(7*a);
+    return [r*cos(a),.057-.632*v,r*sin(a)+.018*v];
+   }),32,26,(u,v)=>[u*1024,30+v*868]);
    const knee=C['k'+side]=group(leg,0,-.52,0);
-   rod(knee,leather,[0,0,0],[0,-.50,0],.101,.074,15);
-   rod(knee,felt,[0,-.29,0],[0,-.54,0],.109,.094,16);
-   const boot=C['boot'+side]=group(knee,0,-.5,0);
-   oval(boot,leather,0,-.03,.049,.115,.094,.192);
-   oval(boot,tar,0,-.09,.051,.118,.039,.2);
-   const arm=C['a'+side]=group(p,s*.35,.763,0);
-   oval(arm,cloth,0,0,0,.151,.155,.147);
-   patch(arm,cloth,16,16,(u,v)=>{
-    const a=u*2*pi,r=.143-.042*v+.012*Math.sin(25*v+3*Math.sin(a))+.006*Math.cos(8*a);
-    return [s*.09*v+r*Math.cos(a),-.405*v,r*Math.sin(a)-.06*v]
+   atlas(patch(knee,trousers,32,24,(u,v)=>{
+    const a=2*pi*u,r=.105-.012*v+.009*sin(43*v+3*cos(a));
+    return [r*cos(a),.035-.454*v,r*sin(a)];
+   }),32,24,(u,v)=>[u*1024,684+v*822]);
+   const foot=C['boot'+side]=group(knee,0,-.5,0);
+   // Cuff hangs clear of the scaly ankle. The toe pads roll with the foot.
+   fibres(knee,trousers,68,()=>{
+    const a=rnd(0,2*pi);
+    return [.107*cos(a),-.356,.108*sin(a),.01*cos(a),rnd(-.16,-.042),.01*sin(a),.009];
+   });
+   rod(foot,skin,[0,.17,0],[0,-.065,.024],.069,.083,18);
+   oval(foot,skin,0,-.056,.055,.096,.071,.132);
+   for(let j=-1;j<=1;j++){
+    const z=.217-abs(j)*.023,x=j*.073;
+    arc(foot,skin,[x*.38,-.031,.057],[x,-.035,.149],[x,-.077,z],.044,.031);
+    oval(foot,skin,x,-.076,z-.013,.037,.04,.051);
+    arc(foot,horn,[x,-.073,z],[x*1.25,-.042,z+.076],[x*1.29,-.128,z+.097],.026,.0009);
+   }
+   const arm=C['a'+side]=group(p,s*.358,.763,0);
+   // Shoulder cape and cuffs follow the upper arm and forearm independently.
+   oval(arm,cloth,0,-.009,-.02,.143,.152,.149);
+   atlas(patch(arm,jacket,48,22,(u,v)=>{
+    const a=u*2*pi,r=.124-.028*v+.013*sin(28*v+3*sin(a))+.009*cos(7*a);
+    return [s*.09*v+r*cos(a),-.406*v,r*sin(a)-.06*v];
+   }),48,22,(u,v)=>[106+47*cos(u*2*pi),840+322*v]);
+   atlas(patch(arm,jacket,48,16,(u,v)=>{
+    const a=2*pi*u,r=.075+.108*sqrt(v)+.01*cos(a*9+v*3);
+    return [s*.023*v+r*cos(a),.146-.29*v-.024*cos(a*11)*v**7,r*sin(a)-.037*v];
+   }),48,16,(u,v)=>[171+78*cos(u*2*pi)-47*v,653+220*v]);
+   fibres(arm,cloth,64,()=>{
+    const a=rnd(0,pi*2);
+    return [s*.02+.173*cos(a),-.108,-.037+.173*sin(a),s*rnd(-.015,.03),rnd(-.158,-.04),rnd(-.017,.014),.012];
    });
    const elbow=C['e'+side]=group(arm,s*.09,-.37,-.06);
-   fibres(elbow,twine,52,()=>[rnd(-.068,.068),-.38,rnd(.08,.158),s*rnd(-.1,.1),rnd(-.24,-.035),rnd(-.07,.09),.004]);
-   patch(elbow,cloth,16,18,(u,v)=>{
-    const a=2*pi*u,r=.11-.019*v+.013*Math.sin(v*31-3*Math.sin(a))+.014*v**8;
-    return [s*.012*v+r*Math.cos(a),.044-.46*v-.019*Math.sin(7*a)*v**10,.108*v+r*Math.sin(a)]
+   atlas(patch(elbow,jacket,32,24,(u,v)=>{
+    const a=2*pi*u,r=.108-.03*v+.012*sin(v*31-3*sin(a))+.018*v**8;
+    return [s*.012*v+r*cos(a),.061-.473*v-.026*sin(7*a)*v**10,.108*v+r*sin(a)];
+   }),32,24,(u,v)=>[103+60*cos(u*2*pi),1110+410*v]);
+   fibres(elbow,cloth,33,()=>{
+    const a=rnd(0,2*pi);
+    return [.09*cos(a),-.384,.1+.086*sin(a),s*rnd(-.02,.032),rnd(-.12,-.02),.017,.01];
    });
-   for(let k=0;k<5;k++)rod(elbow,cloth,[s*.1,.015,k*.04-.08],[s*rnd(.05,.12),rnd(-.47,-.16),k*.04-.03],.025,.002);
-   oval(elbow,skin,s*.009,-.474,.14,.063,.109,.079);
+   rod(elbow,leather,[0,-.297,.082],[0,-.365,.098],.096,.088,24);
+   oval(elbow,skin,s*.009,-.46,.139,.062,.109,.074);
+   const fingers=C['claw'+side]=group(elbow,0,-.501,.138);
    for(let k=0;k<4;k++){
-    const x=s*(-.043+k*.032),y=-.67+Math.abs(k-1)*.019;
-    rod(elbow,skin,[x,-.53,.15],[x,y,.172],.021,.013);
-    rod(elbow,leather,[x,y,.172],[x,y-.04,.218],.013,.001);
+    const x=s*(.027-.015*abs(k-1.5)),z=.069-k*.043,y=-.116+abs(k-1)*.017;
+    arc(fingers,skin,[x,-.002,z],[x+s*.077,-.061,z*1.26],[x+s*.033,y,z*1.32],.021,.018);
+    oval(fingers,skin,x+s*.033,y,z*1.32,.022,.024,.021);
+    arc(fingers,skin,[x+s*.033,y,z*1.32],[x+s*.031,y-.048,z*1.29],[x,y-.069,z*1.24],.018,.014);
+    arc(fingers,horn,[x,y-.069,z*1.24],[x-s*.032,y-.124,z*1.12],[x-s*.102,y-.102,z],.016,.0006);
    }
-   rod(elbow,skin,[-s*.036,-.45,.173],[-s*.063,-.555,.254],.03,.009);
-   const wing=C['w'+side]=group(p,s*.18,.72,-.23);
-   const ribs=[[.03,-.91],[.65,-.68],[1.32,-.35],[2.06,.02],[2.82,.61]];
-   const root=[s*.76,1,-.21];
-   rod(wing,leather,[0,-.24,0],root,.077,.044);
-   for(let i=0;i<ribs.length;i++){
-    const end=([x,y])=>[s*x,y,-x*.12];
-    const a=end(ribs[i]);rod(wing,leather,root,a,.038,.008);
+   arc(elbow,skin,[-s*.024,-.435,.165],[-s*.092,-.464,.217],[-s*.097,-.52,.224],.03,.019);
+   arc(elbow,horn,[-s*.097,-.52,.224],[-s*.105,-.565,.232],[-s*.087,-.609,.221],.019,.0007);
+   // Shoulder, wrist and long curved digits. The distal fan lags behind
+   // the power stroke so the membrane cups the air before recovery.
+   const wing=C['w'+side]=group(p,s*.15,.731,-.267);
+   const wrist=[s*.742,.598,-.136];
+   arc(wing,spar,[0,0,0],[s*.488,-.372,-.075],wrist,.082,.057);
+   rod(wing,spar,[0,-.48,0],wrist,.035,.025,12);
+   const fan=C['fan'+side]=group(wing,...wrist);
+   oval(fan,spar,0,0,0,.081,.062,.068);
+   arc(fan,horn,[0,0,0],[s*.169,.224,0],[s*.263,-.047,-.008],.062,.001);
+   const ends=[[-.695,-1.09,.036],[.455,-1.963,-.29],[1.59,-1.408,-.41],[2.224,-.968,-.32],[2.128,-.162,-.196]];
+   function digit(i,v){
+    const [x,y,z]=ends[i],bend=sin(pi*v);
+    return [s*(v*x+(.051+.04*i)*bend),v*y+(.055+.039*i)*bend,v*z-.108*bend];
+   }
+   for(let i=0;i<ends.length;i++){
+    for(let j=0;j<4;j++){
+     const r=.044-.008*j;
+     rod(fan,spar,digit(i,j/4),digit(i,(j+1)/4),r,r-.008,9);
+    }
     if(!i)continue;
-    const b=end(ribs[i-1]);
-    patch(wing,membrane,16,8,(u,v)=>{
-     const scallop=Math.sin(pi*u);
-     return root.map((r,j)=>r*(1-v)+v*(a[j]*u+b[j]*(1-u))+
-       (j===1?(.29*scallop+.04*Math.sin(46*u)*scallop)*v**4:j===2?-.18*scallop*v:0));
+    patch(fan,membrane,44,16,(u,v)=>{
+     const left=digit(i-1,v),right=digit(i,v);
+     const edge=sin(pi*u),tatter=.039*sin(54*u+i)+.022*cos(91*u+i);
+     const arc=edge*(i===4?.038:i===1?.25:.209);
+     return [left[0]*(1-u)+right[0]*u+s*(i>1?.087*edge:0)*v**3,
+      left[1]*(1-u)+right[1]*u+v**5*(arc+edge*tatter),
+      left[2]*(1-u)+right[2]*u-.119*edge*sin(pi*v*.87)+.014*cos(23*u)*v*edge];
     });
    }
+   patch(wing,membrane,12,10,(u,v)=>[s*.742*u,.598*u-.592*v*(1-u),-.136*u-.05*v]);
   }
  }
  const grime=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:canvasTex(8,128,g=>{
