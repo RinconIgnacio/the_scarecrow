@@ -78,3 +78,9 @@ The title animates the original artwork and respects reduced motion. In a new ru
 The ♫ button starts or mutes menu music. A first click elsewhere in the menu also enables it, except when starting the game. The music slider is independent of master volume. The title fades in over 6 seconds and fades out over 1.4 seconds on Play.
 
 Sound effect licenses and credits are listed in assets/audio-credits.txt. The menu uses **Low Pressure Swells — Low Bass Continuation** (Take 2), created with [Suno](https://suno.com/) for this personal, non-commercial game. The recording in assets/audio/music/hunt.mp3 is included in the standalone build. It is not licensed for commercial use.
+
+### Title playback
+
+The control beside REC pauses the title or starts it even when reduced motion is enabled. This applies only to the title in the current session. The silent 12-second video uses the same artwork and frame function as the canvas fallback in cover.js. The fallback takes over if playback fails or stalls. Both stop when the tab is hidden or the player starts a game.
+
+With a local server running on port 3000, run `python tests/title.py` (Playwright and Chromium) to compare rendered frames for normal, reduced-motion, saved-preference and blocked-video cases.

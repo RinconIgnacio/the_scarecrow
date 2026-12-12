@@ -68,7 +68,7 @@ html.touch #msg{top:46%;font-size:20px}
 html.touch #obj{font-size:18px}
 html.touch #stam{bottom:auto;top:66%}
 html.touch #cross{display:none}
-</style><link rel="stylesheet" href="style.css?v=11"></head><body>
+</style><link rel="stylesheet" href="style.css?v=12"></head><body>
 <div id="game"></div>
 <canvas id="noise" width="160" height="90"></canvas><div id="vig"></div><div id="slit"></div><div id="flash"></div>
 <div class="hud" id="hud" hidden>
@@ -86,8 +86,15 @@ html.touch #cross{display:none}
  <button class="tb" id="tbC" aria-label="Agacharse">C</button><button class="tb" id="tbF" aria-label="Visión nocturna">NV</button>
  <button class="tb" id="tbP" aria-label="Pausa">II</button><button class="tb" id="tbG" aria-label="Lanzar">G</button></div>
 <div id="start">
+ <video hidden id="coverVideo" aria-hidden="true" muted playsinline loop preload="none" poster="assets/cover.webp?v=12" src="assets/cover.mp4?v=12"></video>
+ <canvas hidden id="title-cover-motion" aria-hidden="true"></canvas>
  <div class="br tl"></div><div class="br tr"></div><div class="br bl"></div><div class="br brr"></div>
- <div class="readout top left"><span class="record">REC</span> 00:00:00</div>
+ <div class="readout top left"><span class="record">REC</span>
+  <button type="button" id="coverToggle" aria-label="Animar portada" aria-pressed="false">
+   <span class="playCover" data-en="Animate cover">Animar portada</span>
+   <span class="pauseCover" aria-hidden="true">00:00:00</span>
+  </button>
+ </div>
  <div class="readout top right"><button id="musicToggle" title="Música / Music" aria-label="Música / Music" aria-pressed="false">♫</button><span class="locale quick"><button data-lang="es" lang="es" aria-label="Español">ES</button><span>/</span><button data-lang="en" lang="en" aria-label="English">EN</button></span>SP <span class="battery"></span></div>
  <main>
   <h1><span>THE</span> <strong>SCARECROW</strong></h1>
@@ -158,175 +165,22 @@ html.touch #cross{display:none}
 <div class="scr hide" id="over"><div class="card"><h1><span data-en="END OF TAPE">FIN DE LA CINTA</span></h1><p class="sub" id="overT"><span data-en="● SIGNAL LOST">● SEÑAL PERDIDA</span></p><p><span data-en="The tape ends in a blur of wings and teeth.">La grabación termina en un borrón de alas y dientes.</span></p><button id="retry"><span data-en="REWIND">REBOBINAR</span></button></div></div>
 <div class="scr hide" id="win"><div class="card"><h1><span data-en="YOU ESCAPED">ESCAPASTE</span></h1><p class="sub" id="winT"></p><p><span data-en="The engine sputters to life. Headlights sweep across the corn. In the rearview mirror, two amber dots linger on the road. Waiting.">El motor tose, prende, y los faros barren el maíz. En el retrovisor, dos puntos ámbar se quedan quietos en el camino. Esperando.</span></p><p id="winTruth" hidden><span data-en="You found all five of Tomás’s tapes. He never left the farm. Somewhere in the corn, his camera is still recording.">Encontraste las cinco cintas de Tomás. Él nunca se fue de la granja. En algún lugar del maíz, su cámara sigue grabando.</span></p><button id="again"><span data-en="PLAY AGAIN">JUGAR DE NUEVO</span></button></div></div>
 <!-- Bump ?v= on every release so returning browsers never mix cached and new files. -->
+<script src="cover.js?v=12"></script>
+<script src="title.js?v=12"></script>
 <script src="assets/three.min.js"></script>
 <script src="assets/GLTFLoader.js"></script>
-<script src="weather.js?v=11"></script>
-<script src="valley.js?v=11"></script>
-<script src="silo.js?v=11"></script>
-<script src="orchard.js?v=11"></script>
-<script src="memorial.js?v=11"></script>
-<script src="farm.js?v=11"></script>
-<script src="grass.js?v=11"></script>
-<script src="props.js?v=11"></script>
-<script src="story.js?v=11"></script>
-<script src="language.js?v=11"></script>
-<script src="audio.js?v=11"></script>
-<script src="crows.js?v=11"></script>
-<script src="game.js?v=11"></script>
+<script src="weather.js?v=12"></script>
+<script src="valley.js?v=12"></script>
+<script src="silo.js?v=12"></script>
+<script src="orchard.js?v=12"></script>
+<script src="memorial.js?v=12"></script>
+<script src="farm.js?v=12"></script>
+<script src="grass.js?v=12"></script>
+<script src="props.js?v=12"></script>
+<script src="story.js?v=12"></script>
+<script src="language.js?v=12"></script>
+<script src="audio.js?v=12"></script>
+<script src="crows.js?v=12"></script>
+<script src="game.js?v=12"></script>
 
-<!-- Animated cover: localized cloth and hair motion with a static fallback. -->
-<script>
-(function(){
- const menu=document.getElementById('start');
- const steady=document.getElementById('steady');
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- if(!menu)return;
- const bg=getComputedStyle(menu).backgroundImage;
- const imageLayer=bg.match(/url\((?:"([^"]*)"|'([^']*)'|([^)]*))\)\s*$/);
- const art=new Image();
- art.onload=function(){
-  const canvas=document.createElement('canvas');
-  const shade=document.createElement('div');
-  const ctx=canvas.getContext('2d',{alpha:false});
-  if(!ctx)return;
-  const w=art.naturalWidth,h=art.naturalHeight;
-  if(!w||!h)return;
-  canvas.id='title-cover-motion';
-  canvas.width=w;canvas.height=h;
-  const layer='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;';
-  canvas.style.cssText=layer+'object-fit:cover;display:block;';
-  shade.style.cssText=layer;
-  canvas.setAttribute('aria-hidden','true');
-  shade.setAttribute('aria-hidden','true');
-  for(const child of menu.children)child.style.zIndex='1';
-  ctx.drawImage(art,0,0);
-  menu.prepend(canvas,shade);
-  function layout(){
-   const css=getComputedStyle(menu);
-   canvas.style.objectPosition=css.backgroundPosition.split(',').pop().trim();
-   shade.style.backgroundImage=css.backgroundImage.replace(/,\s*url\(.*\)\s*$/,'');
-  }
-  layout();
-  addEventListener('resize',layout,{passive:true});
-  // Vertical cross-sections traced on cover.webp (1672 x 941).
-  // Each column has a fixed upper/lower edge and a moving fabric center.
-  // The outer tips lag behind the attachment points as a gust passes.
-  const strips=[];
-  function fringe(points,phase){
-   for(let i=1;i<points.length;i++){
-    const [x0,...left]=points[i-1], [x1,...right]=points[i];
-    for(let x=x0;x<x1;x++){
-     const [top,mid,end,amp]=left.map((v,j)=>v+(right[j]-v)*(x-x0)/(x1-x0));
-     strips.push({x,top:Math.round(top),mid:Math.round(mid),end:Math.round(end),
-      amp,delay:phase+(x-points.at(-1)[0])*.013});
-    }
-   }
-  }
-  // Sleeve thread, upper tails and lower hem. Keep clear of the hand,
-  // wind pump, foreground stalks and the solid body of the coat.
-  fringe([[1060,520,550,580,0],[1080,495,543,566,10],[1130,460,520,550,8],
-          [1155,424,465,523,5],[1185,390,417,445,0]],.4);
-  fringe([[1030,605,660,680,0],[1050,598,658,680,14],[1080,580,643,680,17],
-          [1120,555,602,666,13],[1170,552,600,665,10],[1220,551,584,640,5],
-          [1264,512,547,620,0]],0);
-  fringe([[1066,709,733,760,0],[1100,690,724,750,9],[1140,668,710,745,12],
-          [1170,666,705,753,9],[1200,655,682,735,5],[1235,623,670,730,0]],-.65);
-  // Sample only inside the traced silhouettes. Interpolate between rows
-  // for subpixel motion without seams between neighboring columns.
-  function motionPatch(x0,y0,w,h,columns){
-   const patch=ctx.getImageData(x0,y0,w,h),source=patch.data.slice(),stride=w*4;
-   return function draw(t,gust){
-    const pixels=patch.data;
-    for(const {x,top,mid,end,amp,delay} of columns){
-     const wave=t*2.35+delay;
-     const dy=amp*gust*(.72*Math.sin(wave)+.28*Math.sin(1.8*wave+t*.32));
-     for(let y=top;y<end;y++){
-      const weight=y<mid+dy?(y-top)/(mid+dy-top):(end-y)/(end-mid-dy);
-      const offset=-dy*weight,row=Math.floor(offset),mix=offset-row;
-      const dst=(y-y0)*stride+(x-x0)*4,src=dst+row*stride;
-      for(let c=0;c<3;c++)pixels[dst+c]=source[src+c]*(1-mix)+source[src+stride+c]*mix;
-     }
-    }
-    ctx.putImageData(patch,x0,y0);
-   };
-  }
-  const cloth=motionPatch(1028,388,240,375,strips);
-  function hair(t,gust){
-   ctx.drawImage(art,1290,194,130,82,1290,194,130,82);
-   for(let i=0;i<23;i++){
-    const root=201+i*.8,length=43+32*Math.sin(i*7.3)**2;
-    const phase=t*2.35+i*.074;
-    const lift=gust*(14*Math.sin(phase)+5*Math.sin(phase*1.8));
-    const tip=root+14+9*Math.sin(i*3.7)+lift;
-    ctx.beginPath();
-    ctx.moveTo(1296,root);
-    ctx.bezierCurveTo(1312,root+14,1300+length*.6,tip+12*Math.cos(phase),1296+length,tip);
-    ctx.strokeStyle=i%4?'rgba(255,231,202,.46)':'rgba(255,250,237,.85)';
-    ctx.lineWidth=i%4?.72:1.15;
-    ctx.stroke();
-   }
-  }
-  let frame=0,last=-Infinity,wasStill=null;
-  // A loose flock rises from the distant farm.
-  function sky(t){
-   ctx.save();
-   for(let i=0;i<6;i++){
-    const u=(t/12+.41-i*.038+1)%1;
-    const x=984-560*u+19*Math.sin(i*8);
-    const y=596-100*u+17*Math.sin(i*4.3+u*4);
-    const wing=Math.sin(t*(10+i*.39)+i*4);
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.scale(5+17*u,5+17*u);
-    ctx.globalAlpha=.84*Math.min(1,u*9,(1-u)*6);
-    ctx.fillStyle='#200e0b';
-    ctx.beginPath();
-    ctx.ellipse(0,0,.31,.12,-.15,0,Math.PI*2);
-    ctx.fill();
-    for(const side of [-1,1]){
-     ctx.save();ctx.scale(side,1);
-     ctx.beginPath();ctx.moveTo(0,0);
-     ctx.quadraticCurveTo(.36,-.38-.35*wing,1,-.22-.65*wing);
-     ctx.quadraticCurveTo(.57,-.1-.36*wing,0,.09);
-     ctx.fill();ctx.restore();
-    }
-    ctx.restore();
-   }
-   ctx.restore();
-  }
-  function tick(now){
-   frame=0;
-   if(document.hidden||menu.classList.contains('hide')||menu.hidden)return;
-   const still=reduced.matches||!!(steady&&steady.checked);
-   if(still!==wasStill){
-    canvas.style.display=shade.style.display=still?'none':'block';
-    menu.dataset.coverMotion=still?'reduced':'active';
-    wasStill=still;
-   }
-   if(!still&&now-last>=1000/30){
-    const t=now/1000,gust=.73+.27*Math.sin(t*.77+.7);
-    ctx.drawImage(art,380,447,650,186,380,447,650,186);
-    cloth(t,gust);
-    sky(t);
-    hair(t,gust);
-    last=now;
-   }
-   frame=requestAnimationFrame(tick);
-  }
-  function sync(){
-   if(document.hidden||menu.classList.contains('hide')||menu.hidden){
-    if(frame)cancelAnimationFrame(frame);
-    frame=0;
-   }else if(!frame){last=-Infinity;frame=requestAnimationFrame(tick)}
-  }
-  new MutationObserver(sync).observe(menu,{attributes:true,attributeFilter:['class','hidden','style']});
-  document.addEventListener('visibilitychange',sync);
-  sync();
- };
- art.onerror=function(){menu.dataset.coverMotion='image-error'};
- // CSS data URI is needed by the offline build; otherwise use the direct path.
- const src=imageLayer&&(imageLayer[1]||imageLayer[2]||imageLayer[3]);
- art.src=src||'assets/cover.webp?v=11';
-})();
-</script>
 </body></html>

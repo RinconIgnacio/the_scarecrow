@@ -196,7 +196,7 @@ function unlockTitle(event){
  if(!event.isTrusted||S.started)return;
  document.removeEventListener('click',unlockTitle,true);
  document.removeEventListener('keydown',unlockTitle,true);
- if(!event.target.closest('#go,#musicToggle'))setMusic(true);
+ if(!event.target.closest('#go,#musicToggle,#coverToggle'))setMusic(true);
 }
 document.addEventListener('click',unlockTitle,true);
 document.addEventListener('keydown',unlockTitle,true);

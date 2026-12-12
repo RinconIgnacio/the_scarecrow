@@ -24,6 +24,7 @@ html = (root / 'index.html').read_text(encoding='utf8')
 css = (root / 'style.css').read_text(encoding='utf8')
 css = re.sub(r'url\((assets/[^)]+)\)', lambda m: 'url(' + uri(root / m[1].split("?")[0]) + ')', css)
 html = re.sub(r'<link rel="stylesheet" href="style\.css(\?v=\w+)?">', lambda m: '<style>' + css + '</style>', html)
+html = re.sub(r'(src|poster)="(assets/cover\.(?:webp|mp4))\?v=\w+"', lambda m: f'{m[1]}="{uri(root / m[2])}"', html)
 audio = {p.relative_to(root/"assets/audio").with_suffix("").as_posix(): uri(p) for p in (root/"assets/audio").rglob("*.mp3")}
 html = html.replace("</head>", "<script>window.embeddedAudio=" + json.dumps(audio) + "</script></head>")
 textures = {'assets/' + p.name: uri(p) for p in [*(root/'assets').glob('*.webp'), *(root/'assets').glob('*.glb')] if p.stem != 'cover'}
