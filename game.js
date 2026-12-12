@@ -112,6 +112,22 @@ function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
  const l=AC.createOscillator();l.frequency.value=.07;const lg=AC.createGain();lg.gain.value=240;l.connect(lg).connect(f.frequency);l.start()}
 function burst(dur,fr,vol,type='lowpass',q=1){if(!AC||vol<.002)return;const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=fr;f.Q.value=q;const g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
 function tone(f0,f1,dur,vol,type='sine',delay=0){if(!AC||vol<.002)return;const o=AC.createOscillator();o.type=type;const g=AC.createGain(),t=AC.currentTime+delay;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05)}
+// Only a real footfall or wingbeat can move the mic meter.
+let micLevel=0;
+function creatureSound(duration,hz,volume){
+ if(P.zoom&&P.bat>0&&volume>.002){
+  const dx=C.pos.x-camera.position.x,dz=C.pos.z-camera.position.z;
+  const dy=C.y+1.6-camera.position.y;
+  const forward=-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz;
+  const dot=(forward*Math.cos(P.pitch)+dy*Math.sin(P.pitch))/Math.max(.01,Math.hypot(dx,dy,dz));
+  if(dot>.8&&!blocked(camera.position.x,camera.position.z,C.pos.x,C.pos.z)){
+   const signal=Math.pow(dot,16);
+   volume=Math.min(.8,volume*(1+3*signal));
+   micLevel=Math.min(1,Math.sqrt(volume*signal*3));
+  }
+ }
+ burst(duration,hz,volume)
+}
 function screech(v){tone(900,2500,.3,v*.35,'sawtooth');tone(2300,600,1.2,v*.3,'sawtooth',.2);tone(1400,520,1.3,v*.22,'square',.05);burst(1.3,2800,v*.35,'bandpass',2)}
 const heart=v=>{tone(62,40,.16,.55*v);tone(56,38,.16,.4*v,'sine',.18)};
 // ---------- state ----------
@@ -169,6 +185,7 @@ $('defaults').onclick=()=>{
   input.dispatchEvent(new Event('change'));
  }
 };
+function aimSensitivity(){return $('sensitivity').value*(P.zoom?.5:1)}
 function lookDirection(){return $('invert').checked?-1:1}
 const keys={};let mouseDown=false;
 function reset(first){
@@ -225,12 +242,24 @@ for(const [id,text,code] of [['tbCamera','CAM','KeyQ'],['tbZoom','2×','KeyZ']])
 }
 function cameraMode(raised,zoom){
  P.raised=raised;P.zoom=raised&&zoom;
+ if(!P.zoom)micLevel=0;
  if(!raised)setNV(false);
  $('hud').classList.toggle('lowered',!P.raised);
  $('hud').classList.toggle('zoom',P.zoom);
  $('tbCamera').classList.toggle('act',P.raised);
  $('tbZoom').classList.toggle('act',P.zoom);
  $('noise').style.visibility=P.raised?'visible':'hidden';
+}
+// Optical zoom still works after the mic and night vision lose power.
+function powerDraw(){return (P.nv?1/82:0)+(P.zoom?1/328:0)}
+function drainCamera(dt){
+ if(!P.bat)return;
+ const before=P.bat;
+ P.bat=Math.max(0,P.bat-dt*powerDraw());
+ if(before>.2&&P.bat<=.2){tone(950,950,.1,.05);tone(700,700,.1,.05,'sine',.16)}
+ if(!P.bat){
+  setNV(false);micLevel=0;burst(.25,3500,.14,'highpass');msg('Batería agotada',2.5);
+ }
 }
 function updateTape(dt){
  const base=Number($('fov').value);
@@ -241,6 +270,11 @@ function updateTape(dt){
  if(P.dead)return;
  const aim=camera.getWorldDirection(new THREE.Vector3());
  let hint=P.zoom?'2×':'';
+ if(P.zoom&&P.bat){
+  const bars=Math.ceil(micLevel*4);
+  hint+=' MIC ['+'|'.repeat(bars)+'.'.repeat(4-bars)+']';
+  micLevel=Math.max(0,micLevel-dt*2.8);
+ }
  for(const mark of marks){
   const at=mark.mesh.position;
   mark.mesh.material.opacity=mark.done?.15:P.nv?1:.35;
@@ -261,7 +295,10 @@ function updateTape(dt){
   }else mark.time=0;
  }
  if(!hint&&P.nv&&P.bat<.2)hint=tr('BATERÍA BAJA');
- finder.textContent=hint;
+ if(finder.textContent!==hint)finder.textContent=hint;
+ const drain=powerDraw();
+ const remaining=drain?Math.ceil(P.bat/drain)+'s':'';
+ if($('charge').textContent!==remaining)$('charge').textContent=remaining;
 }
 function crossing(){
  C.from=P.pos.clone().add(new THREE.Vector3(7,0,-45));
@@ -297,7 +334,7 @@ addEventListener('keydown',e=>{if(!S.running||P.dead||e.repeat)return;
  act(e.code);if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('mousedown',()=>mouseDown=true);addEventListener('mouseup',()=>mouseDown=false);
-addEventListener('mousemove',e=>{if(!S.running||P.dead)return;if(document.pointerLockElement||mouseDown){P.yaw-=e.movementX*.000022*$('sensitivity').value;P.pitch=clamp(P.pitch-e.movementY*lookDirection()*.000022*$('sensitivity').value,-1.4,1.4)}});
+addEventListener('mousemove',e=>{if(!S.running||P.dead)return;if(document.pointerLockElement||mouseDown){P.yaw-=e.movementX*.000022*aimSensitivity();P.pitch=clamp(P.pitch-e.movementY*lookDirection()*.000022*aimSensitivity(),-1.4,1.4)}});
 function lock(){try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function pauseGame(){
  if(!S.running||P.dead||P.won)return;
@@ -318,7 +355,7 @@ if(TOUCH){const J=$('joy'),K=$('knob'),R=58;
  J.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0],b=J.getBoundingClientRect();joy.id=t.identifier;joy.cx=b.left+b.width/2;joy.cy=b.top+b.height/2;joy.x=joy.y=0},{passive:false});
  addEventListener('touchmove',e=>{for(const t of e.changedTouches){
   if(t.identifier===joy.id){let dx=(t.clientX-joy.cx)/R,dy=(t.clientY-joy.cy)/R;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;setK()}
-  else if(t.identifier===look.id&&S.running&&!P.dead){P.yaw-=(t.clientX-look.x)*.000055*$('sensitivity').value;P.pitch=clamp(P.pitch-(t.clientY-look.y)*lookDirection()*.000055*$('sensitivity').value,-1.4,1.4);look.x=t.clientX;look.y=t.clientY}}
+  else if(t.identifier===look.id&&S.running&&!P.dead){P.yaw-=(t.clientX-look.x)*.000055*aimSensitivity();P.pitch=clamp(P.pitch-(t.clientY-look.y)*lookDirection()*.000055*aimSensitivity(),-1.4,1.4);look.x=t.clientX;look.y=t.clientY}}
   if(!(e.target.closest&&e.target.closest('.scr,dialog')))e.preventDefault()},{passive:false});
  for(const ev of ['gesturestart','gesturechange','gestureend','contextmenu','selectstart','dragstart'])addEventListener(ev,e=>e.preventDefault(),{passive:false});
  let lastT=0;addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<350&&!(e.target.closest&&e.target.closest('button,dialog')))e.preventDefault();lastT=n},{passive:false});
@@ -481,9 +518,9 @@ function cUpdate(dt){
  // contact
  if(!P.hidden&&pd<1.4&&!walls[cellIndex((P.pos.x+C.pos.x)/2,(P.pos.z+C.pos.z)/2)]&&!blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z)&&C.y<1.2&&C.state!=='flyby')return die();
  // sounds
- if(!C.fly&&moved>0){C.stepAcc+=moved;if(C.stepAcc>1.4){C.stepAcc=0;const v=Math.pow(clamp(1-pd/35,0,1),2);burst(.14,170,.5*v)}}
+ if(!C.fly&&moved>0){C.stepAcc+=moved;if(C.stepAcc>1.4){C.stepAcc=0;const v=Math.pow(clamp(1-pd/35,0,1),2);creatureSound(.14,170,.5*v)}}
  const air=C.fly||C.state==='flyby';C.phase+=dt*(air?7:(moved/Math.max(dt,1e-4))*2.4);
- if(air&&Math.sin(C.phase)>.97&&Math.sin(C.phase-dt*7)<=.97){const v=Math.pow(clamp(1-pd/60,0,1),2);burst(.28,260,.6*v)}
+ if(air&&Math.sin(C.phase)>.97&&Math.sin(C.phase-dt*7)<=.97){const v=Math.pow(clamp(1-pd/60,0,1),2);creatureSound(.28,260,.6*v)}
  // animation
  const hunting=C.state==='hunt';const sw=Math.sin(C.phase);
  C.lL.rotation.x=air?.6:sw*.55*(moved>0);C.lR.rotation.x=air?.4:-sw*.55*(moved>0);
@@ -536,8 +573,8 @@ reset(true);camera.position.set(.4,1.62,75);
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
  if(!S.running||!$('over').classList.contains('hide'))return;
  if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);cUpdate(dt);
-  if(P.sprint&&P.zoom)cameraMode(true,false);
-  if(P.nv){P.bat-=dt/82;if(P.bat<=0){P.bat=0;setNV(false);msg('Batería agotada',2.5)}}
+  if(P.sprint&&!P.hidden&&P.zoom)cameraMode(true,false);
+  if(!P.dead)drainCamera(dt);
   focus=null;if(!P.hidden){let best=2.8;const f3=new THREE.Vector3();camera.getWorldDirection(f3);for(const o of inter){if(!o.on)continue;const v=o.pos.clone().sub(camera.position),d=v.length();if(d<best&&!blocked(P.pos.x,P.pos.z,o.pos.x,o.pos.z)&&(d<1||v.normalize().dot(f3)>.72)){best=d;focus=o}}}
   $('prompt').textContent=P.hidden?'[E] '+tr('Salir'):focus?('[E] '+tr(focus.kind==='truck'?(cnt()===3?'Reparar y arrancar':'Revisar la camioneta'):focus.label)):'';
   if(!focus&&!P.hidden&&atGap(2.5))$('prompt').textContent=tr(P.crouch?'Pasa por debajo':'[C] Agáchate para pasar');
