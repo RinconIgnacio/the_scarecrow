@@ -6,6 +6,14 @@ Base commit `a108f9d3dc2194872646aa25f0cdb96babfe1030` includes touch controls.
 
 This bundle contains the complete game on main and game-checkpoint. Check git status and git fetch origin before publishing changes.
 
+## Development branch · 12 December 2026
+
+GitHub main and Pages now contain the imported PC checkpoint at `9b5d1ea`. The subsequent work on `game-checkpoint` adds directional listening, better flight and pursuit animation, a capture close-up, distance culling for trees and fixes to pickup lighting, hiding and chase collision. The original artwork and all license files remain in assets. The storm pass adds wet tracks, a working wind pump, moving grass, weathered interiors and stereo rain. The creature plants its feet during pursuit and commits to a clear spot when landing near roofs. The README covers the repeatable browser checks.
+
+## Story pass · 12 December 2026
+
+Claude added the storyline after the Codex session stopped at its usage limit. Codex's unsaved silos, well, cemetery and valley work is committed as found, along with the two foliage textures it generated but never copied into assets (`crown.webp`, `meadow.webp`). **story.js** holds the chapters, Tomás's five tapes and every cutscene shot as data. game.js plays them through `play(name, done)` and stages each shot with a named cue (`sputter`, `flyby`, `bell`, `stand`, `ignite`, `drive`, `watch`, `rec`). Lightning lands on cue by shifting the storm clock (`cineOffset`). English for every story line lives in language.js, and a playtest check fails if one is missing. The desktop and touch playtests each pass 91 checks. Frames of every scene were rendered and reviewed. A real phone, real-time playback with sound and a full human playthrough remain unverified.
+
 ## Play now
 
 Open the separately supplied **The-Scarecrow.html** in Chrome or Edge with hardware acceleration enabled. It includes all assets. The source ZIP is for editing and deployment. Its entry point is **index.html**. Keep the assets directory and its filenames intact.
@@ -15,7 +23,7 @@ Open the separately supplied **The-Scarecrow.html** in Chrome or Edge with hardw
 The easiest way to preserve Git history is to download **The-Scarecrow.bundle**. Install Git for Windows, open PowerShell in the download folder, and run the following commands. Choose a fresh folder if you already have a checkout.
 
 ```powershell
-git clone -b main ./The-Scarecrow.bundle the_scarecrow_pc
+git clone -b game-checkpoint ./The-Scarecrow.bundle the_scarecrow_pc
 cd the_scarecrow_pc
 git remote set-url origin https://github.com/RinconIgnacio/the_scarecrow.git
 git fetch origin
@@ -47,18 +55,20 @@ Open http://127.0.0.1:3000/ and press **Jugar**. Press Ctrl+C in the terminal to
 ## Where to edit
 
 - **index.html** and **style.css** contain the menu, HUD and responsive controls.
+- **story.js** holds the chapters, tape transcripts and cutscene shots. Add a matching English line to language.js for every new story string.
 - **language.js** contains dynamic translations. Menu labels live in index.html. Choose ES or EN on the title screen or open General in Settings. Display controls include render scale, brightness, grain and shadows. Camera controls include field of view, sensitivity, inverted Y and reduced motion. Reset affects the active tab and preserves language.
 - **game.js** handles interactions, movement, camera, settings, AI, sound and the main loop.
+- **weather.js** draws the sky, wet road, grass and rain. The three buildings register their footprints to shelter the player.
 - **farm.js** constructs the scenery, crop cells, materials, creature and lighting.
 - **assets/** contains art, bundled Three.js r128, fonts and license notices.
 - **bundle.py** produces a self-contained HTML copy using Python's standard library.
 
 ## Verification and remaining work
 
-Chromium screenshots covered the menu, road, creature, flight, close encounter, truck and interiors. Scripted tests with positioned players and simulated time covered desktop and touch interactions, recorded marks, batteries, crouch gaps, wardrobes, pickups, win, death and retry. Navigation checks exercised doors, fences, flight and landing. These were temporary Cloud checks. Real phone performance, a complete uninterrupted human playthrough and live GitHub Pages verification remain open.
+Chromium screenshots covered the menu, road, creature, flight, close encounter, truck and interiors. Scripted tests with positioned players and simulated time covered desktop and touch interactions, recorded marks, batteries, crouch gaps, wardrobes, pickups, win, death and retry. Navigation checks exercised doors, fences, flight and landing. The desktop and emulated touch runs each passed 68 checks. The updated branch was tested locally. Pages serves the previous PC checkpoint on main until merge. Real phone performance and a complete uninterrupted human playthrough remain open.
 
 Before release, check the first flyby, scene brightness, wing clipping near walls, performance on your GPU, and the difficulty of returning to the truck. Verify the rights to supplied reference material for any public distribution. Keep the bundled MIT and OFL notices.
 
 ## Prompt for the next Codex session
 
-> Continue The Scarecrow from this local main branch. Read HANDOFF.md and README.md first. Inspect git status, remotes and the diff against origin/main. Preserve local changes and do not overwrite newer upstream work. Run the game locally, check the browser console, and playtest the full unarmed survival loop on desktop and a phone viewport. Preserve both English and Spanish, sunset title art, camera evidence mechanic, stealth, crawl exits and touch controls. Prioritize reproducible bugs, frame rate, enemy navigation and chase balance. Keep the setting and story original. Rebuild the offline HTML with bundle.py after edits. Commit the verified changes, push the checkpoint branch to my GitHub repository, and open a pull request. Report the PR URL and remaining GitHub Pages steps. Do not force-push or merge automatically.
+> Continue The Scarecrow from this local game-checkpoint branch. Read HANDOFF.md and README.md first. Inspect git status, remotes and the diff against origin/main. Preserve local changes and do not overwrite newer upstream work. Run the game locally, check the browser console, and playtest the full unarmed survival loop on desktop and a phone viewport. Preserve both English and Spanish, sunset title art, camera evidence mechanic, stealth, crawl exits and touch controls. Prioritize reproducible bugs, frame rate, enemy navigation and chase balance. Keep the setting and story original. Rebuild the offline HTML with bundle.py after edits. Commit the verified changes, push the checkpoint branch to my GitHub repository, and open a pull request. Report the PR URL and remaining GitHub Pages steps. Do not force-push or merge automatically.

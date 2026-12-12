@@ -73,11 +73,13 @@ html.touch #cross{display:none}
 <div class="hud" id="hud" hidden>
  <div class="br tl"></div><div class="br tr"></div><div class="br bl"></div><div class="br brr"></div>
  <div id="rec"><b id="dot">●</b> REC</div>
- <div id="bat"><span id="nvtag">NV OFF</span> <span id="batbar"><i id="batfill"></i></span></div>
+ <div id="bat"><span id="nvtag">NV OFF</span> <span id="charge"></span> <span id="batbar"><i id="batfill"></i></span></div>
  <div id="obj"></div>
  <div id="ts"></div><div id="cross"></div><div id="stam"><i id="stamfill"></i></div>
  <div id="prompt"></div><div id="msg"></div>
 </div>
+<div id="sub" aria-live="polite"></div><div id="chapter" aria-hidden="true"></div>
+<button id="skip" type="button"><span data-en="Skip">Saltar</span> ▸</button>
 <div id="tc"><div id="joy"><div id="knob"></div></div>
  <button class="tb" id="tbE" aria-label="Usar">E</button><button class="tb" id="tbRun" aria-label="Correr">RUN</button>
  <button class="tb" id="tbC" aria-label="Agacharse">C</button><button class="tb" id="tbF" aria-label="Visión nocturna">NV</button>
@@ -100,7 +102,7 @@ html.touch #cross{display:none}
 <dialog id="panel">
  <section id="controls">
   <h2 id="controlsTitle"><span data-en="Controls">Controles</span></h2>
-  <p><span data-en="Your truck broke down. Find the keys in the farmhouse, the gas can in the barn and the fan belt in the chapel. Get back to the truck.">Tu camioneta se averió. Recupera las llaves en la casa, el bidón de gasolina en el granero y la correa en la capilla. Vuelve a la camioneta.</span></p>
+  <p><span data-en="A year ago your brother Tomás vanished filming the Ibarra farm. Now your truck has died on the same road. Find the keys in the farmhouse, the gas can in the barn and the fan belt in the chapel, then get back to the truck. Tomás hid five tapes around the farm. Find them to learn what happened.">Hace un año tu hermano Tomás desapareció grabando la granja Ibarra. Ahora tu camioneta murió en el mismo camino. Recupera las llaves en la casa, el bidón de gasolina en el granero y la correa en la capilla, y vuelve a la camioneta. Tomás escondió cinco cintas por la granja. Encuéntralas para saber qué pasó.</span></p>
   <p class="mobile"><span data-en="Move with the joystick and swipe to look. Use RUN to sprint, C to crouch and E to interact. CAM raises or lowers the camera, NV toggles night vision and 2× zooms in.">Usa el joystick para moverte y desliza para mirar. Pulsa RUN para correr, C para agacharte y E para interactuar. CAM sube o baja la cámara, NV activa la visión nocturna y 2× activa el zoom.</span></p>
   <div class="keys">
    <span><b>WASD</b><span data-en="Move">Moverse</span></span>
@@ -113,7 +115,7 @@ html.touch #cross{display:none}
    <span><b>E</b><span data-en="Use / hide">Usar / esconderse</span></span>
    <span><b>Esc</b><span data-en="Pause">Pausa</span></span>
   </div>
-  <p><span data-en="Crouch in the corn to hide. Run and it will hear you. Record the markings with zoom and night vision to restore battery power.">Agáchate en el maíz para ocultarte. Si corres, te oirá. Graba las marcas con zoom y visión nocturna para recuperar batería.</span></p>
+  <p><span data-en="Crouch in the corn to hide. Run and it will hear you. Zoom in to listen for footsteps and wingbeats ahead. The mic uses battery power. Record the markings with zoom and night vision to restore battery power.">Agáchate en el maíz para ocultarte. Si corres, te oirá. Usa el zoom para oír pasos y aleteos al frente. El micrófono consume batería. Graba las marcas con zoom y visión nocturna para recuperar batería.</span></p>
  </section>
  <section id="settings">
   <header><h2 id="settingsTitle" data-en="Settings"><span data-en="Settings">Ajustes</span></h2><span class="tape">● &nbsp; REC &nbsp; / &nbsp; 07</span></header>
@@ -148,11 +150,17 @@ html.touch #cross{display:none}
  </section>
  <form method="dialog"><button data-en="← Back">← Volver</button><button type="button" id="defaults" data-en="Reset this tab">Restablecer pestaña</button></form>
 </dialog>
-<div class="scr hide" id="pause"><div class="card"><h1><span data-en="PAUSED">PAUSA</span></h1><p class="sub"><span data-en="● TAPE PAUSED">● CINTA DETENIDA</span></p><button id="resume"><span data-en="RESUME">CONTINUAR</span></button><button id="pauseHow"><span data-en="Controls">Controles</span></button><button id="pauseOptions"><span data-en="Settings">Ajustes</span></button></div></div>
+<div class="scr hide" id="pause"><div class="card"><h1><span data-en="PAUSED">PAUSA</span></h1><p class="sub"><span data-en="● TAPE PAUSED">● CINTA DETENIDA</span></p><div id="logWrap" hidden><p class="sub"><span data-en="TOMÁS’S TAPES">CINTAS DE TOMÁS</span></p><ol id="log"></ol></div><button id="resume"><span data-en="RESUME">CONTINUAR</span></button><button id="pauseHow"><span data-en="Controls">Controles</span></button><button id="pauseOptions"><span data-en="Settings">Ajustes</span></button></div></div>
 <div class="scr hide" id="over"><div class="card"><h1><span data-en="END OF TAPE">FIN DE LA CINTA</span></h1><p class="sub" id="overT"><span data-en="● SIGNAL LOST">● SEÑAL PERDIDA</span></p><p><span data-en="The tape ends in a blur of wings and teeth.">La grabación termina en un borrón de alas y dientes.</span></p><button id="retry"><span data-en="REWIND">REBOBINAR</span></button></div></div>
-<div class="scr hide" id="win"><div class="card"><h1><span data-en="YOU ESCAPED">ESCAPASTE</span></h1><p class="sub" id="winT"></p><p><span data-en="The engine sputters to life. Headlights sweep across the corn. In the rearview mirror, two amber dots linger on the road. Waiting.">El motor tose, prende, y los faros barren el maíz. En el retrovisor, dos puntos ámbar se quedan quietos en el camino. Esperando.</span></p><button id="again"><span data-en="PLAY AGAIN">JUGAR DE NUEVO</span></button></div></div>
+<div class="scr hide" id="win"><div class="card"><h1><span data-en="YOU ESCAPED">ESCAPASTE</span></h1><p class="sub" id="winT"></p><p><span data-en="The engine sputters to life. Headlights sweep across the corn. In the rearview mirror, two amber dots linger on the road. Waiting.">El motor tose, prende, y los faros barren el maíz. En el retrovisor, dos puntos ámbar se quedan quietos en el camino. Esperando.</span></p><p id="winTruth" hidden><span data-en="You found all five of Tomás’s tapes. He never left the farm. Somewhere in the corn, his camera is still recording.">Encontraste las cinco cintas de Tomás. Él nunca se fue de la granja. En algún lugar del maíz, su cámara sigue grabando.</span></p><button id="again"><span data-en="PLAY AGAIN">JUGAR DE NUEVO</span></button></div></div>
 <script src="assets/three.min.js"></script>
+<script src="weather.js"></script>
+<script src="valley.js"></script>
+<script src="silo.js"></script>
+<script src="orchard.js"></script>
+<script src="memorial.js"></script>
 <script src="farm.js"></script>
+<script src="story.js"></script>
 <script src="language.js"></script>
 <script src="game.js"></script>
 </body></html>

@@ -1,0 +1,111 @@
+// Test the real input handlers and logic without sending each simulated frame to the GPU.
+function runChecks(){
+ const checks=[],originalLanguage=language.current;
+ function check(ok,name){if(!ok)throw Error(name+' after '+checks.at(-1));checks.push(name)}
+ const raf=window.requestAnimationFrame, render=renderer.render,delta=clock.getDelta;
+ window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/30;
+ const tick=(n=1)=>{while(n--)frame()};
+ const press=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code}));
+ const touch=(el,type,id=1,x=10,y=10)=>{
+  const t=new Touch({identifier:id,target:el,clientX:x,clientY:y});
+  el.dispatchEvent(new TouchEvent(type,{changedTouches:[t],bubbles:true,cancelable:true}))
+ };
+ function button(key){
+  if(!TOUCH)press('Key'+key);
+  else if(key==='Z'||key==='Q')$(key==='Z'?'tbZoom':'tbCamera').click();
+  else touch($('tb'+key),'touchstart')
+ }
+ function aim(x,z,o){
+  P.pos.set(x,0,z);collide(P.pos,.35);
+  P.yaw=Math.atan2(P.pos.x-o.pos.x,P.pos.z-o.pos.z);
+  P.pitch=Math.atan2(o.pos.y-1.62,Math.hypot(P.pos.x-o.pos.x,P.pos.z-o.pos.z));
+  tick(3);check(focus===o,'focus '+o.kind+' '+o.id+' actual '+focus?.id);button('E')
+ }
+ try{
+  $('start').classList.add('hide');$('tc').classList.add('on');$('hud').hidden=false;
+  document.querySelector('[data-lang=en]').click();check($('go').textContent.trim()==='Play','English');
+  document.querySelector('[data-lang=es]').click();check($('go').textContent.trim()==='Jugar','Spanish');
+  S.started=S.running=true;reset(true);C.timer=500;
+  if(TOUCH){
+   const r=$('joy').getBoundingClientRect();touch($('joy'),'touchstart');touch($('joy'),'touchmove',1,r.left+r.width/2,r.top);touch($('tbRun'),'touchstart',2)
+  }else{press('KeyW');press('ShiftLeft')}
+  tick(8);check(P.sprint&&P.pos.z<74,'sprint');if(TOUCH)touch($('tbP'),'touchstart');else press('Escape');
+  const prev=S.t;tick(3);check(!S.running&&S.t===prev,'pause');$('pause').classList.add('hide');S.running=true;tick();check(!P.moving,'resume');
+  button('Q');check(!P.raised,'lower');button('F');button('Z');tick(30);
+  check(P.raised&&P.nv&&P.zoom&&camera.fov<50,'NV zoom');
+  check(Math.abs(P.bat-(.6-1/82-1/328))<.0001,'power draw');
+  C.y=0;C.pos.set(P.pos.x,0,P.pos.z+10);creatureSound(.1,170,.1);
+  check(micLevel===0,'ignore sound behind camera');
+  C.pos.z=P.pos.z-10;creatureSound(.1,170,.1);
+  check(micLevel>0,'amplify sound in frame');
+  P.bat=.0001;tick();check(!P.bat&&!P.nv&&P.zoom,'depletion');button('Z');
+  aim(35,-2,inter.find(o=>o.kind==='bat'&&o.pos.x===35));check(P.bat===.4,'battery');button('E');check(P.bat===.4,'single use');
+  button('Z');button('F');
+  for(const mark of marks){
+   const {x,z}=mark.mesh.position; P.pos.set(x,0,z+3);P.yaw=0;P.pitch=0;tick(55);
+   check(mark.done,'recording '+x)
+  }
+  button('Q');check(!P.zoom&&!P.nv&&P.recordings===3,'evidence');
+  for(const b of blds){
+   P.pos.set(b.cx+2.35,0,b.cz-b.d/2+1);P.yaw=0;keys.KeyW=true;tick(16);check(P.pos.z>b.cz-b.d/2,'blocked standing '+b.name);
+   button('C');tick(29);check(P.pos.z<b.cz-b.d/2-.55,'crawl '+b.name);keys.KeyW=false;button('C')
+  }
+  for(const w of wards){
+   aim(w.front.x,w.front.z,w);tick();check(P.hidden===w,'hide');button('Z');tick();check(P.zoom,'zoom in wardrobe');button('Z');button('E');check(!P.hidden,'exit')
+  }
+  const truck=inter.find(o=>o.kind==='truck');
+  aim(.4,77.5,truck);check(!P.won,'truck locked');
+  for(const o of inter.filter(o=>o.kind==='tape')){
+   aim(o.pos.x,o.pos.z+1.2,o);check(P.tapes.at(-1)===o.id&&!o.mesh.visible&&$('sub').classList.contains('on'),'tape '+o.id)
+  }
+  check($('obj').textContent.includes(STORY.tapes.length+'/'+STORY.tapes.length),'tape count');
+  showLog();check($('log').children.length===STORY.tapes.length&&!$('logWrap').hidden,'tape log');
+  for(const o of inter.filter(o=>o.kind==='obj')){
+   aim(o.pos.x,o.pos.z+1.5,o);if(cnt()===3)break;
+   tick();check(P.got[o.id]&&!o.mesh.visible&&C.state==='search'&&$('chapter').classList.contains('on'),'collect '+o.id);C.state='wait';C.timer=500
+  }
+  check(cut?.name==='finale'&&!S.running&&$('hud').hidden&&document.body.classList.contains('cine'),'finale starts');
+  tick(35);if(!$('steady').checked&&!reduced.matches)check(moon.intensity>1.2,'lightning on cue');
+  tick(115);check(cut?.i===1&&C.g.visible&&Math.abs(C.pos.z-46)<.01,'creature on the road');
+  tick(150);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search','finale hands back control');C.state='wait';C.timer=500;
+  aim(.4,77.5,truck);check(P.won&&!S.running&&cut?.name==='ending','ending');
+  tick(200);check(farm.truck.position.z<79,'truck drives away');
+  press('Space');check(cut?.name==='truth','truth after all tapes');
+  tick(200);check(!cut&&!$('win').classList.contains('hide')&&!$('winTruth').hidden,'win');$('win').classList.add('hide');
+  reset(true);S.running=true;tick(156);check(C.state==='flyby'&&C.g.visible,'flyby');
+  check(farm.update(7.08,false)>.35,'lightning');
+  check(farm.update(7.08,true)===0,'reduced motion lightning');
+  check(farm.truck.position.z===80,'truck reset');
+  const lines=[...STORY.chapters.flat(),...STORY.tapes.map(t=>t.line),...Object.values(STORY.scenes).flat().map(s=>s.line)];
+  document.querySelector('[data-lang=en]').click();check(lines.every(l=>tr(l)!==l),'story translated');document.querySelector('[data-lang=es]').click();
+  $('go').onclick();check(cut?.name==='intro'&&$('hud').hidden,'intro');
+  tick(Math.ceil(STORY.scenes.intro.reduce((t,s)=>t+s.dur,0)*30)+8);check(!cut&&S.running&&C.state==='wait'&&!C.g.visible,'intro ends');
+  $('go').onclick();press('Escape');check(!cut&&S.running&&!$('hud').hidden,'skip intro');
+  for(const b of blds){
+   reset(true);P.hidden=wards[0];C.state='roam';C.fly=true;C.g.visible=true;C.y=12;
+   C.pos.set(b.cx+b.w/2+2,0,b.cz);C.tgt.copy(C.pos);
+   for(let i=0;i<360;i++)cUpdate(1/60);
+   check(!C.fly&&C.y<1,'roof landing '+b.name)
+  }
+  for(const hz of [20,60,144]){
+   for(const b of blds){
+    reset(true);P.pos.set(b.cx,0,b.cz);C.state='hunt';C.g.visible=true;C.y=0;C.pos.copy(b.dOut);C.yaw=Math.PI;C.last.copy(P.pos);
+    for(let i=0;i<hz*7&&!P.dead;i++)cUpdate(1/hz);
+    check(P.dead,'door '+b.name+' '+hz)
+   }
+   reset(true);P.pos.set(29.8,0,-7.1);C.state='hunt';C.g.visible=true;C.y=0;C.pos.copy(blds[1].dIn);C.yaw=Math.PI;C.last.copy(P.pos);
+   for(let i=0;i<hz*7&&!P.dead;i++)cUpdate(1/hz);
+   check(P.dead,'hay '+hz)
+  }
+  tick(55);check(!$('over').classList.contains('hide'),'death');$('over').classList.add('hide');reset(false);tick();check(!P.dead&&P.bat===.6&&!P.recordings&&inter.every(o=>o.on),'retry');
+  P.pos.set(-32,0,24.5);P.yaw=0;C.pos.set(-32,0,25.55);$('steady').checked=true;
+  die();tick(25);
+  check(C.pos.z>P.pos.z&&$('hud').hidden,'unobstructed capture near wall');
+  check(camera.position.y===1.63&&Math.abs(camera.rotation.z)<.001,'reduced motion capture');
+  return (TOUCH?'Touch':'Desktop')+' passed '+checks.length+' checks';
+ }finally{document.querySelector("[data-lang="+originalLanguage+"]").click();renderer.render=render;clock.getDelta=delta;window.requestAnimationFrame=raf;S.running=false}
+}
+const result=document.createElement('pre');
+try{result.textContent=runChecks()}
+catch(error){result.textContent=error.stack;console.error(error)}
+document.body.replaceChildren(result);

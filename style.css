@@ -136,3 +136,23 @@ button:focus-visible{outline-width:1px;outline-offset:1px}
  .sheet{min-height:0}.sheet label,.language{min-height:37px}.sheet p{margin:5px 0;font-size:12px}
  #panel form{padding-top:4px}#panel{max-height:96dvh}
 }
+
+/* Cutscenes: letterbox bars, subtitles and chapter cards. */
+body:before,body:after{content:'';position:fixed;left:0;right:0;height:12vh;background:#000;z-index:5;pointer-events:none;transform:scaleY(0);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+body:before{top:0;transform-origin:top}body:after{bottom:0;transform-origin:bottom}
+body.cine:before,body.cine:after{transform:scaleY(1)}
+#sub{position:fixed;left:50%;bottom:17vh;transform:translateX(-50%);width:min(900px,86vw);z-index:6;text-align:center;pointer-events:none;
+ font:clamp(16px,1.75vw,25px)/1.35 Barlow,sans-serif;letter-spacing:.02em;color:#f3eddc;text-shadow:0 2px 10px #000,0 0 3px #000;opacity:0;transition:opacity .6s}
+#sub.on{opacity:1}
+body.cine #sub{bottom:3.2vh}
+#chapter{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:6;width:90vw;text-align:center;pointer-events:none;opacity:0}
+#chapter small{display:block;font:clamp(12px,1.15vw,17px) Mono,monospace;letter-spacing:.45em;color:var(--rec);margin-bottom:.6em}
+#chapter b{display:block;font:normal clamp(40px,7vw,100px)/1 Lacquer,sans-serif;color:var(--ink);text-shadow:0 4px 30px #000,0 0 2px #000}
+#chapter.on{animation:chapter 4.2s ease forwards}
+@keyframes chapter{0%{opacity:0;letter-spacing:.25em;filter:blur(8px)}16%,72%{opacity:1;letter-spacing:.03em;filter:none}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#chapter.on{animation-name:chapterFade}@keyframes chapterFade{0%,100%{opacity:0}16%,72%{opacity:1}}}
+#skip{position:fixed;right:var(--pad);bottom:calc(12vh + 12px);z-index:7;display:none;width:auto;margin:0;padding:.45em 1em;background:#0008;border:1px solid #fff5;color:var(--ink);font:clamp(12px,1vw,16px) Mono,monospace;letter-spacing:.15em;cursor:pointer}
+body.cine #skip{display:block}
+#obj .tapes{margin-top:.5em;color:#d9c48a}
+#log{margin:0 0 18px;padding-left:1.2em;max-height:30vh;overflow:auto;font:clamp(14px,1.2vw,18px)/1.4 Barlow,sans-serif;text-align:left}
+#log li{margin-bottom:.5em}
