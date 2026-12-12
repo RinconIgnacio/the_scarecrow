@@ -55,13 +55,32 @@ function runChecks(){
   }
   const truck=inter.find(o=>o.kind==='truck');
   aim(.4,77.5,truck);check(!P.won,'truck locked');
-  for(const o of inter.filter(o=>o.kind==='obj')){
-   aim(o.pos.x,o.pos.z+1.5,o);tick();check(P.got[o.id]&&!o.mesh.visible&&C.state==='search','collect '+o.id);C.state='wait';C.timer=500
+  for(const o of inter.filter(o=>o.kind==='tape')){
+   aim(o.pos.x,o.pos.z+1.2,o);check(P.tapes.at(-1)===o.id&&!o.mesh.visible&&$('sub').classList.contains('on'),'tape '+o.id)
   }
-  aim(.4,77.5,truck);check(P.won&&!S.running,'win');$('win').classList.add('hide');
+  check($('obj').textContent.includes(STORY.tapes.length+'/'+STORY.tapes.length),'tape count');
+  showLog();check($('log').children.length===STORY.tapes.length&&!$('logWrap').hidden,'tape log');
+  for(const o of inter.filter(o=>o.kind==='obj')){
+   aim(o.pos.x,o.pos.z+1.5,o);if(cnt()===3)break;
+   tick();check(P.got[o.id]&&!o.mesh.visible&&C.state==='search'&&$('chapter').classList.contains('on'),'collect '+o.id);C.state='wait';C.timer=500
+  }
+  check(cut?.name==='finale'&&!S.running&&$('hud').hidden&&document.body.classList.contains('cine'),'finale starts');
+  tick(35);if(!$('steady').checked&&!reduced.matches)check(moon.intensity>1.2,'lightning on cue');
+  tick(115);check(cut?.i===1&&C.g.visible&&Math.abs(C.pos.z-46)<.01,'creature on the road');
+  tick(150);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search','finale hands back control');C.state='wait';C.timer=500;
+  aim(.4,77.5,truck);check(P.won&&!S.running&&cut?.name==='ending','ending');
+  tick(200);check(farm.truck.position.z<79,'truck drives away');
+  press('Space');check(cut?.name==='truth','truth after all tapes');
+  tick(200);check(!cut&&!$('win').classList.contains('hide')&&!$('winTruth').hidden,'win');$('win').classList.add('hide');
   reset(true);S.running=true;tick(156);check(C.state==='flyby'&&C.g.visible,'flyby');
   check(farm.update(7.08,false)>.35,'lightning');
   check(farm.update(7.08,true)===0,'reduced motion lightning');
+  check(farm.truck.position.z===80,'truck reset');
+  const lines=[...STORY.chapters.flat(),...STORY.tapes.map(t=>t.line),...Object.values(STORY.scenes).flat().map(s=>s.line)];
+  document.querySelector('[data-lang=en]').click();check(lines.every(l=>tr(l)!==l),'story translated');document.querySelector('[data-lang=es]').click();
+  $('go').onclick();check(cut?.name==='intro'&&$('hud').hidden,'intro');
+  tick(Math.ceil(STORY.scenes.intro.reduce((t,s)=>t+s.dur,0)*30)+8);check(!cut&&S.running&&C.state==='wait'&&!C.g.visible,'intro ends');
+  $('go').onclick();press('Escape');check(!cut&&S.running&&!$('hud').hidden,'skip intro');
   for(const b of blds){
    reset(true);P.hidden=wards[0];C.state='roam';C.fly=true;C.g.visible=true;C.y=12;
    C.pos.set(b.cx+b.w/2+2,0,b.cz);C.tgt.copy(C.pos);

@@ -100,8 +100,23 @@ const NAMES={llaves:'las llaves',gasolina:'el bidón de gasolina',correa:'la cor
 {const t=new THREE.Mesh(new THREE.TorusGeometry(.18,.025,6,22),glow(0x2a2a2a));t.rotation.x=Math.PI/2;item('obj','correa','Tomar la correa del ventilador',t,-13.4,1.04,-80)}
 const batPos=[[1.92,1.32,77.78],[-27,1.02,24.6],[35,.08,-3.4],[-5.5,.08,-48],[-23,.08,-60],[55,.08,40],[30,.08,-62],[-50,.08,80],[-28,.08,36.5]];
 for(const [x,y,z] of batPos){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.18,10),glow(0x2b5f2b));c.position.y=.09;g.add(c);const t=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.03,8),glow(0xc08a40));t.position.y=.19;g.add(t);item('bat','b','Tomar batería',g,x,y,z)}
+// ---------- story: Tomás's tapes and the empty post ----------
+for(const [i,t] of STORY.tapes.entries()){
+ const g=new THREE.Group();g.rotation.y=i*1.3;
+ farm.cube(g,M.dark,0,.025,0,.19,.05,.12);farm.cube(g,glow(0xd8cfb8),0,.052,0,.12,.004,.06);
+ for(const x of [-.035,.035])farm.cube(g,M.metal,x,.053,0,.022,.005,.022);
+ item('tape',i,'Escuchar la cinta',g,t.x,.08,t.z)
+}
+const post=new THREE.Group();post.position.set(STORY.post.x,0,STORY.post.z);post.rotation.y=.4;scene.add(post);
+farm.rod(post,farm.wood,[0,0,0],[.04,3.4,0],.1,.075);farm.rod(post,farm.wood,[-1.25,2.62,0],[1.25,2.5,0],.065);
+// The ropes were cut, not untied.
+for(const s of [-1,1]){farm.rod(post,M.dark,[s*.9,2.56,0],[s*.86,1.98,.06],.02,.014);farm.rod(post,M.dark,[s*.12,1.1,0],[s*.16,.72,.07],.02,.014)}
+cols.push({x0:STORY.post.x-.22,x1:STORY.post.x+.22,z0:STORY.post.z-.22,z1:STORY.post.z+.22,low:1});
+const recLight=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xff2a1a}));
+recLight.position.set(-.55,.22,-.45);recLight.visible=false;post.add(recLight);
+farm.halo(recLight,0,0,0,.5,0xff2a1a,.9);
 for(const o of inter){
- const pickup=farm.halo(o.mesh,0,o.kind==='bat'?.11:o.id==='gasolina'?.28:.055,0,.46,0xffde90,.7);
+ const pickup=farm.halo(o.mesh,0,o.kind==='bat'||o.kind==='tape'?.11:o.id==='gasolina'?.28:.055,0,.46,0xffde90,.7);
  pickup.name='pickup';
 }
 const wards=[];
@@ -141,6 +156,7 @@ function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
  rain.connect(rainFilter).connect(weatherGain).connect(master);rain.start();
  const n=AC.createBufferSource();n.buffer=nb;n.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;const g=AC.createGain();g.gain.value=.9;n.connect(f).connect(g).connect(weatherGain);n.start();
  const l=AC.createOscillator();l.frequency.value=.07;const lg=AC.createGain();lg.gain.value=240;l.connect(lg).connect(f.frequency);l.start()}
+function thunder(level){burst(.48,720,.31*level);burst(3.1,142,1.2*level,'lowpass',1,.09);burst(3.8,86,.83*level,'lowpass',1,.61)}
 function weatherAudio(room){
  if(!AC)return;
  const cover=P.dead||P.won?'end':P.hidden?'wardrobe':room?'inside':'open';
@@ -152,10 +168,7 @@ function weatherAudio(room){
  // The storm is about 580 m away. Its light reaches the farm 1.7 seconds before the sound.
  if(!P.dead&&!P.won&&S.t>=nextThunder){
   nextThunder+=31;
-  const level=P.hidden?.27:room?.5:1;
-  burst(.48,720,.31*level);
-  burst(3.1,142,1.2*level,'lowpass',1,.09);
-  burst(3.8,86,.83*level,'lowpass',1,.61);
+  thunder(P.hidden?.27:room?.5:1);
  }
 }
 function burst(dur,fr,vol,type='lowpass',q=1,delay=0){if(!AC||vol<.002)return;const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=fr;f.Q.value=q;const g=AC.createGain(),t=AC.currentTime+delay;s.loop=true;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
@@ -246,16 +259,17 @@ function reset(first){
  clearInput();P.bob=P.step=P.sway=0;nextThunder=8.7;shelter=null;
  for(const mark of marks){mark.time=0;mark.done=false}
  P.recordings=0;cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
- focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.dead=false;P.won=false;
+ focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.tapes=[];P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
- C.g.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
+ C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);amb.intensity=P.nv?1.55:.63;amb.color.set(P.nv?0x95aebc:0x92b9d0);scene.fog.density=P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
 function updObj(){
  const places={llaves:'Casa',gasolina:'Granero',correa:'Capilla'};
  $('obj').innerHTML=cnt()===3?tr('Vuelve a la camioneta'):Object.keys(places).map(k=>
-  `<div class="${P.got[k]?'ok':''}">${tr(places[k])} · ${tr(NAMES[k])}</div>`).join('');
+  `<div class="${P.got[k]?'ok':''}">${tr(places[k])} · ${tr(NAMES[k])}</div>`).join('')
+  +`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`;
 }
 let msgT=0,currentMessage;
 function msg(t,s=3){
@@ -381,7 +395,9 @@ function act(code){if(!S.running||P.dead)return;
   P.crouch=!P.crouch;
  }
  if(code==='KeyE')use()}
-addEventListener('keydown',e=>{if(!S.running||P.dead||e.repeat)return;
+addEventListener('keydown',e=>{
+ if(cut){if(!e.repeat&&['Space','Enter','Escape','KeyE'].includes(e.code)){e.preventDefault();endCut()}return}
+ if(!S.running||P.dead||e.repeat)return;
  if(e.code==='Escape'){pauseGame();return}
  keys[e.code]=true;
  act(e.code);if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
@@ -392,14 +408,14 @@ function lock(){try{const r=renderer.domElement.requestPointerLock();if(r&&r.cat
 function pauseGame(){
  if(!S.running||P.dead||P.won)return;
  S.running=false;AC?.suspend();clearInput();$('tc').classList.remove('on');
- document.exitPointerLock?.();$('pause').classList.remove('hide');
+ document.exitPointerLock?.();showLog();$('pause').classList.remove('hide');
 }
 addEventListener('blur',pauseGame);
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
 function begin(id){$(id).classList.add('hide');$('hud').hidden=false;initAudio();AC?.resume();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
-$('go').onclick=()=>{reset(true);begin('start');msg('La camioneta no arranca. Sigue el camino hasta la casa.',4)};
+$('go').onclick=()=>{reset(true);begin('start');play('intro',afterIntro)};
 $('resume').onclick=()=>begin('pause');
-$('retry').onclick=()=>{reset(false);begin('over')};$('again').onclick=()=>{reset(true);begin('win')};
+$('retry').onclick=()=>{reset(false);begin('over');chapter(0)};$('again').onclick=()=>{reset(true);begin('win')};
 renderer.domElement.addEventListener('click',()=>{if(!TOUCH&&S.running&&!document.pointerLockElement)lock()});
 // ---------- touch controls ----------
 const joy={id:null,x:0,y:0,cx:0,cy:0},look={id:null,x:0,y:0};let tRun=false;
@@ -425,11 +441,18 @@ let focus=null;
 function use(){if(P.hidden){const w=P.hidden;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';burst(.3,600,.2);return}
  if(!focus?.on)return;const o=focus;focus=null;
  if(o.kind==='bat'){o.on=false;o.mesh.visible=false;P.bat=Math.min(1,P.bat+.4);tone(700,1000,.2,.12,'triangle');msg('Batería +40%',2)}
- else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;updObj();tone(520,880,.4,.15,'triangle');const n=cnt();msg(n<3?()=>tr('Tienes {item}. Algo se movió allá afuera.').replace('{item}',tr(NAMES[o.id])):'Ya tienes todo. Vuelve a la camioneta.',3.5);alarm()}
+ else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;updObj();tone(520,880,.4,.15,'triangle');const n=cnt();msg(n<3?()=>tr('Tienes {item}. Algo se movió allá afuera.').replace('{item}',tr(NAMES[o.id])):'Ya tienes todo. Vuelve a la camioneta.',3.5);alarm();
+  if(n<3)chapter(n);else play('finale',afterFinale)}
+ else if(o.kind==='tape'){o.on=false;o.mesh.visible=false;P.tapes.push(o.id);updObj();burst(.16,2600,.1,'highpass');tone(190,180,.1,.08,'square');burst(7,1800,.035,'bandpass',.7,.15);
+  subtitle(()=>tr('CINTA 06')+' · '+P.tapes.length+'/'+STORY.tapes.length+' — '+tr(STORY.tapes[o.id].line),9)}
  else if(o.kind==='ward'){P.hidden=o;$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='block';burst(.3,500,.2);if(C.state==='hunt'&&sees(true))C.sawHide=true}
  else if(o.kind==='truck'){const miss=['llaves','gasolina','correa'].filter(k=>!P.got[k]);if(miss.length)msg(()=>tr('Faltan')+': '+miss.map(k=>tr(NAMES[k])).join(', '),3);else win()}}
-function win(){$('tc').classList.remove('on');P.won=true;weatherAudio();S.running=false;document.exitPointerLock&&document.exitPointerLock();if(AC){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(30,AC.currentTime);o.frequency.linearRampToValueAtTime(70,AC.currentTime+2);g.gain.setValueAtTime(.2,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+3);o.connect(g).connect(master);o.start();o.stop(AC.currentTime+3.1)}
- const m=S.t/60|0,s=S.t%60|0;$('winT').textContent=`● ${tr('PRUEBAS')} ${P.recordings}/3 · ${m}:${String(s).padStart(2,'0')}`;$('win').classList.remove('hide')}
+function engine(){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(30,AC.currentTime);o.frequency.linearRampToValueAtTime(70,AC.currentTime+2);g.gain.setValueAtTime(.2,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+3);o.connect(g).connect(master);o.start();o.stop(AC.currentTime+3.1)}
+function win(){$('tc').classList.remove('on');P.won=true;weatherAudio();S.running=false;
+ play('ending',()=>P.tapes.length===STORY.tapes.length?play('truth',showWin):showWin())}
+function showWin(){document.exitPointerLock?.();
+ const m=S.t/60|0,s=S.t%60|0;$('winT').textContent=`● ${tr('PRUEBAS')} ${P.recordings}/3 · ${tr('CINTAS')} ${P.tapes.length}/${STORY.tapes.length} · ${m}:${String(s).padStart(2,'0')}`;
+ $('winTruth').hidden=P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide')}
 function die(){
  $('hud').hidden=true;$('tc').classList.remove('on');P.dead=true;weatherAudio();S.deadT=0;P.hidden=null;$('slit').style.display='none';screech(1);
  // Face the attacker on its actual approach, including when backed into a corner.
@@ -440,6 +463,90 @@ function die(){
  if(!blocked(P.pos.x,P.pos.z,at.x,at.z))C.pos.copy(at);
  C.y=0;C.yaw=Math.atan2(-direction.x,-direction.z);C.g.visible=true
 }
+// ---------- cutscenes ----------
+// A scene is a list of shots from story.js. While one plays the game is paused,
+// the HUD gives way to letterbox bars and any skip key ends the scene.
+let cut=null,cineOffset=0,subT=0,currentSub,truckSpeed=0;
+const V3=a=>new THREE.Vector3(...a);
+function subtitle(text,s){currentSub=typeof text==='function'?text:()=>tr(text);$('sub').textContent=currentSub();$('sub').classList.add('on');subT=s}
+function chapter(i){
+ const [number,title]=STORY.chapters[i],card=$('chapter');
+ card.innerHTML=`<small>${tr(number)}</small><b>${tr(title)}</b>`;
+ card.classList.remove('on');void card.offsetWidth;card.classList.add('on')
+}
+// Tail lights only glow once the engine catches.
+const tail=[-1,1].map(s=>farm.halo(farm.truck,s*.81,.98,2.75,1.3,0xff2a12,.85));
+function moveTruck(d){farm.truck.position.z-=d;head.position.z-=d;head.target.position.z-=d}
+function standAt(x,z,yaw){
+ Object.assign(C,{y:0,yaw,fly:false,approach:null});C.pos.set(x,0,z);C.g.visible=true;
+ C.g.position.set(x,0,z);C.g.rotation.y=yaw;
+ C.tor.position.set(0,1.12,0);C.tor.rotation.set(.32,0,0);C.head.rotation.set(-.18,0,.2);
+ for(const side of ['L','R']){
+  const sign=side==='L'?-1:1;
+  C['l'+side].position.y=1.134;C['l'+side].rotation.x=0;C['k'+side].rotation.x=.05;C['boot'+side].rotation.x=0;
+  C['a'+side].rotation.set(-.42,0,sign*.24);C['e'+side].rotation.x=-.7;
+  C['w'+side].scale.set(.82,.9,1);C['w'+side].rotation.set(0,sign*.22,-sign*.3)
+ }
+}
+const CUES={
+ sputter:{start(){for(let i=0;i<3;i++){burst(.34,240,.24,'lowpass',2,.3+i*.6);tone(52,36,.32,.16,'sawtooth',.3+i*.6)}},
+  tick(dt,t){head.intensity=t>2.4?0:Math.random()<.35?.35:2.4}},
+ flyby:{start(){Object.assign(C,{firstPass:true,state:'flyby',y:4.4,screeched:false,from:V3([32,0,57]),to:V3([-34,0,67])});C.pos.copy(C.from);C.g.visible=true},
+  tick:dt=>cUpdate(dt)},
+ bell:{start(){for(let i=0;i<3;i++){tone(147,145,2.6,.34,'sine',i*1.4);tone(294,289,1.8,.13,'triangle',i*1.4);tone(441,436,1.1,.05,'sine',i*1.4)}}},
+ stand:{start(){standAt(.4,46,Math.PI);screech(.55)}},
+ ignite:{start(){truckSpeed=0;engine();for(const h of tail)h.visible=true},tick(dt,t){head.intensity=t<1.3?(Math.random()<.5?.3:2.6):3}},
+ drive:{tick(dt){truckSpeed+=dt*2.4;moveTruck(truckSpeed*dt)}},
+ watch:{start(){standAt(2.2,86,Math.PI)},tick(dt){truckSpeed+=dt*2.4;moveTruck(truckSpeed*dt)}},
+ rec:{start(){for(const o of inter)if(o.kind==='bat')o.mesh.visible=false},tick(dt,t){recLight.visible=t%1.2<.7}}
+};
+function play(name,done){
+ cut={name,shots:STORY.scenes[name],i:-1,clock:0,done};
+ S.running=false;clearInput();$('hud').hidden=true;$('tc').classList.remove('on');$('chapter').classList.remove('on');
+ document.body.classList.add('cine');beam.intensity=0;camera.fov=48;camera.updateProjectionMatrix();
+ nextShot()
+}
+function nextShot(){
+ const shot=cut.shots[++cut.i];
+ if(!shot)return endCut();
+ Object.assign(cut,{shot,t:0,boomed:false,from:V3(shot.from),to:V3(shot.to),look:V3(shot.look),lookTo:V3(shot.lookTo||shot.look)});
+ // weather.js strikes when (t+24)%31 reaches 0, so shift the storm clock to land one on cue.
+ if(shot.flash!=null)cineOffset=((7-S.t-cut.clock-shot.flash)%31+31)%31;
+ subtitle(shot.line,shot.dur+.4);
+ CUES[shot.cue]?.start?.()
+}
+function tickCut(dt){
+ cut.t+=dt;cut.clock+=dt;
+ const shot=cut.shot,k=$('steady').checked||reduced.matches?0:THREE.MathUtils.smoothstep(cut.t,0,shot.dur);
+ camera.position.lerpVectors(cut.from,cut.to,k);
+ camera.lookAt(facing.lerpVectors(cut.look,cut.lookTo,k));
+ if(shot.flash!=null&&!cut.boomed&&cut.t>shot.flash+.8){cut.boomed=true;thunder(1)}
+ CUES[shot.cue]?.tick?.(dt,cut.t);
+ if(cut.t>=shot.dur)nextShot()
+}
+function endCut(){
+ const scene=cut;cut=null;cineOffset=0;recLight.visible=false;
+ document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;
+ scene.done()
+}
+function resumePlay(){S.running=true;$('hud').hidden=false;if(TOUCH)$('tc').classList.add('on')}
+function afterIntro(){
+ Object.assign(C,{state:'wait',timer:9,y:30,fly:false});C.pos.set(-90,0,20);C.g.visible=false;
+ resumePlay();chapter(0);msg('La camioneta no arranca. Sigue el camino hasta la casa.',4)
+}
+// The bell wakes it on the road between the farm and the truck. It starts searching from there.
+function afterFinale(){
+ const spot=V3([.4,0,46]);
+ if(spot.distanceTo(P.pos)<18)spot.set(clamp(P.pos.x+(P.pos.x>0?-26:26),-105,105),0,P.pos.z);
+ Object.assign(C,{state:'search',search:14,aware:.5,y:0,fly:false,approach:null});
+ C.pos.copy(spot);C.last.copy(P.pos);C.tgt.copy(P.pos);
+ resumePlay();chapter(3);msg('Vuelve a la camioneta',3)
+}
+function showLog(){
+ $('log').innerHTML=P.tapes.map(i=>`<li>${tr(STORY.tapes[i].line)}</li>`).join('');
+ $('logWrap').hidden=!P.tapes.length
+}
+$('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
 const inCorn=p=>cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
@@ -690,10 +797,24 @@ let dstr=dateStamp();
 document.addEventListener('localechange',()=>{
  dstr=dateStamp();updObj();
  if(msgT>0)$('msg').textContent=currentMessage();
+ if(subT>0)$('sub').textContent=currentSub();
  $('prompt').textContent=finder.textContent='';
 });
 reset(true);camera.position.set(.4,1.62,75);
+// Storm, lights and props keep moving during cutscenes too.
+function world(dt,T){
+ const flash=farm.update(S.t+cineOffset+(cut?cut.clock:0),$('steady').checked||reduced.matches);
+ moon.intensity=.79+flash*1.65;
+ scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
+ updateCrops();cullScenery(P.nv?91:63);
+ if(!cut)beam.intensity=P.hidden||!P.raised?0:P.nv?.52:.55;
+ moon.position.set(camera.position.x+23,32,camera.position.z-69);moon.target.position.set(camera.position.x,0,camera.position.z);
+ candle.intensity=1+Math.sin(T*13)*.12+Math.random()*.15;lantern.intensity=.65+Math.sin(T*7)*.08+(Math.random()<.02?-.5:0);
+ if(!cut)head.intensity=Math.random()<.015?.4:3; for(const o of inter)if(['bat','obj','tape'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
+ if(subT>0){subT-=dt;if(subT<=0)$('sub').classList.remove('on')}
+}
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
+ if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
  if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);cUpdate(dt);
   if(P.sprint&&P.zoom)cameraMode(true,false);
@@ -728,14 +849,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  
  if(!P.dead)camera.rotation.set(P.pitch,P.yaw,0)
  updateTape(dt);
- const flash=farm.update(S.t,$('steady').checked||reduced.matches);
- moon.intensity=.79+flash*1.65;
- scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
- updateCrops();cullScenery(P.nv?91:63);
- beam.intensity=P.hidden||!P.raised?0:P.nv?.52:.55;
- moon.position.set(camera.position.x+23,32,camera.position.z-69);moon.target.position.set(camera.position.x,0,camera.position.z);
- candle.intensity=1+Math.sin(T*13)*.12+Math.random()*.15;lantern.intensity=.65+Math.sin(T*7)*.08+(Math.random()<.02?-.5:0);
- head.intensity=Math.random()<.015?.4:3; for(const o of inter)if(['bat','obj'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
+ world(dt,T);
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
  $('dot').style.visibility=(T%1.2)<.7?'visible':'hidden';
  const stamp=Math.floor(S.t)+dstr;

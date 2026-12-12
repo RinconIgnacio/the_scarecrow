@@ -21,7 +21,25 @@ const language=(()=>{
   'Tomar las llaves':'Take the keys','Tomar el bidón de gasolina':'Take the gas can','Tomar la correa del ventilador':'Take the fan belt',
   'Tomar batería':'Take battery','Esconderse':'Hide',
   'Usar':'Interact','Correr':'Sprint','Agacharse':'Crouch','Visión nocturna':'Night vision','Pausa':'Pause',
-  'No se pudo cargar el motor 3D.':'The 3D engine could not load.'
+  'No se pudo cargar el motor 3D.':'The 3D engine could not load.',
+  'CAPÍTULO I':'CHAPTER I','CAPÍTULO II':'CHAPTER II','CAPÍTULO III':'CHAPTER III','CAPÍTULO IV':'CHAPTER IV',
+  'LA GRANJA':'THE FARM','LA COSECHA':'THE HARVEST','LAS ALAS':'THE WINGS','LA CAMPANA':'THE BELL',
+  'Escuchar la cinta':'Play the tape','Cintas de Tomás':'Tomás’s tapes','CINTA 06':'TAPE 06','CINTAS':'TAPES',
+  '«Día uno. La granja lleva cuarenta años vacía, pero alguien sigue sacando agua de este pozo.»':'“Day one. This farm has been empty for forty years, but someone still draws water from this well.”',
+  '«Hay plumas dentro del silo. Negras, del largo de mi brazo. Algo duerme aquí de día.»':'“There are feathers inside the silo. Black, as long as my arm. Something sleeps here during the day.”',
+  '«En el pueblo me lo contaron. En la sequía del 79 ataron a un forastero a este poste para que volviera la lluvia. La lluvia volvió. Él también.»':'“The town told me. In the drought of ’79 they tied a stranger to this post to bring back the rain. The rain came back. So did he.”',
+  '«Ninguna tumba tiene nombre. Solo años. Uno por cada cosecha.»':'“None of the graves have names. Only years. One for every harvest.”',
+  '«Lucía, si encuentras esto: no corras. Nos oye correr. Y cuando suene la campana, ya es tarde.»':'“Lucía, if you find this: don’t run. It hears us run. And when the bell rings, it’s already too late.”',
+  'Tomás grabó su última cinta en este camino. Hace un año.':'Tomás recorded his last tape on this road. One year ago.',
+  'La camioneta murió justo donde termina su cinta.':'The truck died exactly where his tape ends.',
+  'La granja Ibarra. Abandonada desde la sequía del 79.':'The Ibarra farm. Abandoned since the drought of ’79.',
+  'Él decía que algo vivía en el maíz. Nunca le creí.':'He said something lived in the corn. I never believed him.',
+  'La campana suena sola.':'The bell rings by itself.',
+  'Ya sabe lo que viniste a llevarte.':'It knows what you came to take.',
+  'El motor tose. Prende.':'The engine coughs. Catches.',
+  'Los faros barren el maíz.':'Headlights sweep across the corn.',
+  'En el retrovisor, dos puntos ámbar se quedan quietos en el camino. Esperando.':'In the rearview mirror, two amber dots linger on the road. Waiting.',
+  'En el maíz, junto al poste, una luz roja sigue grabando.':'In the corn beside the post, a red light is still recording.'
  };
  const entries=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
  const aria=[...document.querySelectorAll('#tc [aria-label]')].map(el=>[el,el.getAttribute('aria-label')]);
