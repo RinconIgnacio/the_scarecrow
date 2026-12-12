@@ -107,6 +107,13 @@ for(const [i,t] of STORY.tapes.entries()){
  for(const x of [-.035,.035])farm.cube(g,M.metal,x,.053,0,.022,.005,.022);
  item('tape',i,'Escuchar la cinta',g,t.x,.08,t.z)
 }
+const bottleGlass=new THREE.MeshLambertMaterial({color:0x2f5a34,emissive:0x2f5a34,emissiveIntensity:.15,transparent:true,opacity:.86});
+function bottleMesh(){
+ const g=new THREE.Group();
+ farm.rod(g,bottleGlass,[0,0,0],[0,.2,0],.045);farm.rod(g,bottleGlass,[0,.2,0],[0,.29,0],.045,.016);
+ return g
+}
+for(const [x,z] of STORY.bottles){const b=bottleMesh();b.rotation.z=Math.PI/2;item('bottle','botella','Tomar botella',b,x,.05,z)}
 const post=new THREE.Group();post.position.set(STORY.post.x,0,STORY.post.z);post.rotation.y=.4;scene.add(post);
 farm.rod(post,farm.wood,[0,0,0],[.04,3.4,0],.1,.075);farm.rod(post,farm.wood,[-1.25,2.62,0],[1.25,2.5,0],.065);
 // The ropes were cut, not untied.
@@ -116,7 +123,7 @@ const recLight=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshB
 recLight.position.set(-.55,.22,-.45);recLight.visible=false;post.add(recLight);
 farm.halo(recLight,0,0,0,.5,0xff2a1a,.9);
 for(const o of inter){
- const pickup=farm.halo(o.mesh,0,o.kind==='bat'||o.kind==='tape'?.11:o.id==='gasolina'?.28:.055,0,.46,0xffde90,.7);
+ const pickup=farm.halo(o.mesh,0,o.kind==='bat'||o.kind==='tape'||o.kind==='bottle'?.11:o.id==='gasolina'?.28:.055,0,.46,0xffde90,.7);
  pickup.name='pickup';
 }
 const wards=[];
@@ -259,7 +266,7 @@ function reset(first){
  clearInput();P.bob=P.step=P.sway=0;nextThunder=8.7;shelter=null;
  for(const mark of marks){mark.time=0;mark.done=false}
  P.recordings=0;cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
- focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.tapes=[];P.dead=false;P.won=false;
+ focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.tapes=[];P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
  C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
@@ -269,7 +276,8 @@ function updObj(){
  const places={llaves:'Casa',gasolina:'Granero',correa:'Capilla'};
  $('obj').innerHTML=cnt()===3?tr('Vuelve a la camioneta'):Object.keys(places).map(k=>
   `<div class="${P.got[k]?'ok':''}">${tr(places[k])} · ${tr(NAMES[k])}</div>`).join('')
-  +`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`;
+  +`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`
+  +(P.bottles?`<div class="tapes">${tr('Botellas')} ${P.bottles} · ${TOUCH?'G':'[G]'} ${tr('lanzar')}</div>`:'');
 }
 let msgT=0,currentMessage;
 function msg(t,s=3){
@@ -394,7 +402,8 @@ function act(code){if(!S.running||P.dead)return;
   if(P.crouch&&atGap(.55))return;
   P.crouch=!P.crouch;
  }
- if(code==='KeyE')use()}
+ if(code==='KeyE')use();
+ if(code==='KeyG')throwBottle()}
 addEventListener('keydown',e=>{
  if(cut){if(!e.repeat&&['Space','Enter'].includes(e.code)){e.preventDefault();endCut()}return}
  if(!S.running||P.dead||e.repeat)return;
@@ -434,7 +443,7 @@ if(TOUCH){const J=$('joy'),K=$('knob'),R=58;
  addEventListener('touchend',end);addEventListener('touchcancel',end);
  renderer.domElement.addEventListener('touchstart',e=>{const t=e.changedTouches[0];if(look.id===null){look.id=t.identifier;look.x=t.clientX;look.y=t.clientY}e.preventDefault()},{passive:false});
  const tap=(id,fn)=>$(id).addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn()},{passive:false});
- tap('tbE',()=>act('KeyE'));tap('tbF',()=>{act('KeyF');$('tbF').classList.toggle('act',P.nv)});tap('tbC',()=>{act('KeyC');$('tbC').classList.toggle('act',P.crouch)});
+ tap('tbE',()=>act('KeyE'));tap('tbG',()=>act('KeyG'));tap('tbF',()=>{act('KeyF');$('tbF').classList.toggle('act',P.nv)});tap('tbC',()=>{act('KeyC');$('tbC').classList.toggle('act',P.crouch)});
  tap('tbP',pauseGame);
  $('tbRun').addEventListener('touchstart',e=>{e.preventDefault();tRun=true;$('tbRun').classList.add('act')},{passive:false});
  const stopRun=e=>{tRun=false;$('tbRun').classList.remove('act')};$('tbRun').addEventListener('touchend',stopRun);$('tbRun').addEventListener('touchcancel',stopRun)}
@@ -445,6 +454,7 @@ function use(){if(P.hidden){const w=P.hidden;C.sawHide=false;P.hidden=null;P.pos
  if(o.kind==='bat'){o.on=false;o.mesh.visible=false;P.bat=Math.min(1,P.bat+.4);tone(700,1000,.2,.12,'triangle');msg('Batería +40%',2)}
  else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;updObj();tone(520,880,.4,.15,'triangle');const n=cnt();msg(n<3?()=>tr('Tienes {item}. Algo se movió allá afuera.').replace('{item}',tr(NAMES[o.id])):'Ya tienes todo. Vuelve a la camioneta.',3.5);alarm();
   if(n<3)chapter(n);else play('finale',afterFinale)}
+ else if(o.kind==='bottle'){if(P.bottles>=3){msg('No puedes cargar más botellas',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bottles++;updObj();tone(1900,1700,.08,.06,'triangle');if(P.bottles===1)msg('Lanza la botella con G para distraerlo',3.5)}
  else if(o.kind==='tape'){o.on=false;o.mesh.visible=false;P.tapes.push(o.id);updObj();burst(.16,2600,.1,'highpass');tone(190,180,.1,.08,'square');burst(7,1800,.035,'bandpass',.7,.15);
   subtitle(()=>tr('CINTA 06')+' · '+P.tapes.length+'/'+STORY.tapes.length+' — '+tr(STORY.tapes[o.id].line),9)}
  else if(o.kind==='ward'){P.hidden=o;$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='block';burst(.3,500,.2);if(C.state==='hunt'&&sees(true))C.sawHide=true}
@@ -464,6 +474,34 @@ function die(){
  const at=P.pos.clone().add(direction);
  if(!blocked(P.pos.x,P.pos.z,at.x,at.z))C.pos.copy(at);
  C.y=0;C.yaw=Math.atan2(-direction.x,-direction.z);C.g.visible=true
+}
+// ---------- bottles ----------
+// A thrown bottle flies on a simple arc and breaks on the ground or a wall.
+// The creature goes to look unless it can already see you.
+const thrown=[];
+function throwBottle(){
+ if(!P.bottles||P.hidden)return;
+ P.bottles--;updObj();
+ const dir=camera.getWorldDirection(new THREE.Vector3()),mesh=bottleMesh();
+ mesh.position.copy(camera.position).addScaledVector(dir,.4);scene.add(mesh);
+ thrown.push({mesh,v:dir.multiplyScalar(14).add(new THREE.Vector3(0,3.2,0))});
+ burst(.18,900,.12,'bandpass',1.5)
+}
+function lure(at){
+ if(['wait','flyby'].includes(C.state)||C.pos.distanceTo(at)>60||(C.state==='hunt'&&sees()))return false;
+ C.state='search';C.search=10;C.aware=Math.min(C.aware,.6);C.tgt.copy(at);C.last.copy(at);return true
+}
+function updateThrows(dt){
+ for(let i=thrown.length-1;i>=0;i--){
+  const b=thrown[i],p=b.mesh.position;
+  b.v.y-=9.8*dt;p.addScaledVector(b.v,dt);b.mesh.rotation.x+=dt*11;b.mesh.rotation.z+=dt*7;
+  const wall=p.y<3&&cols.some(c=>!c.low&&p.x>c.x0&&p.x<c.x1&&p.z>c.z0&&p.z<c.z1);
+  if(p.y>.05&&!wall&&Math.abs(p.x)<118&&Math.abs(p.z)<118)continue;
+  scene.remove(b.mesh);thrown.splice(i,1);
+  const at=new THREE.Vector3(p.x,0,p.z),far=clamp(P.pos.distanceTo(at)/40,0,1);
+  burst(.45,4200,.42*(1-far*.7),'highpass',1);tone(2700,1900,.25,.08*(1-far*.7),'triangle');tone(3900,3100,.18,.05*(1-far*.7),'sine',.06);
+  lure(at)
+ }
 }
 // ---------- cutscenes ----------
 // A scene is a list of shots from story.js. While one plays the game is paused,
@@ -813,13 +851,13 @@ function world(dt,T){
  if(!cut)beam.intensity=P.hidden||!P.raised?0:P.nv?.52:.55;
  moon.position.set(camera.position.x+23,32,camera.position.z-69);moon.target.position.set(camera.position.x,0,camera.position.z);
  candle.intensity=1+Math.sin(T*13)*.12+Math.random()*.15;lantern.intensity=.65+Math.sin(T*7)*.08+(Math.random()<.02?-.5:0);
- if(!cut)head.intensity=Math.random()<.015?.4:3; for(const o of inter)if(['bat','obj','tape'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
+ if(!cut)head.intensity=Math.random()<.015?.4:3; for(const o of inter)if(['bat','obj','tape','bottle'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
  if(subT>0){subT-=dt;if(subT<=0)$('sub').classList.remove('on')}
 }
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
  if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
- if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);cUpdate(dt);
+ if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);cUpdate(dt);updateThrows(dt);
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
   focus=null;if(!P.hidden){let best=2.8;camera.getWorldDirection(facing);for(const o of inter){if(!o.on)continue;const v=offset.subVectors(o.pos,camera.position),d=v.length();if(d<best&&!blocked(P.pos.x,P.pos.z,o.pos.x,o.pos.z)&&(d<1||v.normalize().dot(facing)>.72)){best=d;focus=o}}}

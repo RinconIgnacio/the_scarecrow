@@ -53,6 +53,13 @@ function runChecks(){
   for(const w of wards){
    aim(w.front.x,w.front.z,w);tick();check(P.hidden===w,'hide');button('Z');tick();check(P.zoom,'zoom in wardrobe');button('Z');button('E');check(!P.hidden,'exit')
   }
+  const bottles=inter.filter(o=>o.kind==='bottle');
+  for(const o of bottles){const p=new THREE.Vector3(o.pos.x,0,o.pos.z);collide(p,.35);check(p.x===o.pos.x&&p.z===o.pos.z&&!walls[cellIndex(p.x,p.z)],'bottle at '+p.x+' reachable')}
+  aim(bottles[0].pos.x,bottles[0].pos.z+1.2,bottles[0]);check(P.bottles===1&&!bottles[0].mesh.visible,'take bottle');
+  Object.assign(C,{state:'roam',y:0,fly:false,aware:0,wait:9});C.g.visible=true;C.pos.set(P.pos.x-50,0,P.pos.z);C.tgt.copy(C.pos);
+  P.yaw=0;P.pitch=.15;tick();button('G');check(P.bottles===0&&thrown.length===1,'throw');
+  tick(45);check(!thrown.length&&C.state==='search'&&C.tgt.z<P.pos.z-8,'bottle lures the creature');
+  button('G');check(!thrown.length,'no bottle to throw');C.state='wait';C.timer=500;C.g.visible=false;
   const truck=inter.find(o=>o.kind==='truck');
   aim(.4,77.5,truck);check(!P.won,'truck locked');
   for(const o of inter.filter(o=>o.kind==='tape')){

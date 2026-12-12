@@ -60,6 +60,7 @@ html.touch #tc.on{display:block}
 #tbRun{right:calc(108px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom))}
 #tbC{right:calc(24px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}
 #tbF{right:calc(108px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom))}
+#tbG{right:calc(30px + env(safe-area-inset-right));bottom:calc(184px + env(safe-area-inset-bottom));width:52px;height:52px;font-size:19px}
 #tbP{left:50%;top:calc(14px + env(safe-area-inset-top));margin-left:-22px;width:44px;height:44px;font-size:18px}
 html.touch #prompt{bottom:auto;top:62%}
 html.touch #ts{bottom:auto;top:calc(72px + env(safe-area-inset-top));font-size:18px}
@@ -83,7 +84,7 @@ html.touch #cross{display:none}
 <div id="tc"><div id="joy"><div id="knob"></div></div>
  <button class="tb" id="tbE" aria-label="Usar">E</button><button class="tb" id="tbRun" aria-label="Correr">RUN</button>
  <button class="tb" id="tbC" aria-label="Agacharse">C</button><button class="tb" id="tbF" aria-label="Visión nocturna">NV</button>
- <button class="tb" id="tbP" aria-label="Pausa">II</button></div>
+ <button class="tb" id="tbP" aria-label="Pausa">II</button><button class="tb" id="tbG" aria-label="Lanzar">G</button></div>
 <div id="start">
  <div class="br tl"></div><div class="br tr"></div><div class="br bl"></div><div class="br brr"></div>
  <div class="readout top left"><span class="record">REC</span> 00:00:00</div>
@@ -113,6 +114,7 @@ html.touch #cross{display:none}
    <span><b>Z</b>Zoom</span>
    <span><b>F</b><span data-en="Night vision">Visión nocturna</span></span>
    <span><b>E</b><span data-en="Use / hide">Usar / esconderse</span></span>
+   <span><b>G</b><span data-en="Throw a bottle">Lanzar botella</span></span>
    <span><b>Esc</b><span data-en="Pause">Pausa</span></span>
   </div>
   <p><span data-en="Crouch in the corn to hide. Run and it will hear you. Zoom in to listen for footsteps and wingbeats ahead. The mic uses battery power. Record the markings with zoom and night vision to restore battery power.">Agáchate en el maíz para ocultarte. Si corres, te oirá. Usa el zoom para oír pasos y aleteos al frente. El micrófono consume batería. Graba las marcas con zoom y visión nocturna para recuperar batería.</span></p>
