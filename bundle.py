@@ -24,7 +24,7 @@ html = (root / 'index.html').read_text(encoding='utf8')
 css = (root / 'style.css').read_text(encoding='utf8')
 css = re.sub(r'url\((assets/[^)]+)\)', lambda m: 'url(' + uri(root / m[1]) + ')', css)
 html = re.sub(r'<link rel="stylesheet" href="style\.css(\?v=\w+)?">', lambda m: '<style>' + css + '</style>', html)
-textures = {'assets/' + p.name: uri(p) for p in (root/'assets').glob('*.webp') if p.stem != 'cover'}
+textures = {'assets/' + p.name: uri(p) for p in [*(root/'assets').glob('*.webp'), *(root/'assets').glob('*.glb')] if p.stem != 'cover'}
 loader = '<script>const textures=' + json.dumps(textures) + ';THREE.DefaultLoadingManager.setURLModifier(url=>textures[url]||url);</script>'
 html = re.sub(r'<script src="farm\.js', lambda m: loader + m[0], html)
 html = re.sub(r'<script src="([^"]+)"></script>', script, html)

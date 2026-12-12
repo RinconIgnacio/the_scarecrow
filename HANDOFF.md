@@ -16,6 +16,8 @@ Claude added the storyline after the Codex session stopped at its usage limit. C
 
 Local scripts and the stylesheet load with a `?v=` version so returning browsers never mix cached and new files. Bump it in index.html on every release. bundle.py strips it and fails if any script is left un-inlined.
 
+Scanned surfaces and props are Poly Haven CC0 assets (credits in `assets/polyhaven-CC0.txt`). props.js places the `.glb` props with the r128 `assets/GLTFLoader.js` and swaps their PBR materials for Phong to match the scene's lights. Repack a model as one GLB with 512 px textures before adding it; bundle.py inlines every `assets/*.glb`.
+
 ## Play now
 
 Open the separately supplied **The-Scarecrow.html** in Chrome or Edge with hardware acceleration enabled. It includes all assets. The source ZIP is for editing and deployment. Its entry point is **index.html**. Keep the assets directory and its filenames intact.

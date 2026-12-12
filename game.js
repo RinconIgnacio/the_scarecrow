@@ -26,6 +26,7 @@ function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.widt
 // ---------- colliders ----------
 const cols=[];
 const farm=buildFarm(scene,camera,cols,rnd,canvasTex,TOUCH),{head,beam}=farm;
+const props=buildProps({scene,cols});
 M.wood=farm.wood;M.wood2=farm.surface('boards',0x604735);
 M.white=farm.surface('boards',0xfff6db,3,1);M.rust=farm.surface('boards',0xb85841,4,1);
 M.stone=farm.surface('boards',0x999b94,3,1);M.hay=farm.surface('straw',0xfddb83);
@@ -98,7 +99,9 @@ const NAMES={llaves:'las llaves',gasolina:'el bidón de gasolina',correa:'la cor
 {const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.45,.55,.25),glow(0x8a1a12));b.position.y=.28;g.add(b);const h=new THREE.Mesh(new THREE.BoxGeometry(.3,.06,.06),M.dark);h.position.y=.6;g.add(h);for(const x of [-.12,.12])farm.cube(g,M.dark,x,.57,0,.05,.09,.06);
  for(const a of [-1,1])farm.cube(g,glow(0x61170e),0,.27,.128,.027,.43,.02).rotation.z=a*.78;
  farm.rod(g,M.dark,[-.18,.54,0],[-.2,.61,0],.047);
- item('obj','gasolina','Tomar el bidón de gasolina',g,41.2,0,-17.6)}
+ item('obj','gasolina','Tomar el bidón de gasolina',g,41.2,0,-17.6);
+ // The scanned jerrycan replaces the boxy stand-in once it loads; the pickup halo stays.
+ props.model('jerrycan',m=>{for(const c of g.children)if(c.name!=='pickup')c.visible=false;m.rotation.y=.4;g.add(m)})}
 {const t=new THREE.Mesh(new THREE.TorusGeometry(.18,.025,6,22),glow(0x2a2a2a));t.rotation.x=Math.PI/2;item('obj','correa','Tomar la correa del ventilador',t,-13.4,1.04,-80)}
 const batPos=[[1.92,1.32,77.78],[-27,1.02,24.6],[35,.08,-3.4],[-5.5,.08,-48],[-23,.08,-60],[55,.08,40],[30,.08,-62],[-50,.08,80],[-28,.08,36.5]];
 for(const [x,y,z] of batPos){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.18,10),glow(0x2b5f2b));c.position.y=.09;g.add(c);const t=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.03,8),glow(0xc08a40));t.position.y=.19;g.add(t);item('bat','b','Tomar batería',g,x,y,z)}
@@ -877,7 +880,7 @@ function world(dt,T){
  const flash=farm.update(S.t+cineOffset+(cut?cut.clock:0),$('steady').checked||reduced.matches);
  moon.intensity=.79+flash*1.65;
  scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
- updateCrops();grass.update(S.t+cineOffset);cullScenery(P.nv?91:63);
+ updateCrops();grass.update(S.t+cineOffset);props.update(S.t+cineOffset);cullScenery(P.nv?91:63);
  if(!cut)beam.intensity=P.hidden||!P.raised?0:P.nv?.52:.55;
  moon.position.set(camera.position.x+23,32,camera.position.z-69);moon.target.position.set(camera.position.x,0,camera.position.z);
  candle.intensity=1+Math.sin(T*13)*.12+Math.random()*.15;lantern.intensity=.65+Math.sin(T*7)*.08+(Math.random()<.02?-.5:0);
