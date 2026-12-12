@@ -348,7 +348,21 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
   const {cx:x,cz:z,w,d,name}=b,front=z+d/2;
   const barn=name==='granero',chapel=name==='capilla';
   const plank=surface('boards',barn?0xc05438:chapel?0xa49f96:0xfff7dd,Math.round(w/3),1);
-  const pitch=Math.atan2(rise,w/2);
+  const pitch=Math.atan2(rise,w/2),ridge=h+rise;
+  const windows=new THREE.MeshBasicMaterial({map:canvasTex(128,192,g=>{
+   const glow=g.createRadialGradient(45,120,4,62,94,120);
+   glow.addColorStop(0,'#ffe4a7');glow.addColorStop(.57,chapel?'#d58344':'#bc6126');glow.addColorStop(1,'#291922');
+   g.fillStyle=glow;g.fillRect(0,0,128,192);
+   for(let i=0;i<240;i++){
+    g.fillStyle='rgba(37,23,15,'+rnd(.04,.18)+')';
+    g.fillRect(rnd(0,128),rnd(-45,192),rnd(1,4),rnd(4,72));
+   }
+   g.fillStyle='#150e0d';
+   for(let i=0;i<9;i++){
+    const left=i*8;
+    g.beginPath();g.moveTo(left,0);g.lineTo(left+4,rnd(3,68));g.lineTo(left+8,0);g.fill();
+   }
+  })});
   cube(scene,surface('boards',0x967a57,4,4),x,.005,z,w,.046,d);
   for(const s of [-1,1]){
    const roof=cube(scene,surface('boards',0x4b4944,3,2),x+s*w/4,h+rise/2,z,Math.hypot(w/2,rise)+.96,.21,d+1.15);
@@ -366,8 +380,8 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
    cube(scene,trim,x+s*1.15,1.35,front+.2,.19,2.7,.25);
    const wx=x+s*w*.296,wy=barn?3:1.85;
    cube(scene,wood,wx,wy,front+.18,1.88,1.82,.15);
-   cube(scene,lamp,wx,wy,front+.27,1.58,1.52,.05);
-   halo(scene,wx,wy,front+.44,4.9,0xff8a36,.42);
+   cube(scene,windows,wx,wy,front+.27,1.58,1.52,.05);
+   halo(scene,wx,wy,front+.44,4.9,0xff8a36,.26);
    cube(scene,wood,wx,wy,front+.31,.075,1.6,.08);
    cube(scene,wood,wx,wy,front+.31,1.68,.087,.08);
    cube(scene,trim,wx,wy-.91,front+.31,2,.1,.4);
@@ -401,6 +415,36 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
    if(!fittings.has(mat))fittings.set(mat,[]);
    fittings.get(mat).push(pose.matrix.clone());
   }
+  // A roof vent, a stopped clock and a crooked chimney mark the three skylines.
+  plankAt(iron,0,ridge+.17,0,.27,.14,d+1.17);
+  if(barn){
+   plankAt(wood,0,ridge+.67,0,1.9,1.45,1.9);
+   for(const s of [-1,1])for(let i=0;i<5;i++){
+    plankAt(iron,0,ridge+.46+i*.17,s*.97,1.58,.1,.1);
+    plankAt(iron,s*.97,ridge+.46+i*.17,0,.1,.1,1.58);
+   }
+   mesh(scene,new THREE.ConeGeometry(1.83,1.32,4),iron,x,ridge+2.05,z).rotation.y=pi/4;
+   plankAt(iron,0,ridge+3,0,.06,1.36,.06);
+   plankAt(iron,.16,ridge+3.39,0,1.25,.065,.05);
+   plankAt(paint,.67,ridge+3.39,0,.49,.36,.065);
+  }else if(chapel){
+   const face=new THREE.MeshBasicMaterial({map:canvasTex(256,256,g=>{
+    g.translate(128,128);g.fillStyle='#baa572';g.fillRect(-128,-128,256,256);
+    g.fillStyle='#211814';
+    for(let i=0;i<12;i++){g.fillRect(-4,-118,8,23);g.rotate(pi/6)}
+    g.rotate(47*pi/30);g.fillRect(-4,-91,8,111);
+    g.rotate((11+47/60)*pi/6-47*pi/30);g.fillRect(-6,-65,12,83);
+   })});
+   mesh(scene,new THREE.CircleGeometry(.73,36),face,x,8.38,front+1.62);
+   ring(scene,brass,x,8.38,front+1.63,.74,.06);
+   for(let i=0;i<8;i++)plankAt(wood,0,9.69+.22*i,d/2+1.7,1.65,.1,.08);
+  }else{
+   plankAt(paint,-3.5,ridge-.86,-2,.88,2.78,.94,.04);
+   plankAt(iron,-3.55,ridge+.51,-2,1.09,.17,1.14,.04);
+   plankAt(wood,0,h+1.24,d/2+.21,1.46,1.69,.14);
+   plankAt(windows,0,h+1.24,d/2+.3,1.16,1.41,.07);
+   for(let i=-2;i<=2;i++)plankAt(wood,0,h+1.24+i*.25,d/2+.38,1.36,.115,.08,.045*i);
+  }
   const panes=new THREE.MeshBasicMaterial({map:canvasTex(128,256,g=>{
    // Cool moonlight through cracked, leaded glass.
    const sky=g.createLinearGradient(0,0,0,256);
@@ -429,6 +473,12 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
    plankAt(wood,side,.13,0,.095,.23,d-.32);
    for(const v of [-.24,0,.24]){
     const pz=d*v;
+    const outer=s*(w/2+.19);
+    plankAt(wood,outer,windowY,pz,.11,windowHeight+.22,1.45);
+    plankAt(windows,outer+s*.07,windowY,pz,.055,windowHeight,1.24);
+    plankAt(wood,outer+s*.12,windowY,pz,.06,windowHeight,.055);
+    plankAt(wood,outer+s*.12,windowY,pz,.06,.08,1.28);
+    plankAt(trim,outer+s*.09,windowY-windowHeight/2,pz,.32,.105,1.56);
     plankAt(panes,side,windowY,pz,.085,windowHeight,1.24);
     for(const k of [-1,1]){
      plankAt(wood,side,windowY,pz+k*.66,.15,windowHeight+.16,.1);
@@ -501,9 +551,33 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
    }
    plankAt(trim,-4.46,.855,-4,.36,.009,.27);
   }
+  // The trail enters the front door and vanishes halfway across the room.
+  const dirt=canvasTex(512,512,g=>{
+   g.scale(512/w,512/d);
+   for(let i=0;i<d*.85;i++){
+    g.save();g.translate(w/2+(i%2?.13:-.13)+.42*Math.sin(i*.35),d-.45-i*.61);
+    g.rotate(rnd(-.18,.2));g.fillStyle='rgba(20,13,8,'+(.74-i*.035)+')';
+    g.beginPath();g.ellipse(0,-.058,.063,.102,0,0,2*pi);g.fill();
+    g.fillRect(-.05,.063,.1,.075);
+    for(let j=0;j<24;j++)g.fillRect(rnd(-.13,.13),rnd(-.22,.22),.023,.021);
+    g.restore();
+   }
+   for(const s of [-1,1])for(const v of [-.24,0,.24]){
+    g.save();g.translate(s===1?0:w,d*(.5+v));g.transform(s,.36,0,1,0,0);
+    const tint=g.createLinearGradient(0,0,3.6,0);
+    tint.addColorStop(0,chapel?'#e099493b':'#92def538');tint.addColorStop(1,'#92def500');
+    g.fillStyle=tint;
+    for(const j of [-.62,.04])for(const k of [0,1.81])g.fillRect(k,j,1.68,.57);
+    g.restore();
+   }
+  });
+  const tracks=mesh(scene,new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:dirt,transparent:true,depthWrite:false}),x,.052,z);
+  tracks.rotation.x=-pi/2;tracks.castShadow=false;
   for(const [mat,poses] of fittings){
    const geo=new THREE.BoxGeometry();
-   geo.boundingSphere=new THREE.Sphere(new V(0,h/2,0),Math.hypot(w,d,h)/2);
+   const bounds=new THREE.Box3(),part=new THREE.Box3();geo.computeBoundingBox();
+   for(const m of poses)bounds.union(part.copy(geo.boundingBox).applyMatrix4(m));
+   geo.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());
    const batch=new THREE.InstancedMesh(geo,mat,poses.length);
    batch.frustumCulled=true;batch.position.set(x,0,z);batch.receiveShadow=true;
    poses.forEach((m,i)=>batch.setMatrixAt(i,m));scene.add(batch);
