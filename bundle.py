@@ -1,0 +1,33 @@
+"""Build a standalone offline copy using only the Python standard library."""
+import base64
+import json
+import mimetypes
+import re
+import sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parent
+out = Path(sys.argv[1] if len(sys.argv) > 1 else 'The-Scarecrow.html')
+
+
+def uri(path):
+    mime = mimetypes.guess_type(path)[0] or 'application/octet-stream'
+    return 'data:' + mime + ';base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+
+
+def script(match):
+    code = (root / match[1]).read_text(encoding='utf8')
+    return '<script>' + code.replace('</script>', '<\\/script>') + '</script>'
+
+
+html = (root / 'index.html').read_text(encoding='utf8')
+css = (root / 'style.css').read_text(encoding='utf8')
+css = re.sub(r'url\((assets/[^)]+)\)', lambda m: 'url(' + uri(root / m[1]) + ')', css)
+html = html.replace('<link rel="stylesheet" href="style.css">', '<style>' + css + '</style>')
+textures = {'assets/' + p.name: uri(p) for p in (root/'assets').glob('*.webp') if p.stem != 'cover'}
+loader = '<script>const textures=' + json.dumps(textures) + ';THREE.DefaultLoadingManager.setURLModifier(url=>textures[url]||url);</script>'
+html = html.replace('<script src="farm.js">', loader + '<script src="farm.js">')
+html = re.sub(r'<script src="([^"]+)"></script>', script, html)
+licenses = '\n'.join(p.read_text(encoding='utf8') for p in sorted((root/'assets').glob('*.txt')))
+html = html.replace('</body>', '<script type="text/plain" id="licenses">' + licenses + '</script></body>')
+out.write_text(html, encoding='utf8')

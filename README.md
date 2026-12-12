@@ -1,6 +1,6 @@
 # The Scarecrow
 
-An original first-person horror game that runs in the browser, built with **Three.js** and plain JavaScript in a single HTML file.
+A first-person horror game that runs in the browser, built with **Three.js** and plain JavaScript with local assets and an optional standalone HTML build.
 
 Your truck dies on a dirt road between cornfields. You have no weapons — only a cheap camcorder with night vision and a dying battery. Find the **keys** in the house, the **gas can** in the barn and the **fan belt** in the chapel, then get back to the truck without being seen.
 
@@ -14,7 +14,8 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 - **Survival resources**: stamina bar and a camcorder battery that drains while night vision is on
 - **Objective tracker**, hiding spots, pause / game-over / win screens
 - **Desktop and mobile controls**: pointer-lock mouse look on desktop; virtual joystick, swipe-to-look and touch buttons on phones, with lighter rendering settings for mobile GPUs
-- **Procedural textures** drawn on `<canvas>` at runtime (no image assets) and Web Audio sound
+- **Camera evidence** with zoom, infrared markings and battery rewards
+- **Artwork** combining local material maps with procedural meshes, canvas textures and Web Audio sound
 
 ## Controls
 | Key | Action |
@@ -25,13 +26,16 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 | C / Ctrl | Crouch |
 | F | Night vision |
 | E | Use / hide |
+| Q | Raise / lower camera |
+| Z | Toggle zoom |
+| Esc | Pause |
 
-**On phones / tablets:** left joystick to move, swipe the screen to look, and on-screen buttons for **RUN**, **C** (crouch), **NV** (night vision) and **E** (use / hide). Best in landscape.
+**On phones / tablets:** left joystick to move, swipe the screen to look, and on-screen buttons for **RUN**, **C** (crouch), **NV** (night vision) and **E** (use / hide). CAM toggles the camera and 2× toggles zoom. Best in landscape.
 
 Headphones recommended.
 
 ## Run it
-Open `index.html` in a modern browser (Three.js loads from a CDN, so an internet connection is needed).
+Run `python -m http.server 3000` in this folder and open http://localhost:3000/. For offline play, run `python bundle.py` and open `The-Scarecrow.html`. See [HANDOFF.md](HANDOFF.md) for PC setup and deployment.
 
 Or play it online via GitHub Pages: **Settings → Pages → Deploy from branch → `main` / root**.
 
@@ -46,4 +50,4 @@ Designed and iterated with AI-assisted development (Claude). I directed the game
 - Using AI as a development partner while staying responsible for testing and design decisions
 
 ## Note
-The Scarecrow, its creature and its story are original. Three.js is used under the MIT license.
+The current visual pass includes AI-generated artwork and a procedural enemy adapted from a supplied visual reference. Three.js r128 uses the MIT license. Anton, Barlow Condensed, Lacquer and Share Tech Mono are bundled under the SIL Open Font License. See the notices in assets/.
