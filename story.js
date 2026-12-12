@@ -16,6 +16,8 @@ const STORY={
   {x:-20.6,z:-66,line:'«Ninguna tumba tiene nombre. Solo años. Uno por cada cosecha.»'},
   {x:-47.8,z:78.2,line:'«Lucía, si encuentras esto: no corras. Nos oye correr. Y cuando suene la campana, ya es tarde.»'}
  ],
+ // The fan belt is padlocked to the chapel altar. The key lies on a grave in the cemetery.
+ padlockKey:{x:-25.1,z:-70.5},
  // Empty bottles to throw. Breaking glass draws the creature to where it lands.
  bottles:[[3.4,69],[-3.2,21],[-24.5,38.5],[29.6,-3.2],[19.5,12.5],[41,-25.5],[-8.2,-56],[-11,41],[11.5,-40]],
  // The empty post in the north-east clearing, where it all started.
