@@ -169,4 +169,91 @@ html.touch #cross{display:none}
 <script src="story.js?v=9"></script>
 <script src="language.js?v=9"></script>
 <script src="game.js?v=9"></script>
+
+<!-- Animated cover: warp only the lower, loose cloth of the original artwork. -->
+<script>
+(function(){
+ const start=document.getElementById('start');
+ const steady=document.getElementById('steady');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ if(!start)return;
+ const background=getComputedStyle(start).backgroundImage;
+ const imageLayer=background.match(/url\((["']?)(.*?)\1\)\s*$/);
+ if(!imageLayer)return;
+ const art=new Image();
+ art.onload=function(){
+  const canvas=document.createElement('canvas');
+  const shade=document.createElement('div');
+  const ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx)return;
+  const w=art.naturalWidth,h=art.naturalHeight;
+  if(!w||!h)return;
+  canvas.width=w;canvas.height=h;
+  const layerStyle='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+  canvas.style.cssText=layerStyle+'object-fit:cover;';
+  shade.style.cssText=layerStyle;
+  canvas.setAttribute('aria-hidden','true');
+  shade.setAttribute('aria-hidden','true');
+  ctx.drawImage(art,0,0);
+  start.prepend(canvas,shade);
+  function layout(){
+   const css=getComputedStyle(start);
+   canvas.style.objectPosition=css.backgroundPosition.split(',').pop().trim();
+   // Match the original responsive gradient rather than darkening the art twice.
+   shade.style.backgroundImage=css.backgroundImage.replace(/,\s*url\(.*\)\s*$/,'');
+  }
+  layout();
+  addEventListener('resize',layout,{passive:true});
+  // Source-space coordinates are normalized against cover.webp (1672 x 941).
+  // The head, hands, wooden post and the rest of the artwork stay untouched.
+  const xs=w/1672,ys=h/941;
+  const anchors=[1000,1080,1200,1320,1410].map(x=>Math.round(x*xs));
+  const weights=[0,.65,1,.32,0];
+  const top=Math.round(520*ys),bottom=Math.round(850*ys);
+  const step=Math.max(1,Math.round(4*ys));
+  function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+  function cloth(t){
+   const gust=.55+.45*Math.sin(t*.62+.7);
+   for(let y=top;y<bottom;y+=step){
+    const dh=Math.min(step,bottom-y);
+    const row=(y+dh*.5)/ys;
+    const envelope=smooth((row-520)/90)*smooth((850-row)/95);
+    const edge=envelope*(9*Math.sin(t*2.2-row*.018)+5*Math.sin(t*3.6-row*.035)+9*gust*Math.sin(t*1.18-row*.009));
+    let prev=anchors[0];
+    for(let i=1;i<anchors.length;i++){
+     const next=anchors[i]+Math.round(xs*weights[i]*edge);
+     ctx.drawImage(art,anchors[i-1],y,anchors[i]-anchors[i-1],dh,prev,y,next-prev,dh);
+     prev=next;
+    }
+   }
+  }
+  let frame=0,last=-Infinity,wasStill=false;
+  function tick(now){
+   frame=0;
+   if(document.hidden||start.classList.contains('hide')||start.hidden)return;
+   const still=reduced.matches||!!(steady&&steady.checked);
+   if(still!==wasStill){canvas.hidden=shade.hidden=still;wasStill=still}
+   if(!still&&now-last>=1000/24){
+    cloth(now/1000);
+    last=now;
+   }
+   frame=requestAnimationFrame(tick);
+  }
+  function sync(){
+   if(document.hidden||start.classList.contains('hide')||start.hidden){
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;
+   }else if(!frame){
+    last=-Infinity;
+    frame=requestAnimationFrame(tick);
+   }
+  }
+  new MutationObserver(sync).observe(start,{attributes:true,attributeFilter:['class','hidden','style']});
+  document.addEventListener('visibilitychange',sync);
+  sync();
+ };
+ // Reuse the CSS URL, including the embedded data URI in the offline build.
+ art.src=imageLayer[2];
+})();
+</script>
 </body></html>
