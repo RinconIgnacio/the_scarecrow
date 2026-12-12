@@ -1,5 +1,5 @@
 // Shared construction tools. All dimensions are in metres, Y is up.
-function buildFarm(scene,camera,cols,rnd,canvasTex){
+function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  const V=THREE.Vector3, pi=Math.PI;
  function surface(name,color,u=1,v=u,bump=.015){
   const tex=new THREE.TextureLoader().load('assets/'+name+'.webp');
@@ -39,54 +39,8 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
   const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:haloMap,color,opacity,depthWrite:false,blending:THREE.AdditiveBlending}));
   sprite.position.set(x,y,z);sprite.scale.set(size,size,1);parent.add(sprite);return sprite;
  }
- // Seamless multiscale noise for the moving cloud deck.
- const clouds=canvasTex(512,512,g=>{
-  const layer=document.createElement('canvas');
-  for(let n=4;n<=512;n*=2){
-   layer.width=layer.height=n;
-   const ctx=layer.getContext('2d'),pixels=ctx.createImageData(n,n);
-   for(let i=0;i<pixels.data.length;i+=4){
-    const k=rnd(0,255);pixels.data.set([k,k,k,255],i);
-   }
-   ctx.putImageData(pixels,0,0);g.globalAlpha=n===4?1:.54/Math.pow(n/8,.42);
-   g.drawImage(layer,0,0,512,512);
-  }
- },1);
- const time={value:0};
- const sky=mesh(scene,new THREE.SphereGeometry(240,40,28),new THREE.ShaderMaterial({
-  uniforms:{noiseMap:{value:clouds},time},side:THREE.BackSide,depthWrite:false,
-  vertexShader:`varying vec3 dir;
-   void main(){dir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying vec3 dir;
-   uniform sampler2D noiseMap;uniform float time;
-   void main(){
-    vec3 v=normalize(dir);
-    vec2 p=v.xz/(max(v.y,0.)+.14)*.23;
-    p.x+=time*.003;
-    float a=texture2D(noiseMap,p).r*.74+texture2D(noiseMap,p*3.7).r*.26;
-    float d=distance(v,normalize(vec3(.31,.33,-1.)));
-    float cloud=smoothstep(.38,.59,a);
-    float glow=.005/(.018+d*d);
-    vec3 c=mix(vec3(.012,.027,.045),vec3(.095,.16,.225),cloud)*(.68+glow*1.65);
-    c+=vec3(.48,.73,.78)*(glow*(1.-cloud*.86)+.25*exp(-d*12.));
-    c+=vec3(.95,.96,.91)*(1.-smoothstep(.038,.041,d))*(texture2D(noiseMap,v.xy*12.).r+.56)*(1.-cloud*.31);
-    c=mix(vec3(.096,.16,.18),c,smoothstep(-.02,.18,v.y));
-    gl_FragColor=vec4(c,1.);
-   }`
- }));
- sky.castShadow=sky.receiveShadow=false;
- const ground=mesh(scene,new THREE.PlaneGeometry(280,280),surface('straw',0xaa997b,85));
- ground.rotation.x=-pi/2;ground.castShadow=false;
- const roadMat=surface('dirt',0xfff3d9,2,65,.05);
- roadMat.map.offset.x=.5;roadMat.specular.setHex(0x51504b);
- roadMat.alphaMap=canvasTex(256,256,(g,w,h)=>{
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-   const k=Math.min(i,w-i)*11+rnd(-65,55);
-   g.fillStyle='rgb('+k+','+k+','+k+')';g.fillRect(i,j,1,1);
-  }
- },1);roadMat.alphaMap.repeat.set(1,30);roadMat.transparent=true;
- const road=mesh(scene,new THREE.PlaneGeometry(8.5,260),roadMat,0,.012,0);
- road.castShadow=false;road.rotation.x=-pi/2;
+ const weather=buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch);
+ const {sky,ground,road,time}=weather;
  // Roadside silhouettes share one tapered branch mesh.
  const branches=[],groves=new Map();
  function limb(a,b,r,t){
@@ -635,17 +589,10 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
     transformed.x+=position.y*position.y*.017*(sin(gust)+.4*sin(gust*2.6));
    `);
   };
-  const cutout=canvasTex(128,256,g=>{
-   g.fillStyle='#ac8547';g.fillRect(62,15,4,241);
-   for(let i=0;i<15;i++){
-    const x=64+(i%2?1:-1)*rnd(38,64),y=240-i*14;
-    g.fillStyle=i%2?'#856033':'#b49654';g.beginPath();g.moveTo(64,y);
-    g.quadraticCurveTo(x,y-56,x,y+32);g.quadraticCurveTo(x,y-31,64,y+5);g.fill();
-   }
-   for(let i=0;i<8;i++){g.fillRect(60+i,5,2,30);g.translate(1,0)}
-  });
-  const far=new THREE.PlaneGeometry(1.44,2.78);far.translate(0,1.39,0);
-  const dry=new THREE.MeshLambertMaterial({map:cutout,alphaTest:.43,side:THREE.DoubleSide});
+  const cutout=new THREE.TextureLoader().load('assets/maize.webp');
+  const far=new THREE.PlaneGeometry(1.82,2.86,1,3);far.translate(0,1.39,0);
+  const dry=new THREE.MeshLambertMaterial({map:cutout,alphaTest:.46,side:THREE.DoubleSide});
+  dry.onBeforeCompile=stalk.onBeforeCompile;
   const o=new THREE.Object3D();
   for(const [x0,x1,z0,z1] of fields)for(let x=x0;x<x1;x+=10)for(let z=z0;z<z1;z+=10){
    const pts=[];
@@ -670,25 +617,26 @@ function buildFarm(scene,camera,cols,rnd,canvasTex){
     sphere.center.copy(center);
     m.visible=d<65&&frustum.intersectsSphere(sphere);
     if(!m.visible)continue;
-    m.geometry=d<22?close:far;m.material=d<22?stalk:dry;
+    const near=d<(touch?11:14);
+    m.geometry=near?close:far;m.material=near?stalk:dry;
    }
   };
  }
  const dust=new THREE.BufferGeometry();
- dust.setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:1100},()=>[rnd(-15,15),rnd(.1,7),rnd(-15,15)]).flat(),3));
- const motes=new THREE.Points(dust,new THREE.PointsMaterial({color:0xffe9bd,size:.027,transparent:true,opacity:.42,depthWrite:false,map:haloMap}));
+ dust.setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:420},()=>[rnd(-15,15),rnd(.1,7),rnd(-15,15)]).flat(),3));
+ const motes=new THREE.Points(dust,new THREE.PointsMaterial({color:0xffe9bd,size:.02,transparent:true,opacity:.28,depthWrite:false,map:haloMap}));
  scene.add(motes);
- function update(t){
-  sky.position.copy(camera.position);time.value=t;
+ function update(t,steady){
   motes.position.set(camera.position.x+Math.sin(t*.31)*3,Math.sin(t*.7)*.25,camera.position.z);
   motes.rotation.y=.02*t;
+  return weather.update(t,steady);
  }
  // The farm is mostly static. Batch boxes by material within each
  // 25 m cell, keeping animated props and interactables independent.
  function batchScenery(){
   const groups=new Map(),unit=new THREE.BoxGeometry();
   for(const child of scene.children){
-   if(child.geometry?.type!=='BoxGeometry'||child.material.transparent)continue;
+   if(child.isInstancedMesh||child.geometry?.type!=='BoxGeometry'||child.material.transparent)continue;
    const pos=child.position;
    const key=[child.material.uuid,Math.floor(pos.x/25),Math.floor(pos.z/25),child.castShadow].join('/');
    if(!groups.has(key))groups.set(key,[]);

@@ -3,6 +3,7 @@
 const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const tr=language.translate;
 if(typeof THREE==='undefined'){$('note').textContent=tr('No se pudo cargar el motor 3D.');throw 0}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 if(TOUCH)document.documentElement.classList.add('touch');
 // ---------- render ----------
@@ -24,7 +25,7 @@ function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.widt
 
 // ---------- colliders ----------
 const cols=[];
-const farm=buildFarm(scene,camera,cols,rnd,canvasTex),{head,beam}=farm;
+const farm=buildFarm(scene,camera,cols,rnd,canvasTex,TOUCH),{head,beam}=farm;
 M.wood=farm.wood;M.wood2=farm.surface('boards',0x604735);
 M.white=farm.surface('boards',0xfff6db,3,1);M.rust=farm.surface('boards',0xb85841,4,1);
 M.stone=farm.surface('boards',0x999b94,3,1);M.hay=farm.surface('straw',0xfddb83);
@@ -704,7 +705,11 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   if(S.deadT>1.6&&$('over').classList.contains('hide')){document.exitPointerLock&&document.exitPointerLock();const m=S.t/60|0,s=S.t%60|0;$('overT').textContent=`● ${tr('SEÑAL PERDIDA')} · ${m}:${String(s).padStart(2,'0')}`;$('over').classList.remove('hide')}}
  
  if(!P.dead)camera.rotation.set(P.pitch,P.yaw,0)
- updateTape(dt);farm.update(S.t);updateCrops();cullScenery(P.nv?91:63);
+ updateTape(dt);
+ const flash=farm.update(S.t,$('steady').checked||reduced.matches);
+ moon.intensity=.79+flash*1.65;
+ scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
+ updateCrops();cullScenery(P.nv?91:63);
  beam.intensity=P.hidden||!P.raised?0:P.nv?.52:.55;
  moon.position.set(camera.position.x+23,32,camera.position.z-69);moon.target.position.set(camera.position.x,0,camera.position.z);
  candle.intensity=1+Math.sin(T*13)*.12+Math.random()*.15;lantern.intensity=.65+Math.sin(T*7)*.08+(Math.random()<.02?-.5:0);
