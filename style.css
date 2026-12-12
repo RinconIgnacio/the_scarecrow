@@ -156,3 +156,9 @@ body.cine #skip{display:block}
 #obj .tapes{margin-top:.5em;color:#d9c48a}
 #log{margin:0 0 18px;padding-left:1.2em;max-height:30vh;overflow:auto;font:clamp(14px,1.2vw,18px)/1.4 Barlow,sans-serif;text-align:left}
 #log li{margin-bottom:.5em}
+
+/* The view stays clean: objectives fade in when they change and live in the pause card. */
+#ts{display:none}
+#obj{opacity:0;transition:opacity .9s}
+#obj.on{opacity:1}
+#pauseObj{line-height:1.6;margin:.6em 0}

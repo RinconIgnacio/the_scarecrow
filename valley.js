@@ -10,6 +10,8 @@ function buildValley({scene,camera,cols,canvasTex,touch},crowns,time){
   const map=loader.load('assets/'+asset+'.webp');
   const material=new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,alphaTest:.39});
   material.customProgramCacheKey=()=>asset;
+  // The meadow cards sit among the grass blades, so match their dusk tone and cut the dense lower mass.
+  if(asset==='meadow'){material.color.setHex(0x7a6e5c);material.alphaTest=.56}
   material.onBeforeCompile=shader=>{
    shader.uniforms.weatherTime=time;
    shader.uniforms.sway={value:sway};
