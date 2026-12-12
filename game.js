@@ -149,6 +149,7 @@ wardrobe(-26,24.7,0);wardrobe(28.5,-18.2,0);wardrobe(-18.3,-77.5,Math.PI/2);
 item('truck','t','',new THREE.Object3D(),1.2,1,79);
 // ---------- creature (original design) ----------
 const C={g:new THREE.Group(),pos:new THREE.Vector3(),yaw:0,y:0};scene.add(C.g);
+C.g.scale.setScalar(1.12);
 farm.creature(C);
 // ---------- audio ----------
 let AC=null,master,nb,rainFilter,weatherGain,shelter,nextThunder;
@@ -535,7 +536,7 @@ function standAt(x,z,yaw){
  for(const side of ['L','R']){
   const sign=side==='L'?-1:1;
   C['l'+side].position.y=1.134;C['l'+side].rotation.x=0;C['k'+side].rotation.x=.05;C['boot'+side].rotation.x=0;
-  C['a'+side].rotation.set(-.42,0,sign*.24);C['e'+side].rotation.x=-.7;
+  C['a'+side].rotation.set(-.3,0,sign*.1);C['e'+side].rotation.x=-.45;
   C['w'+side].scale.set(.82,.9,1);C['w'+side].rotation.set(0,sign*.22,-sign*.3)
  }
 }
@@ -785,7 +786,7 @@ function cUpdate(dt){
   leg.rotation.x=thigh*(1-lift)+lift*(.55+.13*sign);
   C['boot'+side].rotation.x=(-thigh-flex+.39*bend*stride)*(1-lift);
   const armSwing=-sign*step;
-  C['a'+side].rotation.set(-.28*lift+(1-lift)*(-.47*alert+armSwing*.54),.08*sign*alert,sign*(.13+.1*alert+.043*sw*stride));
+  C['a'+side].rotation.set(-.28*lift+(1-lift)*(-.47*alert+armSwing*.54),.08*sign*alert,sign*(.06+.1*alert+.043*sw*stride));
   C['e'+side].rotation.x=-.17-.44*alert-.23*stride*(1-armSwing);
   wing.scale.set(.31+.69*spread,.51+.49*spread,1);
   wing.rotation.set(.1*lift,sign*.74*(1-spread),sign*(-1.13*(1-spread)+sw*.72*lift+.042*breath))
