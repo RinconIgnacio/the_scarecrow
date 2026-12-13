@@ -1043,7 +1043,7 @@ function roamPick(){if(C.awayT>0&&Z.farm)return awayPick();if(!Z.farm){const r=(
 // A farm point 45 m from you on its own side (on from you through it), one it can walk to and outside every building.
 function awayPick(){const a0=Math.atan2(C.pos.z-P.pos.z,C.pos.x-P.pos.x);
  for(let i=0;i<16;i++){const a=a0+(i%2?1:-1)*Math.ceil(i/2)*.4,v=V3([clamp(P.pos.x+Math.cos(a)*45,-EDGE,EDGE),0,clamp(P.pos.z+Math.sin(a)*45,-EDGE,EDGE)]);if(reached[cellIndex(v.x,v.z)]&&!bAt(v)&&v.distanceTo(P.pos)>=GONE_FAR)return v}
- return roamPick()}
+ const t=C.awayT;C.awayT=0;const v=roamPick();C.awayT=t;return v}   // none: an ordinary roam point (roamPick would call back here while awayT runs)
 // It is really leaving: out of the world, or roaming at least GONE_FAR away and not closing on you; in your view it
 // must also be facing away.
 const gone=()=>!C.g.visible||C.state==='wait'||C.state==='roam'&&!C.aware&&C.gap>=GONE_FAR&&C.closing<=0&&(!inView(C.pos)||Math.sin(C.yaw)*(P.pos.x-C.pos.x)+Math.cos(C.yaw)*(P.pos.z-C.pos.z)<=0);

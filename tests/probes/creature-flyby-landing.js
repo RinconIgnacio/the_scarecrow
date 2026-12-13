@@ -135,6 +135,9 @@ try{
   A(lands.length>0&&lo>=LAND_FAR,'flyby.'+ch+'.lands-at-least-'+LAND_FAR+'-m-from-the-player',lands.length+' landings, nearest '+n1(lo)+' m, median '+n1(median(lands))+' m'+(notes.length?': '+notes.join('; '):''));
   A(hunts===0,'flyby.'+ch+'.no-hunt-within-'+QUIET+'-s-of-landing',hunts+' of '+lands.length+' landings');
  }
+ // With every away point refused (nothing reachable) and the keep-away timer running, it falls back to a roam point.
+ {const keep=reached.slice();reached.fill(0);C.awayT=20;let v=null,err=null;try{v=awayPick()}catch(e){err=e.message}reached.set(keep);C.awayT=0;
+  A(!err&&!!v,'flyby.away-point-falls-back-to-a-roam-point',err||'('+n1(v.x)+','+n1(v.z)+')')}
 }catch(e){log("PROBE ERROR (no verdict can be drawn from this run): "+e.stack)}
 log('probe ran '+((performance.now()-__probeStart)/1000).toFixed(1)+' s of wall time');
 const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);
