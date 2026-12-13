@@ -123,7 +123,7 @@ function run(mode,cap,stop){
  stopKeys();return {dead:P.dead,t,minGap,huntAt,seenAt,goals,goal:current()?.id,chapter:chap().id,state:C.state,hidden:!!P.hidden,note:botNote}}
 const runText=r=>(r.dead?'KILLED at '+n1(r.t)+' s':'alive after '+n1(r.t)+' s')+' (goal '+r.chapter+'/'+r.goal+', creature first sees the player at '+n1(r.seenAt)+' s, hunt from '+n1(r.huntAt)+' s, closest '+n1(r.minGap)+' m, creature '+r.state+(r.hidden?', player hidden':'')+(r.goals.length?', goals done '+r.goals.join(' '):'')+(r.note?', BOT '+r.note:'')+')';
 try{
- const FAR=15,AFTER=15,SEEDS=[1,2,3,4,5,6,7,8];
+ const FAR=15,AFTER=15,LEAVE_FAR=20,SEEDS=[1,2,3,4,5,6,7,8];
  function station(seed,extraWait){
   srand(seed);playTo('station','story3');if(!standAtItem(idItem('prisoner')))throw Error('setup: prisoner not in reach');calm();press('KeyE');for(let n=0;P.busy&&n<300;n++)tick();skipScenes();
   if(current().id!=='interview')throw Error('setup: expected goal interview, got '+current().id);
@@ -141,6 +141,7 @@ try{
  if(!ended.length)throw Error('setup: `dark` never completed in any run');
  const gaps=ended.map(r=>r.rec.gap);
  A(Math.min(...gaps)>=FAR,'station.dark.creature_is_at_least_'+FAR+'m_away_when_the_hide_goal_completes','closest '+n1(Math.min(...gaps))+' m, median '+n1(median(gaps))+' m over '+ended.length+' runs ('+gaps.map(n1).join(', ')+')');
+ A(Math.min(...gaps)>=LEAVE_FAR,'station.dark.creature_is_at_least_LEAVE_FAR_'+LEAVE_FAR+'m_away_when_the_goal_ends','closest '+n1(Math.min(...gaps))+' m');
  const killed=ended.filter(r=>r.dead&&r.after<AFTER);
  A(killed.length===0,'station.dark.leaving_the_hiding_place_when_the_goal_completes_is_survivable',killed.length+' of '+ended.length+' killed within '+AFTER+' s'+(killed.length?', first '+n1(Math.min(...killed.map(r=>r.after)))+' s after leaving; '+killed.filter(r=>!r.hunted).length+' of them by a creature that never entered hunt':''));
  for(const w of [10,20,40]){const rs=SEEDS.map(s=>station(s,w)).filter(r=>r.rec),k=rs.filter(r=>r.dead&&r.after!=null&&r.after<AFTER);
@@ -153,6 +154,7 @@ try{
  const cg=crypt.filter(v=>v!=null);
  log('INFO crypt `hide` (90 s) for contrast: creature '+cg.map(n1).join(', ')+' m from the hidden player when the goal completes'+(cg.length<crypt.length?'; '+(crypt.length-cg.length)+' runs killed during the goal':''));
  A(cg.length&&Math.min(...cg)>=FAR,'crypt.hide.creature_is_at_least_'+FAR+'m_away_when_the_hide_goal_completes',cg.length?'closest '+n1(Math.min(...cg))+' m':'no run completed');
+ A(cg.length&&Math.min(...cg)>=LEAVE_FAR,'crypt.hide.creature_is_at_least_LEAVE_FAR_'+LEAVE_FAR+'m_away_when_the_goal_ends',cg.length?'closest '+n1(Math.min(...cg))+' m':'no run completed');
 }catch(e){log("PROBE ERROR (no verdict can be drawn from this run): "+e.stack)}
 log('probe ran '+((performance.now()-__probeStart)/1000).toFixed(1)+' s of wall time');
 const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);

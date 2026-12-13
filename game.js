@@ -889,7 +889,7 @@ function showLog(){
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
-const EDGE=117,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15;
+const EDGE=117,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,LEAVE_FAR=20;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
@@ -1288,6 +1288,11 @@ function hiddenSpot(){
 function placeFair(force){const need=leadWalk();
  if(force||C.state==='wait'||C.state==='flyby'||!C.g.visible||unseen(C.pos)&&walkDist(C.pos,need)<need){const s=hiddenSpot();C.pos.set(s.x,0,s.z);C.y=0;C.fly=false;C.approach=null;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity}
  C.grace=current()?.kind==='survive'?Math.max(GRACE,need/3.3-REACT):GRACE}
+// inView is for vanishing (off screen is enough: you cannot see it leave behind your back); unseen is for appearing.
+const inView=v=>{if(unseen(v))return false;const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1,half=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect);return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(half)};
+// A survive goal's search gives up: it walks off to the roam point most on its own side, away from you.
+function sendAway(){if(C.state==='hunt'||C.state==='wait'||!C.g.visible)return;const far=Z.farm?null:(Z.roam||[]).reduce((a,p)=>{const s=p.distanceTo(P.pos)-p.distanceTo(C.pos);return !a||s>a.s?{p,s}:a},null)?.p;
+ Object.assign(C,{state:'roam',aware:0,check:null,wait:0,grace:GRACE});C.tgt=far?far.clone():roamPick()}
 // ---------- creature modes ----------
 function wake(mode){
  // An awake creature in sight, hunting, flying by or already far enough keeps its place.
@@ -1394,7 +1399,8 @@ function stepGoals(dt){
  if(chap().toll&&!chapterOver){Z.bell&&(Z.bell.rotation.z=.45*Math.sin(campaignT*1.5));if((tollT-=dt)<=0){tollT=4.2;fx('toll',.2)}}if(!g||chapterOver)return;
  if(skipping){if(goalT>1)done(g.id);return}
  if(g.kind==='reach'){const p=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<(g.r||p.r||2)&&!blocked(P.pos.x,P.pos.z,p.x,p.z))done(g.id)}
- else if((g.kind==='wait'||g.kind==='survive')&&goalT>=g.seconds)done(g.id);
+ else if((g.kind==='wait'||g.kind==='survive')&&goalT>=g.seconds){done(g.id);if(g.kind==='survive'&&!g.siege&&C.state!=='hunt'&&C.g.visible&&C.pos.distanceTo(P.pos)<LEAVE_FAR&&!inView(C.pos)){placeFair(true);C.state='roam';C.tgt=roamPick()}}
+ else if(g.kind==='survive'&&!g.siege&&goalT>=g.seconds-LEAVE_LEAD&&goalT-dt<g.seconds-LEAVE_LEAD)sendAway();
 }
 // E at a use item finishes the current use goal or one spot of a collect goal. `hold` makes it a timed
 // action: stay facing the spot until it is done (frame() counts it down), walking off cancels it.

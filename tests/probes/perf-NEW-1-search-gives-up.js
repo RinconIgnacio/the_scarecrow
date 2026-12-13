@@ -65,7 +65,8 @@ try{
   log(`[1] ${ch} "${goal}" (survive ${seconds} s, player hidden in the nearest hiding place):`);for(const row of rows)log('    '+row);
   held.sort((a,b)=>a-b);
   check(bad===0,`setup-beat-ran-${ch}-${goal}`,`${bad} of 5 runs ended early`);
-  check(held[2]>=seconds*.8,`search-lasts-the-beat-${ch}-${goal}`,`searching for a median ${f(held[2])} s of ${seconds} s (min ${f(held[0])}, max ${f(held[4])}); first ended by the stuck handler in ${stuckAborts}/5 runs, ${unreachableAborts} of them heading for a point it cannot walk to`)}
+  const LEAVE_LEAD=12;   // the search ends on purpose LEAVE_LEAD s before the goal (sendAway)
+  check(held[2]>=seconds-LEAVE_LEAD-1,`search-lasts-the-beat-${ch}-${goal}`,`searching for a median ${f(held[2])} s of ${seconds} s (min ${f(held[0])}, max ${f(held[4])}); first ended by the stuck handler in ${stuckAborts}/5 runs, ${unreachableAborts} of them heading for a point it cannot walk to`)}
 
  // ---- 2. how often are the picks unreachable? 4000 samples per zone through the real code:
  // the searching creature is stood on its search point and the real cUpdate() picks the next one (game.js:943);
