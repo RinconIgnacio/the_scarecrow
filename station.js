@@ -523,7 +523,7 @@ function buildStation(ctx){
   interior:false,
   fog:{color:0x121a1f,density:.05},
   ambient:{color:0x6f8494,intensity:.3},
-  spawns:{arrival:{x:-15.5,z:-2.4,yaw:-1.12},office:{x:-4,z:-9.4,yaw:0},interview:{x:-.4,z:-18.6,yaw:0}},
+  spawns:{arrival:{x:-15.5,z:-2.4,yaw:-1.12},office:{x:-4,z:-9.4,yaw:0},interview:{x:-.4,z:-18.6,yaw:0},shed:{x:0,z:-32,yaw:Math.PI}},
   points:{bell:{x:TX,z:6.6,r:4},interview:{x:-.9,z:-20.2,r:2.6},generator:{x:0,z:-33.3,r:1.7},
    cells:{x:-6,z:-18.4,r:2},office:{x:-4.5,z:-9.5,r:3},records:{x:8,z:-12.8,r:2.5},passage:{x:14,z:-12,r:2.5},west:{x:-30,z:1,r:3}},
   items,hides,marks,

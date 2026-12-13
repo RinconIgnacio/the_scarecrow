@@ -17,6 +17,7 @@ const STORY={
  // survive (seconds, hide: also needs hidden or crouched).
  // `say` is radio or dialogue shown when the goal starts; `note` shows when a use goal is done;
  // `early` shows when its item is used too soon; `creature` changes the creature's mode.
+ // `chase` on a reach goal: once its grace is over the creature hunts you knowing where you are, in a band behind you.
  campaign:[
   {id:'chapel',chapter:1,title:'LA CAPILLA',zone:'farm',spawn:{x:1.2,z:74.5,yaw:0},
    intro:['prologue','chapelSighting','ditch'],creature:'off',
@@ -146,11 +147,11 @@ const STORY={
     {id:'generator',kind:'use',hold:3,text:'Vuelve y arranca el generador',restore:true,say:'Se fue hacia la calle. Otra vez. Ahora.'}
    ],
    next:'bell'},
-  {id:'bell',chapter:7,title:'LA CAMPANA',zone:'station',spawn:'generator',creature:'hunt',toll:true,
+  {id:'bell',chapter:7,title:'LA CAMPANA',zone:'station',spawn:'shed',creature:'hunt',toll:true,
    goals:[
-    {id:'flee',kind:'reach',point:'passage',text:'Huye por el pasillo lateral',say:['Prende el generador. Al otro lado de la calle, la campana empieza a sonar.','Viene detrás de mí.']},
-    {id:'church',kind:'reach',point:'bell',text:'Cruza la calle hacia la campana',say:'La campana suena sola. Nadie en la torre.'},
-    {id:'west',kind:'reach',point:'west',text:'Corre calle abajo, lejos de la comisaría',say:'Me sigue por los techos. La campana no para.'},
+    {id:'flee',kind:'reach',point:'passage',chase:true,text:'Huye por el pasillo lateral',say:['Prende el generador. Al otro lado de la calle, la campana empieza a sonar.','Viene detrás de mí.']},
+    {id:'church',kind:'reach',point:'bell',chase:true,text:'Cruza la calle hacia la campana',say:'La campana suena sola. Nadie en la torre.'},
+    {id:'west',kind:'reach',point:'west',chase:true,text:'Corre calle abajo, lejos de la comisaría',say:'Me sigue por los techos. La campana no para.'},
     {id:'street',kind:'survive',seconds:50,text:'Piérdelo en la calle',say:'No dejes que te vea volver.'},
     {id:'front',kind:'reach',point:'office',text:'Vuelve a entrar por la puerta principal',say:'Nico sigue en la sala de interrogatorios.'},
     {id:'nico',kind:'reach',point:'interview',text:'Llega a la sala de interrogatorios'}

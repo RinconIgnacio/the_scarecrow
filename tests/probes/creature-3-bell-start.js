@@ -7,8 +7,9 @@
 // Thresholds, change them here if the design settles on other numbers:
 //   GRACE      seconds the creature must wait before it may hunt
 //   FACE_MAX   the first leg of the route to the first goal may be at most this many degrees off the spawn's view axis
-//   MIN_PATH   metres of walking between creature and player at the start
-//   IDLE_GRACE a player who does nothing must not be killable sooner than this (25 m at hunt speed 5.1 m/s)
+//   OPEN_HOLD  the roar hold (game.js); hold + its walk to the player at hunt speed 5.1 m/s must be at least CALM
+//   CALM       no hunt in the first seconds of a start
+//   IDLE_GRACE a player who does nothing must not be killable sooner than this
 //   REACTION   a player who starts sprinting this late must still reach the first goal
 {
 const __probeStart=performance.now();
@@ -124,7 +125,7 @@ function run(mode,cap,stop){
  stopKeys();return {dead:P.dead,t,minGap,huntAt,seenAt,goals,goal:current()?.id,chapter:chap().id,state:C.state,hidden:!!P.hidden,note:botNote}}
 const runText=r=>(r.dead?'KILLED at '+n1(r.t)+' s':'alive after '+n1(r.t)+' s')+' (goal '+r.chapter+'/'+r.goal+', creature first sees the player at '+n1(r.seenAt)+' s, hunt from '+n1(r.huntAt)+' s, closest '+n1(r.minGap)+' m, creature '+r.state+(r.hidden?', player hidden':'')+(r.goals.length?', goals done '+r.goals.join(' '):'')+(r.note?', BOT '+r.note:'')+')';
 try{
- const GRACE=2,FACE_MAX=60,MIN_PATH=25,IDLE_GRACE=5,REACTION=2;
+ const GRACE=2,FACE_MAX=60,IDLE_GRACE=8,REACTION=2,OPEN_HOLD=3,HUNT_SPEED=5.1,CALM=5;
  function facts(){
   const s=sight(),g=current(),p=Z.points[g.point];
   flood(p);let c=walkableCell(P.pos);for(let i=0;i<6;i++){let nx=c;for(let k=0;k<8;k++){const m=c+nb8[k];if(!walls[m]&&gridDist[m]<gridDist[nx])nx=m}c=nx}
@@ -139,9 +140,10 @@ try{
  const first=facts();show('first start (after chapter 6)',first);
  A(first.state!=='hunt','bell.first_start.creature_waits_'+GRACE+'s_before_hunting','state '+first.state+' at '+n2(first.t)+' s');
  A(first.turn<=FACE_MAX,'bell.spawn_faces_the_way_out','route to `'+first.goal+'` starts '+n1(first.turn)+' deg off the view axis (limit '+FACE_MAX+')');
- A(first.path>=MIN_PATH,'bell.creature_starts_at_least_'+MIN_PATH+'m_of_walking_away',n1(first.path)+' m of walking, '+n1(first.s.d)+' m in a straight line');
+ A(OPEN_HOLD+first.path/HUNT_SPEED>=CALM,'bell.the_roar_hold_plus_its_walk_is_at_least_'+CALM+'s',OPEN_HOLD+' s hold + '+n1(first.path)+' m / '+HUNT_SPEED+' m/s = '+n1(OPEN_HOLD+first.path/HUNT_SPEED)+' s ('+n1(first.s.d)+' m in a straight line)');
  A(!first.s.inView,'bell.creature_not_in_view_at_the_start',first.s.los?'clear line':'line blocked by the shed wall, '+n1(first.s.off)+' deg off the view axis');
- const idle=run('idle',30);log('INFO idle player: '+runText(idle));
+ const calm=run('idle',CALM,()=>C.state==='hunt');A(calm.t>=CALM-.05,'bell.first_start.no_hunt_in_the_first_'+CALM+'s',calm.t>=CALM-.05?'state '+C.state+' at '+n1(calm.t)+' s':'hunt at '+n1(calm.t)+' s');
+ const idle=run('idle',30-calm.t);idle.t+=calm.t;log('INFO idle player: '+runText(idle));
  A(!idle.dead||idle.t>=IDLE_GRACE,'bell.idle_player_not_killed_before_'+IDLE_GRACE+'s',idle.dead?'killed at '+n1(idle.t)+' s (first seen at '+n1(idle.seenAt)+' s)':'alive');
  // 2. Retry after that death: let the death play out, press the real button
  if(!P.dead)die();   // Retry needs a death; since T2 unit B an idle player may outlive the 30 s run

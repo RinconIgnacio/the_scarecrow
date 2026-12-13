@@ -3,7 +3,7 @@
 // This is a measurement, not a defect list: the ESCAPE lines are the answer. The two PASS/FAIL lines guard the two
 // ways a hunt is meant to end (hide unseen; lose it for 4.5 s), so they should stay PASS after any creature change.
 // Run: tests/probe.sh creature-29-hunt-escape
-// Each run: the creature is put d0 metres behind the player in state hunt (wake('hunt') in zones), the player holds
+// Each run: the creature is put d0 metres behind the player in state hunt (wake('stalk') then hunt, as huntNow), the player holds
 // W+Shift on real key input; stamina, tiredness and walking are the game's own. CAP seconds per run.
 {
 const __probeStart=performance.now();
@@ -129,7 +129,7 @@ try{
  const row=(zone,route,d0,r)=>log('ESCAPE '+zone+' | '+route+' | creature starts '+n1(d0)+' m behind | '+(r.dead?'KILLED at '+n1(r.t)+' s':'ALIVE at '+n1(r.t)+' s')+' | largest lead '+n1(r.maxGap)+' m | '+(r.huntEnd==null?'the hunt never broke off':'hunt broke off at '+n1(r.huntEnd)+' s'+(r.rehunt?', it found the player again '+r.rehunt+'x':''))+' | '+r.states.join(' > '));
  const straight=yaw=>()=>{P.yaw=yaw;P.pitch=0;hold('KeyW',true);hold('ShiftLeft',true)};
  const route=p=>()=>walkTo(p,true);
- function zoneHunt(px,pz,cx,cz){P.pos.set(px,0,pz);P.yaw=0;tick();wake('hunt');C.pos.set(cx,0,cz);C.last.copy(P.pos);C.yaw=Math.atan2(px-cx,pz-cz)}
+ function zoneHunt(px,pz,cx,cz){P.pos.set(px,0,pz);P.yaw=0;tick();wake('stalk');Object.assign(C,{hold:0,grace:0,state:'hunt',aware:1,lost:0});C.pos.set(cx,0,cz);C.last.copy(P.pos);C.yaw=Math.atan2(px-cx,pz-cz)}
  function farmHunt(px,pz,cx,cz){playTo('harvest','parts');P.pos.set(px,0,pz);P.yaw=0;tick();Object.assign(C,{state:'hunt',y:0,fly:false,lost:0,aware:1,stuck:0,approach:null,timer:0});C.g.visible=true;C.pos.set(cx,0,cz);C.last.copy(P.pos);C.yaw=Math.atan2(px-cx,pz-cz)}
  const results={};const keep=(k,r)=>{(results[k]=results[k]||[]).push(r);return r};
  // station: east along the street, and the longest loop (alley, passage, street, front door, hall, back door)
