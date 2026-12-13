@@ -280,6 +280,8 @@ html.touch #finder{bottom:14%}html.touch #mic{bottom:9%}
 @media(max-width:700px){
  html.touch #msg,html.touch #prompt{max-width:64%;font-size:15px}
  html.touch #rec,html.touch #bat{font-size:13px;gap:.38em;top:72px}
+ html.touch #pulse{top:98px}
+ html.touch #stam{bottom:calc(12px + env(safe-area-inset-bottom));width:30vw;margin-left:-15vw}
  html.touch #obj{top:98px}
  html.touch #msg{top:53%}html.touch #prompt{top:62%}
  html.touch #finder{bottom:auto;top:68%}
@@ -293,6 +295,7 @@ html.touch #finder{bottom:14%}html.touch #mic{bottom:9%}
 #pause button:focus-visible{transform:none}
 @media(max-width:700px) and (orientation:landscape){
  html.touch #rec,html.touch #bat{top:25px}
+ html.touch #pulse{top:48px}
  html.touch #obj{top:48px}
  html.touch #msg,html.touch #prompt{max-width:46%}
  html.touch #msg{top:52%}

@@ -31,7 +31,7 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   return {palm,sleeve,side,digits:[]};
  }
  const left=hand(-1),right=hand(1);
- const ready=new THREE.GLTFLoader().loadAsync('assets/hands.glb').then(({scene})=>{
+ const ready=loadActorModel('assets/hands.glb').then(({scene})=>{
   for(const h of [left,right]){
    const code=h.side<0?'L':'R',arm=scene.getObjectByName('Arm'+code);
    arm.add(scene.getObjectByName('Hand'+code));

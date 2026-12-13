@@ -10,7 +10,7 @@ function createCapture(C,world,farm){
  const body=new THREE.Group(),limb=new THREE.Group(),wound=new THREE.Group();
  stage.add(body,limb);limb.add(wound);
  const joints={};
- const ready=new THREE.GLTFLoader().loadAsync('assets/traveler.glb').then(({scene})=>{
+ const ready=loadActorModel('assets/traveler.glb').then(({scene})=>{
   scene.traverse(o=>{
    if(o.isBone)joints[o.name]=o;
    if(!o.isSkinnedMesh)return;

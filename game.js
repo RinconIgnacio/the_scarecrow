@@ -343,11 +343,18 @@ function clearInput(){
 doors=buildDoors({scene,farm,blds,P,C,fx,panAt});
 const hands=firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks:window.actorMotion});
 const playButton=$('go');
-playButton.disabled=true;
+let modelState='loading';
+function showModelState(){
+ playButton.disabled=modelState==='loading';
+ playButton.setAttribute('aria-busy',String(playButton.disabled));
+ playButton.querySelector('span').textContent=tr({loading:'Cargando…',ready:'Jugar',failed:'Reintentar'}[modelState]);
+ if(modelState==='failed')$('note').textContent=tr('No se pudo cargar el modelo 3D. Recarga la página.');
+}
+showModelState();
 const assetsReady=Promise.all([C.ready,hands.ready,capture.ready]);
-assetsReady.then(()=>{playButton.disabled=false},error=>{
+assetsReady.then(()=>{modelState='ready';showModelState()},error=>{
  console.error(error);
- $('note').textContent=tr('No se pudo cargar el modelo 3D. Recarga la página.');
+ modelState='failed';showModelState();
 });
 function reset(first){
  doors.reset();hands.reset();C.silhouette(false);predator.reset();
@@ -531,7 +538,11 @@ function pauseGame(){
 addEventListener('blur',pauseGame);
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
 function begin(id){$(id).classList.add('hide');$('hud').hidden=false;initAudio();AC?.resume();if(id==='start')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
-$('go').onclick=()=>{reset(true);begin('start');play('intro',afterIntro)};
+$('go').onclick=()=>{
+ if(modelState==='failed')return location.reload();
+ if(modelState!=='ready')return;
+ reset(true);begin('start');play('intro',afterIntro)
+};
 $('resume').onclick=()=>begin('pause');
 $('retry').onclick=()=>{reset(false);begin('over');chapter(0)};$('again').onclick=()=>{reset(true);begin('win');play('intro',afterIntro)};
 renderer.domElement.addEventListener('click',()=>{if(!TOUCH&&S.running&&!document.pointerLockElement)lock()});
@@ -1092,6 +1103,7 @@ function dateStamp(){
 }
 let dstr=dateStamp();
 document.addEventListener('localechange',()=>{
+ showModelState();
  dstr=dateStamp();updObj();
  if(msgT>0)$('msg').textContent=currentMessage();
  if(subT>0)$('sub').textContent=currentSub();

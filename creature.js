@@ -1,3 +1,10 @@
+// Retry the failed download only, before binding anything to the scene.
+async function loadActorModel(path){
+ const loader=new THREE.GLTFLoader();
+ try{return await loader.loadAsync(path)}
+ catch{return loader.loadAsync(path)}
+}
+
 // Joint pivots in local space. The game can reset and stage the actor
 // synchronously while the two skinned surfaces decode in the background.
 function buildCreature(C){
@@ -48,7 +55,7 @@ function buildCreature(C){
   C.obscured=on;
  };
  async function load(){
-  const {scene}=await new THREE.GLTFLoader().loadAsync('assets/creeper.glb');
+  const {scene}=await loadActorModel('assets/creeper.glb');
   const parts=[];
   scene.traverse(o=>{if(o.isSkinnedMesh)parts.push(o)});
   if(parts.length!==2)throw Error('Missing character surface');
@@ -74,5 +81,5 @@ function buildCreature(C){
    C.g.add(mesh);
   }
  }
- C.ready=load().catch(()=>load());
+ C.ready=load();
 }

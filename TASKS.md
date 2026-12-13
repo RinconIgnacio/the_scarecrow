@@ -16,3 +16,9 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 - En game.js y predator.js se eliminó el seguimiento en pleno picado. Al oír sin ver, el enemigo investiga un punto. El vuelo puede empezar desde una patrulla aérea. tests/checks.js cubre rumbo, ocultación, ruido, calma y caducidad del rastro.
 - Chromium pasó 222 comprobaciones en cada modalidad. Revisados el aviso en pantalla, la aproximación y la captura. Portada verificada en cuatro modos, incluido el respaldo en canvas.
 - Queda verificar visualmente la esquiva, los armarios, el mapa, el HUD pequeño, las copias autónomas y la versión en Pages. No se ha medido rendimiento en un teléfono físico.
+
+## Carga y HUD · 13 de diciembre
+
+- Verificados el picado lateral, el rastro, el armario desde dentro, las puertas, la cámara en mano, el mapa, las transcripciones y el final en capturas del motor. Se corrigieron dos solapamientos táctiles de style.css.
+- Prueba en Chromium bloqueando hands.glb dos veces y cambiando de español a inglés. Se observó Cargando, Retry y Play tras recargar. Las comprobaciones de lógica pasaron 222 por modalidad.
+- Pendientes las copias autónomas, Pages y el rendimiento en un móvil real. En poses extremas del final, parte del borde del abrigo puede atravesar el suelo.
