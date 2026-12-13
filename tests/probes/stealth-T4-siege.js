@@ -22,6 +22,7 @@ try{
  let rs=1;const seedRandom=s=>{rs=s>>>0};
  Math.random=()=>{rs=rs+0x6D2B79F5|0;let t=Math.imul(rs^rs>>>15,1|rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const heard=[];sound={play:(name,level)=>heard.push({t:S.t,name:String(name),level}),hunt(){},whistle(){},game(){},leave(){},music:()=>Promise.resolve(false)};
+ const halves=[];const omsg=msg;msg=(t,s)=>{if(t===HALF)halves.push(S.t);return omsg(t,s)};
  const subs=[];const osub=subtitle;subtitle=(t,s)=>{subs.push({t:S.t,text:typeof t==='function'?t():t});return osub(t,s)};
  $('start').classList.add('hide');$('hud').hidden=false;S.started=S.running=true;
  const IDS=Object.keys(boards);
@@ -66,7 +67,7 @@ try{
   else{P.pos.set(-32,0,30);for(const id of IDS){P.busy={o:itemFor(id),id,left:0,hold:3};useGoal(id)}}
   need(current()?.id==='siege','siege goal (got '+current()?.id+')');
   P.pos.set(-32,0,30);
-  const r=rec={hits:[],t0:S.t,dead:null,survived:false,breaks:0,entries:0,reboards:0,repairs:0,visits:0,firstBreak:null,firstHit:null,clatterBefore:null};
+  const r=rec={letGos:0,halves:halves.length,hits:[],t0:S.t,dead:null,survived:false,breaks:0,entries:0,reboards:0,repairs:0,visits:0,firstBreak:null,firstHit:null,clatterBefore:null};
   // row 3, first frame (onGoal ran in the frame that finished the board goal)
   firstFrame.push({state:C.state,atOut:C.pos.distanceTo(boards.puerta.out)<1e-6,seen:sees(true)});
   let lastMode=C.mode,lastState=C.state,lastEntry=C.entry,lastG=goalT,visit=null,breakAt=null,entryWas=null,heldBefore=false;
@@ -109,7 +110,7 @@ try{
    lastMode=C.mode;lastState=C.state;lastEntry=C.entry;
   }
   rec=null;release('KeyE');if(TOUCH)touch($('tbE'),'touchend');
-  r.k=hits.slice(hk);r.goalT=goalT;return r}
+  r.k=hits.slice(hk);r.goalT=goalT;r.halves=halves.length-r.halves;return r}
 
  // ---- a real hold on a board spot: walk to it, face it, hold E until it is done (or the spot goes off) ----
  // returns true when finished; `extra` is the reaction before pressing E.
@@ -126,16 +127,16 @@ try{
  const attacked=()=>C.state==='siege'&&!C.entry&&(C.mode==='hit'||C.mode==='climb')&&!C.knocks?C.attack:null;
  const needs=id=>{const b=boards[id];return b.hp<b.max&&!(b.hp===0&&C.entry)};
  const centre=()=>{P.pos.set(-32,0,30)};
- function repairer({speed=3.2,delay=0,extra=0,only=null,smart=false,hide=false}={}){let tgt=null,wait=0,react=0,holding=false;
+ function repairer({speed=3.2,delay=0,extra=0,only=null,smart=false,hide=false,low=1,rest=0,letGo=false}={}){let tgt=null,wait=0,react=0,holding=false,idle=0;
   const stopHold=()=>{if(holding){E.up();holding=false}};
   return r=>{
    if(P.dead)return;
-   if(holding){const o=itemFor(tgt);if(!P.busy){stopHold();if(boards[tgt].hp===boards[tgt].max){r.repairs++}tgt=null;return}aimAt(o);return}
+   if(holding){const o=itemFor(tgt);if(letGo&&r.braceT!=null&&C.attack!==tgt){stopHold();tgt=null;r.letGos++;return}if(!P.busy){stopHold();if(boards[tgt].hp===boards[tgt].max){r.repairs++;idle=rest}tgt=null;return}aimAt(o);return}
    if(P.hidden){if(C.state==='siege'&&!C.entry&&C.mode!=='climb'){press('KeyE');release('KeyE');tgt=null}else return}
    if(hide&&(C.entry||C.state==='siege'&&C.mode==='climb'&&attacked())){tgt=null;
     const w=casaWard.front,dx=w.x-P.pos.x,dz=w.z-P.pos.z,d=Math.hypot(dx,dz);if(d>.6){const st=Math.min(d,speed*DT);P.pos.x+=dx/d*st;P.pos.z+=dz/d*st;collide(P.pos,.35)}else hideIn(casaWard);return}
-   if(C.entry)return;
-   const a=attacked(),cand=IDS.filter(needs).filter(id=>!only||only.includes(id)).filter(id=>smart||id!==a);
+   if(C.entry||(idle-=DT)>0)return;
+   const a=attacked(),cand=IDS.filter(needs).filter(id=>!only||only.includes(id)).filter(id=>smart||id!==a).filter(id=>boards[id].hp<=boards[id].max*low);
    const pick=smart&&a&&cand.includes(a)?a:cand.sort((x,y)=>boards[x].hp/boards[x].max-boards[y].hp/boards[y].max)[0];
    if(tgt&&!cand.includes(tgt))tgt=null;
    if(pick!==tgt&&!(tgt&&react>0&&!(smart&&pick===a))){if(!tgt)wait=delay;tgt=pick;react=0}
@@ -144,7 +145,7 @@ try{
    const goal=boards[tgt].in,dx=goal.x-P.pos.x,dz=goal.z-P.pos.z,d=Math.hypot(dx,dz);
    if(d>.9){const st=Math.min(d,speed*DT);P.pos.x+=dx/d*st;P.pos.z+=dz/d*st;collide(P.pos,.35);react=0;return}
    const o=itemFor(tgt);aimAt(o);react+=DT;
-   if(react>=extra&&focus===o){E.down();if(P.busy){holding=true;if(!boards[tgt].hp)r.reboards++}else E.up()}
+   if(react>=extra&&focus===o){E.down();if(P.busy){holding=true;r.braceT=attacked()===tgt?S.t:null;if(!boards[tgt].hp)r.reboards++}else E.up()}
   }}
  const H={speed:2.8,delay:1.5,extra:.5},SL={speed:2.4,delay:3,extra:1};
  const B=[
@@ -152,9 +153,11 @@ try{
   ['corner',"idle, crouched in the far corner",()=>()=>{},()=>{P.pos.set(-38.2,0,24.8);if(!P.crouch)press('KeyC')}],
   ['wardrobe',"hidden in the unused wardrobe the whole time",()=>()=>{},()=>need(hideIn(casaWard),'hid')],
   ['careful',"human careful (never the board being hit)",()=>repairer(H),centre],
+  ['careless',"careless (slow, mends a board only once it is half gone, then looks around for 8 s)",()=>repairer({low:.5,rest:8,...SL}),centre],
   ['smart',"human smart (braces the hit board)",()=>repairer({smart:true,...H}),centre],
   ['slow',"slow smart (3 s, 2.4 m/s, +1 s)",()=>repairer({smart:true,...SL}),centre],
   ['slowhide',"slow smart, hides on a break, comes out to re-board",()=>repairer({smart:true,hide:true,...SL}),centre],
+  ['letgo',"human smart, lets go of E once the brace sends it off",()=>repairer({smart:true,letGo:true,...H}),centre],
   ['door',"human smart, only the door",()=>repairer({smart:true,only:['puerta'],...H}),centre],
   ['windows',"human smart, only windows",()=>repairer({smart:true,only:IDS.filter(i=>i!=='puerta'),...H}),centre],
  ];
@@ -244,6 +247,9 @@ try{
   check(t.slow.done>=SLOW_MIN,'the-table.slow-smart-completes(>= '+SLOW_MIN+'/10)',t.slow.done+'/10');
   check(t.door.done<=1&&t.windows.done<=1,'the-table.only-door-and-only-windows-lose(<= 1/10 each)','door '+t.door.done+', windows '+t.windows.done);
   check(t.scripted.done>=9,'scripted-player-real-holds-completes(>= 9/10)',t.scripted.done+'/10');
+  {const L=T.letgo.out,n=L.reduce((a,r)=>a+r.letGos,0),h=L.reduce((a,r)=>a+r.halves,0);
+   check(n>0&&h===0&&T.letgo.done>=ACTIVE_MIN,'the-table.a-brace-that-sends-it-off-never-says-half-done','lets go after '+n+' braces: "'+HALF+'" shown '+h+' times; completed '+T.letgo.done+'/10')}
+  check(T.careless.out.some(r=>r.breaks>0),'the-table.a-careless-player-can-lose-a-board',T.careless.out.filter(r=>r.breaks>0).length+'/10 sieges lost a board, killed '+T.careless.died+'/10')
   info('idle deaths have at least 4 clatters before them',T.idle.out.filter(r=>r.dead!=null&&r.clatterBefore>=4).length+'/'+T.idle.died)}
 }catch(e){lines.push('PROBE ERROR '+e.stack)}
 const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);

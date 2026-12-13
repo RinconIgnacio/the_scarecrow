@@ -1080,7 +1080,9 @@ function siegeHit(){
  fx('door',.6*near+.1,{rate:held?.75:.55,pos});
  if(planks(b)<k)fx('clatter',.4*near+.05,{pos});
  if(!b.hp){breakBoard(C.attack);Object.assign(C,{mode:'climb',st:SIEGE.climb});speak('NICO: ¡Arrancó las tablas! ¡Tápala o escóndete!',3,3);return}
- if(C.vt>=(C.attack==='puerta'?SIEGE.visitDoor:SIEGE.visit)||C.braced>=SIEGE.braced)siegeGo(siegePick());
+ if(C.vt>=(C.attack==='puerta'?SIEGE.visitDoor:SIEGE.visit)||C.braced>=SIEGE.braced){
+  if(held){P.busy=null;msg('Aguantó. Se fue a otra.',2)}   // it moves on while you brace: the hold ends as a success
+  siegeGo(siegePick())}
 }
 // Where it walks this frame (null = stand and face the board).
 function siegeStep(dt){
