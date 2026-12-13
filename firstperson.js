@@ -145,5 +145,7 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   const auto=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();
   renderer.render(stage,lens);renderer.autoClear=auto;
  }
- return {reset,touch,update,render};
+ // k scales the rig's own lights with the light where she stands (1 is the open farm at night).
+ function light(k){k=THREE.MathUtils.clamp(k,.25,1.2);soft.intensity=.74*k;key.intensity=.96*k}
+ return {reset,touch,update,render,light};
 }

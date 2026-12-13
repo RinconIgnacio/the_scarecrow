@@ -217,7 +217,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    let seed=704;
    const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
    const base=g.createLinearGradient(0,0,768,0);
-   for(const [x,c] of [[0,'#29191e'],[.04,'#815245'],[.22,'#bc826b'],[.54,'#cea28b'],[.92,'#975f4c'],[1,'#39242c']])base.addColorStop(x,c);
+   for(const [x,c] of [[0,'#1c1114'],[.04,'#4e3029'],[.22,'#6e4a3d'],[.54,'#7a5a4b'],[.92,'#56362b'],[1,'#21151a']])base.addColorStop(x,c);
    g.fillStyle=base;g.fillRect(0,0,768,768);
    for(let i=0;i<9400;i++){
     g.fillStyle=i%2?'rgba(56,15,16,.058)':'rgba(246,204,176,.068)';
@@ -248,7 +248,8 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
     g.fillStyle='#000';g.fill();
    }
   });
-  const membrane=new THREE.MeshPhongMaterial({map:wingMap,emissiveMap:wingMap,emissive:0x3d3b42,
+  // Lit only by the scene: a self-lit membrane glowed salmon even in pitch-dark tunnels.
+  const membrane=new THREE.MeshPhongMaterial({map:wingMap,
    specular:0x20171a,shininess:15,bumpMap:wingMap,bumpScale:.003,alphaTest:.46,side:THREE.DoubleSide});
   const spar=surface('scales',0x72696a,1,2,.003);
   // A single tapered fibre mesh per joint keeps the torn outline inexpensive.

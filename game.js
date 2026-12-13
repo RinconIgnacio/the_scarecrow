@@ -31,7 +31,7 @@ function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.widt
 const cols=[];let doors,Z={id:'farm',farm:true};
 const farm=buildFarm(scene,camera,cols,rnd,canvasTex,LOWGFX),{head,beam}=farm;
 // A held flashlight (Nico's, Reyes'): a warm narrow cone ahead, on only while the camera lamp is on (T3's sight rule).
-const torchBeam=new THREE.SpotLight(0xffd29a,0,22,.45,.5,1);torchBeam.position.set(.25,-.3,0);torchBeam.target.position.set(0,-.25,-1);camera.add(torchBeam,torchBeam.target);
+const torchBeam=new THREE.SpotLight(0xffd29a,0,22,.45,.85,1);torchBeam.position.set(.25,-.3,0);torchBeam.target.position.set(0,-.25,-1);camera.add(torchBeam,torchBeam.target);
 const props=buildProps({scene,cols});
 M.wood=farm.wood;M.wood2=farm.surface('boards',0x604735);
 M.white=farm.surface('boards',0xfff6db,3,1);M.rust=farm.surface('boards',0xb85841,4,1);
@@ -1290,7 +1290,10 @@ function pUpdate(dt){
 // ---------- loop ----------
 const facing=new THREE.Vector3(),offset=new THREE.Vector3();
 const clock=new THREE.Clock();let hb=0,vigA=0,crick=0,lastStamp="",grainTime=-1;
-const nctx=$('noise').getContext('2d'),nimg=nctx.createImageData(160,90);
+// Grain at half the screen's resolution: three prebuilt noise tiles, one laid at a random offset each tape frame.
+const ncv=$('noise'),nctx=ncv.getContext('2d'),grains=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=c.height=256;
+ const g=c.getContext('2d'),im=g.createImageData(256,256),d=im.data;for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=Math.random()*255;d[i+3]=255}g.putImageData(im,0,0);return nctx.createPattern(c,'repeat')});
+const sizeGrain=()=>{ncv.width=Math.ceil(innerWidth/2);ncv.height=Math.ceil(innerHeight/2)};sizeGrain();addEventListener('resize',sizeGrain);
 function dateStamp(){
  const now=new Date();
  const months=language.current==='en'?'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC':'ENE FEB MAR ABR MAY JUN JUL AGO SEP OCT NOV DIC';
@@ -1875,6 +1878,8 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   camera.rotation.set(P.pitch,P.yaw,0);
   camera.updateMatrixWorld();
   hands.update(dt,$('steady').checked||reduced.matches);
+  // The camcorder in her hands takes the light around her: the zone's ambient, darker under a roof, brighter in the torch or near a lit lamp.
+  hands.light(amb.intensity/.63*(Z.ceilingAt?.(P.pos.x,P.pos.z)<9?.55:1)+(torchBeam.intensity?.35:0)+(Z.lights?.some(l=>l.intensity>0&&l.position.distanceToSquared(camera.position)<l.distance*l.distance*.25)?.5:0));
  }
  if(P.dead&&S.deadT>=1.85){
   renderer.render(capture.stage,capture.lens);
@@ -1890,7 +1895,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  const gt=(23*3600+47*60+campaignT)%86400,hh=gt/3600|0,mm=(gt%3600)/60|0,ss=gt%60|0;$('ts').innerHTML=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}<br>${dstr}`;
  }
  put($('batfill').style,'width',Math.round(P.bat*100)+'%');put($('batfill').style,'backgroundColor',P.bat<.2?'var(--rec)':'white');
- if(P.raised&&!$('noise').hidden&&T-grainTime>=1/24){grainTime=T;const d=nimg.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}nctx.putImageData(nimg,0,0);}
+ if(P.raised&&!ncv.hidden&&T-grainTime>=1/24){grainTime=T;nctx.setTransform(1,0,0,1,-Math.random()*256,-Math.random()*256);nctx.fillStyle=grains[Math.random()*3|0];nctx.fillRect(0,0,ncv.width+256,ncv.height+256)}
  renderer.render(scene,camera);if(!P.dead)hands.render()}
 frame();
 }

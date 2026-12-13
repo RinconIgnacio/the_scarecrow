@@ -597,7 +597,7 @@ function buildCrypt(ctx){
   bounds:{x0:X0,x1:X0+NX*G,z0:Z0,z1:Z0+NZ*G},
   interior:true,
   fog:{color:0x050606,density:.11},
-  ambient:{color:0x56636e,intensity:.08},
+  ambient:{color:0x56636e,intensity:.13},
   spawns:{start:{x:0,z:.4,yaw:0},cellar:{x:58.45,z:-22.3,yaw:Math.atan2(-2.75,-.6)}},
   points:{
    drain:{x:0,z:0,r:2},larder:{x:0,z:-22,r:5},effigies:{x:23,z:-24.5,r:4.5},jacket:{x:27.2,z:-22.4,r:1.4},
