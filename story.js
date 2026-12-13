@@ -115,7 +115,7 @@ const STORY={
   prologue:[
    {dur:6,from:[.8,1.3,-14],to:[.8,1.3,4],look:[.6,1.2,20],lookTo:[.6,1.2,38],flash:4.2,line:'NICO: Un año esta noche. ¿Crees que sigue por aquí?'},
    {dur:5,from:[.8,1.3,4],to:[.8,1.3,18],look:[.8,1.2,-14],lookTo:[.8,1.2,0],cue:'tailgate',line:'LUCÍA: Guarda eso, Nico. Y ponte el cinturón.'},
-   {dur:5,from:[.8,1.3,18],to:[.8,1.3,30],look:[-3,1.2,16],lookTo:[-3,1.2,34],cue:'pass',line:'Se nos pega, toca el claxon y nos rebasa.'},
+   {dur:5,from:[.8,1.3,18],to:[.8,1.3,30],look:[-1.5,1.2,4],lookTo:[-1.5,1.2,60],cue:'pass',line:'Se nos pega, toca el claxon y nos rebasa.'},
    {dur:4.5,from:[.8,1.3,30],to:[.8,1.3,36],look:[0,1.1,60],lookTo:[0,1.1,70],cue:'gone',line:'Sin placa. Las ventanas pintadas de negro.'},
    {dur:5.5,from:[-3.3,1.55,40.6],to:[-3,1.5,40.4],look:[-1.2,1.45,40.2],lookTo:[-1.2,1.4,40.1],cue:'freeze',line:'NICO: Lo grabé. Pausa... Mira. No hay nadie al volante.'}
   ],

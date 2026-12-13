@@ -685,10 +685,10 @@ const CUES={
  rec:{start(){story.dressed.visible=true;for(const o of inter)if(o.kind==='bat')o.mesh.visible=false},tick(dt,t){recLight.visible=t%1.2<.7}},
  // Prologue: the black truck rides the bumper, leans on the horn and passes.
  tailgate:{start(){story.rivalLights(true);fx('horn',.42,{delay:1.4});fx('horn',.42,{delay:3.1})},
-  tick(dt,t){park(story.rival,.8,camera.position.z-9+Math.min(t,3)*.9,Math.PI)}},
+  tick(dt,t){park(story.rival,.8,camera.position.z-17+Math.min(t,3)*1.2,Math.PI)}},
  pass:{start(){story.rivalLights(true);fx('horn',.45);fx('rev',.4)},
-  tick(dt,t){const k=t/5;park(story.rival,-1.3,camera.position.z-5+k*k*40,Math.PI)}},
- gone:{start(){story.rivalLights(true)},tick(dt,t){park(story.rival,-.4,camera.position.z+35+t*16,Math.PI)}},
+  tick(dt,t){const k=t/5;park(story.rival,-2.4,camera.position.z-12+k*k*40,Math.PI)}},
+ gone:{start(){story.rivalLights(true)},tick(dt,t){park(story.rival,-.4,camera.position.z+24+t*7,Math.PI)}},
  freeze:{start(){park(story.rival,-1.2,40.3,Math.PI);fx('camera',.25,{rate:.6})}},
  // The chapel: a tall figure feeds a bundle into the drain, then turns its head.
  // The sighting shows only coat and hat: the wings stay folded until later.

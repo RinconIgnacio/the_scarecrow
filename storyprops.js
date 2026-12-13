@@ -32,14 +32,14 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  function vehicle(file,tint){
   const g=new THREE.Group();g.visible=false;scene.add(g);
   props.model(file,m=>{
-   if(tint)m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(tint);o.material.shininess=36;o.material.specular?.setHex(0x1c1c1c)}});
+   if(tint)m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(tint);o.material.shininess=24;o.material.specular?.setHex(0x141414)}});
    m.rotation.y=Math.PI;g.add(m)});// the CC0 models face +Z
   return g
  }
- const rival=vehicle('blacktruck',0x1a1a1a);
- // The group's front is local -Z, like the player's truck.
- const lights=[-1,1].map(s=>halo(rival,s*.78,1.05,-2.75,1.7,0xfff1cf,.95));
- const tails=[-1,1].map(s=>halo(rival,s*.82,1,2.7,1,0xff2a12,.8));
+ const rival=vehicle('blacktruck',0x0a0a0b);
+ // The group's front is local -Z, like the player's truck. Seen mostly as glare: hot cores in a wide bloom.
+ const lights=[-1,1].flatMap(s=>[halo(rival,s*.78,1.05,-2.8,3,0xfff4d8,1),halo(rival,s*.78,1.05,-2.9,6.5,0xffe6b8,.3)]);
+ const tails=[-1,1].map(s=>halo(rival,s*.82,1,2.7,1.6,0xff2a12,.9));
  let beam=null;
  if(!touch){beam=new THREE.SpotLight(0xfff0d0,0,45,.5,.7,1);beam.position.set(0,1.1,-2.7);beam.target.position.set(0,0,-22);rival.add(beam,beam.target)}
  function rivalLights(on){for(const h of lights)h.visible=on;for(const h of tails)h.visible=on;if(beam)beam.intensity=on?2.6:0}
