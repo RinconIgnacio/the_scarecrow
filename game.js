@@ -197,6 +197,9 @@ for(const [id,label,x,z,side,ox,oz,call] of [['puerta','Atrancar la puerta',-32,
  spot(id,label,x+(side?(x<-32?.5:-.5):0),1.4,z+(side?0:-.5),'house');
  Object.assign(g,{hp:0,max:id==='puerta'?SIEGE.hpDoor:SIEGE.hpWindow,label,call,in:new THREE.Vector3(x+(side?(x<-32?.5:-.5):0),0,z+(side?0:-.5)),out:new THREE.Vector3(ox,0,oz)});
 }
+// The west middle window was nailed shut long before the siege, so the six spots above are every opening left.
+{const g=new THREE.Group();g.position.set(-38.45,0,30);scene.add(g);
+ for(const [y,r] of [[1.25,-.06],[1.75,.1],[2.2,-.04]])farm.cube(g,M.wood2,0,y,0,.05,.17,1.6).rotation.x=r}
 // Optional story in the house: the photo wall and Tomás's room.
 for(const [id,label,note,x,y,z] of [['fotos','Mirar las fotos','Tomás, Nico y yo en la feria del 2014. Alguien recortó a Tomás de todas las demás.',-25.5,1.6,26.5],
  ['cuarto','Mirar el cuarto de Tomás','Su cama hecha. Un mapa de la Ruta 9 con cinco cruces rojas. La última está en esta granja.',-37.5,1,25]])
