@@ -72,8 +72,24 @@ function buildCrypt(ctx){
   cellar:{tile:2.4,wall:surface('stone',0xa8a090,1,1),floor:surface('dirt',0x8a7a66,1,1,.01),ceil:surface('boards',0x7d6649,1,1)}
  };
  const plain=c=>new THREE.MeshLambertMaterial({color:c});
- const burlap=scan('burlap_hessian',0xb8a888),sackcloth=scan('burlap_hessian',0x6e604c);
- sackcloth.map.repeat.set(2,2);sackcloth.normalMap.repeat.set(2,2);
+ // Hessian: a painted coarse weave with fuzz and damp stains over the scan's normals, kept faint and
+ // matte so the cloth never reads as wire mesh under the flashlight.
+ function hessian(color,base,rep){
+  const n=new THREE.TextureLoader().load('assets/burlap_hessian_n.webp');n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.set(rep*2.5,rep*2.5);
+  const S=touch?128:256,map=canvasTex(S,S,(g,w,h)=>{
+   g.fillStyle=base;g.fillRect(0,0,w,h);
+   // Over-under weave: each 4 px cell shows a warp or a weft float, shaded a little at random.
+   for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4){const v=noise(x,y,1),warp=((x+y)>>2)%2;
+    g.fillStyle=`rgba(${v<.5?'25,15,6':'230,205,160'},${.12+.18*noise(x,y,2)})`;warp?g.fillRect(x+1,y,2,4):g.fillRect(x,y+1,4,2);
+    g.fillStyle='rgba(15,8,2,.4)';g.fillRect(x+3,y+3,1,1)}
+   g.strokeStyle='rgba(225,200,150,.18)';g.lineWidth=1;
+   for(let i=0;i<w*1.5;i++){const x=noise(i,3,4)*w,y=noise(i,5,6)*h,a=noise(i,7,8)*7;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*5,y+Math.sin(a)*5);g.stroke()}
+   for(let i=0;i<14;i++){const x=noise(i,9,1)*w,y=noise(i,2,9)*h,r=w*(.05+.12*noise(i,4,4)),q=g.createRadialGradient(x,y,0,x,y,r);
+    q.addColorStop(0,'rgba(30,20,10,.32)');q.addColorStop(1,'rgba(30,20,10,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}
+  },rep);
+  return new THREE.MeshPhongMaterial({color,map,normalMap:n,normalScale:new THREE.Vector2(.6,.6),shininess:4,specular:0x0c0a08})
+ }
+ const burlap=hessian(0xd8ccb4,'#8f7b5a',2),sackcloth=hessian(0xa89880,'#6e5c44',3);
  const rope=surface('straw',0x8d7a55,1,4,.004),straw=surface('straw',0xb0965c,1,1,.004);
  const felt=surface('sack',0x2b2724,1,1,.003),thread=plain(0x15110e);
  const iron=new THREE.MeshPhongMaterial({color:0x3a3633,specular:0x4a443c,shininess:24});
@@ -354,6 +370,23 @@ function buildCrypt(ctx){
   if(light&&!touch){lamp=new THREE.PointLight(0xff9a48,.8,6.5,2);lamp.position.set(x,y+h+.15,z);group.add(lamp)}
   candles.push({flame,glow,lamp,ph:rnd(0,9)})
  }
+ // Sack heads: a burlap bag stuffed with straw and tied off at the neck. The straw settles low, so the
+ // bag bulges at the jaw, sags at the crown and pokes out two dog-eared corners; three lumpy variants.
+ const sackHeads=[0,1,2].map(v=>{
+  const prof=[[.03,-.17],[.08,-.145],[.14,-.095],[.162,-.03],[.155,.04],[.13,.11],[.085,.16],[.03,.185],[0,.19]];
+  const geo=new THREE.LatheGeometry(prof.map(([r,y])=>new THREE.Vector2(r,y)),touch?7:9).rotateY(pi),pos=geo.attributes.position;// lathe seam to the back
+  for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),a=Math.atan2(z,x),top=THREE.MathUtils.smoothstep(y,.06,.19);
+   let k=1+.2*(1-.75*Math.max(0,Math.sin(a))**3)*(noise(Math.round(x*28)+v*11,Math.round(y*28),Math.round(z*28))-.5);// smoother where the face is stitched
+   k*=1-.18*THREE.MathUtils.smoothstep(-y,.1,.17)*(.5+.5*Math.cos(a*7+v));// pleats gathered at the tie
+   k+=.3*top*Math.pow(Math.abs(Math.cos(a)),8);// the bag's two top corners
+   pos.setXYZ(i,x*k,y-.05*top*(1-Math.pow(Math.abs(Math.cos(a)),4))*(.7+.3*Math.sin(a+v*2)),z*k*.93)
+  }
+  geo.computeVertexNormals();return geo
+ });
+ // The gathered mouth of the bag hanging below the rope tie.
+ const sackNeck=new THREE.CylinderGeometry(.04,.085,.07,touch?6:7,1,true);
+ {const pos=sackNeck.attributes.position;for(let i=0;i<pos.count;i++){const a=Math.atan2(pos.getZ(i),pos.getX(i)),k=1+.22*Math.cos(a*5)*(pos.getY(i)<0?1:0);pos.setX(i,pos.getX(i)*k);pos.setZ(i,pos.getZ(i)*k)}sackNeck.computeVertexNormals()}
  // Local frame: origin on the floor against the wall, +Z out into the room.
  function effigy(wx,wz,ry,n,size=1){
   const F=at(wx,0,wz,ry+(noise(n,7,1)-.5)*.2,0,(noise(n,8,2)-.5)*.1,size),P=(x,y,z,ryy=0,rx=0,rz=0,sx=1,sy=sx,sz=sx)=>F.clone().multiply(at(x,y,z,ryy,rx,rz,sx,sy,sz));
@@ -362,15 +395,18 @@ function buildCrypt(ctx){
   // Head: a burlap bag stuffed with straw, stitched shut, sometimes under a hat.
   const tilt=(noise(n,3,4)-.5)*.6,H=P(0,1.83,cz,0,(noise(n,5,6)-.3)*.25,tilt);
   const in_=(x,y,z,ryy=0,rx=0,rz=0,sx=1,sy=sx,sz=sx)=>H.clone().multiply(at(x,y,z,ryy,rx,rz,sx,sy,sz));
-  put(unit.ball,burlap,in_(0,0,0,0,0,0,.145,.175,.14));
+  put(sackHeads[n%3],burlap,in_(0,0,0,(noise(n,9,9)-.5)*.5));
+  // Seam over the crown, front to back: short stitches of coarse thread.
+  for(let i=0;i<4;i++){const a=1.25+i*.5;put(unit.box,thread,in_(0,.01+Math.sin(a)*.152,Math.cos(a)*.15,0,a-pi/2,0,.035,.006,.006))}
   for(const s of [-1,1]){
-   if(n%4===1&&s>0)put(unit.can,thread,in_(.055,.03,.128,0,pi/2,0,.022,.01,.022));
-   else for(const r of [-.78,.78])put(unit.box,thread,in_(s*.055,.03,.13,0,0,r,.065,.009,.009))
+   if(n%4===1&&s>0)put(unit.can,thread,in_(.055,.03,.146,0,pi/2,0,.022,.01,.022));
+   else for(const r of [-.78,.78])put(unit.box,thread,in_(s*.055,.03,.148,0,0,r,.065,.009,.009))
   }
-  for(let i=-1;i<=1;i++)put(unit.box,thread,in_(i*.035,-.065,.128,0,0,0,.006,.03,.006));
-  put(unit.box,thread,in_(0,-.065,.128,0,0,0,.11,.005,.005));
+  for(let i=-1;i<=1;i++)put(unit.box,thread,in_(i*.035,-.065,.142,0,0,0,.006,.03,.006));
+  put(unit.box,thread,in_(0,-.065,.142,0,0,0,.11,.005,.005));
   if(n%5===0||n%5===3){put(unit.can,felt,in_(0,.15,0,0,0,0,.27,.012,.27));put(unit.can,felt,in_(0,.22,0,0,0,0,.13,.13,.13))}
-  put(new THREE.TorusGeometry(.065,.012,3,8),rope,P(0,1.67,cz,0,pi/2));
+  put(sackNeck,burlap,P(0,1.645,cz,(noise(n,2,7)-.5)*2));
+  put(new THREE.TorusGeometry(.052,.013,3,8),rope,P(0,1.67,cz,0,pi/2));
   for(let i=0;i<3;i++)put(unit.cone,straw,P((i-1)*.03,1.66,cz+.02,0,0,(i-1.5)*.5,.025,.09,.025));
   // Body: a shirt, a coat or a dress over a straw torso, arms tied along the crossbar.
   const top=style===1?coats[n%2]:style===2?dresses[n%dresses.length]:shirt;
@@ -423,7 +459,7 @@ function buildCrypt(ctx){
  for(const [x,z] of [[-1,-.38],[1,-.38],[-1,.38],[1,.38]])box(oldwood,23+x,.41,-22+z,.07,.82,.07);
  for(let i=0;i<7;i++){const x=22.2+i*.13;put(unit.can,i%2?wood:shirts[i%shirts.length],at(x,.91,-22.25,0,0,0,.028,.07,.028))}
  for(let i=0;i<5;i++)box(shirts[(i+2)%shirts.length],23.5+rnd(-.05,.05),.9+i*.035,-21.85,.42,.035,.32,rnd(-.2,.2));
- put(unit.ball,burlap,at(22.6,.98,-21.8,0,.3,0,.14,.12,.14));
+ put(sackHeads[1],burlap,at(22.62,1.0,-21.8,0,.3,1.45));
  block(21.85,24.15,-22.5,-21.5,true);
  candle(23.9,.87,-22.3,.09,true);
  for(const [x,z,h] of [[27.4,-22.95,.12],[27.55,-21.85,.06],[27.3,-23.3,.04]])candle(x,0,z,h,h===.12);
