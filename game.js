@@ -107,8 +107,9 @@ for(let i=0;i<14;i++){
 
 // ---------- corn ----------
 const fields=[[8,92,10,104],[8,92,-104,-26],[-92,-8,-50,16],[-92,-8,50,104]];
-const paths=[[8,40,60,40],[60,40,55,74],[-8,-10,-60,-10],[-60,-10,-62,-42],[8,-62,50,-62],[-8,74,-50,80]];
-const clears=[[55,40,4.5],[30,-62,4],[-50,80,4]];
+// The black truck flattened the east corn along its ruts (storyprops.js route) and stopped where the sack fell.
+const paths=[[8,40,60,40],[60,40,55,74],[-8,-10,-60,-10],[-60,-10,-62,-42],[8,-62,50,-62],[-8,74,-50,80],[8,-92.2,14,-93],[14,-93,38,-90],[38,-90,56,-96],[56,-96,70,-97.5]];
+const clears=[[55,40,4.5],[30,-62,4],[-50,80,4],[70.4,-97.4,3]];
 function dSeg(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az;const t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(ax+dx*t-px,az+dz*t-pz)}
 const cornAt=(x,z)=>fields.some(f=>x>f[0]&&x<f[1]&&z>f[2]&&z<f[3])&&!paths.some(p=>dSeg(x,z,...p)<1.4)&&!clears.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]);
 const updateCrops=farm.crops(fields,cornAt);
@@ -1796,6 +1797,7 @@ function world(dt,T){
  torchBeam.intensity=cut||P.dead||!beam.intensity||!(P.got.torch||P.got.linterna)?0:TORCH;
  for(const o of inter)if(['bat','obj','tape','bottle','padkey'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
  if(subT>0){subT-=dt;if(subT<=0)$('sub').classList.remove('on')}
+ else if(subT>-1&&(subT-=dt)<=-.7&&!$('sub').classList.contains('on')){subT=-1;$('sub').textContent=''}   // a read caption leaves the page once faded
 }
 function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Math.min(real,.05),T=clock.elapsedTime;
  if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
