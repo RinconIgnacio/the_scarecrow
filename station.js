@@ -68,6 +68,7 @@ function buildStation(ctx){
  }}
  // ---------- walls ----------
  const T=.15,DOOR=2.5,ROOM=3.2;
+ const lintels=[];// every doorway's head, for ceilingAt
  // One face of a wall: axis 'x' runs along x at z=line, 'z' along z at x=line; side -1/+1 is the face's direction.
  function skin(axis,line,side,a0,a1,kind,doors=[],top=ROOM){
   const t0=side<0?line-T:line,t1=side<0?line:line+T;
@@ -86,6 +87,7 @@ function buildStation(ctx){
  function line(axis,ln,a0,a1,doors=[]){
   const cuts=[a0];for(const [c,w] of doors)cuts.push(c-w/2,c+w/2);cuts.push(a1);
   for(let k=0;k<cuts.length;k+=2)axis==='x'?col(cuts[k],cuts[k+1],ln-T,ln+T):col(ln-T,ln+T,cuts[k],cuts[k+1]);
+  for(const [c,w] of doors)lintels.push(axis==='x'?{x0:c-w/2,x1:c+w/2,z0:ln-T-.1,z1:ln+T+.1}:{x0:ln-T-.1,x1:ln+T+.1,z0:c-w/2,z1:c+w/2});
  }
  function wall(axis,ln,a0,a1,doors,neg,pos){line(axis,ln,a0,a1,doors);skin(axis,ln,-1,a0,a1,neg,doors);skin(axis,ln,1,a0,a1,pos,doors)}
  // ---------- the station shell ----------
@@ -327,7 +329,9 @@ function buildStation(ctx){
   rings.renderOrder=2;group.add(rings)}
  // Rain: slanted streaks wrapped around the eye in one draw, cut out under the station's roofs.
  // shortcut: a roof is an axis-aligned box in the shader; upgrade if the zone gets angled roofs.
- const roofs=[{x0:-12.15,x1:12.15,z0:-26.15,z1:-7.85},{x0:-6.4,x1:-1.6,z0:-8,z1:-6.2},{x0:-3.1,x1:3.1,z0:-35.6,z1:-30.4}];
+ // y: main roof (ROOM), front awning, shed roof (3.22 tilted over 5.8 m, lowest edge about 3.03).
+ const roofs=[{x0:-12.15,x1:12.15,z0:-26.15,z1:-7.85,y:ROOM},{x0:-6.4,x1:-1.6,z0:-8,z1:-6.2,y:2.86},{x0:-3.1,x1:3.1,z0:-35.6,z1:-30.4,y:3}];
+ function ceilingAt(x,z){const at=r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1;return lintels.some(at)?DOOR:roofs.find(at)?.y??Infinity}
  {const seeds=[],tips=[];
   for(let i=0;i<(touch?700:2000);i++){const p=[Math.random()*24,Math.random()*10,Math.random()*24];seeds.push(...p,...p);tips.push(0,1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(seeds,3));g.setAttribute('tip',new THREE.Float32BufferAttribute(tips,1));
@@ -524,7 +528,7 @@ function buildStation(ctx){
    cells:{x:-6,z:-18.4,r:2},office:{x:-4.5,z:-9.5,r:3},records:{x:8,z:-12.8,r:2.5},passage:{x:14,z:-12,r:2.5},west:{x:-30,z:1,r:3}},
   items,hides,marks,
   creature:{spawn:{x:-11.5,z:-33.5},flight:false},
-  roofs,
+  roofs,ceilingAt,
   bell,prisoner,cruiser:car,setPower,lights,
   update(dt,t){
    rainTime.value=t;

@@ -4,11 +4,13 @@ const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a), clamp
 const tr=language.translate;
 if(typeof THREE==='undefined'){$('note').textContent=tr('No se pudo cargar el motor 3D.');throw 0}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+// Picture quality follows the device; the controls follow the pointer the player last used (setTouch).
+const LOWGFX=matchMedia('(pointer:coarse)').matches;
+let TOUCH=LOWGFX;
 if(TOUCH)document.documentElement.classList.add('touch');
 // ---------- render ----------
-const renderer=new THREE.WebGLRenderer({antialias:!TOUCH});
-renderer.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1:1.35));renderer.setSize(innerWidth,innerHeight);
+const renderer=new THREE.WebGLRenderer({antialias:!LOWGFX});
+renderer.setPixelRatio(Math.min(devicePixelRatio,LOWGFX?1:1.35));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('game').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x19292e);scene.fog=new THREE.FogExp2(0x19292e,.032);
@@ -16,7 +18,7 @@ const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.045,320);cam
 const amb=new THREE.HemisphereLight(0x92b9d0,0x634a37,.63);
 const moon=new THREE.DirectionalLight(0xa2d7f0,.83);
 moon.shadow.bias=-.00032;moon.shadow.normalBias=.027;
-moon.castShadow=true;moon.shadow.mapSize.set(TOUCH?768:1536,TOUCH?768:1536);Object.assign(moon.shadow.camera,{left:-27,right:27,top:27,bottom:-27,near:1,far:160});
+moon.castShadow=true;moon.shadow.mapSize.set(LOWGFX?768:1536,LOWGFX?768:1536);Object.assign(moon.shadow.camera,{left:-27,right:27,top:27,bottom:-27,near:1,far:160});
 scene.add(amb,moon,moon.target);
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
 const L=c=>new THREE.MeshLambertMaterial({color:c});
@@ -26,18 +28,34 @@ function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.widt
 // ---------- colliders ----------
 // `cols` always holds the live zone's colliders; enterZone swaps them.
 const cols=[];let doors,Z={id:'farm',farm:true};
-const farm=buildFarm(scene,camera,cols,rnd,canvasTex,TOUCH),{head,beam}=farm;
+const farm=buildFarm(scene,camera,cols,rnd,canvasTex,LOWGFX),{head,beam}=farm;
 const props=buildProps({scene,cols});
 M.wood=farm.wood;M.wood2=farm.surface('boards',0x604735);
 M.white=farm.surface('boards',0xfff6db,3,1);M.rust=farm.surface('boards',0xb85841,4,1);
 M.stone=farm.surface('boards',0x999b94,3,1);M.hay=farm.surface('straw',0xfddb83);
 
 function box(w,h,d,mat,x,y,z,col=1,low=0,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);if(col)cols.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,low,top:y+h/2});return m}
+// The four spots just outside box c on the line through p, nearest first.
+const sides=(c,p,r)=>[[c.x0-r,p.z],[c.x1+r,p.z],[p.x,c.z0-r],[p.x,c.z1+r]].sort((a,b)=>Math.abs(a[0]-p.x)+Math.abs(a[1]-p.z)-Math.abs(b[0]-p.x)-Math.abs(b[1]-p.z));
+// True when a body of radius r at (x,z) touches no wall (crawl gaps do not count for a crouched player).
+const wallFree=(x,z,r,p)=>!cols.some(o=>!o.low&&!(o.gap&&p===P.pos&&P.crouch)&&(x-clamp(x,o.x0,o.x1))**2+(z-clamp(z,o.z0,o.z1))**2<r*r-1e-4);
 function collide(p,r){
  if(Z.farm)doors?.collide(p,r);
  for(const c of cols){
- if(c.low&&p===P.pos&&c.top!=null&&P.altitude>=c.top)continue;
- if(c.gap&&p===P.pos&&P.crouch)continue;const nx=clamp(p.x,c.x0,c.x1),nz=clamp(p.z,c.z0,c.z1),dx=p.x-nx,dz=p.z-nz,d2=dx*dx+dz*dz;if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2);p.x+=dx/d*(r-d);p.z+=dz/d*(r-d)}else{const l=p.x-c.x0,rr=c.x1-p.x,t=p.z-c.z0,b=c.z1-p.z,m=Math.min(l,rr,t,b);if(m===l)p.x=c.x0-r;else if(m===rr)p.x=c.x1+r;else if(m===t)p.z=c.z0-r;else p.z=c.z1+r}}}p.x=clamp(p.x,-118,118);p.z=clamp(p.z,-118,118)}
+  if(c.low&&p===P.pos&&c.top!=null&&P.altitude>=c.top)continue;
+  if(c.gap&&p===P.pos&&P.crouch)continue;
+  const nx=clamp(p.x,c.x0,c.x1),nz=clamp(p.z,c.z0,c.z1),dx=p.x-nx,dz=p.z-nz,d2=dx*dx+dz*dz;
+  if(d2>=r*r)continue;
+  let e;
+  if(d2>1e-6){const d=Math.sqrt(d2);e=[p.x+dx/d*(r-d),p.z+dz/d*(r-d)]}else e=sides(c,p,r)[0];
+  // Furniture never pushes the body against or into a wall: it takes the box's nearest side clear of walls, or none.
+  if(c.low&&!wallFree(e[0],e[1],r,p)){e=sides(c,p,r).find(q=>wallFree(q[0],q[1],r,p));if(!e)continue}
+  p.x=e[0];p.z=e[1]
+ }
+ p.x=clamp(p.x,-118,118);p.z=clamp(p.z,-118,118)
+}
+// The lowest ceiling, roof or lintel over (x,z) in this zone; Infinity in the open.
+const ceiling=(x,z)=>Z.ceilingAt?.(x,z)??Infinity;
 // Sight passes low furniture shorter than includeLow metres (all of it when falsy). Claws (true) reach over all low furniture and into crawl hatches.
 function blocked(ax,az,bx,bz,includeLow=false){
  if(Z.farm&&doors?.blocks(ax,az,bx,bz))return true;
@@ -66,6 +84,9 @@ function building(name,cx,cz,w,d,h,mat,rise){const t=.3,door=2.2,sw=(w-door)/2;
 
  const b={name,cx,cz,w,d,h,rise,dIn:new THREE.Vector3(cx,0,cz+d/2-1.4),dOut:new THREE.Vector3(cx,0,cz+d/2+1.8)};farm.decorateBuilding(b,h,rise);blds.push(b);return b}
 const bAt=p=>!Z.farm?null:blds.find(b=>Math.abs(p.x-b.cx)<b.w/2&&Math.abs(p.z-b.cz)<b.d/2)||null;
+// The lowest thing over (x,z) on the farm: a front door lintel (2.6 m), else a building's ceiling; Infinity outside.
+function farmCeiling(x,z){for(const b of blds){const dx=Math.abs(x-b.cx),dz=z-b.cz;
+ if(dx<1.2&&Math.abs(dz-b.d/2)<.25)return 2.6;if(dx<b.w/2+.15&&Math.abs(dz)<b.d/2+.15)return b.h}return Infinity}
 building('casa',-32,30,14,12,3.2,M.white,3.5);
 building('granero',36,-12,18,14,5,M.rust,6);
 building('capilla',-14,-72,10,18,5,M.stone,6.5);
@@ -95,7 +116,7 @@ box(.2,.3,.2,new THREE.MeshBasicMaterial({color:0xffb060}),36,3.45,-12,0,0,false
 for(const x of [-14.5,-13.6,-13.2])box(.06,.25,.06,new THREE.MeshBasicMaterial({color:0xffe0a0}),x,1.13,-79.6,0,0,false);
 const cullScenery=farm.batchScenery();
 const crows=createCrows(scene,blds,flushCrow);
-const grass=buildGrass({scene,camera,touch:TOUCH,rnd,bare:(x,z)=>Math.abs(x)<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
+const grass=buildGrass({scene,camera,touch:LOWGFX,rnd,bare:(x,z)=>Math.abs(x)<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
  blds.some(b=>Math.abs(x-b.cx)<b.w/2+.4&&Math.abs(z-b.cz)<b.d/2+.4)||cols.some(c=>x>c.x0-.15&&x<c.x1+.15&&z>c.z0-.15&&z<c.z1+.15)});
 // ---------- interactables ----------
 // Each interactable belongs to one zone; `only` limits a farm item to some chapters.
@@ -147,7 +168,7 @@ const recLight=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshB
 recLight.position.set(-.55,.22,-.45);recLight.visible=false;post.add(recLight);
 farm.halo(recLight,0,0,0,.5,0xff2a1a,.9);
 // ---------- campaign pieces on the farm ----------
-const story=buildStoryProps({scene,farm,props,M,cols,touch:TOUCH,canvasTex});post.add(story.dressed);
+const story=buildStoryProps({scene,farm,props,M,cols,touch:LOWGFX,canvasTex});post.add(story.dressed);
 item('obj','huellas','Grabar las huellas',story.tracks,-9.5,.1,-88.2,{only:['chapel']});
 item('obj','tela','Tomar el jirón de costal',story.cloth,-22.4,.04,-77.2,{only:['chapel']});
 item('obj','pluma','Tomar la pluma',story.feather,-16.4,.04,-61.4,{only:['chapel']});
@@ -220,14 +241,14 @@ function initAudio(){
  sound=createSoundscape(AC,master);
 }
 const fx=(name,level,options)=>sound?.play(name,level,options);
-function panAt(pos){
- const x=pos.x-P.pos.x,z=pos.z-P.pos.z;
- return (Math.cos(P.yaw)*x-Math.sin(P.yaw)*z)/Math.max(1,Math.hypot(x,z));
-}
+// A sound's place around the ears: x right, y up, z behind (the Web Audio listener faces -z and never moves).
+function soundAt(p,h=1.6){const x=p.x-P.pos.x,z=p.z-P.pos.z,c=Math.cos(P.yaw),s=Math.sin(P.yaw);return [c*x-s*z,h-camera.position.y,s*x+c*z]}
+// A creature cue through a wall: the search whistle's wall factor, for every cue.
+const WALL_GAIN=.38;
 function flushCrow(pos){
- const pan=panAt(pos),level=.26/(1+P.pos.distanceTo(pos)*.07);
- fx('caw',level,{pan,rate:rnd(.84,1.04)});
- for(let i=0;i<3;i++)fx('swish',level*.55,{rate:rnd(1.15,1.42),delay:i*.24,pan});
+ const at=soundAt(pos),level=.26/(1+P.pos.distanceTo(pos)*.07);
+ fx('caw',level,{pos:at,rate:rnd(.84,1.04)});
+ for(let i=0;i<3;i++)fx('swish',level*.55,{rate:rnd(1.15,1.42),delay:i*.24,pos:at});
 }
 let titleMusic=false;
 function setMusic(on){
@@ -278,7 +299,8 @@ function creatureSound(duration,hz,volume){
    micLevel=Math.min(1,Math.sqrt(volume*signal*3));
   }
  }
- fx(hz===170?'boots'+Math.floor(Math.random()*3):'flap',volume*.78,{pan:panAt(C.pos),rate:hz===170?.65:1.18})
+ const wall=C.y<2.5&&blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z);
+ fx(hz===170?'boots'+Math.floor(Math.random()*3):'flap',volume*.78*(wall?WALL_GAIN:1),{pos:soundAt(C.pos,C.y+1.2),muffle:wall,rate:hz===170?.65:1.18})
 }
 // Roll once per search, never once per frame. Only count real walking time.
 function searchVoice(dt,moved,air,pd){
@@ -296,8 +318,8 @@ function searchVoice(dt,moved,air,pd){
  }
  if(C.whistleLeft>0){
   const wall=blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z);
-  const volume=.29*Math.pow(clamp(1-pd/48,0,1),2)*(wall?.38:1);
-  sound?.whistle(true,volume,panAt(C.pos));
+  const volume=.29*Math.pow(clamp(1-pd/48,0,1),2)*(wall?WALL_GAIN:1);
+  sound?.whistle(true,volume,soundAt(C.pos,C.y+1.6),wall);
   C.whistleLeft-=dt;
  }else sound?.whistle(false);
 }
@@ -324,7 +346,7 @@ $('brightness').oninput=()=>document.body.style.setProperty('--light',$('brightn
 $('grain').onchange=()=>$('noise').hidden=!$('grain').checked;
 $('shadows').onchange=()=>renderer.shadowMap.enabled=$('shadows').checked;
 $('resolution').onchange=()=>{
- renderer.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1:1.35)*$('resolution').value/100);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,LOWGFX?1:1.35)*$('resolution').value/100);
 };
 $('showObjectives').onchange=()=>$('obj').hidden=!$('showObjectives').checked;
 $('reticle').onchange=()=>$('cross').hidden=!$('reticle').checked;
@@ -367,12 +389,11 @@ function aimSensitivity(){return $('sensitivity').value*(P.zoom?.5:1)}
 function lookDirection(){return $('invert').checked?-1:1}
 const keys={};let mouseDown=false;
 function clearInput(){
- for(const k in keys)keys[k]=false;
  mouseDown=tRun=P.sprint=P.moving=false;
  joy.id=look.id=null;joy.x=joy.y=0;
  $('knob').style.transform='';$('tbRun').classList.remove('act');
 }
-doors=buildDoors({scene,farm,blds,P,C,fx,panAt});
+doors=buildDoors({scene,farm,blds,P,C,fx,soundAt});
 const hands=firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks:window.actorMotion});
 function reset(first){
  doors.reset();hands.reset();
@@ -523,20 +544,20 @@ function act(code){if(!S.running||P.dead)return;
  if(code==='KeyQ'){cameraMode(!P.raised,false);fx('swish',.23)}
  if(code==='KeyZ'){cameraMode(true,!P.zoom);fx('camera',.23)}
  if(code==='KeyF'){cameraMode(true,P.zoom);if(P.bat<=0)msg('Sin batería');else{setNV(!P.nv);fx('switch',.23)}}
- if(code==='KeyC'||code==='ControlLeft'){
+ if(code==='KeyC'){
   if(P.airTime||(P.crouch&&atGap(.55)))return;
   P.crouch=!P.crouch;
  }
  if(code==='KeyE')use();
  if(code==='KeyG')throwBottle()}
 addEventListener('keydown',e=>{
+ keys[e.code]=true;
  if(cut){if(!e.repeat&&['Space','Enter'].includes(e.code)){e.preventDefault();endCut()}return}
- if(!e.repeat&&e.code==='Escape'&&!panel.open&&!$('pause').classList.contains('hide')){
+ if(!e.repeat&&e.code==='Escape'&&!panel.open&&!chapterMenu.open&&!$('pause').classList.contains('hide')){
   e.preventDefault();begin('pause');return
  }
  if(!S.running||P.dead||e.repeat)return;
  if(e.code==='Escape'){pauseGame();return}
- keys[e.code]=true;
  act(e.code);if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('mousedown',()=>mouseDown=true);addEventListener('mouseup',()=>mouseDown=false);
@@ -553,6 +574,8 @@ function pauseGame(){
  showPage(false);showLog();$('resume').focus({preventScroll:true});
 }
 addEventListener('blur',pauseGame);
+// The page gets no keyup while it has no focus, so held keys are forgotten here and only here.
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
 function begin(id){away=false;$(id).classList.add('hide');$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
 $('go').onclick=()=>{newRun();startChapter(0,'start')};
@@ -560,16 +583,24 @@ $('resume').onclick=()=>begin('pause');
 // Rewind restarts the current chapter. Found tapes stay found.
 $('retry').onclick=()=>startChapter(CH,'over',true);$('again').onclick=()=>{newRun();startChapter(0,'win')};
 renderer.domElement.addEventListener('click',()=>{if(!TOUCH&&S.running&&!document.pointerLockElement)lock()});
+function setTouch(on){
+ if(on===TOUCH)return;
+ TOUCH=on;document.documentElement.classList.toggle('touch',on);
+ // lockOK=false first: losing the lock on purpose must not pause the game.
+ if(S.running&&!P.dead){$('tc').classList.toggle('on',on);S.lockOK=false;if(on)document.exitPointerLock?.();else lock()}
+ updObj();
+}
+addEventListener('pointerdown',e=>setTouch(e.pointerType!=='mouse'),{capture:true,passive:true});
 // ---------- touch controls ----------
 const joy={id:null,x:0,y:0,cx:0,cy:0},look={id:null,x:0,y:0};let tRun=false;
-if(TOUCH){const J=$('joy'),K=$('knob'),R=58;
+if('ontouchstart' in window||navigator.maxTouchPoints>0){const J=$('joy'),K=$('knob'),R=58;
  const setK=()=>K.style.transform=`translate(${joy.x*R}px,${joy.y*R}px)`;
  J.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0],b=J.getBoundingClientRect();joy.id=t.identifier;joy.cx=b.left+b.width/2;joy.cy=b.top+b.height/2;joy.x=joy.y=0},{passive:false});
  addEventListener('touchmove',e=>{for(const t of e.changedTouches){
   if(t.identifier===joy.id){let dx=(t.clientX-joy.cx)/R,dy=(t.clientY-joy.cy)/R;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;setK()}
   else if(t.identifier===look.id&&S.running&&!P.dead){P.yaw-=(t.clientX-look.x)*.000055*aimSensitivity();P.pitch=clamp(P.pitch-(t.clientY-look.y)*lookDirection()*.000055*aimSensitivity(),-1.4,1.4);look.x=t.clientX;look.y=t.clientY}}
   if(!(e.target.closest&&e.target.closest('.scr,dialog')))e.preventDefault()},{passive:false});
- for(const ev of ['gesturestart','gesturechange','gestureend','contextmenu','selectstart','dragstart'])addEventListener(ev,e=>e.preventDefault(),{passive:false});
+ for(const ev of ['gesturestart','gesturechange','gestureend','contextmenu','selectstart','dragstart'])addEventListener(ev,e=>{if(TOUCH)e.preventDefault()},{passive:false});
  let lastT=0;addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<350&&!(e.target.closest&&e.target.closest('button,dialog')))e.preventDefault();lastT=n},{passive:false});
  const end=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0;setK()}if(t.identifier===look.id)look.id=null}};
  addEventListener('touchend',end);addEventListener('touchcancel',end);
@@ -648,7 +679,8 @@ function throwBottle(){
  if(!P.bottles||P.hidden)return;
  P.bottles--;updObj();
  const dir=camera.getWorldDirection(new THREE.Vector3()),mesh=bottleMesh();
- mesh.position.copy(camera.position).addScaledVector(dir,.4);scene.add(mesh);
+ // It leaves from the eye, so its first frame is swept like the rest and a wall at arm's length stops it.
+ mesh.position.copy(camera.position);scene.add(mesh);
  thrown.push({mesh,v:dir.multiplyScalar(14).add(new THREE.Vector3(0,3.2,0))});
  fx('swish',.23)
 }
@@ -657,16 +689,27 @@ function lure(at){
  C.lures++;const wise=C.lures>2;if(wise)msg('Ya no cae con las botellas. Viene hacia donde la lanzaste.',3.5);
  searchAt(wise?P.pos:at,10);C.aware=Math.min(C.aware,.6);return true
 }
+// What a bottle cannot pass at (x,y,z), coming from a: the ground, the map edge, a ceiling or roof from its underside up,
+// a wall up to its top (a wall without `top` is full height), a farm door leaf.
+const bottleStops=(a,x,y,z)=>y<=.05||Math.abs(x)>=118||Math.abs(z)>=118||y>=ceiling(x,z)
+ ||cols.some(c=>!c.low&&y<(c.top??Infinity)&&x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1)
+ ||!!(Z.farm&&y<2.6&&doors.blocks(a.x,a.z,x,z));
+// Moves a bottle to `to` in steps of at most 0.05 m (half the thinnest wall). True when something stopped it: the bottle
+// is left on that surface and b.at is the last clear point in front of it.
+function fly(b,to){const p=b.mesh.position,n=Math.ceil(p.distanceTo(to)/.05)||1,a=p.clone(),s=to.clone().sub(p).divideScalar(n),q=new THREE.Vector3(),m=new THREE.Vector3();
+ for(let i=0;i<n;i++){q.copy(a).add(s);
+  if(bottleStops(a,q.x,q.y,q.z)){for(let k=0;k<4;k++){m.copy(a).add(q).multiplyScalar(.5);if(bottleStops(a,m.x,m.y,m.z))q.copy(m);else a.copy(m)}
+   p.copy(q);b.at=a;return true}
+  a.copy(q)}
+ p.copy(to);return false}
+function smash(b){scene.remove(b.mesh);thrown.splice(thrown.indexOf(b),1);
+ // The creature looks half a metre back along the throw from the break: the thrower's side of a wall or door.
+ const s=Math.hypot(b.v.x,b.v.z)||1,at=new THREE.Vector3(b.at.x-b.v.x/s*.5,0,b.at.z-b.v.z/s*.5),far=clamp(P.pos.distanceTo(at)/40,0,1);
+ fx('glass',.54*(1-far*.7));lure(at)}
 function updateThrows(dt){
  for(let i=thrown.length-1;i>=0;i--){
-  const b=thrown[i],p=b.mesh.position;
-  b.v.y-=9.8*dt;p.addScaledVector(b.v,dt);b.mesh.rotation.x+=dt*11;b.mesh.rotation.z+=dt*7;
-  const wall=p.y<3&&cols.some(c=>!c.low&&p.x>c.x0&&p.x<c.x1&&p.z>c.z0&&p.z<c.z1);
-  if(p.y>.05&&!wall&&Math.abs(p.x)<118&&Math.abs(p.z)<118)continue;
-  scene.remove(b.mesh);thrown.splice(i,1);
-  const at=new THREE.Vector3(p.x,0,p.z),far=clamp(P.pos.distanceTo(at)/40,0,1);
-  fx('glass',.54*(1-far*.7));
-  lure(at)
+  const b=thrown[i];b.v.y-=9.8*dt;b.mesh.rotation.x+=dt*11;b.mesh.rotation.z+=dt*7;
+  if(fly(b,b.mesh.position.clone().addScaledVector(b.v,dt)))smash(b)
  }
 }
 // ---------- cutscenes ----------
@@ -1151,9 +1194,9 @@ for(const o of [...scene.children])if(![camera,C.g,amb,cineLamp].includes(o))far
 scene.add(farmRoot);
 const CAMPAIGN=STORY.campaign,chapterIndex=id=>CAMPAIGN.findIndex(c=>c.id===id);
 const goalsFor=zone=>CAMPAIGN.filter(c=>c.zone===zone).flatMap(c=>c.goals);
-const zones={farm:{id:'farm',farm:true,group:farmRoot,cols:[...cols],wards:[...wards],marks:[...marks]}};
+const zones={farm:{id:'farm',farm:true,group:farmRoot,cols:[...cols],wards:[...wards],marks:[...marks],ceilingAt:farmCeiling}};
 Object.assign(zones.farm,{use(id){if(boards[id])boards[id].visible=true},reset(){for(const b of Object.values(boards))b.visible=false}});
-const zoneCtx={scene,touch:TOUCH,canvasTex,surface:farm.surface,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
+const zoneCtx={scene,touch:LOWGFX,canvasTex,surface:farm.surface,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
 // A hiding place the zone built itself keeps its mesh; otherwise it gets a wardrobe.
 function hideSpot(h,z){
  if(!h.mesh)return wardrobe(h.x,h.z,h.yaw,z);

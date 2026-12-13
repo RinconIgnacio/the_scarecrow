@@ -11,12 +11,15 @@ input-13-touch-detection	touch
 input-13-touch-detection	finetouch
 input-16-menu-buttons	desktop
 input-16-menu-buttons	touch	375	667
+input-16-menu-buttons	touch	667	375
 input-25-sprint-direction	desktop
 input-25-sprint-direction	touch
 input-language-switch-layout	desktop
 input-language-switch-layout	touch
 input-language-switch-layout	touch	375	667
 input-language-switch-layout	touch	667	375
+input-language-switch-layout	touch	844	390
+input-language-switch-layout	touch	390	844
 interact-20-hold-actions	desktop
 interact-20-hold-actions	touch
 perf-27-nav-reflood	desktop			1

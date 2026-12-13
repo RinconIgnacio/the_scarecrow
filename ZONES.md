@@ -43,6 +43,7 @@ The builder returns:
  hides:[{x,z,yaw}],                 // engine builds its wardrobe/hiding place here
  creature:{spawn:{x,z}, flight:false},
  marks:[{x,y,z,yaw}],               // optional night-vision wall marks
+ ceilingAt(x,z){},                  // optional: height of the lowest ceiling, roof or lintel over (x,z); Infinity in the open
  update(dt,t,eye){}                 // optional: flicker, drips, swinging sacks
 }
 ```
@@ -52,7 +53,7 @@ Item kinds the engine understands: `tape` (id = tape index in STORY.tapes), `bat
 `exit` (press E to leave the zone, id = the campaign transition name).
 
 Rules: one world unit is one metre; doorways at least 1.4 m wide so the creature (radius .45 m)
-can follow; ceilings at least 2.9 m where the creature walks; no flight inside an interior zone.
+can follow; ceilings at least 2.9 m over rooms where the creature walks, door lintels and awnings at least 2.5 m (the creature stands 2.34 m at most); no flight inside an interior zone.
 Keep each zone under about 60k triangles and 8 draw-call-heavy lights (2 on touch).
 
 ## Campaign data (story.js)

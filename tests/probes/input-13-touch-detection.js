@@ -47,6 +47,17 @@ try{
   T(renderer.getContext().getContextAttributes().antialias,'mouse-primary device: desktop render quality (antialias on)',`antialias=${renderer.getContext().getContextAttributes().antialias} shadowMap=${moon.shadow.mapSize.x}`);
   T(walked>1,'mouse-primary device: keyboard moves her',walked.toFixed(2)+' m');
   if(touchEvents)T(touchLook>.01,'touch-capable device: a finger on the view still turns the camera (keep this when fixing)',touchLook.toFixed(3)+' rad');
+  if(touchEvents){// the controls follow the pointer last used; quality never follows the switch
+   let exits=0;const exit=document.exitPointerLock;document.exitPointerLock=()=>{exits++};
+   const aa=renderer.getContext().getContextAttributes().antialias,locks0=locks;
+   canvas.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true}));
+   const tcOn=getComputedStyle($('tc')).display;
+   T(TOUCH&&tcOn==='block'&&exits===1&&S.running,'touchscreen laptop: a touch switches to the touch controls and frees the mouse without pausing',`TOUCH=${TOUCH} #tc display=${tcOn} exitPointerLock calls=${exits} running=${S.running}`);
+   canvas.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'mouse',bubbles:true}));
+   const tcOff=getComputedStyle($('tc')).display;
+   T(!TOUCH&&tcOff==='none'&&locks===locks0+1&&S.running,'touchscreen laptop: a mouse press switches back and locks the mouse again without pausing',`TOUCH=${TOUCH} #tc display=${tcOff} new requestPointerLock calls=${locks-locks0} running=${S.running}`);
+   T(renderer.getContext().getContextAttributes().antialias===aa,'touchscreen laptop: picture quality does not follow the input switch',`antialias ${aa} -> ${renderer.getContext().getContextAttributes().antialias}`);
+   document.exitPointerLock=exit}
  }else{
   T(TOUCH&&tb.length>=9&&getComputedStyle($('tc')).display==='block','coarse-pointer device: touch controls are up after Play',`${tb.length} controls`);
   T(afterPlay===0,'coarse-pointer device: no pointer-lock request',afterPlay+' calls');

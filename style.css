@@ -309,3 +309,33 @@ html.touch #finder{bottom:14%}html.touch #mic{bottom:9%}
 #chapterList{list-style:none;padding:0;margin:18px 0;display:grid;gap:6px}
 #chapterList button{width:100%;text-align:left;padding:10px 12px;border:1px solid #908c7544;background:#0006;color:var(--ink);font:inherit;letter-spacing:.06em}
 #chapterList button:disabled{opacity:.35}
+
+/* Touch: every menu button is a 44 px target. Ids beat the phone media rules that set 34-40 px. */
+html.touch button:not(.tb),html.touch #pause nav button{min-height:44px}
+html.touch .quick button,html.touch .locale button,html.touch .tabs button,html.touch .pages button{min-width:44px;justify-content:center}
+html.touch .pages button{min-height:44px;padding-block:0}
+html.touch .top.right #musicToggle{min-height:44px;min-width:44px}
+
+/* Phones (T5): the touch controls own the bottom of a portrait screen and both sides of a landscape one.
+   Portrait stacks the HUD lines upward from just above the controls; landscape keeps them in the middle column. */
+@media (orientation:portrait) and (max-width:540px){
+ html.touch #sub{top:calc(150px + env(safe-area-inset-top));bottom:auto;width:90vw;font-size:15px}
+ html.touch #msg,html.touch #prompt,html.touch #finder,html.touch #mic,html.touch #stam{top:auto}
+ html.touch #msg{bottom:calc(344px + env(safe-area-inset-bottom));max-width:90vw;font-size:15px}
+ html.touch #mic{bottom:calc(322px + env(safe-area-inset-bottom))}
+ html.touch #finder{bottom:calc(300px + env(safe-area-inset-bottom))}
+ html.touch #prompt{bottom:calc(252px + env(safe-area-inset-bottom));max-width:90vw}
+ html.touch #stam{bottom:calc(242px + env(safe-area-inset-bottom))}
+}
+@media (orientation:landscape) and (max-height:500px){
+ html.touch #obj{top:calc(64px + env(safe-area-inset-top))}
+ html.touch #chapter{top:27%}
+ html.touch #sub{width:calc(100% - 352px);bottom:calc(8px + env(safe-area-inset-bottom));font-size:14px;line-height:1.3}
+ html.touch #msg,html.touch #prompt,html.touch #finder,html.touch #mic,html.touch #stam{top:auto}
+ html.touch #msg,html.touch #prompt{max-width:calc(100% - 352px);font-size:15px}
+ html.touch #msg{bottom:calc(198px + env(safe-area-inset-bottom))}
+ html.touch #mic{bottom:calc(180px + env(safe-area-inset-bottom))}
+ html.touch #finder{bottom:calc(158px + env(safe-area-inset-bottom))}
+ html.touch #stam{bottom:calc(152px + env(safe-area-inset-bottom))}
+ html.touch #prompt{bottom:calc(104px + env(safe-area-inset-bottom))}
+}

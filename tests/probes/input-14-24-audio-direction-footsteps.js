@@ -20,7 +20,7 @@ const finish=()=>{renderer.render=_render;clock.getDelta=_delta;window.requestAn
  go('harvest');
  // ---- recorder ----
  const played=[],realPlay=sound.play;
- sound.play=(name,level,o={})=>{played.push({name,level,pan:o.pan||0,rate:o.rate??1,x:P.pos.x,z:P.pos.z,pd:Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z)});return realPlay(name,level,o)};
+ sound.play=(name,level,o={})=>{played.push({name,level,pan:o.pan??(o.pos?o.pos[0]/Math.hypot(...o.pos):0),back:o.pos?o.pos[2]/Math.hypot(...o.pos):0,rate:o.rate??1,x:P.pos.x,z:P.pos.z,pd:Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z)});return realPlay(name,level,o)};
  let stereo=0,hrtf=0;const cs=AC.createStereoPanner.bind(AC),cp=AC.createPanner.bind(AC);
  AC.createStereoPanner=()=>{stereo++;return cs()};AC.createPanner=()=>{hrtf++;return cp()};
  const STEP=/^(boots|wood|grass|water|gravel)\d$/,fam=n=>n.replace(/\d$/,'');
@@ -47,15 +47,15 @@ const finish=()=>{renderer.render=_render;clock.getDelta=_delta;window.requestAn
  }
  T(heard.left&&heard.left.pan<-.9,'creature on the left pans left',`pan ${f(heard.left?.pan,3)}`);
  T(heard.right&&heard.right.pan>.9,'creature on the right pans right',`pan ${f(heard.right?.pan,3)}`);
- const same=heard.front&&heard.behind&&Math.abs(heard.front.pan-heard.behind.pan)<.05&&Math.abs(heard.front.level-heard.behind.level)<.01&&heard.front.rate===heard.behind.rate&&fam(heard.front.name)===fam(heard.behind.name);
- T(!same,'a creature behind sounds different from one in front',`front pan ${f(heard.front?.pan,3)} level ${f(heard.front?.level,4)} rate ${heard.front?.rate} ${heard.front?.name} | behind pan ${f(heard.behind?.pan,3)} level ${f(heard.behind?.level,4)} rate ${heard.behind?.rate} ${heard.behind?.name}`);
+ const same=heard.front&&heard.behind&&Math.abs(heard.front.pan-heard.behind.pan)<.05&&Math.abs(heard.front.back-heard.behind.back)<.05&&Math.abs(heard.front.level-heard.behind.level)<.01&&heard.front.rate===heard.behind.rate&&fam(heard.front.name)===fam(heard.behind.name);
+ T(!same,'a creature behind sounds different from one in front',`front pan ${f(heard.front?.pan,3)} back ${f(heard.front?.back,2)} level ${f(heard.front?.level,4)} rate ${heard.front?.rate} ${heard.front?.name} | behind pan ${f(heard.behind?.pan,3)} back ${f(heard.behind?.back,2)} level ${f(heard.behind?.level,4)} rate ${heard.behind?.rate} ${heard.behind?.name}`);
  // Exact bearings through the game's own creatureSound(), 8 m away, wings as well as steps.
  go('harvest');P.pos.set(spot.x,0,spot.z);P.yaw=0;C.y=0;const exact={};
  for(const [name,[dx,dz]] of Object.entries(dirs)){C.pos.set(spot.x+dx*8,0,spot.z+dz*8);played.length=0;creatureSound(.14,170,.3);creatureSound(.28,260,.3);
   exact[name]=played.map(p=>`${p.name} pan ${f(p.pan,2)} level ${f(p.level,3)} rate ${p.rate}`).join(' ; ')}
  for(const k in exact)log(`creatureSound at exactly ${k.padEnd(6)}: ${exact[k].replace(/boots\d/,'boots[0-2]')}`);
  // 45 degrees and 2 m: how hard the pan is.
- for(const [label,x,z] of [['front-right 45° at 8 m',5.66,-5.66],['right at 30 m',30,0],['right at 2 m',2,0],['right at 0.5 m',.5,0]]){C.pos.set(spot.x+x,0,spot.z+z);log(`panAt ${label}: ${f(panAt(C.pos),3)}`)}
+ for(const [label,x,z] of [['front-right 45° at 8 m',5.66,-5.66],['right at 30 m',30,0],['right at 2 m',2,0],['right at 0.5 m',.5,0]]){C.pos.set(spot.x+x,0,spot.z+z);{const q=soundAt(C.pos,C.y+1.2);log(`soundAt ${label}: pan ${f(q[0]/Math.hypot(...q),3)} back ${f(q[2]/Math.hypot(...q),3)}`)}}
  // A wall between: the barn. Creature inside walking, player outside on the far side of the wall.
  go('harvest');const barn=blds.find(b=>b.name==='granero'),wallZ=barn.cz+barn.d/2;
  P.pos.set(barn.cx-3,0,wallZ+4);collide(P.pos,.35);P.yaw=0;tick(1);

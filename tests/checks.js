@@ -49,7 +49,7 @@ function runChecks(){
   S.started=S.running=true;reset(true);C.timer=500;
   const calls=[],realSound=sound;
   try{
-   sound={whistle:(on,gain,pan)=>calls.push({on,gain,pan}),hunt:()=>{},play:()=>{}};
+   sound={whistle:(on,gain,pos)=>calls.push({on,gain,pos}),hunt:()=>{},play:()=>{}};
    Object.assign(C,{state:'search',y:0,wasSearching:true,whistleDelay:.05,whistleLeft:0});
    C.pos.set(P.pos.x+6,0,P.pos.z);
    searchVoice(.1,0,false,6);
@@ -58,7 +58,7 @@ function runChecks(){
    check(!calls.at(-1).on,'no airborne whistle');
    searchVoice(.1,.32,false,6);
    const near=calls.at(-1);
-   check(near.on&&near.pan>.8&&C.nextWhistle>=S.t+50,'rare walking whistle and cooldown');
+   check(near.on&&near.pos[0]/Math.hypot(...near.pos)>.8&&C.nextWhistle>=S.t+50,'rare walking whistle and cooldown');
    searchVoice(.1,.32,false,38);
    check(near.gain>calls.at(-1).gain*5,'whistle distance');
    C.state='hunt';searchVoice(.1,.32,false,6);
@@ -108,6 +108,8 @@ function runChecks(){
   check($('fieldMap').getAttribute('aria-label')==='Farm map'&&$('pauseChapter').textContent.includes('THE FARM'),'map in English');
   document.querySelector('[data-lang=es]').click();
   check($('pauseChapter').textContent.includes('LA GRANJA'),'map in Spanish');
+  // Held keys survive a pause (T7 rule 2); letting go on the pause screen stops her.
+  if(!TOUCH)for(const code of ['KeyW','ShiftLeft'])window.dispatchEvent(new KeyboardEvent('keyup',{code}));
   press('Escape');tick();check(S.running&&$('pause').classList.contains('hide')&&!P.moving,'resume');
   button('Q');check(!P.raised,'lower');button('F');button('Z');tick(30);
   check(P.raised&&P.nv&&P.zoom&&camera.fov<50,'NV zoom');

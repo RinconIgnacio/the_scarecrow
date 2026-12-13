@@ -1,6 +1,6 @@
 // The navigation grid treats front thresholds as routes. Moving leaves
 // resolve contact and line of sight separately, in hinge-local space.
-function buildDoors({scene,farm,blds,P,C,fx,panAt}){
+function buildDoors({scene,farm,blds,P,C,fx,soundAt}){
  const entries=[],smooth=THREE.MathUtils.smoothstep;
  const iron=new THREE.MeshPhongMaterial({color:0x29262a,specular:0x393b42});
  const brass=new THREE.MeshPhongMaterial({color:0xbf975d,specular:0x796242});
@@ -56,7 +56,7 @@ function buildDoors({scene,farm,blds,P,C,fx,panAt}){
   d.open=!d.open;d.speed=(d.open?1:-1)/(quick?.34:d.open?.91:.8);
   d.label=d.open?'Cerrar puerta':'Abrir puerta';
   const level=actor===P?.26:.36*clamp(1-P.pos.distanceTo(d.pos)/20,0,1);
-  fx('door',level,{rate:quick?1.27:d.low?1.06:.84,pan:panAt(d.pos)});
+  fx('door',level,{rate:quick?1.27:d.low?1.06:.84,pos:soundAt(d.pos)});
   return true;
  }
  function update(dt){
@@ -68,7 +68,7 @@ function buildDoors({scene,farm,blds,P,C,fx,panAt}){
    }
    d.t=clamp(d.t+d.speed*dt,0,1);pose(d);
    if(!d.t||d.t===1){
-    if(!d.t)fx('shut',.28*clamp(1-P.pos.distanceTo(d.pos)/22,0,1),{pan:panAt(d.pos)});
+    if(!d.t)fx('shut',.28*clamp(1-P.pos.distanceTo(d.pos)/22,0,1),{pos:soundAt(d.pos)});
     d.speed=0;
    }
   }
