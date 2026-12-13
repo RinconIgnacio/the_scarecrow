@@ -165,6 +165,10 @@ function runChecks(){
   play('finale',afterFinale);C.g.visible=false;press('Space');
   check(C.g.visible&&C.pos.z===46&&C.last.z===23&&!C.check,'skipping the bell preserves the same patrol');
   C.state='wait';C.timer=500;
+  P.pos.set(1,0,77);P.yaw=Math.atan2(-.2,-2);P.pitch=-.29;tick(3);
+  check(focus===truck,'truck repair beats a closer battery when aimed at the truck');
+  P.yaw=Math.atan2(-.92,-.78);P.pitch=-.24;tick(3);
+  check(focus?.kind==='bat','battery remains selectable by aiming at the hood');
   aim(.4,77.5,truck);check(P.won&&!S.running&&cut?.name==='ending','ending');
   tick(200);check(farm.truck.position.z<79,'truck drives away');
   press('Space');check(cut?.name==='truth','truth after all tapes');

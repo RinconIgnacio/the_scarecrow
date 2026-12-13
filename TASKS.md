@@ -60,3 +60,9 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 - En el mismo encuadre táctil de 740 × 382 con sombras, Chromium con SwiftShader pasó de 465 732 a 238 722 triángulos por fotograma a 47 m. A 6 m se conservan 465 732. Con el enemigo a la espalda bajó de 433 496 a 294 657. No son mediciones de FPS en hardware móvil. Revisados los tres encuadres antes y después.
 - creature.js, game.js, bundle.py, assets/creeper-lod.bin y tools/creature-lod.cjs implementan el cambio. El generador reproduce el índice byte a byte. tests/checks.js pasó 234 controles por modalidad.
 - Siguen pendientes el recorrido continuo, las pruebas de los paquetes finales y el despliegue de v16.
+
+## v16 · Interacción en la huida
+
+- game.js y tests/checks.js corrigen un conflicto detectado en dos recorridos táctiles. Comprobado visualmente el cambio entre «Tomar batería» y «Reparar y arrancar» al girar la cámara. Los dos intentos antes bloqueados llegaron a la victoria tras el ajuste.
+- 236 controles por modalidad. En 48 recorridos automáticos con movimiento, colisión, puertas, búsqueda y captura activos hubo cinco huidas con teclado y dos con entradas táctiles. Las rutas son fijas y no reaccionan a las persecuciones, por lo que el resultado no estima la tasa de éxito de una persona.
+- Falta dejar el recorrido reproducible en el proyecto, facilitar la medición en dispositivos físicos y validar la candidata en Pages.

@@ -1179,7 +1179,25 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);cUpdate(dt);if(P.dead)return;updateThrows(dt);
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
-  focus=null;if(!P.hidden){let best=2.8;camera.getWorldDirection(facing);for(const o of inter){if(!o.on)continue;const v=offset.subVectors(o.pos,camera.position),d=v.length();if(d<best&&!blocked(P.pos.x,P.pos.z,o.pos.x,o.pos.z)&&(d<1||v.normalize().dot(facing)>.72)){best=d;focus=o}}}
+  focus=null;
+  if(!P.hidden){
+   let best=2.8,alignment=-1;
+   camera.getWorldDirection(facing);
+   for(const o of inter){
+    if(!o.on)continue;
+    const v=offset.subVectors(o.pos,camera.position),d=v.length();
+    if(d>=2.8)continue;
+    const aim=v.normalize().dot(facing);
+    if(d>=1&&aim<=.72)continue;
+    // The battery on the hood and the repair prompt share a reach zone.
+    // With all parts collected, use aim to break this specific overlap.
+    const overlap=focus&&((focus.kind==='bat'&&o.kind==='truck')||
+                   (focus.kind==='truck'&&o.kind==='bat'))&&cnt()===3;
+    if(overlap?aim<=alignment:d>=best)continue;
+    if(blocked(P.pos.x,P.pos.z,o.pos.x,o.pos.z))continue;
+    best=d;alignment=aim;focus=o;
+   }
+  }
   if(!P.hidden&&!focus)focus=doors.focus();
   $('prompt').textContent=P.hidden?'[E] '+tr('Salir'):focus?('[E] '+tr(focus.kind==='truck'?(cnt()===3?'Reparar y arrancar':'Revisar la camioneta'):focus.label)):'';
   if(!focus&&!P.hidden&&atGap(2.5))$('prompt').textContent=tr(P.crouch?'Pasa por debajo':'[C] Agáchate para pasar');

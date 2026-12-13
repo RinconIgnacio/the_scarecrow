@@ -12,6 +12,10 @@ tests/checks.js mide los vértices de los dos pies durante la marcha y la carrer
 
 creature.js comparte vértices, UV y pesos entre el cuerpo completo y assets/creeper-lod.bin. Este índice más ligero depende del orden de vértices de assets/creeper.glb. Regénéralo tras cada exportación con `node tools/creature-lod.cjs` desde la raíz y meshoptimizer 0.25.0 disponible para Node. Actualiza ambas consultas de versión y reconstruye también con bundle.py. La cara no cambia. Las tomas de historia, la derrota y el zoom usan detalle completo. En partida game.js solicita la malla ligera a 16 m en táctil o 26 m en PC, con un margen de 1 m para evitar saltos repetidos. Si falla el archivo opcional el juego utiliza la malla original. La esfera de descarte debe contener las alas desplegadas.
 
+## Regreso a la camioneta · v16
+
+En game.js el criterio habitual de interacción es la distancia. Con las tres piezas, si la batería y la camioneta están al alcance, ahora se elige la que quede mejor centrada. Esto evita gastar una acción en recoger la batería durante la huida. La intención se comprueba en tests/checks.js al mirar las dos posiciones a un metro del capó. No se ha movido ningún objeto.
+
 # The Scarecrow · Continuidad de v15
 
 **13 de diciembre de 2026** · [Juego](https://rinconignacio.github.io/the_scarecrow/) · [Repositorio](https://github.com/RinconIgnacio/the_scarecrow)
