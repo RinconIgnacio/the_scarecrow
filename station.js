@@ -290,6 +290,12 @@ function buildStation(ctx){
  B(wood,-2.95,-2.4,.95,1,-35.4,-32.6);B(wood,-2.95,-2.4,1.6,1.65,-35.4,-32.6);for(const z of [-35.35,-32.65])B(wood,-2.95,-2.9,0,1.7,z-.03,z+.03);col(-2.95,-2.4,-35.4,-32.6,{low:1});
  for(let i=0;i<5;i++)rod(S,i%2?matte(0x6a2a1a):matte(0x2a4a5a),[-2.65,1.65,-35.2+i*.5],[-2.65,1.85,-35.2+i*.5],.07);
  low(wood,2.35,2.95,0,.98,-35.4,-33.3);B(wood,2.35,2.95,1.55,1.6,-35.4,-33.3);
+ // Chapter 7 opens in here: a bare bulb on the generator's circuit shows the door, and a yard lamp over the side
+ // passage marks the way out from the shed door (both on the station's power, so chapter 6's blackout stays dark).
+ rod(S,dark,[0,3.1,-33.2],[0,2.72,-33.2],.006);{const b=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),bulbMat);b.position.set(0,2.68,-33.2);group.add(b)}
+ const shedGlow=halo(group,0,2.68,-33.2,.9,0xffc070,.6);light(0xffc98a,2.2,10,0,2.6,-33.2);
+ B(steelDark,12.2,12.5,3.3,3.45,-26.7,-26.2);const yardLens=cube(group,bulbMat,12.55,3.3,-26.45,.06,.1,.36);yardLens.castShadow=false;
+ const yardGlow=halo(group,12.75,3.3,-26.45,2.2,0xffb060,.5);light(0xffb871,3.2,22,13.4,3.1,-26);
  sign(2.97,1.75,-32.2,-pi/2,.9,.6,(g,w,h)=>{g.fillStyle='#8a7a5a';g.fillRect(0,0,w,h);noise(g,w,h,w*20,.25);g.fillStyle='#222';for(let i=0;i<9;i++)g.fillRect(10+i*(w-20)/9,h*.2,4,h*(.3+Math.random()*.5))});
  // ---------- back alley ----------
  B(mud,-14,16,-.1,.005,-36,-26.15);B(tracks,12.15,16,-.1,.006,-26.15,-8);
@@ -519,7 +525,7 @@ function buildStation(ctx){
  let power=true;
  function setPower(on){
   power=!!on;for(const l of lights)if(l.userData.power)l.intensity=power?l.userData.base:0;
-  tube.color.setHex(power?0xeef6ff:0x15191c);bulbMat.color.setHex(power?0xffd9a0:0x1a1714);bulbGlow.visible=power;blinds.color.setHex(power?0x8d968a:0x0e1112);
+  tube.color.setHex(power?0xeef6ff:0x15191c);bulbMat.color.setHex(power?0xffd9a0:0x1a1714);bulbGlow.visible=shedGlow.visible=yardGlow.visible=power;blinds.color.setHex(power?0x8d968a:0x0e1112);
  }
  return {
   id:'station',group,cols,
