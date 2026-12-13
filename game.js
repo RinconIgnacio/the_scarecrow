@@ -887,7 +887,8 @@ function nextShot(){
  // `fov` narrows the lens for a zoomed shot; every other shot uses the cutscene default.
  camera.fov=shot.fov||48;camera.updateProjectionMatrix();
  setNV(false);// each shot starts from the zone's own fog and ambient; its cue may change them
- CUES[shot.cue]?.start?.()
+ CUES[shot.cue]?.start?.();
+ tickCut(0)// pose the new shot's camera now, so the frame it starts on is not drawn from the old shot's camera
 }
 function tickCut(dt){
  cut.t+=dt;cut.clock+=dt;
