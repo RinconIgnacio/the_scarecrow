@@ -1,4 +1,51 @@
-# The Scarecrow — PC handoff
+# The Scarecrow · Continuidad de v15
+
+**13 de diciembre de 2026** · [Juego](https://rinconignacio.github.io/the_scarecrow/) · [Repositorio](https://github.com/RinconIgnacio/the_scarecrow)
+
+Lee [AGENTS.md](AGENTS.md) y la última entrada de [TASKS.md](TASKS.md) antes de editar. El trabajo de recuperación está en `dev/recovery-20261213`. GitHub Pages sirve la raíz de `main`. Conserva la granja Ibarra, las voces y subtítulos, los controles táctiles, las cintas, las marcas y los dos desenlaces. La amenaza debe sentirse aérea y evitable. Empezar cerca de la camioneta es seguro. En la introducción solo se ve una silueta contra el cielo.
+
+## Actores y montaje
+
+- `assets/creeper.glb` deriva de `creeperoptimized.blend`. Incluye el PNG facial aprobado y la piel del cuerpo ajustada con color por vértice. Las dos superficies comparten 24 huesos en `creature.js`. El frente local apunta a +Z. Una unidad es un metro. Conserva la escala de 0,882 y los nombres de huesos. La copa del sombrero está por encima de los dos metros. El sombrero sigue la cabeza y el faldón tiene su propio pivote.
+- `animateCreature` en `game.js` sincroniza las piernas con el desplazamiento real y combina el aleteo, la inclinación y el planeo. `capture.js` controla la mandíbula, el agarre y el cambio al contraplano trasero a los 1,85 s. `assets/traveler.glb` es el cuerpo articulado y vestido del adulto. La pose de rodillas compensa el giro del torso en el abrigo y mantiene las espinillas sobre las tablas. Al reiniciar hay que devolver el actor a la escena de la granja.
+- `firstperson.js` mueve las manos articuladas de `assets/hands.glb`, la cámara y las mangas. `doors.js` comprueba hojas, colisión y visibilidad. `game.js` anima la entrada, rendijas y salida de los armarios. `fieldmap.js` dibuja la pausa a partir de los datos de la granja.
+- Las copias editables de Blender y GLB con siete acciones están en el respaldo privado de v15. La web anima el esqueleto en tiempo real. Los originales, las curvas adaptadas de terceros y el silbido adjunto deben mantenerse fuera del árbol público y del servidor local. Los créditos de la edición pública figuran en `assets/character-credits.txt` y `assets/audio-credits.txt`.
+
+## Verificación reproducible
+
+Desde la raíz, ejecuta `python -m http.server 3000 --bind 127.0.0.1` y `python tests/title.py` con Playwright y Chromium. Genera una prueba separada con `python tests/playtest.py` y comprueba la página en escritorio y con emulación táctil. Espera 228 controles por modalidad. Esas pruebas omiten el dibujo. Comprueba aparte la portada sin interacción, la silueta, el ataque en campo abierto, la vista por las rendijas, las puertas, la captura y el reinicio. Para una copia autónoma utiliza `python bundle.py`. Excluye todos los HTML generados del commit. Al publicar sube la versión de caché de index.html y verifica el SHA remoto y el despliegue real.
+
+## Recuperación del 13 de diciembre de 2026
+
+Checkpoint inicial en dev/recovery-20261213 sobre 61fb0f6. Se recuperaron nueve archivos modificados y cinco nuevos. El juego usa assets/creeper.glb, assets/hands.glb y assets/traveler.glb. Los originales y las exportaciones de Blender se guardan por separado. La textura facial PNG aprobada está embebida sin cambios. creature.js controla el esqueleto y predator.js guarda pistas de detección y la trayectoria del ataque. La intención es que el jugador sobreviva al romper contacto visual, esquivar y ocultarse. Ver TASKS.md para la validación pendiente. El mapa nuevo de origin/main en 11693cd aún debe integrarse. El texto de v13 describe la versión anterior.
+
+## Integración v15 · 13 de diciembre
+
+La recuperación 4e59c65 se integró con 11693cd, que añade el mapa de pausa, las transcripciones y la niebla. index.html carga fieldmap.js, creature.js y predator.js con versión 15. Se conservaron ambas traducciones y los estilos del mapa y del pulso. Los GLB adaptados incluyen sus materiales. La copia privada de los originales se verificó fuera del repositorio y de la raíz del servidor.
+
+## Caza y vuelo · v15
+
+game.js controla el estado y la percepción visual. predator.js recibe sonidos discretos, gestiona miedo y calcula el vuelo. Al salir de la introducción hay un margen junto a la camioneta. Alejarse 32 m, obtener una pieza o escuchar una cinta activa la cuenta. La primera pasada recorre la carretera. La patrulla posterior parte del enemigo o de un objetivo del mapa. El sonido guarda el lugar donde se produjo. Al perder visión solo se extrapola una vez la velocidad previamente observada. Una pista de olor dura 8 s y tiene un error de 3,2 a 6,3 m. No permite revisar armarios. Al agacharse sin ser visto baja el pulso. La franja roja señala cuándo se deja rastro.
+
+En terreno despejado con contacto visual a 12–32 m, el Creeper asciende y puede abortar si pierde de vista al jugador. Tras el aviso queda fijado el rumbo. El tiempo de llegada al punto previsto es de al menos 1,08 s. La salida sigue 6,5 m y luego investiga el lugar. El enfriamiento es de 15 s. Las pruebas de tests/checks.js esperan las mallas y comparan esquivas y capturas con pasos de 20, 60 y 144 Hz.
+
+## Carga y controles táctiles · v15
+
+index.html desactiva el inicio mientras se descargan los tres modelos. creature.js reintenta una vez cada carga fallida, también para firstperson.js y capture.js. game.js y language.js muestran el estado en ambos idiomas y ofrecen recargar si falla dos veces. La animación de portada es independiente de las descargas. style.css separa el pulso del contador REC y baja la resistencia por debajo del botón de correr en móvil. Se comprobaron visualmente las tres fases de carga, la esquiva, el escondite y el mapa. Falta validar los paquetes completos y Pages.
+
+## Memoria del depredador · v15
+
+En game.js el Creeper puede buscar un armario cercano al último avistamiento, incluso vacío. Solo memoriza los armarios que ha inspeccionado en persona durante 0,85 s y con el paso libre. Si te ve entrar durante la persecución, puede seguirte de inmediato. El olor y el ruido nunca seleccionan un armario. predator.js comparte el cálculo de audición con el lanzamiento de botellas. Tras dos distracciones solo puede deducir el origen si vio el lanzamiento o lo oyó a 14 m como máximo. El sonido del aleteo sigue la fase real del planeo. Se actualizaron README.md y los avisos de language.js.
+
+## Cinemática y exportación · v15
+
+El encuadre retrocede al levantar el brazo para conservar el sombrero y las puntas de las alas. Se probaron fotogramas en vertical y horizontal y se midieron los vértices en 47 instantes del plano de espaldas. El GLB animado privado se reimportó en Blender con sus materiales. Para la migración posterior vuelve a comprobar el apoyo de los pies en la carrera y las alas junto a puertas.
+
+---
+
+## Archivo histórico hasta v14
+
+Los apartados siguientes documentan entregas anteriores. Las rutas, ramas, descripciones de geometría y cifras de pruebas de esas entregas han quedado sustituidas por las de v15.
 
 **Playable checkpoint · 12 December 2026**  
 Target repository [RinconIgnacio/the_scarecrow](https://github.com/RinconIgnacio/the_scarecrow)  
@@ -88,29 +135,3 @@ Open http://127.0.0.1:3000/ and press **Jugar**. Press Ctrl+C in the terminal to
 Chromium screenshots covered the menu, road, creature, flight, close encounter, truck and interiors. Scripted tests with positioned players and simulated time covered desktop and touch interactions, recorded marks, batteries, crouch gaps, wardrobes, pickups, win, death and retry. Navigation checks exercised doors, fences, flight and landing. The desktop and emulated touch runs each passed 68 checks. The updated branch was tested locally. Pages serves the previous PC checkpoint on main until merge. Real phone performance and a complete uninterrupted human playthrough remain open.
 
 Before release, check the first flyby, scene brightness, wing clipping near walls, performance on your GPU, and the difficulty of returning to the truck. Verify the rights to supplied reference material for any public distribution. Keep the bundled MIT and OFL notices.
-
-## Prompt for the next Codex session
-
-> Continue The Scarecrow from this local game-checkpoint branch. Read HANDOFF.md and README.md first. Inspect git status, remotes and the diff against origin/main. Preserve local changes and do not overwrite newer upstream work. Run the game locally, check the browser console, and playtest the full unarmed survival loop on desktop and a phone viewport. Preserve both English and Spanish, sunset title art, camera evidence mechanic, stealth, crawl exits and touch controls. Prioritize reproducible bugs, frame rate, enemy navigation and chase balance. Keep the setting and story original. Rebuild the offline HTML with bundle.py after edits. Commit the verified changes, push the checkpoint branch to my GitHub repository, and open a pull request. Report the PR URL and remaining GitHub Pages steps. Do not force-push or merge automatically.
-
-## Recuperación del 13 de diciembre de 2026
-
-Checkpoint inicial en dev/recovery-20261213 sobre 61fb0f6. Se recuperaron nueve archivos modificados y cinco nuevos. El juego usa assets/creeper.glb, assets/hands.glb y assets/traveler.glb. Los originales y las exportaciones de Blender se guardan por separado. La textura facial PNG aprobada está embebida sin cambios. creature.js controla el esqueleto y predator.js guarda pistas de detección y la trayectoria del ataque. La intención es que el jugador sobreviva al romper contacto visual, esquivar y ocultarse. Ver TASKS.md para la validación pendiente. El mapa nuevo de origin/main en 11693cd aún debe integrarse. El texto de v13 describe la versión anterior.
-
-## Integración v15 · 13 de diciembre
-
-La recuperación 4e59c65 se integró con 11693cd, que añade el mapa de pausa, las transcripciones y la niebla. index.html carga fieldmap.js, creature.js y predator.js con versión 15. Se conservaron ambas traducciones y los estilos del mapa y del pulso. Los GLB adaptados incluyen sus materiales. La copia privada de los originales se verificó fuera del repositorio y de la raíz del servidor.
-
-## Caza y vuelo · v15
-
-game.js controla el estado y la percepción visual. predator.js recibe sonidos discretos, gestiona miedo y calcula el vuelo. Al salir de la introducción hay un margen junto a la camioneta. Alejarse 32 m, obtener una pieza o escuchar una cinta activa la cuenta. La primera pasada recorre la carretera. La patrulla posterior parte del enemigo o de un objetivo del mapa. El sonido guarda el lugar donde se produjo. Al perder visión solo se extrapola una vez la velocidad previamente observada. Una pista de olor dura 8 s y tiene un error de 3,2 a 6,3 m. No permite revisar armarios. Al agacharse sin ser visto baja el pulso. La franja roja señala cuándo se deja rastro.
-
-En terreno despejado con contacto visual a 12–32 m, el Creeper asciende y puede abortar si pierde de vista al jugador. Tras el aviso queda fijado el rumbo. El tiempo de llegada al punto previsto es de al menos 1,08 s. La salida sigue 6,5 m y luego investiga el lugar. El enfriamiento es de 15 s. Las pruebas de tests/checks.js esperan las mallas y comparan esquivas y capturas con pasos de 20, 60 y 144 Hz.
-
-## Carga y controles táctiles · v15
-
-index.html desactiva el inicio mientras se descargan los tres modelos. creature.js reintenta una vez cada carga fallida, también para firstperson.js y capture.js. game.js y language.js muestran el estado en ambos idiomas y ofrecen recargar si falla dos veces. La animación de portada es independiente de las descargas. style.css separa el pulso del contador REC y baja la resistencia por debajo del botón de correr en móvil. Se comprobaron visualmente las tres fases de carga, la esquiva, el escondite y el mapa. Falta validar los paquetes completos y Pages.
-
-## Memoria del depredador · v15
-
-En game.js el Creeper puede buscar un armario cercano al último avistamiento, incluso vacío. Solo memoriza los armarios que ha inspeccionado en persona durante 0,85 s y con el paso libre. Si te ve entrar durante la persecución, puede seguirte de inmediato. El olor y el ruido nunca seleccionan un armario. predator.js comparte el cálculo de audición con el lanzamiento de botellas. Tras dos distracciones solo puede deducir el origen si vio el lanzamiento o lo oyó a 14 m como máximo. El sonido del aleteo sigue la fase real del planeo. Se actualizaron README.md y los avisos de language.js.

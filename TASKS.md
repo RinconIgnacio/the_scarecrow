@@ -27,3 +27,10 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 
 - game.js, predator.js y tests/checks.js distinguen una visita física de un escondite usado en secreto. Verificados visualmente la búsqueda tras las rendijas, el aviso al regresar y la ausencia de seguimiento tras el tercer lanzamiento lejano.
 - Pasaron 228 pruebas por modalidad, incluidas la memoria tras reiniciar, las inspecciones con el armario vacío y las botellas sin testigos. Sigue pendiente ajustar la postura agachada del final, comprobar las copias autónomas y publicar.
+
+## Cinemática y modelos · 13 de diciembre
+
+- capture.js compensa la inclinación del torso en el faldón, cambia el apoyo de los pies y ajusta garras y encuadre. Se observaron los dos ángulos en Chromium horizontal y vertical. En 47 muestras del plano trasero ya no se detectó tela, pies ni garras por debajo de las tablas.
+- En el respaldo se guardaron el GLB animado y el archivo Blender con 24 huesos, siete acciones y tres texturas empaquetadas. Los tres GLB web y la exportación animada pasan el validador sin errores ni avisos. El apoyo de las patas durante la carrera requiere revisión antes de migrar a otro motor.
+- Las dos ediciones autónomas pasaron 228 comprobaciones cada una en escritorio y táctil. El navegador administrado bloquea file://, así que se cargaron en memoria mediante Playwright sin servir la privada. La portada local pasó los cuatro modos y la prueba de entrada con Jugar.
+- Pendiente revisar el punto de búsqueda tras la campana, probar Pages y medir en un teléfono físico.

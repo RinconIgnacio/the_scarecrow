@@ -157,16 +157,20 @@ function createCapture(C,world,farm){
   glow.intensity=0;
   C.clawL.rotation.z=.21*brace+.12*pull;
   C.clawR.rotation.z=-.27*bite;
-  C.coat.rotation.set(-.71-.42*bite+.24*pull,.08*Math.sin(t*3),.08);
+  // As the hips lower, let the hem trail behind the knees along the boards.
+  // Cancel the parent's forward pitch before adding the cloth's own angle.
+  const drape=.84+.24*bite-.08*pull;
+  C.coat.rotation.set(drape-C.tor.rotation.x,.08*Math.sin(t*3),.08);
   C.jaw.rotation.x=.02+.062*bite;
   for(const side of ['L','R']){
    const sign=side==='L'?-1:1,wing=C['w'+side];
    C['l'+side].position.y=.62;
    C['l'+side].rotation.set(-.72+.079*sign+.052*pull,0,.1*sign);
-   C['k'+side].rotation.x=1.97;
-   C['boot'+side].rotation.x=-1.15;
+   const shin=1.82+.19*bite-.045*pull+.04*sign;
+   C['k'+side].rotation.x=shin-C['l'+side].rotation.x;
+   C['boot'+side].rotation.x=.02-shin;
    C['a'+side].rotation.set(-1.71-1.16*bite+.46*pull,0,sign*(.15+.45*pull));
-   C['e'+side].rotation.set(.52+.44*bite-.61*pull,0,0);
+   C['e'+side].rotation.set(.52-.13*bite-.61*pull,0,0);
    wing.scale.set(.76,.79,1);
    wing.rotation.set(-.09-.11*bite,sign*1.24,sign*(-.91+.046*pull),'YXZ');
    C['fan'+side].rotation.set(0,0,0);
@@ -197,7 +201,7 @@ function createCapture(C,world,farm){
   const socket=body.localToWorld(new THREE.Vector3(-.004,.012,-.211));
   limb.position.copy(socket).sub(new THREE.Vector3(0,.244,0).applyQuaternion(limb.quaternion));
   if(hold<1){
-   const idleGrip=new THREE.Vector3(-.689+.08*bite,.21+.041*first,.773);
+   const idleGrip=new THREE.Vector3(-.689+.08*bite,.232+.041*first,.773);
    grasp(idleGrip);
   }
   if(hold>0){
@@ -227,8 +231,10 @@ function createCapture(C,world,farm){
    drop.position.set(-.633+travel*v.x,Math.max(.018,height),.67+travel*v.z);
    drop.scale.set(height>.02?.005:.018,height>.02?.019:.003,height>.02?.009:.027);
   }
-  camera.position.set(-1.48,still?1.28:1.28+.021*t,-1.72);
-  camera.lookAt(-.575,.63+(still?0:.135*pull),.47);
+  // Ease back on the lift so the hat and wing tips stay inside the frame.
+  const widen=still?1:pull;
+  camera.position.set(-1.48-.065*widen,still?1.28:1.28+.021*t,-1.72-.245*widen);
+  camera.lookAt(-.575,.63+(still?.1:.16*pull),.47);
   if(!still)camera.rotateZ(-.055);
   camera.fov=Math.max(43,Math.min(85,54/camera.aspect));
   camera.updateProjectionMatrix();
