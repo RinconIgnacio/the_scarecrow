@@ -1352,6 +1352,7 @@ function rebuildZoneNav(){cols.length=0;cols.push(...Z.cols);rebuildNav(Z.farm?n
 const SKETCH_R=3;
 function reveal(){
  const seen=Z.seen||(Z.seen=new Uint8Array(navCount)),c=cellIndex(P.pos.x,P.pos.z),r=SKETCH_R*2;
+ if(Z.seenFrom===c)return;Z.seenFrom=c;   // the walled cells in reach were tested from this cell already: test again only after a step
  for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++){
   const n=c+j*navSize+k;if(seen[n]||j*j+k*k>r*r)continue;
   const x=(n%navSize-navMid)*.5,z=(Math.floor(n/navSize)-navMid)*.5;
