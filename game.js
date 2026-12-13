@@ -414,7 +414,7 @@ function reset(first){
  clearInput();P.bob=P.step=P.sway=0;nextThunder=8.7;shelter=null;
  for(const mark of marks)mark.time=0;
  cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
- focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
+ focus=null;clearHud();P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),pv:new THREE.Vector3(),pp:P.pos.clone(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
  C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
@@ -436,6 +436,10 @@ function updObj(){
  if($('obj').innerHTML!==before){$('obj').classList.add('on');objT=6}
 }
 let msgT=0,currentMessage;
+// Chapter starts, Rewind, Restart, Continue and the title begin with an empty message line and no caption, shown or queued.
+function clearHud(){
+ msgT=0;currentMessage=null;const m=$('msg');m.style.transition='none';m.style.opacity=0;m.textContent='';m.offsetWidth;m.style.transition='';
+ subT=0;sayQ=[];sayNow=null;$('sub').classList.remove('on');$('sub').textContent=''}
 function msg(t,s=3){
  currentMessage=typeof t==='function'?t:()=>tr(t);
  $('msg').textContent=currentMessage();$('msg').style.opacity=1;msgT=s}
@@ -1715,7 +1719,7 @@ $('continue').onclick=()=>{const r=savedRun();if(!r)return;tapeRun=r;CH=chapterI
 function toTitle(){
  for(const id of ['pause','over','win'])$(id).classList.add('hide');disarmAll();
  S.running=S.started=false;stopThreat();AC?.suspend();clearInput();
- sayQ=[];sayNow=null;subT=0;$('sub').classList.remove('on');   // no caption left over the title
+ clearHud();   // no message or caption left over the title
  $('hud').hidden=true;$('tc').classList.remove('on');document.exitPointerLock?.();
  showChapters();showContinue();$('start').classList.remove('hide');focusTitle();
 }
