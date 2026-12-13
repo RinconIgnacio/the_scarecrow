@@ -641,7 +641,8 @@ function pick(){
  for(const o of inter){if(!o.on)continue;const a=aimOff(o);
   if(a>=0)offer(o,o.kind==='ward'&&C.state==='hunt'?a-HIDE_FIRST:a,offset.subVectors(o.pos,camera.position).length())}
  const d=Z.farm&&doors.focus();
- if(d){const e=camera.position,t=(d.z-e.z)/facing.z,x=e.x+facing.x*t,y=e.y+facing.y*t,dist=offset.subVectors(d.pos,e).length();
+ // Re-boarding the burst front door from inside: the board spot takes E, not the open doorway behind it.
+ if(d&&!(d===casaDoor&&current()?.siege&&!boards.puerta.hp&&itemFor('puerta').on&&inHouse(P.pos))){const e=camera.position,t=(d.z-e.z)/facing.z,x=e.x+facing.x*t,y=e.y+facing.y*t,dist=offset.subVectors(d.pos,e).length();
   // The doorway under the crosshair wins outright.
   if(t>0&&Math.abs(x-d.x)<=d.w&&y>=0&&y<=d.h)offer(d,0,t);else offer(d,Math.acos(clamp(offset.dot(facing)/dist,-1,1)),dist)}
  return best;
@@ -1039,7 +1040,7 @@ function siegeHit(){
  C.st=gap;C.vt+=gap;if(held)C.braced++;else b.hp--;
  fx('door',.6*near+.1,{rate:held?.75:.55,pos});
  if(planks(b)<k)fx('clatter',.4*near+.05,{pos});
- if(!b.hp){breakBoard(C.attack);Object.assign(C,{mode:'climb',st:SIEGE.climb});speak('NICO: ¡Arrancó las tablas! ¡Tápala o escóndete!',2,3);return}
+ if(!b.hp){breakBoard(C.attack);Object.assign(C,{mode:'climb',st:SIEGE.climb});speak('NICO: ¡Arrancó las tablas! ¡Tápala o escóndete!',3,3);return}
  if(C.vt>=(C.attack==='puerta'?SIEGE.visitDoor:SIEGE.visit)||C.braced>=SIEGE.braced)siegeGo(siegePick());
 }
 // Where it walks this frame (null = stand and face the board).
@@ -1461,7 +1462,7 @@ function onGoal(g){
  if(g.siege)siegeStart();
  else if(g.kind==='survive'&&C.state!=='hunt'){wake('stalk');const d=C.pos.clone().sub(P.pos).setY(0),L=d.length();searchAt(L>SURV_OFF?P.pos.clone().addScaledVector(d,SURV_OFF/L):C.pos.clone(),g.seconds)}
 }
-// Captions: one line at a time. pri 0 dialogue, 1 a tape transcript, 2 a callout to read now.
+// Captions: one line at a time. pri 0 dialogue, 1 a tape transcript, 2 a callout to read now, 3 a siege break (cuts a callout off).
 // Higher pri goes first and cuts in; s is a fixed time, 0 = reading time from the text.
 const SUB_CPS=15,SUB_BASE=1,SUB_MIN=2,SUB_FAST=20,SUB_GAP=.3,TAPE_MIN=9;
 const readT=(t,quick)=>{const n=(typeof t==='function'?t():tr(t)).length;return quick?Math.max(SUB_MIN,n/SUB_FAST):Math.max(SUB_MIN,SUB_BASE+n/SUB_CPS)};

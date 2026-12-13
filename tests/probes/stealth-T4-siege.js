@@ -100,9 +100,10 @@ try{
     if(C.mode==='hit')r.visits++;calls.push({want:boards[C.attack].call,t:S.t,k:k0});visit={id:C.attack,full:boards[C.attack].hp===boards[C.attack].max}}
    if(visit&&(C.mode!=='hit'||C.attack!==visit.id||C.state!=='siege')){if(visit.full)visitsFull.push({hp:boards[visit.id].hp});visit=null}
    // row 8: the break and the 4 s window
-   if(C.state==='siege'&&C.mode==='climb'&&lastMode==='hit'&&lastState==='siege'){r.breaks++;if(r.firstBreak==null)r.firstBreak=t;breakAt={id:C.attack,t:S.t,k:k0,said:!!sayNow?.text.startsWith('NICO: ¡Arrancó')||sayQ.some(q=>q.text.startsWith('NICO: ¡Arrancó')),ctx:(sayNow?'showing "'+sayNow.text.slice(0,24)+'" pri '+sayNow.pri:'nothing showing')+', queue '+sayQ.map(q=>q.pri).join('')}}
-   if(breakAt&&boards[breakAt.id].hp>0&&!C.entry){breaks.push({ctx:breakAt.ctx,dead:P.dead,kind:'reboarded',entryNull:!C.entry,moved:C.attack!==breakAt.id,shout:breakAt.said||subs.slice(breakAt.k).some(s=>s.text.startsWith('NICO: ¡Arrancó'))});r.reboards++;breakAt=null}
-   if(C.entry&&!lastEntry){r.entries++;if(breakAt&&C.entry===breakAt.id)breaks.push({ctx:breakAt.ctx,kind:'entered',dt:S.t-breakAt.t,atIn:C.pos.distanceTo(boards[C.entry].in)<.05,shout:breakAt.said||subs.slice(breakAt.k).some(s=>s.text.startsWith('NICO: ¡Arrancó'))});breakAt=null;entryWas=C.entry}
+   if(C.state==='siege'&&C.mode==='climb'&&lastMode==='hit'&&lastState==='siege'){r.breaks++;if(r.firstBreak==null)r.firstBreak=t;breakAt={id:C.attack,t:S.t,k:k0,shownAt:sayNow?.text.startsWith('NICO: ¡Arrancó')?0:null,said:!!sayNow?.text.startsWith('NICO: ¡Arrancó')||sayQ.some(q=>q.text.startsWith('NICO: ¡Arrancó')),ctx:(sayNow?'showing "'+sayNow.text.slice(0,24)+'" pri '+sayNow.pri:'nothing showing')+', queue '+sayQ.map(q=>q.pri).join('')}}
+   if(breakAt&&breakAt.shownAt==null&&sayNow?.text.startsWith('NICO: ¡Arrancó'))breakAt.shownAt=S.t-breakAt.t;
+   if(breakAt&&boards[breakAt.id].hp>0&&!C.entry){breaks.push({shown:breakAt.shownAt,ctx:breakAt.ctx,dead:P.dead,kind:'reboarded',entryNull:!C.entry,moved:C.attack!==breakAt.id,shout:breakAt.said||subs.slice(breakAt.k).some(s=>s.text.startsWith('NICO: ¡Arrancó'))});r.reboards++;breakAt=null}
+   if(C.entry&&!lastEntry){r.entries++;if(breakAt&&C.entry===breakAt.id)breaks.push({shown:breakAt.shownAt,ctx:breakAt.ctx,kind:'entered',dt:S.t-breakAt.t,atIn:C.pos.distanceTo(boards[C.entry].in)<.05,shout:breakAt.said||subs.slice(breakAt.k).some(s=>s.text.startsWith('NICO: ¡Arrancó'))});breakAt=null;entryWas=C.entry}
    if(!C.entry&&lastEntry&&C.state!=='hunt')exits.push({atOut:C.pos.distanceTo(boards[lastEntry].out)<.05,state:C.state});
    if(r.firstHit==null){const h=hits.slice(hk).find(h=>!h.knock);if(h)r.firstHit=h.t-r.t0}
    lastMode=C.mode;lastState=C.state;lastEntry=C.entry;
@@ -176,10 +177,17 @@ try{
   if(C.state!=='siege'||C.entry||C.mode!=='climb'||boards[C.attack].hp)return;
   const o=itemFor(C.attack);
   for(const rr of [.9,1.2,.7])for(let k=0;k<8;k++){const a=k*Math.PI/4;P.pos.set(o.pos.x+Math.sin(a)*rr,0,o.pos.z+Math.cos(a)*rr);collide(P.pos,.35);if(!inHouse(P.pos))continue;
-   // the open doorway's prompt wins while the crosshair is on it, so look down at the spot as well
-   for(const dp of [0,-.5,-.9]){aimAt(o);P.pitch+=dp;tick(2);if(focus===o){E.down();if(P.busy){h=C.attack;r.reboards++;return}E.up()}}}}};
+   // the burst door is boarded looking straight at it (level gaze), a window looking at its spot
+   aimAt(o);if(C.attack==='puerta')P.pitch=0;tick(2);if(focus===o){E.down();if(P.busy){h=C.attack;r.reboards++;return}E.up()}}}};
  const RB=[];for(let s=1;s<=3;s++){const b=reboarder();RB.push(siege(700+s,r=>{if(!r.init){r.init=1;centre()}b(r)}))}
  info('re-board at the board','breaks '+RB.reduce((n,r)=>n+r.breaks,0)+', re-boards started '+RB.reduce((n,r)=>n+r.reboards,0)+', entries '+RB.reduce((n,r)=>n+r.entries,0)+', '+RB.filter(r=>r.survived).length+'/3 completed ('+RB.map(r=>(r.dead!=null?'killed '+f1(r.dead)+' '+r.deathNote:r.survived?'done '+f1(r.end):'alive')+' b'+r.breaks+' e'+r.entries).join(' | ')+')');
+ // Re-boarding the burst door: inside, facing the doorway at eye level, E offers the board spot, not the doorway.
+ {const seen=[];siege(711,()=>{if(boards.puerta.hp){Object.assign(C,{attack:'puerta',mode:'hit',st:0,knocks:0,vt:0,braced:0});C.pos.copy(boards.puerta.out);boards.puerta.hp=1;return}   // its next hit breaks the door
+   const o=itemFor('puerta');P.pos.set(-32,0,30);tick(30);need(!casaDoor.speed&&casaDoor.open&&!C.entry,'the burst door has swung open, it is still outside');   // the door is no prompt while it swings
+   for(const [x,z] of [[-32,34.6],[-32,34],[-31.5,34.4],[-32.5,34.4],[-32,33.4]]){P.pos.set(x,0,z);P.hidden=null;P.yaw=Math.atan2(x-casaDoor.x,z-casaDoor.z);P.pitch=0;tick(2);
+    seen.push({x,z,ok:focus===o,what:focus?.label||focus?.id||focus?.kind||'none'})}
+   P.pos.set(-32,0,34.6);P.yaw=Math.PI;P.pitch=0;tick(1);E.down();let n=0;while(n++<120&&(P.busy||n<3))tick();E.up();seen.push({hold:true,ok:boards.puerta.hp===boards.puerta.max,what:'hp '+boards.puerta.hp});return 'stop'});
+  check(seen.length&&seen.every(v=>v.ok),'re-board-the-burst-door-facing-it',seen.map(v=>v.hold?'held E: '+v.what:'('+v.x+','+v.z+') '+(v.ok?'spot':v.what)).join('; '))}
  batch('scripted',"scripted player: six boards with real E holds, then human smart",()=>repairer({smart:true,...H}),centre,{realBoards:true});
 
  // ---- row 3 ----
@@ -205,8 +213,9 @@ try{
   check(calls.length&&!miss.length,'callout-each-visit',calls.length+' arrivals, '+miss.length+' without their call within 1 frame'+(miss.length?' (e.g. '+miss[0].want+')':''))}
  // ---- row 8 ----
  {const ent=breaks.filter(b=>b.kind==='entered'),reb=breaks.filter(b=>b.kind==='reboarded');
-  check(breaks.length&&breaks.every(b=>b.shout)&&ent.every(b=>b.atIn&&Math.abs(b.dt-SIEGE.climb)<=.05+DT)&&reb.every(b=>b.entryNull&&b.moved),'break-and-the-4-s-window',
-   breaks.filter(b=>b.shout).length+'/'+breaks.length+' breaks shouted (on screen or queued behind the last shout); '+ent.length+' climbed in at '+(ent.length?f2(Math.min(...ent.map(b=>b.dt)))+'-'+f2(Math.max(...ent.map(b=>b.dt))):'-')+' s, '+ent.filter(b=>b.atIn).length+' at the inside point; '+reb.length+' boarded in time, '+reb.filter(b=>b.entryNull&&b.moved).length+' kept it out and moved it on'+(breaks.some(b=>!b.shout)?'; unshouted: '+breaks.filter(b=>!b.shout).map(b=>b.kind+' ('+b.ctx+')').join('; '):''))}
+  const SHOUT_MAX=.3,sh=breaks.map(b=>b.shown).filter(v=>v!=null).sort((a,b)=>a-b);
+  check(breaks.length&&breaks.every(b=>b.shown!=null&&b.shown<=SHOUT_MAX)&&ent.every(b=>b.atIn&&Math.abs(b.dt-SIEGE.climb)<=.05+DT)&&reb.every(b=>b.entryNull&&b.moved),'break-and-the-4-s-window',
+   breaks.filter(b=>b.shown!=null&&b.shown<=SHOUT_MAX).length+'/'+breaks.length+' breaks shouted on screen within '+SHOUT_MAX+' s (median '+f2(median(sh))+', max '+f2(sh[sh.length-1])+' s); '+ent.length+' climbed in at '+(ent.length?f2(Math.min(...ent.map(b=>b.dt)))+'-'+f2(Math.max(...ent.map(b=>b.dt))):'-')+' s, '+ent.filter(b=>b.atIn).length+' at the inside point; '+reb.length+' boarded in time, '+reb.filter(b=>b.entryNull&&b.moved).length+' kept it out and moved it on'+(breaks.some(b=>!(b.shown<=SHOUT_MAX))?'; late: '+breaks.filter(b=>!(b.shown<=SHOUT_MAX)).map(b=>b.kind+' '+f2(b.shown)+' s ('+b.ctx+')').join('; '):''))}
  // ---- row 9 ----
  {check(exits.length&&exits.every(x=>x.atOut&&x.state==='siege')&&!fails[9],'inside-and-out',exits.length+' exits, '+exits.filter(x=>x.atOut&&x.state==='siege').length+' at the stand point back in siege; '+(fails[9]?fails[9].length+' bad frames: '+fails[9][0]:'no spot on and no search target outside while inside'))}
  // ---- row 10 ----
