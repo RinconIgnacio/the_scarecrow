@@ -154,7 +154,7 @@ const STORY={
   ],
   roof:[
    {dur:3.6,from:[1.8,1.25,72.6],to:[1.9,1.3,73.6],look:[2.5,1,78],lookTo:[2.5,1,78],cue:'ignite',line:'Arranca. Nico se tira al asiento de atrás.'},
-   {dur:4.5,from:[5.4,2.2,81.6],to:[5,2.3,81],look:[2.5,2,79],lookTo:[2.5,2.1,78.8],cue:'roofland',line:'Algo cae sobre el techo. Las garras atraviesan la lámina.'},
+   {dur:4.5,from:[8,1.7,84.5],to:[7.4,1.8,83.8],look:[2.5,3.3,79],lookTo:[2.5,3.5,78.8],cue:'roofland',line:'Algo cae sobre el techo. Las garras atraviesan la lámina.'},
    {dur:4,from:[2.6,1.4,66],to:[2.6,1.3,67],look:[2.5,1.6,77],lookTo:[2.5,.6,73],cue:'tumble',line:'Freno en seco. Rueda por el cofre hasta los faros.'},
    {dur:3,from:[2.6,1.3,67],to:[2.7,1.3,67.4],look:[2.5,.6,73],lookTo:[2.5,.5,71],cue:'hit',line:'Acelero. Lo golpeo.'},
    {dur:5,from:[4,1.2,67.5],to:[3.8,1.25,68],look:[2.4,.8,70.4],lookTo:[2.4,2,70.4],cue:'getup',line:'Se levanta. Por un segundo la cara se le abre, entera, mal.'},

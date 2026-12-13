@@ -7,7 +7,7 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 > Choose **EN** or **ES** on the title screen or in Settings. Spanish is the default. General, Display and Camera preferences are saved locally when browser storage is available.
 
 ## Story
-A year ago your brother Tomás vanished while filming the abandoned Ibarra farm. His last tape ended on Route 9, and that is exactly where your truck dies. The game opens with a letterboxed cutscene, then plays in four chapters: **The Farm**, **The Harvest**, **The Wings** and **The Bell**. Each repair part you find moves the story on. The third one rings the chapel bell and wakes the creature on the road.
+A year ago Tomás vanished while filming the abandoned Ibarra farm. Lucía and Nico drive Route 9 on the anniversary and run into a black truck with no one at the wheel. The campaign runs seven chapters, about an hour and three quarters: **The Chapel**, **The Drain** (tunnels under the chapel), **The House**, **The Harvest** (the original repair-the-truck loop), **The Wings**, **The Station** and **The Bell** (the sheriff's station in town). Cutscenes link them, from the prologue on the road to the epilogue at the post. The title screen's **Chapters** button replays any chapter you have reached; **Rewind** restarts the current chapter.
 
 Tomás hid **five tapes** around the farm: at the well, the silos, the empty post in the north-east field, the cemetery and his camp by the road. Each one plays a subtitled recording and adds to the log in the pause menu. Escape with all five to unlock the true ending. Press Space or Enter, or tap **Skip**, to skip any cutscene.
 
@@ -65,7 +65,9 @@ Run `python -m http.server 3000` in this folder and open http://localhost:3000/.
 
 ## Playtesting
 
-From the repository root, `python tests/playtest.py` generates a separate `playtest.html`. Open it in a desktop browser and reload with touch emulation enabled to exercise both input paths. The checks use scripted positions and time steps with drawing disabled. The checks include safe landings beside all three roofs and lightning with reduced motion. Verify the actual artwork, frame rate and sound separately in the game.
+From the repository root, `python tests/playtest.py` generates a separate `playtest.html`. Open it in a desktop browser and reload with touch emulation enabled to exercise both input paths. The checks use scripted positions and time steps with drawing disabled. They include safe landings beside all three roofs, lightning with reduced motion, and a full campaign run: every chapter from the prologue to the epilogue, each goal finished at its real item, rewind and chapter select. Verify the actual artwork, frame rate and sound separately in the game.
+
+Zones (`crypt.js`, `station.js`) follow the contract in [ZONES.md](ZONES.md). If one is missing or fails to build, the game uses a lit placeholder room from `placeholder.js` so every chapter still plays.
 
 ## How it was built
 Designed and iterated with AI-assisted development (Claude). I directed the game design, mechanics and atmosphere, then tested, debugged and tuned the AI behavior, difficulty and controls.

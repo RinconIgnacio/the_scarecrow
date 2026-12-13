@@ -33,7 +33,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch}){
   const g=new THREE.Group();g.visible=false;scene.add(g);
   props.model(file,m=>{
    if(tint)m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(tint);o.material.shininess=36;o.material.specular?.setHex(0x1c1c1c)}});
-   g.add(m)});
+   m.rotation.y=Math.PI;g.add(m)});// the CC0 models face +Z
   return g
  }
  const rival=vehicle('blacktruck',0x1a1a1a);
@@ -68,9 +68,10 @@ function buildStoryProps({scene,farm,props,M,cols,touch}){
 
  // The scarecrow on the empty post at dawn, wearing Nico's jacket.
  const dressed=new THREE.Group();dressed.visible=false;
- cube(dressed,jacket,0,2,.08,.5,.75,.28);rod(dressed,jacket,[-.25,2.3,.08],[-1.05,2.42,.08],.07);rod(dressed,jacket,[.25,2.3,.08],[1.05,2.4,.08],.07);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),M.hay);head.position.set(0,2.62,.08);head.scale.y=1.15;dressed.add(head);
- rod(dressed,black,[0,2.42,.08],[0,2.5,.08],.13,.1);
+ // Hung from the post's crossbar (y 2.62 at x -1.25 to 2.5 at x 1.25), arms along it.
+ cube(dressed,jacket,0,2.1,.08,.5,.75,.28);rod(dressed,jacket,[-.25,2.44,.08],[-1.05,2.54,.08],.075);rod(dressed,jacket,[.25,2.42,.08],[1.05,2.46,.08],.075);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),M.hay);head.position.set(0,2.92,.06);head.scale.y=1.15;dressed.add(head);
+ rod(dressed,black,[0,2.46,.08],[0,2.74,.07],.11,.09);
  for(const s of [-1,1])rod(dressed,M.hay,[s*.12,1.62,.08],[s*.15,1.2,.1],.03,.01);
 
  // Farmhouse: a wall phone by the kitchen door and the old CB radio on a shelf.

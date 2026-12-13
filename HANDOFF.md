@@ -6,6 +6,10 @@ Base commit `a108f9d3dc2194872646aa25f0cdb96babfe1030` includes touch controls.
 
 This bundle contains the complete game on main and game-checkpoint. Check git status and git fetch origin before publishing changes.
 
+## Campaign v15
+
+Branch `campaign-engine`. Script and stylesheet URLs use `15a`. `STORY.campaign` in story.js lists the seven chapters, their zone, spawn, intro and outro scenes and goals; game.js runs them (`startChapter`, `advance`, `enterZone`). Only one zone is live: `enterZone` swaps `cols`, hiding places, marks and the nav grid and shows that zone's group; the farm is `farmRoot`. Chapter 4 is the old loop. `storyprops.js` holds the cutscene-only props (black truck, cruiser, Nico, drain grate, radio, dressed post). New campaign sounds and models are credited in `assets/campaign-CC0.txt`. Saves: `the-scarecrow.chapter` (furthest) and `the-scarecrow.tapes`.
+
 ## Browser update v14
 
 Built on main at `61fb0f6`. The versioned script and stylesheet URLs use `14b`. Pause opens an illustrated survey map and a transcript tab. `fieldmap.js` projects ground coordinates and the player heading, using field, path and building data from the game. The cemetery, silos and parked truck use fixed survey positions. Update the sketch if those landmarks move.

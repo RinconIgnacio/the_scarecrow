@@ -95,7 +95,7 @@ box(.2,.3,.2,new THREE.MeshBasicMaterial({color:0xffb060}),36,3.45,-12,0,0,false
 for(const x of [-14.5,-13.6,-13.2])box(.06,.25,.06,new THREE.MeshBasicMaterial({color:0xffe0a0}),x,1.13,-79.6,0,0,false);
 const cullScenery=farm.batchScenery();
 const crows=createCrows(scene,blds,flushCrow);
-const grass=buildGrass({scene,camera,touch:TOUCH,rnd,bare:(x,z)=>Math.abs(x)<2.4||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
+const grass=buildGrass({scene,camera,touch:TOUCH,rnd,bare:(x,z)=>Math.abs(x)<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
  blds.some(b=>Math.abs(x-b.cx)<b.w/2+.4&&Math.abs(z-b.cz)<b.d/2+.4)||cols.some(c=>x>c.x0-.15&&x<c.x1+.15&&z>c.z0-.15&&z<c.z1+.15)});
 // ---------- interactables ----------
 // Each interactable belongs to one zone; `only` limits a farm item to some chapters.
@@ -643,7 +643,7 @@ const tail=[-1,1].map(s=>farm.halo(farm.truck,s*.85,.9,2.62,1.3,0xff2a12,.85));
 function moveTruck(d){farm.truck.position.z-=d;head.position.z-=d;head.target.position.z-=d}
 function standAt(x,z,yaw){
  Object.assign(C,{y:0,yaw,fly:false,approach:null});C.pos.set(x,0,z);C.g.visible=true;
- C.g.position.set(x,0,z);C.g.rotation.set(0,yaw,0);C.hat.visible=true;
+ C.g.position.set(x,0,z);C.g.rotation.set(0,yaw,0);C.hat.visible=true;wings(0);
  C.tor.position.set(0,1.12,0);C.tor.rotation.set(.107,0,0);C.head.rotation.set(-.035,0,.065);
  for(const side of ['L','R']){
   const sign=side==='L'?-1:1;
@@ -695,10 +695,10 @@ const CUES={
  turn:{tick(dt,t){C.g.rotation.y=-Math.PI/2-THREE.MathUtils.smoothstep(t,.3,2.2)*2.9;C.head.rotation.x=-.035-.15*Math.min(1,t)}},
  // The ditch: it comes back and rams them.
  ram:{start(){story.rivalLights(true);fx('horn',.5,{delay:.3});fx('rev',.5)},
-  tick(dt,t){park(story.rival,.8,camera.position.z-22+Math.min(t/3.4,1)*20.5,Math.PI);
+  tick(dt,t){park(story.rival,.8,camera.position.z-22+Math.min(t/3.4,1)*16.5,Math.PI);
    if(t>3.4){once('hit',()=>{fx('door',.7,{rate:.6});fx('glass',.5);fx('clatter',.45)});shake(.09*Math.max(0,1-(t-3.4)))}}},
  // The fall: Nico leans in, drops his flashlight, the grate gives.
- lean:{start(){park(story.nico,-7.3,-75.1,-2.36);story.nico.upper.rotation.x=.75;for(const a of story.nico.arms)a.rotation.x=-1}},
+ lean:{start(){park(story.nico,-9.5,-74.9,2.33);story.nico.upper.rotation.x=.75;for(const a of story.nico.arms)a.rotation.x=-1}},
  drop:{start(){CUES.lean.start();story.torch.visible=true},tick(dt,t){const k=Math.min(1,t/1.6);story.torch.position.set(-7.85-k*.45,1.05-k*k*4.6,-75.6-k*.4);story.torch.rotation.x+=dt*9}},
  fall:{start(){CUES.lean.start();story.grate.visible=false;fx('clatter',.5);fx('door',.5,{rate:.7})},tick(dt,t){shake(.035*Math.max(0,1-t/3))}},
  // Chapter 5: it lands on the roof, rolls off, is hit and stands back up.
@@ -712,7 +712,7 @@ const CUES={
    C.cheekL.rotation.y=.7*k;C.cheekR.rotation.y=-.7*k;C.head.rotation.z=k>.95?.35*Math.sin(t*23):0;if(k>.9)once('roar',()=>fx('roar',.45))}},
  flee:{start(){standAt(2.4,70.4,-Math.PI/2)},tick(dt,t){const moved=dt*3.2;C.pos.x-=moved;C.phase+=moved*2.8;animateCreature(dt,moved,false,false,10);C.g.visible=t<2.9}},
  // Chapter 6: the sheriff's cruiser waits at the edge of town.
- cruiser:{start(){park(story.cruiser,-1.4,-110,0)},tick(dt,t){const on=t%.5<.25;story.siren[0].visible=on;story.siren[1].visible=!on}},
+ cruiser:{start(){park(story.cruiser,-1.4,-110,Math.PI)},tick(dt,t){const on=t%.5<.25;story.siren[0].visible=on;story.siren[1].visible=!on}},
  // Chapter 7: the bell, the choice, the lift into the storm.
  toll:{start(){for(let i=0;i<3;i++)fx('toll',.42,{delay:i*1.5})}},
  breathe:{start(){standAt(-14,-69,0);wings(0);park(story.nico,-12.2,-70.6,-.7);cineLamp.position.set(-14,2.7,-66.5);cineLamp.intensity=1.3;fx('bell',.2,{rate:.8})},
