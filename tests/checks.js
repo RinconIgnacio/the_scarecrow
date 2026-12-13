@@ -184,10 +184,13 @@ function runChecks(){
   tick(200);check(!cut&&!$('win').classList.contains('hide')&&!$('winTruth').hidden,'win');$('win').classList.add('hide');
   reset(true);S.running=true;tick(360);
   check(C.state==='wait'&&!C.g.visible,'truck safe while stationary');
-  P.pos.set(.4,0,41);tick(156);check(C.state==='flyby'&&C.firstPass&&!C.g.visible&&wingShadow.visible,'unseen first pass after leaving truck');
-  {let closest=1e9,height=0,shown=false;
-   for(let i=0;i<420&&C.state==='flyby';i++){tick();const d=Math.hypot(C.pos.x-P.pos.x,C.pos.z-P.pos.z);if(d<closest){closest=d;height=C.y}shown||=C.state==='flyby'&&C.g.visible}
-   check(closest<4&&!shown&&height>12,`first pass crosses high overhead, only its shadow seen (${closest.toFixed(1)} m, ${height.toFixed(1)} m up${shown?', shown':''})`);
+  P.pos.set(.4,0,62);tick(60);check(C.state==='wait','no pass yet beside the truck');
+  P.pos.set(.4,0,58);{let n=0;while(C.state==='wait'&&n<60){tick();n++}
+   check(C.state==='flyby'&&C.firstPass&&!C.g.visible&&n<40,`first pass starts on the road to the house (${(n/30).toFixed(1)} s)`)}
+  {let closest=1e9,height=0,shown=false,shadow=false,t=0;
+   for(let i=0;i<300&&C.state==='flyby';i++){tick();t++;const d=Math.hypot(C.pos.x-P.pos.x,C.pos.z-P.pos.z);if(d<closest){closest=d;height=C.y}shown||=C.state==='flyby'&&C.g.visible;shadow||=wingShadow.visible}
+   check(closest<4&&!shown&&shadow&&height>10,`first pass crosses overhead, only its shadow seen (${closest.toFixed(1)} m, ${height.toFixed(1)} m up${shown?', shown':''})`);
+   check(t<150&&C.passPeak,`first pass is a quick scare (${(t/30).toFixed(1)} s)`);
    check(C.state!=='flyby'&&C.g.visible&&!wingShadow.visible,'shadow ends with the first pass')}
   check(farm.update(7.08,false)>.35,'lightning');
   check(farm.update(7.08,true)===0,'reduced motion lightning');
@@ -196,7 +199,7 @@ function runChecks(){
   document.querySelector('[data-lang=en]').click();check(lines.every(l=>tr(l)!==l),'story translated');document.querySelector('[data-lang=es]').click();
   $('go').onclick();check(cut?.name==='intro'&&$('hud').hidden,'intro');
   {let shown=false,shadow=false;for(let i=Math.ceil(STORY.scenes.intro.reduce((t,s)=>t+s.dur,0)*30)+8;i--;){tick();shown||=C.g.visible;shadow||=wingShadow.visible}
-   check(!shown&&shadow,'intro shows only the wing shadow')}
+   check(!shown&&!shadow,'intro never shows the creature or its shadow')}
   check(!cut&&S.running&&C.state==='wait'&&!C.g.visible&&!C.obscured,'intro ends');
   $('go').onclick();press('KeyE');check(cut?.name==='intro','E does not skip');press('Space');check(!cut&&S.running&&!$('hud').hidden,'skip intro');
   $('go').onclick();window.dispatchEvent(new Event('blur'));press('Space');check(!S.running&&!$('pause').classList.contains('hide'),'focus lost in a scene pauses after it');$('pause').classList.add('hide');S.running=true;

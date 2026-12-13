@@ -1,14 +1,15 @@
-# The Scarecrow · Continuidad de v17
+# The Scarecrow · Continuidad de v18
 
-Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v17 está publicada y verificada en main y Pages (b27b6af). Continúa en dev/recovery-20261213.
+Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v17 está publicada y verificada en main y Pages (b27b6af). v18 se desarrolla en dev/recovery-20261213.
 
-## Misterio al principio · v17
+## Susto de alas en el camino · v18
 
-Decisión del usuario: la figura del Creeper debe ser un misterio al principio. Ni la cinemática ni la primera pasada lo muestran: solo un aleteo lejano y la sombra de sus alas abiertas en el suelo. No vuelvas a mostrar la silueta en la toma `flyby` de la intro ni bajes la primera pasada.
+Decisión del usuario (13 de diciembre): la figura del Creeper es un misterio al principio. La cinemática no muestra ni alas ni sombra. El susto ocurre en el camino hacia la primera casa: solo se escucha su aleteo y se ve la sombra de sus alas abiertas cruzando el suelo. No vuelvas a poner alas, sombra ni silueta en la intro ni muestres el cuerpo en la primera pasada.
 
 - wingshadow.js crea la sombra (`show(x,z,yaw,fase,opacidad)` y `hide()`). Es un plano horizontal a 7 cm del suelo con textura de canvas difuminada. El ala abierta se simula escalando el ancho con la fase.
-- La toma `flyby` en game.js mantiene `C.g.visible=false` y mueve la sombra de z 82 hacia el norte a 8,6 m/s. nextShot, endCut y reset ocultan la sombra.
-- crossing() calcula `C.from`/`C.to` a 58 m detrás y 72 m delante del jugador y guarda `C.passYaw`. Durante `flyby` con `firstPass`, el cuerpo queda oculto, vuela a 18 m y la sombra lo sigue. `sees()` devuelve falso mientras está oculto. Al llegar a `C.to` pasa a `roam` y vuelve a ser visible.
+- La cuarta toma de la intro mira el camino hacia la granja sin `cue`. Se eliminó la toma `flyby` de CUES. nextShot, endCut y reset siguen ocultando la sombra.
+- Constantes `PASS_RADIUS` (14 m desde la camioneta), `PASS_DELAY` (0,8 s), `PASS_HEIGHT` (13 m) y `PASS_SPEED` (20 m/s) junto a `wingShadow` en game.js. crossing() sale 32 m detrás del jugador y termina 48 m delante, y guarda `C.passYaw`. La pasada dura unos 4 s.
+- Durante `flyby` con `firstPass`, el cuerpo queda oculto y la sombra lo sigue. El aleteo bate más rápido (fase ×11) con `fx('flap')` grave que crece al acercarse, un segundo golpe por debajo de 14 m y un aletazo fuerte (`C.passPeak`) al pasar por encima. `sees()` devuelve falso mientras está oculto. Al llegar a `C.to` pasa a `roam` y vuelve a ser visible.
 
 ## Botones táctiles · v17
 

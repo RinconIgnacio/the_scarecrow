@@ -95,6 +95,11 @@ for(const x of [-14.5,-13.6,-13.2])box(.06,.25,.06,new THREE.MeshBasicMaterial({
 const cullScenery=farm.batchScenery();
 const crows=createCrows(scene,blds,flushCrow);
 const wingShadow=createWingShadow(scene);
+// The first pass is a short scare on the road to the house: once the player
+// is PASS_RADIUS metres from the truck, it sweeps fast and low out of the dark
+// behind them. It is never seen: only its wingbeat and the shadow of its
+// spread wings crossing the ground under them.
+const PASS_RADIUS=14,PASS_DELAY=.8,PASS_HEIGHT=13,PASS_SPEED=20;
 const grass=buildGrass({scene,camera,touch:TOUCH,rnd,bare:(x,z)=>Math.abs(x)<2.4||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
  blds.some(b=>Math.abs(x-b.cx)<b.w/2+.4&&Math.abs(z-b.cz)<b.d/2+.4)||cols.some(c=>x>c.x0-.15&&x<c.x1+.15&&z>c.z0-.15&&z<c.z1+.15)});
 // ---------- interactables ----------
@@ -399,7 +404,7 @@ function reset(first){
  P.recordings=0;cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
  focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.unlocked=false;padlock.visible=true;P.tapes=[];P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
- Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),pv:new THREE.Vector3(),pp:P.pos.clone(),check:null,lures:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
+ Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:PASS_DELAY,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),pv:new THREE.Vector3(),pp:P.pos.clone(),check:null,lures:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
  C.g.visible=false;wingShadow.hide();cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);amb.intensity=P.nv?1.55:.63;amb.color.set(P.nv?0x95aebc:0x92b9d0);scene.fog.density=P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
@@ -511,13 +516,11 @@ function updateTape(dt){
  if($('charge').textContent!==remaining)$('charge').textContent=remaining;
 }
 function crossing(){
- // The first pass is never seen: it crosses high over the player, wherever
- // they are, and only the shadow of its spread wings sweeps the ground.
- const z0=clamp(P.pos.z+58,-100,100),z1=clamp(P.pos.z-72,-100,100);
- C.from=new THREE.Vector3(clamp(P.pos.x+5,-100,100),0,z0);
- C.to=new THREE.Vector3(clamp(P.pos.x-4,-100,100),0,z1);
+ const z0=clamp(P.pos.z+32,-100,100),z1=clamp(P.pos.z-48,-100,100);
+ C.from=new THREE.Vector3(clamp(P.pos.x+4,-100,100),0,z0);
+ C.to=new THREE.Vector3(clamp(P.pos.x-3,-100,100),0,z1);
  C.passYaw=Math.atan2(C.from.x-C.to.x,C.from.z-C.to.z);
- C.pos.copy(C.from);C.state='flyby';C.y=18;C.g.visible=false;C.firstPass=true;
+ C.pos.copy(C.from);C.state='flyby';C.y=PASS_HEIGHT;C.g.visible=false;C.firstPass=true;C.passPeak=false;
 }
 function alarm(){
  if(C.state==='hunt')return;
@@ -706,15 +709,6 @@ function standAt(x,z,yaw){
 const CUES={
  sputter:{start(){for(let i=0;i<3;i++)fx('engine',.35,{length:.49,delay:.3+i*.6,rate:.76})},
   tick(dt,t){head.intensity=t>2.4?0:Math.random()<.35?.35:2.4}},
- // Something passes overhead and is never shown: a distant wingbeat and the
- // shadow of spread wings overtaking the camera down the road.
- // No perception or AI runs in this shot.
- flyby:{start(){C.g.visible=false;wingShadow.hide()},tick(dt,t){
-   C.g.visible=false;
-   const phase=t*5.2,fade=clamp(t/.5,0,1)*clamp((5.1-t)/.7,0,1);
-   wingShadow.show(1.6-.3*t,82-8.6*t,.05,phase,fade);
-   if(t>.3&&t<4.4&&Math.sin(phase)>=0&&Math.sin(phase-5.2*dt)<0)fx('flap',.11+.05*Math.sin(t),{rate:.86,pan:.15});
-  }},
  bell:{start(){for(let i=0;i<3;i++)fx('bell',.36,{delay:i*1.4})}},
  stand:{start(){standAt(.4,46,Math.PI)}},
  ignite:{start(){truckSpeed=0;engine();for(const h of tail)h.visible=true},tick(dt,t){head.intensity=t<1.3?(Math.random()<.5?.3:2.6):3}},
@@ -756,7 +750,7 @@ function endCut(){
 function resumePlay(){S.running=true;$('hud').hidden=false;if(TOUCH)$('tc').classList.add('on');if(away){away=false;pauseGame()}}
 function afterIntro(){
  C.silhouette(false);C.resetPose();
- Object.assign(C,{state:'wait',timer:4,y:30,fly:false,lift:0,phase:0,twitch:0});C.pos.set(-90,0,20);C.g.visible=false;
+ Object.assign(C,{state:'wait',timer:PASS_DELAY,y:30,fly:false,lift:0,phase:0,twitch:0});C.pos.set(-90,0,20);C.g.visible=false;
  resumePlay();chapter(0);msg('La camioneta no arranca. Sigue el camino hasta la casa.',4)
 }
 // The bell sends it to intercept the return route, regardless of which
@@ -916,7 +910,7 @@ function cUpdate(dt){
  const items=cnt(),pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);let goal=null,speed=0,goalY=0;
  if(C.state==='wait'){
   // Waiting beside the truck, even after skipping the intro, never triggers a reveal.
-  if(Math.hypot(P.pos.x-.4,P.pos.z-75)<32&&!items&&!P.tapes.length)return;
+  if(Math.hypot(P.pos.x-.4,P.pos.z-75)<PASS_RADIUS&&!items&&!P.tapes.length)return;
   C.timer-=dt;
   if(C.timer<0)crossing();
   return;
@@ -934,7 +928,7 @@ function cUpdate(dt){
   if(see){C.state='roam';C.tgt.copy(C.pos);C.flyT=rnd(70,110)}
   else if(clue)searchAt(clue.point,8,clue.kind);
  }
- if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?18:15;C.fly=true;if(C.firstPass)C.g.visible=false;
+ if(C.state==='flyby'){goal=C.to;speed=C.firstPass?PASS_SPEED:14;goalY=C.firstPass?PASS_HEIGHT:15;C.fly=true;if(C.firstPass)C.g.visible=false;
   if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){if(C.firstPass)C.g.visible=true;C.state='roam';C.tgt=roamPick();C.flyT=rnd(70,110)}}
  else{
   if(C.state!=='hunt'){if(see){C.aware+=dt*(1.4+2.5*(1-pd/34));}else C.aware=Math.max(0,C.aware-dt*.15);
@@ -1015,14 +1009,22 @@ function cUpdate(dt){
  sound?.hunt(C.state==='hunt'&&!cut&&!P.dead&&!P.won);
  searchVoice(dt,moved,air,pd);
  const previousPhase=C.phase,beat=Math.floor(previousPhase/Math.PI);
+ const unseenPass=C.state==='flyby'&&C.firstPass;
  // Slow the wing cycle and draw the elbows aft in the committed glide.
- C.phase+=air?dt*7*(1-.76*C.dive):moved*pace;
+ // The unseen pass beats hard and fast so the wings are what the player hears.
+ C.phase+=air?dt*(unseenPass?11:7)*(1-.76*C.dive):moved*pace;
  if(!air&&Math.floor(C.phase/Math.PI)!==beat){
   creatureSound(.14,170,.5*Math.pow(clamp(1-pd/35,0,1),2))
  }
- const unseenPass=C.state==='flyby'&&C.firstPass;
- // High overhead on the first pass, its wings sound far away.
- if(air&&Math.sin(C.phase)>=0&&Math.sin(previousPhase)<0){const v=Math.pow(clamp(1-pd/60,0,1),2);creatureSound(.28,260,(unseenPass?.22:.6)*v)}
+ if(air&&Math.sin(C.phase)>=0&&Math.sin(previousPhase)<0){
+  if(unseenPass){
+   // Heavy, deep wingbeats swelling out of the dark and right over the player's head.
+   const v=Math.pow(clamp(1-pd/42,0,1),1.4);
+   fx('flap',.95*v,{pan:panAt(C.pos),rate:.78});
+   if(pd<14)fx('flap',.7*v,{pan:panAt(C.pos),rate:.66,delay:.08});
+  }else creatureSound(.28,260,.6*Math.pow(clamp(1-pd/60,0,1),2));
+ }
+ if(unseenPass&&!C.passPeak&&pd<5){C.passPeak=true;fx('flap',1,{rate:.6,pan:panAt(C.pos)})}
  if(unseenPass)wingShadow.show(C.pos.x,C.pos.z,C.passYaw,C.phase,clamp(C.pos.distanceTo(C.from)/10,0,1)*clamp(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)/10,0,1));
  else wingShadow.hide();
  animateCreature(dt,moved,air,see,pd);
