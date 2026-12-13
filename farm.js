@@ -67,9 +67,11 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   cols.push({x0:x-.23,x1:x+.23,z0:z-.23,z1:z+.23});
  }
  for(const [x,z] of [[-26,-82],[-4,-84],[-30,-58],[-22,40],[-44,22],[22,-2],[52,-24],[10,92],[-12,96],[-5,-30],[14,-40],[6.5,53],[-7,63],[-6,4],[7,26],[-10,43],[12,8],[-6,-56]])tree(x,z,rnd(3,5));
- for(let i=-110;i<118;i+=9)for(const s of [-1,1]){tree(i,s*rnd(109,117),rnd(3,7));tree(s*rnd(109,117),i+4.5,rnd(3,7))}
+ // The road (|x| < 3.55) runs on out of the farm north and south: the belt leaves it clear.
+ for(let i=-110;i<118;i+=9)for(const s of [-1,1]){tree(Math.abs(i)<6?Math.sign(i)*6.5:i,s*rnd(109,117),rnd(3,7));tree(s*rnd(109,117),i+4.5,rnd(3,7))}
  // The farm ends at a rail fence just inside that tree belt. Its inner face holds a player (radius .35) to +-105 m,
- // where the creature's world ends (EDGE in game.js).
+ // where the creature's world ends (EDGE in game.js). The road leaves north and south through an open gateway
+ // (no post or rails over it, so the chapter 6 intro sees the cruiser waiting outside); the collider stays across it.
  const FENCE=105.44,spans=70,span=2*FENCE/spans,pose=new THREE.Object3D();
  const posts=new THREE.InstancedMesh(new THREE.BoxGeometry(.17,1.3,.16),wood,4*(spans+1)),rails=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,.135,span+.07),trim,8*spans);
  let nPost=0,nRail=0;
@@ -77,12 +79,13 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  for(const [alongX,s] of [[0,-1],[0,1],[1,-1],[1,1]]){
   const at=t=>alongX?[t,s*FENCE]:[s*FENCE,t];
   for(let i=0;i<=spans;i++){
-   const t=-FENCE+i*span,[x,z]=at(t);put(posts,nPost++,x,.62,z,0,rnd(-.13,.13));
-   if(i<spans)for(const y of [.44,1]){const [x,z]=at(t+span/2);put(rails,nRail++,x,y,z,alongX?pi/2:0,rnd(-.035,.035))}
+   const t=-FENCE+i*span,[x,z]=at(t),gate=u=>alongX&&Math.abs(u)<span*.9,tilt=rnd(-.13,.13);if(!gate(t))put(posts,nPost++,x,.62,z,0,tilt);
+   if(i<spans)for(const y of [.44,1]){const [x,z]=at(t+span/2),lean=rnd(-.035,.035);if(!gate(t+span/2))put(rails,nRail++,x,y,z,alongX?pi/2:0,lean)}
   }
   // Full height for the player and the creature; a bottle flies over the rails.
   cols.push(alongX?{x0:-FENCE,x1:FENCE,z0:s*FENCE-.09,z1:s*FENCE+.09,top:1.3}:{x0:s*FENCE-.09,x1:s*FENCE+.09,z0:-FENCE,z1:FENCE,top:1.3});
  }
+ posts.count=nPost;rails.count=nRail;
  for(const m of [posts,rails]){m.frustumCulled=false;m.castShadow=m.receiveShadow=true;scene.add(m)}
  // r128 uses the geometry's sphere for both shadow and camera culling.
  for(const matrices of groves.values()){
