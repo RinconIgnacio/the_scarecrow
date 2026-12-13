@@ -126,6 +126,7 @@ try{
  function bidon(){playTo('drain','bidon');if(!standAtItem(idItem('bidon')))throw Error('setup: fuel can not in reach');calm();press('KeyE');if(current().id!=='lamp')throw Error('setup: lamp goal did not start')}
  // geometry of the placement
  srand(1);bidon();const s=sight(),lamp=idItem('lamp'),spawn=C.pos.clone();
+ A(C.state==='wait'&&!C.g.visible,'drain.no_creature_is_placed_before_the_hide_goal','after the fuel can (goal lamp): state '+C.state+', visible '+C.g.visible);
  flood(lamp.pos);let c=walkableCell(P.pos),near=Infinity,nearAt=null,nearLos=false,walked=0,walkedAtNear=0;
  for(let i=0;i<400&&gridDist[c]>0;i++){let nx=c;for(let k=0;k<8;k++){const m=c+nb8[k];if(walls[m])continue;if(k>3&&(walls[c+(k<6?navSize:-navSize)]||walls[c+(k%2?-1:1)]))continue;if(gridDist[m]<gridDist[nx])nx=m}if(nx===c)break;
   walked+=flat(cellPoint(c),cellPoint(nx));c=nx;const p=cellPoint(c),d=flat(p,spawn),los=!blocked(p.x,p.z,spawn.x,spawn.z);if(los&&d<near){near=d;nearAt=p;nearLos=los;walkedAtNear=walked}}

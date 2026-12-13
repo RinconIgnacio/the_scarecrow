@@ -200,7 +200,7 @@ try{
  A(worst.pinned<=PIN_SECS,'stuck.a_hunting_creature_does_not_stand_still_for_more_than_'+PIN_SECS+'s',clusters.length?'stood still for '+n1(worst.pinned)+' s of a '+n1(worst.huntT)+' s hunt':'no pinned hunt found');
  A(worst.fired===0||worst.pinned<=PIN_SECS,'stuck.the_stuck_handler_frees_a_hunting_creature',worst.fired?'fired '+worst.fired+' times in '+n1(worst.huntT)+' s of hunting and the creature stayed where it was':'never needed');
  // ordinary chase through a doorway for comparison: the player waits inside the generator shed
- srand(1);playTo('station','linterna');P.pos.set(0,0,-33.3);tick();huntNow();const door=watch(30);
+ srand(1);playTo('station','linterna');P.pos.set(0,0,-33.3);tick();huntNow();C.pos.set(Z.creature.spawn.x,0,Z.creature.spawn.z);const door=watch(30);
  log('INFO station, player inside the generator shed, hunt through its doorway: '+watchText(door));
  A(door.dead&&door.fired===0,'stuck.station.a_hunt_through_a_doorway_is_not_held_up',door.dead?'killed at '+n1(door.t)+' s, handler fired '+door.fired+' times':'not killed in 30 s');
  // ---- step 3 ----

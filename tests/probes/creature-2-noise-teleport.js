@@ -128,25 +128,27 @@ try{
   playTo('station','pull');
   if(usedIdx!=null){const w=wards[usedIdx];if(!standAtItem(w))throw Error('setup: cannot reach hiding place');press('KeyE');tick(30);if(P.hidden!==w)throw Error('setup: not hidden');press('KeyE');tick(2);calm()}
   if(!standAtItem(idItem('generator')))throw Error('setup: generator not in reach');
-  wake(hunting?'hunt':'stalk');C.pos.set(at.x,0,at.z);if(hunting)C.last.copy(P.pos);
+  wake('stalk');C.pos.set(at.x,0,at.z);if(hunting)Object.assign(C,{hold:0,grace:0,state:'hunt',aware:1,lost:0}),C.last.copy(P.pos);   // huntNow() without its wake, which may move it
   const before=C.pos.clone();let stateBefore=C.state,n=0;
   press('KeyE');for(;current().id==='pull'&&!P.dead&&n<200;n++){before.copy(C.pos);stateBefore=C.state;tick()}
   if(current().id!=='noise')throw Error('setup: pull did not finish (goal '+current().id+', dead '+P.dead+')');
-  return {before,stateBefore,jump:flat(before,C.pos),s:sight(),path:pathLen(C.pos,P.pos),state:C.state,target:flat(C.tgt,P.pos)}
+  const wasUnseen=unseen(before),pathBefore=pathLen(before,P.pos);
+  return {before,stateBefore,wasUnseen,pathBefore,jump:flat(before,C.pos),s:sight(),path:pathLen(C.pos,P.pos),state:C.state,target:flat(C.tgt,P.pos)}
  }
  // 1. where it was -> where it is put, for five places the creature can be when the generator coughs
- let worst=null,jumps=[];
+ let worst=null,jumps=[],fair=[];
  for(const [name,at,hunting] of [['west end of the street',{x:-30,z:1}],['church side of the street',{x:-7.9,z:6.6}],['records room',{x:8,z:-12.8}],['side passage',{x:14,z:-12}],['hunting the player from the side passage',{x:14,z:-12},true]]){
-  srand(1);const m=pull(at,{hunting});jumps.push(m.jump);if(!worst)worst=m;
+  srand(1);const m=pull(at,{hunting});jumps.push(m.jump);fair.push(m.jump<=JUMP_MAX||m.wasUnseen&&m.path>=m.pathBefore);if(!worst)worst=m;
   log('INFO creature was '+m.stateBefore+' at '+pt(m.before)+' ('+name+') -> now '+m.state+' at '+pt(C.pos)+', moved '+n1(m.jump)+' m in one frame; its target is '+n2(m.target)+' m from the player');
   if(hunting)A(m.state==='hunt'||m.jump<=JUMP_MAX,'noise.a_hunt_is_not_cancelled_by_a_teleport','was '+m.stateBefore+' '+n1(flat(m.before,P.pos))+' m away, now '+m.state+' at the spawn');
  }
- A(Math.max(...jumps)<=JUMP_MAX,'noise.awake_creature_keeps_its_position','moved '+jumps.map(n1).join(' / ')+' m (limit '+JUMP_MAX+')');
+ A(fair.every(Boolean),'noise.awake_creature_keeps_its_position_or_is_moved_away_unseen','moved '+jumps.map(n1).join(' / ')+' m (limit '+JUMP_MAX+' unless it was unseen and is now no closer to walk); fair '+fair.join(' / '));
  // 2. the placement itself (same every time: the fixed spawn)
  srand(1);const m=pull({x:-30,z:1});
  log('INFO player at '+pt(P.pos)+' facing the generator; creature put at '+pt(C.pos)+': '+sightText(m.s)+'; walking path creature -> player '+n1(m.path)+' m');
  A(!m.s.los,'noise.placed_out_of_the_players_line_of_sight',m.s.los?'clear line':'blocked by the shed wall ('+n1(m.s.off)+' deg off the view axis)');
- A(m.path>=MIN_PATH,'noise.placed_at_least_'+MIN_PATH+'m_of_walking_away',n1(m.path)+' m of walking, '+n1(m.s.d)+' m in a straight line');
+ const hideWalk=Math.min(...wards.filter(w=>!w.used).map(w=>pathLen(P.pos,w.front))),needWalk=(hideWalk/3.2+REACTION)*3.3;
+ A(m.path>=needWalk,'noise.placed_far_enough_to_react_and_walk_to_the_nearest_unused_hide',n1(m.path)+' m of walking (need '+n1(needWalk)+' m: hide '+n1(hideWalk)+' m away), '+n1(m.s.d)+' m in a straight line');
  A(!(m.state==='search'&&m.target<1),'noise.does_not_walk_to_the_players_exact_spot_from_the_first_frame','state '+m.state+', target '+n2(m.target)+' m from the player at t=0');
  // 3. player does nothing
  const idle=run('idle',60);

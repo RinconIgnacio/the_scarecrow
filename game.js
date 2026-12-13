@@ -385,7 +385,7 @@ function reset(first){
  cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
  focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;for(const w of wards)w.used=0;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
- Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),pv:new THREE.Vector3(),pp:P.pos.clone(),check:null,lures:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
+ Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),pv:new THREE.Vector3(),pp:P.pos.clone(),check:null,grace:0,hold:0,breakOff:false,lures:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
  C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
@@ -506,9 +506,7 @@ function crossing(){
 function alarm(){
  if(C.state==='hunt')return;
  const b=bAt(P.pos);if(!b)return;
- if(C.state==='wait'||C.state==='flyby'||C.pos.distanceTo(P.pos)>42){
-  C.pos.copy(b.dOut);C.pos.z+=14;C.y=0;C.g.visible=true;C.fly=false;C.approach=null;
- }
+ placeFair();
  C.last.copy(P.pos);C.tgt.copy(P.pos);C.search=15;C.state='search';C.aware=.35;
 
 }
@@ -824,7 +822,7 @@ function afterFinale(){
  const spot=V3([.4,0,46]);
  if(spot.distanceTo(P.pos)<18)spot.set(clamp(P.pos.x+(P.pos.x>0?-26:26),-EDGE,EDGE),0,P.pos.z);
  Object.assign(C,{state:'search',search:14,aware:.5,y:0,fly:false,approach:null});
- C.pos.copy(spot);C.last.copy(P.pos);C.tgt.copy(P.pos);
+ C.pos.copy(spot);C.last.copy(spot);C.tgt.copy(spot);C.search=45;C.grace=GRACE;
  resumePlay();chapter(3);msg(current()?.text||'Vuelve a la camioneta',3)
 }
 function showPage(tapes){
@@ -847,7 +845,7 @@ function showLog(){
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
-const EDGE=117,CONTACT=1.6,STUCK_SEARCH=8;
+const EDGE=117,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;if(C.y>3)r*=1.2;
@@ -895,7 +893,7 @@ function walkableCell(p){
 }
 // Reuse the reverse breadth-first search while following a stationary target.
 let destination=-1;rebuildNav();
-const steps=[1,-1,navSize,-navSize];
+const steps=[1,-1,navSize,-navSize],diag=[[navSize,1],[navSize,-1],[-navSize,1],[-navSize,-1]];
 function nav(goal){
  const start=walkableCell(C.pos),end=walkableCell(goal);
  if(start===end||!reached[start]||!reached[end])return goal;
@@ -964,6 +962,7 @@ function cUpdate(dt){
  if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?4.4:15;C.fly=true;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){C.state='roam';C.tgt=roamPick();C.flyT=rnd(70,110)}}
  else{
   if(C.state!=='hunt'){if(see){C.aware+=dt*(1.4+2.5*(1-pd/34));}else C.aware=Math.max(0,C.aware-dt*.15);
+   if(C.grace>0){C.grace-=dt;C.aware=Math.min(C.aware,GRACE_AWARE)}
    if(C.aware>=1){C.state='hunt';C.last.copy(P.pos);C.lost=0;C.aware=1;msg('¡CORRE!',1.5)}}
   const noise=P.hidden||!P.moving||P.crouch?0:P.sprint?24:7;
   const heard=!see&&pd<noise&&(pd<noise*.5||!blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z));
@@ -1181,7 +1180,7 @@ for(const [id,build] of [['crypt',typeof buildCrypt==='function'&&buildCrypt],['
 }
 const MARK_TOTAL=Object.values(zones).reduce((n,z)=>n+z.marks.length,0);
 function syncMarks(){marks.forEach((m,i)=>m.done=filmed.has(Z.id+':'+i))}
-const reached=new Uint8Array(navCount);
+const reached=new Uint8Array(navCount),spawnD=new Uint16Array(navCount);   // spawnD: BFS distance in half-metre steps, scratch for walkDist and hiddenSpot
 // Cells the creature can walk to from its spawn (the farm from the road start).
 function floodReach(){const sp=Z.creature?.spawn||{x:.4,z:70};reached.fill(0);const s=cellIndex(sp.x,sp.z);if(walls[s])return;let head=0,tail=1;queue[0]=s;reached[s]=1;
  while(head<tail){const n=queue[head++];for(const d of steps){const m=n+d;if(!walls[m]&&!reached[m]){reached[m]=1;queue[tail++]=m}}}}
@@ -1207,9 +1206,38 @@ function spawnPoint(c){
  return Z.spawns[c.spawn]||Z.points[c.spawn]||Object.values(Z.spawns)[0];
 }
 function place(s){P.pos.set(s.x,0,s.z);P.yaw=s.yaw??0;P.pitch=0;camera.position.set(s.x,P.eye,s.z)}
+// ---------- fair placement (T2): never in view, always a walk away, from behind ----------
+// Behind a wall from the player, or so deep in fog that under 25 % of it shows. Not the view cone.
+const unseen=v=>blocked(P.pos.x,P.pos.z,v.x,v.z)||v.distanceTo(P.pos)>1.18/scene.fog.density;
+// 8-way BFS over reachable cells from `from` into spawnD; stops at `goal` or past `limit` metres. Returns the queue length.
+function flood8(from,goal=-1,limit=Infinity){spawnD.fill(0);let head=0,tail=1;queue[0]=from;spawnD[from]=1;
+ while(head<tail){const n=queue[head++];if(n===goal||spawnD[n]>limit*2)return tail;
+  for(const d of steps){const m=n+d;if(reached[m]&&!spawnD[m]){spawnD[m]=spawnD[n]+1;queue[tail++]=m}}
+  for(const [a,b] of diag){const m=n+a+b;if(reached[m]&&!spawnD[m]&&reached[n+a]&&reached[n+b]){spawnD[m]=spawnD[n]+1;queue[tail++]=m}}}
+ return tail}
+// Metres the creature walks from the player to v, or Infinity past limit.
+function walkDist(v,limit=Infinity){const goal=walkableCell(v);flood8(walkableCell(P.pos),goal,limit);return spawnD[goal]&&(spawnD[goal]-1)/2<=limit?(spawnD[goal]-1)/2:Infinity}
+function nearHide(){let b=null,bd=Infinity;for(const w of wards)if(!w.used){const d=walkDist(w.front,90);if(d<bd){bd=d;b=w}}return b}
+// The walk it must be away: SPAWN_MIN, or on a survive goal enough to react and walk to the nearest unused hide first.
+function leadWalk(){if(current()?.kind!=='survive')return SPAWN_MIN;const h=nearHide();return h?Math.max(SPAWN_MIN,(walkDist(h.front,90)/3.2+REACT)*3.3):SPAWN_MIN}
+// A reachable spot unseen, SPAWN_FAR away and farther from where you are going than you are by leadWalk().
+function hiddenSpot(){
+ const need0=leadWalk(),g=current(),h=g?.kind==='survive'?nearHide():null,pc=walkableCell(P.pos);
+ const spots=goalSpots(g).sort((a,b)=>a.distanceTo(P.pos)-b.distanceTo(P.pos));
+ let s=walkableCell(h?.front||spots[0]||P.pos);if(!reached[s])s=pc;
+ const tail=flood8(s),need=(spawnD[pc]||1)+need0*2;
+ for(let k=0;k<tail;k++){const n=queue[k];if(spawnD[n]<need)continue;const c=cellPoint(n);if(c.distanceTo(P.pos)>=SPAWN_FAR&&unseen(c))return c}
+ for(let k=tail-1;k>=0;k--){const c=cellPoint(queue[k]);if(c.distanceTo(P.pos)>=SPAWN_MIN&&unseen(c))return c}
+ const sp=Z.creature?.spawn||{x:clamp(P.pos.x+(P.pos.x>0?-30:30),-EDGE,EDGE),z:P.pos.z};return V3([sp.x,0,sp.z])}
+// The placement rule: asleep, flying, out of the world, or unseen and too close: moved to hiddenSpot(). Always a grace.
+function placeFair(force){const need=leadWalk();
+ if(force||C.state==='wait'||C.state==='flyby'||!C.g.visible||unseen(C.pos)&&walkDist(C.pos,need)<need){const s=hiddenSpot();C.pos.set(s.x,0,s.z);C.y=0;C.fly=false;C.approach=null;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity}
+ C.grace=current()?.kind==='survive'?Math.max(GRACE,need/3.3-REACT):GRACE}
 // ---------- creature modes ----------
 function wake(mode){
- Object.assign(C,{aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,check:null});
+ // An awake creature in sight, hunting, flying by or already far enough keeps its place.
+ if(mode!=='off'&&mode!=='wait'&&C.g.visible&&C.state!=='wait'){const need=leadWalk();if(C.state==='hunt'||C.state==='flyby'||!unseen(C.pos)||walkDist(C.pos,need)>=need){C.grace=Math.max(C.grace,GRACE);return}}
+ Object.assign(C,{aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,check:null,breakOff:false,hold:0});
  if(mode==='off'||mode==='wait'){
   Object.assign(C,{state:'wait',timer:mode==='off'?Infinity:chap().wake??9,y:Z.farm?30:0});C.pos.set(-90,0,20);C.g.visible=false;return
  }
@@ -1217,8 +1245,8 @@ function wake(mode){
 }
 function appear(mode){
  if(Z.farm&&mode!=='hunt'){startFlyby();return}
- const s=Z.farm?{x:clamp(P.pos.x+(P.pos.x>0?-30:30),-105,105),z:P.pos.z}:Z.creature.spawn;
- C.pos.set(s.x,0,s.z);C.y=0;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity;
+ if(Z.farm){C.pos.set(clamp(P.pos.x+(P.pos.x>0?-30:30),-EDGE,EDGE),0,P.pos.z);C.y=0;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity;C.state='hunt';C.last.copy(P.pos);C.aware=1;C.lost=0;return}
+ placeFair(true);
  if(mode==='hunt'){C.state='hunt';C.last.copy(P.pos);C.aware=1;C.lost=0}else{C.state='roam';C.tgt=roamPick()}
 }
 // ---------- campaign runner ----------
@@ -1244,6 +1272,13 @@ function advance(){
 }
 function done(id){if(P.done)P.done[id]=1;advance()}
 function itemFor(id){return inter.find(o=>o.id===id)}
+// Where goal g is done: its reach spot, or the live items a use/obj/exit goal or the untaken items a collect goal needs.
+function goalSpots(g){
+ if(!g)return [];
+ if(g.kind==='reach'){const p=g.at?{x:g.at[0],z:g.at[1]}:Z.points?.[g.point];return p?[V3([p.x,0,p.z])]:[]}
+ const ids=g.kind==='collect'?g.ids.filter(id=>!gotId(id)):['use','obj','exit'].includes(g.kind)&&(g.item||g.id)?[g.item||g.id]:[];
+ return ids.map(itemFor).filter(o=>o?.on).map(o=>o.pos);
+}
 const holdOf=o=>o.kind==='use'&&goalAt(o.id)===current()?current().hold||0:0;
 const labelOf=o=>tr(o.kind==='truck'?(!chap().harvest?'Subir a la camioneta':parts()===3?'Reparar y arrancar':'Revisar la camioneta'):o.kind==='use'&&goalAt(o.id)?.label||o.label);
 // The goal this item or spot serves next: the first unfinished goal that takes it.
@@ -1263,8 +1298,8 @@ function onGoal(g){
  story.nico.visible=!!g.nico&&Z.farm;if(g.nico&&!story.nico.userData.near){park(story.nico,P.pos.x+.9,P.pos.z+.6,1.2);story.nico.upper.rotation.x=.6}story.nico.userData.near=!!g.nico;
  if(g.creature)wake(g.creature);
  if(g.power!=null)Z.setPower?.(g.power);
- // Surviving means it is looking for you right now.
- if(g.kind==='survive'&&C.state!=='hunt'){if(C.state==='wait')appear('roam');searchAt(P.pos,g.seconds)}
+ // Surviving means it is looking for you right now: from its side, SURV_OFF short of you, never straight onto you.
+ if(g.kind==='survive'&&C.state!=='hunt'){wake('stalk');const d=C.pos.clone().sub(P.pos).setY(0),L=d.length();searchAt(L>SURV_OFF?P.pos.clone().addScaledVector(d,SURV_OFF/L):C.pos.clone(),g.seconds)}
 }
 // Captions: one line at a time. pri 0 dialogue, 1 a tape transcript, 2 a callout to read now.
 // Higher pri goes first and cuts in; s is a fixed time, 0 = reading time from the text.

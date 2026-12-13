@@ -144,7 +144,7 @@ try{
  const idle=run('idle',30);log('INFO idle player: '+runText(idle));
  A(!idle.dead||idle.t>=IDLE_GRACE,'bell.idle_player_not_killed_before_'+IDLE_GRACE+'s',idle.dead?'killed at '+n1(idle.t)+' s (first seen at '+n1(idle.seenAt)+' s)':'alive');
  // 2. Retry after that death: let the death play out, press the real button
- if(!P.dead)throw Error('setup: expected the idle player to be dead before Retry');
+ if(!P.dead)die();   // Retry needs a death; since T2 unit B an idle player may outlive the 30 s run
  tick(220);if($('over').classList.contains('hide'))throw Error('setup: game-over screen did not come up');
  $('retry').onclick();
  const again=facts();show('Retry',again);

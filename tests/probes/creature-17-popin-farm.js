@@ -134,7 +134,7 @@ try{
  function botStuck(extra){let at=P.pos.clone(),since=0;return t=>{if(extra&&extra())return true;const g=current();
   if(P.hidden||P.busy||!g||g.kind==='survive'||g.kind==='wait'||flat(P.pos,at)>.5){at.copy(P.pos);since=t;return false}
   if(t-since>12){botNote='stuck at '+pt(P.pos)+' (bot limit, not a game result)';return true}return false}}
- function site(name,setup,{stop,idleCap=60,goalCap=60}={}){
+ function site(name,setup,{stop,idleCap=60,goalCap=60,routeInfo=false}={}){
   srand(1);setup();const s=sight(),seen=s.inView&&s.fog>=FOG_HIDES,flying=C.y>4;
   log('SITE '+name+': creature '+C.state+(flying?' (flying)':'')+' put at '+pt(C.pos)+', player at '+pt(P.pos)+' in '+(bAt(P.pos)?.name||'the open')+'; '+sightText(s));
   A(!seen,name+'.not_put_in_the_players_view',seen?'in view at '+n1(s.d)+' m, fog lets '+Math.round(s.fog*100)+'% through':s.los?(s.cone?'in the cone but the fog hides it ('+Math.round(s.fog*100)+'%)':'clear line but '+n1(s.off)+' deg off the view axis'):'line of sight blocked');
@@ -146,6 +146,7 @@ try{
   for(const seed of [1,2,3]){srand(seed);setup();const r=run('goals',goalCap,botStuck(stop));if(r.note)stuck++;out.push(r.dead?r.t:Infinity);txt.push((r.dead?'killed at '+n1(r.t)+' s':'alive at '+n1(r.t)+' s')+' in `'+r.goal+'`'+(r.goals.length?' after '+r.goals.join(' '):'')+(r.note?' BOT '+r.note:''))}
   log('INFO '+name+' player sprints for the next goal: '+txt.join(' | '));
   if(stuck===3)log('INFO '+name+'.sprinting_for_the_next_goal: not judged, the bot could not walk this route');
+  else if(routeInfo)log('INFO '+name+'.sprinting_for_the_next_goal (front-door sprint, an earned risk; the crawl-gap lines judge this beat): '+(isFinite(Math.min(...out))?'killed at '+n1(Math.min(...out))+' s':'alive'));
   else A(Math.min(...out)>=ROUTE,name+'.sprinting_for_the_next_goal_alive_after_'+ROUTE+'s',isFinite(Math.min(...out))?'killed at '+n1(Math.min(...out))+' s':'alive');
  }
  // ---- chapter 4: the 9 s timer (crossing flight over the truck) ----
@@ -169,7 +170,7 @@ try{
   A(!(doorClear&&fromDoor<DOOR_NEAR),'farm.ch4_alarm.'+id+'.not_put_in_front_of_the_door_the_player_leaves_by',n1(fromDoor)+' m from the doorstep, '+(doorClear?'clear line':'blocked'));
   srand(1);pickup(id,'far',true)();const so=sight();
   log('INFO alarm on `'+id+'` with the front door left open: '+sightText(so));
-  site('farm.ch4_alarm.'+id,pickup(id),{stop:()=>parts()===3||chap().id!=='harvest'});
+  site('farm.ch4_alarm.'+id,pickup(id),{stop:()=>parts()===3||chap().id!=='harvest',routeInfo:true});
  }
  // the way out the game intends: crouch through the crawl gap in the back wall (the creature cannot follow), then sprint on
  for(const id of ['llaves','gasolina','correa']){const out=[];
