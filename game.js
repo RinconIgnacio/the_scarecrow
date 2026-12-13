@@ -793,9 +793,9 @@ const cineLamp=new THREE.PointLight(0xc6d2dc,0,13,1.5);scene.add(cineLamp);
 let dawn=false;
 function cineReset(){
  dawn=false;for(const h of hazards)h.visible=false;
- for(const g of [story.rival,story.cruiser,story.nico,story.torch,story.sack,story.dressed])g.visible=false;
+ for(const g of [story.rival,story.reyes,story.nico,story.torch,story.sack,story.dressed])g.visible=false;
  story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
- cineLamp.intensity=0;C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;document.body.classList.remove('paused');
+ cineLamp.intensity=0;cineLamp.color.setHex(0xc6d2dc);Z.siren?.forEach(m=>m.emissive.setHex(0));C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;document.body.classList.remove('paused');
 }
 const CUES={
  sputter:{start(){for(let i=0;i<3;i++)fx('engine',.35,{length:.49,delay:.3+i*.6,rate:.76})},
@@ -818,7 +818,7 @@ const CUES={
  freeze:{start(){park(story.rival,-1.2,40.3,Math.PI);story.rivalLights(true);cineLamp.position.set(-1.2,1.3,47);cineLamp.intensity=.35;document.body.classList.add('paused');fx('camera',.25,{rate:.6})}},
  // The chapel: a tall figure feeds a bundle into the drain, then turns its head.
  // The sighting shows only coat and hat: the wings stay folded until later.
- sighting:{start(){park(story.rival,-13,-87.5,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);wings(0);story.sack.visible=true;story.sack.position.set(-8,1.3,-76)}},
+ sighting:{start(){park(story.rival,-21,-84,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);wings(0);story.sack.visible=true;story.sack.position.set(-8,1.3,-76)}},
  feed:{start(){story.sack.visible=true},tick(dt,t){const k=Math.min(1,t/4);story.sack.position.set(-8.1,1.3-k*2.8,-76);story.sack.visible=k<.95;C.tor.rotation.x=.107+.5*Math.sin(k*Math.PI)}},
  turn:{tick(dt,t){C.g.rotation.y=-Math.PI/2-THREE.MathUtils.smoothstep(t,.3,2.2)*2.9;C.head.rotation.x=-.035-.15*Math.min(1,t)}},
  // The ditch: it comes back and rams them.
@@ -826,8 +826,8 @@ const CUES={
   tick(dt,t){park(story.rival,.8,camera.position.z-22+Math.min(t/3.4,1)*16.5,Math.PI);
    if(t>3.4){once('hit',()=>{fx('door',.7,{rate:.6});fx('glass',.5);fx('clatter',.45)});shake(.09*Math.max(0,1-(t-3.4)))}}},
  // The fall: Nico leans in, drops his flashlight, the grate gives.
- lean:{start(){park(story.nico,-9.5,-74.9,2.33);story.nico.upper.rotation.x=.75;for(const a of story.nico.arms)a.rotation.x=-1}},
- drop:{start(){CUES.lean.start();story.torch.visible=true},tick(dt,t){const k=Math.min(1,t/1.6);story.torch.position.set(-7.85-k*.45,1.05-k*k*4.6,-75.6-k*.4);story.torch.rotation.x+=dt*9}},
+ lean:{start(){park(story.nico,-8.1,-77.4,0);story.nico.upper.rotation.x=.75;for(const a of story.nico.arms)a.rotation.x=-1}},
+ drop:{start(){CUES.lean.start();story.torch.visible=true},tick(dt,t){const k=Math.min(1,t/1.6);story.torch.position.set(-8-k*.3,1.05-k*k*4.6,-76.7+k*.7);story.torch.rotation.x+=dt*9}},
  fall:{start(){CUES.lean.start();story.grate.visible=false;fx('clatter',.5);fx('door',.5,{rate:.7})},tick(dt,t){shake(.035*Math.max(0,1-t/3))}},
  // Chapter 5: it lands on the roof, rolls off, is hit and stands back up.
  roofland:{start(){standAt(2.5,79,Math.PI);C.g.position.y=2.3;C.tor.rotation.x=.95;C.aL.rotation.x=C.aR.rotation.x=-1.25;wings(.6);
@@ -836,11 +836,14 @@ const CUES={
   tick(dt,t){const k=Math.min(1,t/1.4);C.g.position.set(2.5,2.3*(1-k)+.5*Math.sin(k*Math.PI),79-k*5.6);C.g.rotation.x=-1.5*k;if(k===1)once('thud',()=>fx('door',.5,{rate:.5}))}},
  hit:{start(){fx('rev',.5)},tick(dt,t){if(t<.5)moveTruck(dt*4);const k=Math.min(1,t/.6);C.g.position.set(2.4,0,73.4-k*3);C.g.rotation.x=-1.5;
    if(t>.25)once('thud',()=>{fx('door',.7,{rate:.45});fx('roar',.35)});if(t<1)shake(.04)}},
- getup:{start(){standAt(2.4,70.4,2.58);wings(.15)},tick(dt,t){const k=THREE.MathUtils.smoothstep(t,.6,3.4);C.g.rotation.x=-1.5*(1-k);
+ getup:{start(){standAt(2.4,70.4,2.58);wings(.15);cineLamp.position.set(3.3,2.4,68.9);cineLamp.intensity=1.3},tick(dt,t){const k=THREE.MathUtils.smoothstep(t,.6,3.4);C.g.rotation.x=-1.5*(1-k);
    C.cheekL.rotation.y=.7*k;C.cheekR.rotation.y=-.7*k;C.head.rotation.z=k>.95?.35*Math.sin(t*23):0;if(k>.9)once('roar',()=>fx('roar',.45))}},
- flee:{start(){standAt(2.4,70.4,-Math.PI/2)},tick(dt,t){const moved=dt*3.2;C.pos.x-=moved;C.phase+=moved*2.8;animateCreature(dt,moved,false,false,10);C.g.visible=t<2.9}},
- // Chapter 6: the sheriff's cruiser waits at the edge of town.
- cruiser:{start(){park(story.cruiser,-1.4,-110,Math.PI)},tick(dt,t){const on=t%.5<.25;story.siren[0].visible=on;story.siren[1].visible=!on}},
+ flee:{start(){standAt(2.4,70.4,-Math.PI/2)},tick(dt,t){const moved=dt*3.2;C.pos.x-=moved;C.phase+=moved*2.8;animateCreature(dt,moved,false,false,10);C.g.visible=C.pos.x>-8.6}},// gone into the corn edge
+ // Chapter 6: Reyes waits by the station's own cruiser, its light bar washing the street red and blue.
+ cruiser:{start(){park(story.reyes,-18.8,-1.9,1.17);cineLamp.position.set(-19.8,2.4,-2.2);cineLamp.intensity=1.4},
+  tick(dt,t){const on=t%.5<.25;Z.siren[0].emissive.setHex(on?0xff2010:0);Z.siren[1].emissive.setHex(on?0:0x2040ff);cineLamp.color.setHex(on?0xff3020:0x3050ff)}},
+ // Chapter 4 opens high over the road, under a thinner fog so the farm reads.
+ aerial:{start(){scene.fog.density=.016}},
  // Chapter 7, in the station: the bell across the street, the choice in the interview room, the lift from its roof.
  toll:{start(){scene.fog.density=.025;for(let i=0;i<3;i++)fx('toll',.42,{delay:i*1.5})},tick:(dt,t)=>CUES.bell.tick(dt,t+1)},
  breathe:{start(){standAt(.3,-20.9,-.4);wings(0);park(story.nico,-1.8,-24.9,.48);cineLamp.position.set(-.2,2.6,-18.9);cineLamp.intensity=1.3;fx('bell',.2,{rate:.8})},
@@ -848,7 +851,7 @@ const CUES={
  choose:{start(){CUES.breathe.start()},tick(dt,t){const k=THREE.MathUtils.smoothstep(t,0,1.8);C.g.rotation.y=-.4-2.26*k;C.tor.rotation.x=.107+.5*k;
    wings(THREE.MathUtils.smoothstep(t,2.6,3.6));if(t>2.6)once('wing',()=>fx('wings',.5))}},
  // It carries Nico off by the arms: head down, legs swinging under him.
- lift:{start(){standAt(.4,-24.4,.8);wings(1);story.nico.visible=true;story.nico.upper.rotation.x=.12;story.nico.head.rotation.x=.55;scene.fog.density=.012;scene.background=farmSky;fx('wings',.6);fx('toll',.3,{delay:1})},
+ lift:{start(){standAt(.4,-24.4,.8);wings(1);story.nico.visible=true;story.nico.upper.rotation.x=.12;story.nico.head.rotation.x=.55;scene.fog.density=.012;fx('wings',.6);fx('toll',.3,{delay:1})},
   tick(dt,t){C.y=4.2+t*t*.75;C.pos.x=.4-Math.max(0,t-3)**2*.9;C.phase+=dt*7;animateCreature(dt,0,true,false,20);C.g.updateMatrixWorld(true);
    const n=story.nico,grip=C.clawL.getWorldPosition(offset).add(C.clawR.getWorldPosition(gripR)).multiplyScalar(.5);
    // Arms up in its claws, body hanging below its talons so he reads against the sky.
@@ -883,6 +886,7 @@ function nextShot(){
  subtitle(shot.line,shot.dur+.4);
  // `fov` narrows the lens for a zoomed shot; every other shot uses the cutscene default.
  camera.fov=shot.fov||48;camera.updateProjectionMatrix();
+ setNV(false);// each shot starts from the zone's own fog and ambient; its cue may change them
  CUES[shot.cue]?.start?.()
 }
 function tickCut(dt){
@@ -1303,8 +1307,8 @@ document.addEventListener('localechange',()=>{
 // ---------- zones ----------
 // Everything built so far is the farm. Other zones get their own group; only one is shown.
 const farmRoot=new THREE.Group(),farmSky=scene.background;
-// Nico stays out of the farm's group: chapter 7's last cutscene stages him in the station.
-for(const o of [...scene.children])if(![camera,C.g,amb,cineLamp,capture.glow,story.nico].includes(o))farmRoot.add(o);
+// Nico and Reyes stay out of the farm's group: cutscenes stage them in the station too.
+for(const o of [...scene.children])if(![camera,C.g,amb,cineLamp,capture.glow,story.nico,story.reyes].includes(o))farmRoot.add(o);
 scene.add(farmRoot);
 const CAMPAIGN=STORY.campaign,chapterIndex=id=>CAMPAIGN.findIndex(c=>c.id===id);
 const goalsFor=zone=>CAMPAIGN.filter(c=>c.zone===zone).flatMap(c=>c.goals);
@@ -1400,7 +1404,7 @@ function warm(id){
  const zone=id==='truck'?'farm':id,rival=story.rival,rv=rival.visible,shown={};
  for(const k in zones){shown[k]=zones[k].group.visible;zones[k].group.visible=k===zone}
  // The truck's headlight is a light: the farm needs programs with and without it.
- rival.visible=id!=='farm';predraw(scene,camera,[zones[zone].group,C.g,story.nico],id==='farm'?rival:null);
+ rival.visible=id!=='farm';predraw(scene,camera,[zones[zone].group,C.g,story.nico,story.reyes],id==='farm'?rival:null);
  rival.visible=rv;for(const k in zones)zones[k].group.visible=shown[k];
 }
 function warmNext(){if(S.started){warmQ=[];return}const id=warmQ.shift();if(id){warm(id);setTimeout(warmNext,0)}}

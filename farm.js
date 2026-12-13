@@ -71,7 +71,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  for(let i=-110;i<118;i+=9)for(const s of [-1,1]){tree(Math.abs(i)<6?Math.sign(i)*6.5:i,s*rnd(109,117),rnd(3,7));tree(s*rnd(109,117),i+4.5,rnd(3,7))}
  // The farm ends at a rail fence just inside that tree belt. Its inner face holds a player (radius .35) to +-105 m,
  // where the creature's world ends (EDGE in game.js). The road leaves north and south through an open gateway
- // (no post or rails over it, so the chapter 6 intro sees the cruiser waiting outside); the collider stays across it.
+ // (no post or rails over it); the collider stays across it.
  const FENCE=105.44,spans=70,span=2*FENCE/spans,pose=new THREE.Object3D();
  const posts=new THREE.InstancedMesh(new THREE.BoxGeometry(.17,1.3,.16),wood,4*(spans+1)),rails=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,.135,span+.07),trim,8*spans);
  let nPost=0,nRail=0;

@@ -1,4 +1,4 @@
-// Farm pieces the campaign adds: the chapel drain, the black truck, the sheriff's cruiser,
+// Farm pieces the campaign adds: the chapel drain, the black truck, Deputy Reyes,
 // Nico's silhouette, the farmhouse phone and CB radio, the barn fuse, the chapel-yard evidence
 // and the dressed post for the epilogue. Every mesh is built here; game.js decides when it shows.
 function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
@@ -54,8 +54,6 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  {const paint=new THREE.MeshBasicMaterial({color:0x030303});
   const w=new THREE.Mesh(new THREE.PlaneGeometry(1,.36),paint);w.position.set(0,1.8,-1.22);w.rotation.set(.61,Math.PI,0);rival.add(w);
   for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.62,.36),paint);p.position.set(s*.76,1.82,-.72);p.rotation.order='ZYX';p.rotation.set(0,s*Math.PI/2,s*.3);rival.add(p)}}
- const cruiser=vehicle('cruiser');
- const siren=[halo(cruiser,-.4,1.75,0,1.4,0xff2020,.95),halo(cruiser,.4,1.75,0,1.4,0x2050ff,.95)];
 
  // Nico: a dark figure with a mustard jacket. No face, only a shape at found-footage distance.
  // Legs and head hang from pivots so the lift cue can carry him limp under the creature.
@@ -68,7 +66,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   g.strokeStyle='rgba(50,32,6,.55)';g.setLineDash([3,3]);for(const x of [w*.25,w*.27,w*.75,w*.77]){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
   g.setLineDash([]);for(let i=0;i<6;i++){g.fillStyle='rgba(20,12,2,.7)';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*2,Math.random()*3,0,7);g.fill()}
  },2)}),denimDark=lambert(0x101318);
- function figure(){
+ function figure(jacket,denimDark){
   const g=new THREE.Group(),upper=new THREE.Group();upper.position.y=.92;g.add(upper);
   const legs=[-1,1].map(s=>{const l=new THREE.Group();l.position.set(s*.1,.94,0);g.add(l);
    rod(l,denimDark,[0,0,0],[s*.02,-.48,.03],.08,.065);rod(l,denimDark,[s*.02,-.48,.03],[s*.03,-.9,0],.062,.05);cube(l,black,s*.03,-.92,.06,.1,.07,.25);return l});
@@ -81,7 +79,12 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   rod(head,black,[0,0,0],[0,.1,.01],.05);const skull=new THREE.Mesh(new THREE.SphereGeometry(.115,10,8),black);skull.position.set(0,.2,.01);skull.scale.set(.9,1.05,1);head.add(skull);
   g.visible=false;scene.add(g);return Object.assign(g,{upper,arms,legs,head})
  }
- const nico=figure();
+ const nico=figure(jacket,denimDark);
+ // Deputy Reyes, for the chapter 6 intro: khaki uniform shirt, dark trousers, a campaign hat.
+ const reyes=figure(lambert(0x6e6248),lambert(0x1c1d1f));
+ {const hat=new THREE.Group();hat.position.set(0,.31,.01);reyes.head.add(hat);const felt=lambert(0x4a3e2c);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.015,14),felt);hat.add(brim);
+  const crown=new THREE.Mesh(new THREE.CylinderGeometry(.075,.11,.11,10),felt);crown.position.y=.06;hat.add(crown)}
  // His flashlight, dropped down the drain in the fall scene.
  const torch=new THREE.Group();torch.visible=false;scene.add(torch);
  rod(torch,M.metal,[0,0,-.1],[0,0,.1],.025);halo(torch,0,0,.11,.5,0xfff2c8,.9);
@@ -151,5 +154,5 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const feather=new THREE.Group();cube(feather,black,0,.01,0,.05,.012,.62).rotation.y=-.7;
  const tracks=new THREE.Object3D();
 
- return {bell,drain,grate,rival,rivalLights,cruiser,siren,nico,torch,sack,dressed,phone,radio,dropped,cloth,feather,tracks};
+ return {bell,drain,grate,rival,rivalLights,reyes,nico,torch,sack,dressed,phone,radio,dropped,cloth,feather,tracks};
 }

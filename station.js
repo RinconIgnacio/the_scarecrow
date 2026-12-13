@@ -449,7 +449,7 @@ function buildStation(ctx){
  for(const s of [-1,1])B(chrome,s>0?2.55:-2.65,s>0?2.65:-2.55,.32,.5,-.98,.98,car);
  for(const z of [-.6,.6])rod(car,black,[2.7,.3,z],[2.7,.85,z],.035);rod(car,black,[2.7,.75,-.6],[2.7,.75,.6],.03);
  for(const z of [-.7,.7]){B(phong(0x9a9a8a,60),2.54,2.57,.66,.82,z-.15,z+.15,car);B(phong(0x5a0d08,60),-2.57,-2.54,.7,.84,z-.18,z+.18,car)}
- B(black,-.3,0,1.47,1.56,-.65,.65,car);B(phong(0x4a0806,60,0x444444),-.28,-.02,1.5,1.6,-.6,-.06,car);B(phong(0x08104a,60,0x444444),-.28,-.02,1.5,1.6,.06,.6,car);
+ B(black,-.3,0,1.47,1.56,-.65,.65,car);const siren=[phong(0x4a0806,60,0x444444),phong(0x08104a,60,0x444444)];B(siren[0],-.28,-.02,1.5,1.6,-.6,-.06,car);B(siren[1],-.28,-.02,1.5,1.6,.06,.6,car);
  rod(car,black,[-2.2,.95,-.6],[-2.25,2,-.6],.006);
  for(const s of [-1,1])sign(-.1,.66,s*.975,s>0?0:pi,1.6,.5,(g,w,h)=>{
   g.fillStyle='#b88a2a';g.beginPath();for(let i=0;i<10;i++){const a=i*pi/5-pi/2,r=i%2?h*.16:h*.38;g.lineTo(w*.18+Math.cos(a)*r,h*.5+Math.sin(a)*r)}g.fill();
@@ -540,7 +540,7 @@ function buildStation(ctx){
   creature:{spawn:{x:-11.5,z:-33.5},flight:false},
   roofs,ceilingAt,
   surfaceAt(x,z){return roofs.some(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1)?'wood':puddles.some(([px,pz,w,d])=>((x-px)/w)**2+((z-pz)/d)**2<1)?'water':'asphalt'},
-  bell,prisoner,cruiser:car,setPower,lights,
+  bell,prisoner,cruiser:car,siren,setPower,lights,
   update(dt,t){
    rainTime.value=t;
    torso.scale.y=1+.02*Math.sin(t*1.1);
