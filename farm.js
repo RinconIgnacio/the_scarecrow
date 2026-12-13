@@ -861,6 +861,8 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    m.frustumCulled=false;m.receiveShadow=true;scene.add(m);
    cells.push({m,center:new V(x+5,1,z+5)});
   }
+  // Never shown: the title warm-up draws it, so the near-corn program is built before the first frame near corn.
+  {const w=new THREE.InstancedMesh(close,stalk,1);w.visible=false;w.receiveShadow=true;scene.add(w)}
   const frustum=new THREE.Frustum(),vp=new THREE.Matrix4(),sphere=new THREE.Sphere(new V(),8);
   return ()=>{
    camera.updateMatrixWorld();frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
