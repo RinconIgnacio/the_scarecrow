@@ -18,6 +18,8 @@ input-language-switch-layout	desktop
 input-language-switch-layout	touch
 input-language-switch-layout	touch	375	667
 input-language-switch-layout	touch	667	375
+input-language-switch-layout	touch	844	390
+input-language-switch-layout	touch	390	844
 interact-20-hold-actions	desktop
 interact-20-hold-actions	touch
 perf-27-nav-reflood	desktop			1
