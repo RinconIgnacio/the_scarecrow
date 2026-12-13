@@ -65,7 +65,9 @@ try{
  let farmSigns=[],stationSigns=[];
  try{document.dispatchEvent(new Event('localechange'));farmSigns=[...new Set(painted)];painted.length=0;
   const z=buildStation(zoneCtx);scene.remove(z.group);stationSigns=[...new Set(painted)].filter(t=>/[A-Za-zÁÉÍÓÚÑ]{3}/.test(t))}finally{proto.fillText=ft}
- const spanish=stationSigns.filter(t=>/[ÁÉÍÓÚÑ]|\b(DE|DEL|LA|EL|SE|NO|SOLO|ABIERTO|SALIDA|CELDAS|ARCHIVO|PELIGRO|CAMINO|CERRADO|OFICINA|RECOMPENSA|DESCONOCIDO|CORREOS|HORAS|VESTIDOR|INTERROGATORIO)\b/.test(t));
+ // Personal names, the parish date and amounts stay as written; NO SMOKING is English that the NO in the word list matches.
+ const NAMES_OK=/^(TOMÁS IBARRA|SAN ISIDRO · 1791|R\. QUINTERO|H\. SALCEDO|SHERIFF|TRACTOR|22:00|\$[\d,]+|NO SMOKING)$/;
+ const spanish=stationSigns.filter(t=>!NAMES_OK.test(t)).filter(t=>/[ÁÉÍÓÚÑ]|\b(DE|DEL|LA|EL|SE|NO|SOLO|ABIERTO|SALIDA|CELDAS|ARCHIVO|PELIGRO|CAMINO|CERRADO|OFICINA|RECOMPENSA|DESCONOCIDO|CORREOS|HORAS|VESTIDOR|INTERROGATORIO)\b/.test(t));
  log(`painted on localechange (farm, English on): ${farmSigns.join(' | ')}`);
  T(spanish.length===0,'world signs: the station\'s painted signs follow the language like the farm road sign does',`${stationSigns.length} painted strings when the station is built with English on, ${spanish.length} Spanish: ${spanish.slice(0,40).join(' | ')}`);
  log(`summary: ${total} data strings + ${lits.size} literals checked; missing English: ${missing.length+litMissing.length}`);

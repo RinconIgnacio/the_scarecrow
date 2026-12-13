@@ -51,10 +51,13 @@ function buildStation(ctx){
  function sign(x,y,z,yaw,w,h,draw,lit=false,parent=group){
   const map=canvasTex(Math.round(w*px),Math.round(h*px),draw);map.anisotropy=4;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),lit?new THREE.MeshBasicMaterial({map,transparent:true}):new THREE.MeshLambertMaterial({map,transparent:true}));
-  m.position.set(x,y,z);m.rotation.y=yaw;parent.add(m);return m;
+  m.position.set(x,y,z);m.rotation.y=yaw;parent.add(m);
+  // Signs follow the language at once, like the farm's road sign.
+  document.addEventListener('localechange',()=>{const g=map.image.getContext('2d');g.clearRect(0,0,map.image.width,map.image.height);draw(g,map.image.width,map.image.height);map.needsUpdate=true});
+  return m;
  }
  const font=(s,b='bold')=>`${b} ${Math.round(s)}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;
- function text(g,str,x,y,size,color,b){g.font=font(size,b);g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(str,x,y,g.canvas.width*.94)}
+ function text(g,str,x,y,size,color,b){g.font=font(size,b);g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(language.translate(str),x,y,g.canvas.width*.94)}
  const plate=(title,sub,bg='#1d2a3a',fg='#e9e2c9')=>(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=fg;g.lineWidth=h*.05;g.strokeRect(h*.06,h*.06,w-h*.12,h*.88);
   text(g,title,w/2,sub?h*.4:h/2,h*(sub?.42:.55),fg);if(sub)text(g,sub,w/2,h*.76,h*.2,fg,'');noise(g,w,h,w*4,.25)};
  const doorSign=t=>plate(t,'','#2c332f','#e3dcc4');
@@ -170,8 +173,8 @@ function buildStation(ctx){
    ['FERIA DE LA COSECHA','SÁBADO','Plaza de San Isidro','','#d8e4ef'],['SE VENDE','TRACTOR','Preguntar en la','ferretería','#f0d6cf'],['NO SALGA','DE NOCHE','','','#efe9d6']];
   notes.forEach(([a,b,c,d,bg],i)=>{const x=w*(.05+(i%3)*.32),y=h*(.18+Math.floor(i/3)*.42),nw=w*.27,nh=h*.36;
    g.save();g.translate(x+nw/2,y+nh/2);g.rotate((Math.random()-.5)*.12);g.fillStyle=bg;g.fillRect(-nw/2,-nh/2,nw,nh);
-   g.font=font(nh*.15);g.fillStyle='#2a2018';g.textAlign='center';g.fillText(a,0,-nh*.28,nw*.9);g.font=font(nh*.17);g.fillText(b,0,-nh*.06,nw*.9);
-   g.font=font(nh*.1,'');g.fillText(c,0,nh*.16,nw*.9);g.fillText(d,0,nh*.3,nw*.9);
+   g.font=font(nh*.15);g.fillStyle='#2a2018';g.textAlign='center';g.fillText(language.translate(a),0,-nh*.28,nw*.9);g.font=font(nh*.17);g.fillText(language.translate(b),0,-nh*.06,nw*.9);
+   g.font=font(nh*.1,'');g.fillText(language.translate(c),0,nh*.16,nw*.9);g.fillText(language.translate(d),0,nh*.3,nw*.9);
    if(i===0){g.fillStyle='#6a665c';g.fillRect(-nw*.18,nh*.36,nw*.36,nh*.06)}
    g.fillStyle='#b02a1a';g.beginPath();g.arc(0,-nh*.44,nh*.035,0,7);g.fill();g.restore()});
  });
