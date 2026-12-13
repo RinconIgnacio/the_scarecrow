@@ -8,6 +8,8 @@
 // G: Menú principal from pause shows the title with Continue ("CAPÍTULO … · title"); Continue returns to the goal.
 // H: Reiniciar capítulo asks twice within 3 s; the game-over line names the checkpoint in ES and EN; a foreign or
 //    stale save shows no Continue; a missing goal resumes at goal 1; the boot path and a blur on the title write nothing.
+// I: a v1 or damaged save offers no Continue and throws nothing; a bad stored tape list loads as its valid tapes.
+// J: chapter 7's first checkpoint (Rewind, Restart, Continue) replays its opening; a later one does not.
 // Run: tests/probe.sh goals-1-resume   (add 1 for touch emulation). PASS/FAIL lines: a FAIL is the defect, still present.
 {
 // Shared harness (same stubs as tests/checks.js): frame() ticks at a fixed 1/30 s, nothing is drawn,
@@ -241,6 +243,15 @@ try{
   P.tapes=keep;$('resume').click();tick(1);
   ok(!tThrew&&a==='[]'&&b==='[1,3]'&&c==='[1,3]','I. a stored tape list that is not an array, or holds bad ids, loads as the valid tapes only and the pause log draws',
    `object -> ${a}; [1,99,-1,"2",1.5,3,3] -> ${b}, saved back ${c}${tThrew?'; THREW '+tThrew:''}`)}
+ // ---------- J: chapter 7 opens on a hunt; its first checkpoint replays that opening ----------
+ {newRun();startChapter(chapterIndex('bell'));skipScenes();
+  const sp=Z.creature.spawn,opening=()=>C.g.visible&&C.state==='search'&&C.hold>0&&Math.hypot(C.pos.x-sp.x,C.pos.z-sp.z)<1;
+  const fresh=opening();tick(40);rewind();const rw=opening(),rwState=C.state;
+  pauseGame();const b=document.querySelector('#pause .restart');b.click();b.click();tick(1);const rs=opening();
+  pauseGame();toTitle();$('continue').click();tick(1);const ct=opening();
+  calm();C.hold=0;tick(2);cpTake();rewind();const later=C.state==='wait'&&!C.g.visible;
+  ok(fresh&&rw&&rs&&ct&&later,'J. chapter 7: Rewind, Restart and Continue to its first checkpoint replay the opening (it stands at its spawn and roars, then searches); a later checkpoint brings it back the usual way',
+   `fresh start ${fresh}; Rewind ${rw} (state ${rwState}); Restart ${rs}; Continue ${ct}; later checkpoint: state ${C.state}, visible ${C.g.visible}`)}
 }catch(e){log("PROBE ERROR "+e.stack)}
 finally{restore()}
 const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);

@@ -1514,7 +1514,10 @@ function cpRestore(cp,screen){
  if(screen)begin(screen);
  resumePlay();card(...chapterLabel());advance();   // advance() runs onGoal(current): its line, Nico, its items
  if(c.goals[n].ids?.some(gotId))sayQ.length=0;    // a part-done collect does not repeat its opening line
- setCreature(cp.cr);cpWant=false;tapeRun.cp=cp;store('run',tapeRun);
+ // The chapter's first checkpoint in a chapter that opens on a hunt (ch7, A13) replays that opening; the rest come back
+ // the generic way.
+ if(cp.opening&&c.creature==='hunt')wake('hunt');else setCreature(cp.cr);
+ cpWant=false;tapeRun.cp=cp;store('run',tapeRun);
 }
 function itemFor(id){return inter.find(o=>o.id===id)}
 // Where goal g is done: its reach spot, or the live items a use/obj/exit goal or the untaken items a collect goal needs.
@@ -1734,7 +1737,7 @@ function afterIntro(){
  place(spawnPoint(c));wake(c.creature||'off');resumePlay();
  card(...chapterLabel());if(c.say)msg(c.say,4);
  advance();
- tapeRun={v:2,ch:c.id,start:cpSnap()};tapeRun.cp=tapeRun.start;cpWant=false;store('run',tapeRun);   // always: a chapter always has a checkpoint
+ tapeRun={v:2,ch:c.id,start:{...cpSnap(),opening:true}};tapeRun.cp=tapeRun.start;cpWant=false;store('run',tapeRun);   // always: a chapter always has a checkpoint
 }
 loadTapes();reset(true);applyChapter();camera.position.set(.4,1.62,75);
 // Storm, lights and props keep moving during cutscenes too.
