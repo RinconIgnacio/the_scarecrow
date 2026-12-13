@@ -101,7 +101,7 @@ function runChecks(){
   }else{press('KeyW');press('ShiftLeft')}
   tick(8);check(P.sprint&&P.pos.z<74,'sprint');if(TOUCH)touch($('tbP'),'touchstart');else press('Escape');
   const prev=S.t;tick(3);check(!S.running&&S.t===prev,'pause');
-  check(!$('mapPage').hidden&&$('logPage').hidden&&$('pauseTime').textContent===timecode(S.t),'pause map and frozen tape counter');
+  check(!$('mapPage').hidden&&$('logPage').hidden&&$('pauseTime').textContent===timecode(campaignT),'pause map and frozen tape counter');
   $('logTab').click();check(!$('logPage').hidden&&!$('emptyTapes').hidden,'empty log');
   $('mapTab').click();check($('mapTab').getAttribute('aria-pressed')==='true','back to map');
   document.querySelector('[data-lang=en]').click();
@@ -124,7 +124,7 @@ function runChecks(){
    const {x,z}=mark.mesh.position; P.pos.set(x,0,z+3);P.yaw=0;P.pitch=0;tick(55);
    check(mark.done,'recording '+x)
   }
-  button('Q');check(!P.zoom&&!P.nv&&P.recordings===3,'evidence');
+  button('Q');check(!P.zoom&&!P.nv&&filmed.size===marks.length,'evidence');
   for(const b of blds){
    P.pos.set(b.cx+2.35,0,b.cz-b.d/2+1);P.yaw=0;keys.KeyW=true;tick(16);check(P.pos.z>b.cz-b.d/2,'blocked standing '+b.name);
    button('C');tick(29);check(P.pos.z<b.cz-b.d/2-.55,'crawl '+b.name);keys.KeyW=false;button('C')
@@ -260,11 +260,11 @@ function runChecks(){
   $('win').classList.add('hide');P.tapes=STORY.tapes.map((t,i)=>i);CH=CAMPAIGN.length-1;finish();press('Space');
   check(cut?.name==='truth','truth after all tapes');press('Space');
   check(!cut&&!$('win').classList.contains('hide')&&!$('winTruth').hidden,'win');$('win').classList.add('hide');
-  // Rewind restarts the current chapter with the tapes held when it began.
+  // Rewind restarts the current chapter; a found tape stays found (T1 rule 7).
   P.tapes=[];startChapter(chapterIndex('house'));
   const barnTape=inter.find(o=>o.kind==='tape');calm();check(barnTape&&useItem(barnTape)&&P.tapes.length===1,'house tape');
   useItem(inter.find(o=>o.id==='phone'));check(goalDone(chap().goals[0]),'phone goal');
-  $('retry').onclick();check(chap().id==='house'&&!P.done.phone&&!P.tapes.length&&S.running&&Z.id==='farm','rewind restarts the chapter');
+  $('retry').onclick();check(chap().id==='house'&&!P.done.phone&&P.tapes.length===1&&S.running&&Z.id==='farm','rewind restarts the chapter');
   // Held actions cancel when you turn away; a search counts its spots; boards go up and come down on retry.
   const finishUpTo=id=>{calm();for(const g of chap().goals){if(g.id===id)break;P.done[g.id]=1;for(const i of g.ids||[g.id])P.got[i]=1}advance();calm()};
   startChapter(chapterIndex('chapel'));skipScenes();finishUpTo('bar');check(current().id==='bar','search goal starts');

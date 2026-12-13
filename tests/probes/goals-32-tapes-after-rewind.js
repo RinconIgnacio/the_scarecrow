@@ -91,7 +91,8 @@ try{
   `pause log after the Rewind showed ${logCount}; starting the same chapter from the chapter menu gives ${P.tapes.length}/${STORY.tapes.length} (run [${held()}])`);
  if(chapterMenu.open)chapterMenu.close();
  // --- B: the fifth tape, found in Chapter 5 and lost to a death, never picked up again
- store('tapes',[0,1,2,3]);store('chapter',chapterIndex('wings'));showChapters();$('chapters').onclick();
+ store('tapes',[0,1,2,3]);P.tapes=stored('tapes',[]);   // as the boot line loads it (T1 change 5)
+ store('chapter',chapterIndex('wings'));showChapters();$('chapters').onclick();
  [...$('chapterList').querySelectorAll('button')][chapterIndex('wings')].click();skipScenes();calm();if(chapterMenu.open)chapterMenu.close();
  const b0=held();
  const fifth=inter.find(o=>o.kind==='tape');if(!fifth||!useItem(fifth))throw Error('no tape to take in wings');

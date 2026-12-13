@@ -72,7 +72,7 @@ function restore(){
 try{
  setup();
  const realStep=stepGoals,lastOf={};
- stepGoals=dt=>{lastOf[chap().id]={t:S.t,counter:timecode(S.t),chapter:chap().id};realStep(dt)};
+ stepGoals=dt=>{lastOf[chap().id]={t:campaignT,counter:timecode(campaignT),chapter:chap().id};realStep(dt)};
  try{
  const wall=t=>{const gt=(23*3600+47*60+t)%86400;return [gt/3600|0,(gt%3600)/60|0,gt%60|0].map(n=>String(n).padStart(2,'0')).join(':')};
  P.tapes=[];$('go').click();
@@ -85,8 +85,9 @@ try{
    const prev=CAMPAIGN[chapterIndex(c.id)-1],prevEnd=prev&&lastOf[prev.id];
    if(prevEnd){
     calm();tick(31);boundaries++;const cutBetween=!!(prev.outro||c.intro);
-    if(S.t<prevEnd.t)back++;
-    ok(S.t>=prevEnd.t,`ch${prev.chapter} ${prev.id} -> ch${c.chapter} ${c.id}${cutBetween?'':' [no cutscene between]'}: the tape clock does not run backwards`,
+    if(campaignT<prevEnd.t)back++;
+    ok($('counter').textContent===timecode(campaignT),`ch${c.chapter} ${c.id}: one second in, the HUD counter reads the tape clock`,`counter ${$('counter').textContent}, tape clock ${timecode(campaignT)}`);
+    ok(campaignT>=prevEnd.t,`ch${prev.chapter} ${prev.id} -> ch${c.chapter} ${c.id}${cutBetween?'':' [no cutscene between]'}: the tape clock does not run backwards`,
      `last frame of '${prevEnd.chapter}': clock ${wall(prevEnd.t)}, counter ${prevEnd.counter}; one second into '${c.id}' the HUD reads ${$('ts').textContent.slice(0,8)}, counter ${$('counter').textContent}`)}
   }
   if(!g){tick();continue}

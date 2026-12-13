@@ -310,6 +310,7 @@ const heart=v=>fx('heart',.42*v,{length:.82});
 // ---------- state ----------
 const P={pos:new THREE.Vector3(),yaw:0,pitch:0,eye:1.62,crouch:false,stam:1,tired:false,bat:.6,nv:false,hidden:null,got:{},dead:false,won:false,bob:0,step:0};
 const S={running:false,started:false,t:0,lockOK:false,deadT:0};
+const filmed=new Set();   // zoneId+':'+markIndex, every mark filmed this run
 const panel=$('panel');
 function showPanel(controls){
  if(!controls)pages[0].click();
@@ -380,9 +381,9 @@ function reset(first){
  stopThreat();capture.reset();C.wasSearching=false;C.nextWhistle=0;
  crows.reset();
  clearInput();P.bob=P.step=P.sway=0;nextThunder=8.7;shelter=null;
- for(const mark of marks){mark.time=0;mark.done=false}
- P.recordings=0;cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
- focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;for(const w of wards)w.used=0;padlock.visible=true;P.tapes=[];P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
+ for(const mark of marks)mark.time=0;
+ cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
+ focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;for(const w of wards)w.used=0;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),pv:new THREE.Vector3(),pp:P.pos.clone(),check:null,lures:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
  C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
@@ -485,9 +486,9 @@ function updateTape(dt){
    mark.time+=dt;
    hint='● '+tr('GRABANDO')+'  '+Math.min(100,Math.floor(mark.time/1.65*100))+'%';
    if(mark.time>=1.65){
-    mark.done=true;P.recordings++;P.bat=Math.min(1,P.bat+.25);
+    mark.done=true;filmed.add(Z.id+':'+marks.indexOf(mark));P.bat=Math.min(1,P.bat+.25);
     fx('camera',.23);msg(()=>(mark.clue?tr(mark.clue)+'  ·  ':'')+tr('Batería +25%'),5);
-    hint=tr('Prueba')+' '+P.recordings+'/'+marks.length;
+    hint=tr('Prueba')+' '+marks.filter(m=>m.done).length+'/'+marks.length;
    }
   }else mark.time=0;
  }
@@ -555,10 +556,10 @@ function pauseGame(){
 addEventListener('blur',pauseGame);
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
 function begin(id){away=false;$(id).classList.add('hide');$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
-$('go').onclick=()=>{P.tapes=[];startChapter(0,'start')};
+$('go').onclick=()=>{newRun();startChapter(0,'start')};
 $('resume').onclick=()=>begin('pause');
-// Rewind restarts the current chapter with the tapes held when it began.
-$('retry').onclick=()=>startChapter(CH,'over',true);$('again').onclick=()=>{P.tapes=[];startChapter(0,'win')};
+// Rewind restarts the current chapter. Found tapes stay found.
+$('retry').onclick=()=>startChapter(CH,'over',true);$('again').onclick=()=>{newRun();startChapter(0,'win')};
 renderer.domElement.addEventListener('click',()=>{if(!TOUCH&&S.running&&!document.pointerLockElement)lock()});
 // ---------- touch controls ----------
 const joy={id:null,x:0,y:0,cx:0,cy:0},look={id:null,x:0,y:0};let tRun=false;
@@ -600,7 +601,7 @@ function use(){if(P.hidden){const w=P.hidden;w.anim=.74;C.sawHide=false;P.hidden
  else if(o.kind==='truck'){const miss=['llaves','gasolina','correa'].filter(k=>!P.got[k]);if(chap().harvest&&miss.length)msg(()=>tr('Faltan')+': '+miss.map(k=>tr(NAMES[k])).join(', '),3);else useGoal('truck')}}
 function engine(){fx('engine',.51)}
 function showWin(){document.exitPointerLock?.();
- const m=campaignT/60|0,s=campaignT%60|0;$('winT').textContent=`● ${tr('PRUEBAS')} ${P.recordings}/3 · ${tr('CINTAS')} ${P.tapes.length}/${STORY.tapes.length} · ${m}:${String(s).padStart(2,'0')}`;
+ const m=campaignT/60|0,s=campaignT%60|0;$('winT').textContent=`● ${tr('PRUEBAS')} ${filmed.size}/${MARK_TOTAL} · ${tr('CINTAS')} ${P.tapes.length}/${STORY.tapes.length} · ${m}:${String(s).padStart(2,'0')}`;
  $('winTruth').hidden=P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide')}
 function die(){
  $('hud').hidden=true;$('tc').classList.remove('on');$('sub').classList.remove('on');subT=0;P.dead=true;weatherAudio();S.deadT=0;P.hidden=null;$('slit').style.display='none';stopThreat();setNV(false);
@@ -807,7 +808,7 @@ function showPage(tapes){
 $('mapTab').onclick=()=>showPage(false);
 $('logTab').onclick=()=>showPage(true);
 function showLog(){
- $('pauseTime').textContent=timecode(S.t);
+ $('pauseTime').textContent=timecode(campaignT);
  $('pauseChapter').textContent=chapterLabel().map(tr).join(' · ');
  $('pauseObj').innerHTML=$('obj').innerHTML;
  $('tapeCount').textContent=P.tapes.length+'/'+STORY.tapes.length;
@@ -1151,6 +1152,8 @@ for(const [id,build] of [['crypt',typeof buildCrypt==='function'&&buildCrypt],['
  if(build)try{z=build(zoneCtx)}catch(e){console.warn('zone '+id+' failed to build; using the placeholder room',e)}
  addZone(z||buildPlaceholder(zoneCtx,id,goalsFor(id)),id);
 }
+const MARK_TOTAL=Object.values(zones).reduce((n,z)=>n+z.marks.length,0);
+function syncMarks(){marks.forEach((m,i)=>m.done=filmed.has(Z.id+':'+i))}
 const reached=new Uint8Array(navCount);
 // Cells the creature can walk to from its spawn (the farm from the road start).
 function floodReach(){const sp=Z.creature?.spawn||{x:.4,z:70};reached.fill(0);const s=cellIndex(sp.x,sp.z);if(walls[s])return;let head=0,tail=1;queue[0]=s;reached[s]=1;
@@ -1160,7 +1163,7 @@ function enterZone(id){
  for(const k in zones)zones[k].group.visible=k===id;
  cols.length=0;cols.push(...z.cols);
  wards.length=0;wards.push(...z.wards);
- marks.length=0;marks.push(...z.marks);
+ marks.length=0;marks.push(...z.marks);syncMarks();
  rebuildNav(z.farm?null:z.bounds);floodReach();
  if(z.farm)scene.background=farmSky;
  else{
@@ -1193,7 +1196,7 @@ function appear(mode){
 }
 // ---------- campaign runner ----------
 const ROMAN=['I','II','III','IV','V','VI','VII'];
-let CH=chapterIndex('harvest'),started=null,goalT=0,campaignT=0,startTapes=[],skipping=false,chapterOver=false,sayQ=[],sayT=0;
+let CH=chapterIndex('harvest'),started=null,goalT=0,campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayT=0;
 const chap=()=>CAMPAIGN[CH];
 const gotId=id=>id==='candado'?P.unlocked:!!P.got[id];
 const goalDone=g=>!!P.done?.[g.id];
@@ -1214,6 +1217,8 @@ function advance(){
 }
 function done(id){if(P.done)P.done[id]=1;advance()}
 function itemFor(id){return inter.find(o=>o.id===id)}
+// The goal this item or spot serves next: the first unfinished goal that takes it.
+function goalAt(id){return chap().goals.find(g=>!goalDone(g)&&(g.kind==='collect'?g.ids.includes(id)&&!P.got[id]:g.kind==='obj'?g.id===id:g.kind==='use'&&(g.item||g.id)===id))}
 function resolvable(g){
  if(g.kind==='reach')return !!(g.at||Z.points?.[g.point]);
  if(g.kind==='use'||g.kind==='obj')return !!itemFor(g.item||g.id);
@@ -1222,6 +1227,7 @@ function resolvable(g){
  return true;
 }
 function onGoal(g){
+ for(const o of inter)if((o.kind==='obj'||o.kind==='padkey')&&goalAt(o.id)===g&&!gotId(o.id)){o.on=true;o.mesh.visible=true}
  skipping=!resolvable(g);
  if(skipping)console.warn('campaign: no way to finish goal '+g.id+' in zone '+Z.id+'; skipping it');
  if(g.say)speak(g.say);
@@ -1287,11 +1293,12 @@ function finish(){
  P.won=true;weatherAudio();S.running=false;store('chapter',CAMPAIGN.length-1);
  play('epilogue',()=>P.tapes.length===STORY.tapes.length?play('truth',showWin):showWin())
 }
+// Play, Play again or a chapter picked from the menu starts a new run.
+function newRun(){campaignT=0;filmed.clear()}
 // Applies a chapter on top of reset(): zone, items, spawn, creature. Tapes carry over.
 function startChapter(i,screen,retry){
- if(!retry)startTapes=[...P.tapes];
- CH=i;const c=chap(),tapes=[...startTapes];
- reset(true);P.tapes=tapes;
+ CH=i;const c=chap();
+ reset(true);
  applyChapter();
  if(screen)begin(screen);
  const intro=!retry&&c.intro;
@@ -1308,6 +1315,7 @@ function applyChapter(){
   o.on=true;o.mesh.visible=live||o.kind==='use';
   if(live)inter.push(o);
  }
+ for(const o of inter)if((o.kind==='obj'||o.kind==='padkey')&&goalAt(o.id)){o.on=false;o.mesh.visible=false}
  Z.setPower?.(true);
  place(spawnPoint(c));C.g.visible=false;
  Object.assign(C,{state:'wait',timer:Infinity});
@@ -1321,7 +1329,7 @@ $('chapters').onclick=()=>{
  $('chapterList').replaceChildren(...CAMPAIGN.map((c,i)=>{
   const li=document.createElement('li'),b=document.createElement('button');
   b.textContent=tr('CAPÍTULO '+ROMAN[c.chapter-1])+' · '+tr(c.title);b.disabled=i>furthest;
-  b.onclick=()=>{chapterMenu.close();P.tapes=stored('tapes',[]);startChapter(i,'start')};
+  b.onclick=()=>{chapterMenu.close();newRun();startChapter(i,'start')};
   li.append(b);return li}));
  chapterMenu.showModal();
 };
@@ -1334,7 +1342,7 @@ function afterIntro(){
  card(...chapterLabel());if(c.say)msg(c.say,4);
  advance();
 }
-reset(true);applyChapter();camera.position.set(.4,1.62,75);
+P.tapes=stored('tapes',[]);reset(true);applyChapter();camera.position.set(.4,1.62,75);
 // Storm, lights and props keep moving during cutscenes too.
 function world(dt,T){
  if(S.running&&objT>0&&(objT-=dt)<=0)$('obj').classList.remove('on');
@@ -1418,7 +1426,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
    capture.feed(S.deadT-1.85,camera,still,fx);
    $('flash').style.opacity=1-THREE.MathUtils.smoothstep(S.deadT,1.85,2.12)+THREE.MathUtils.smoothstep(S.deadT,6,6.55);
   }
-  if(S.deadT>6.55&&$('over').classList.contains('hide')){document.exitPointerLock&&document.exitPointerLock();const m=S.t/60|0,s=S.t%60|0;$('overT').textContent=`● ${tr('SEÑAL PERDIDA')} · ${m}:${String(s).padStart(2,'0')}`;$('over').classList.remove('hide')}}
+  if(S.deadT>6.55&&$('over').classList.contains('hide')){document.exitPointerLock&&document.exitPointerLock();const m=campaignT/60|0,s=campaignT%60|0;$('overT').textContent=`● ${tr('SEÑAL PERDIDA')} · ${m}:${String(s).padStart(2,'0')}`;$('over').classList.remove('hide')}}
  
  if(!P.dead){
   camera.rotation.set(P.pitch,P.yaw,0);
@@ -1433,10 +1441,10 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  world(dt,T);
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
  $('dot').style.visibility=(T%1.2)<.7?'visible':'hidden';
- const stamp=Math.floor(S.t)+dstr;
+ const stamp=Math.floor(campaignT)+dstr;
  if(stamp!==lastStamp){
- lastStamp=stamp;$('counter').textContent=timecode(S.t);
- const gt=(23*3600+47*60+S.t)%86400,hh=gt/3600|0,mm=(gt%3600)/60|0,ss=gt%60|0;$('ts').innerHTML=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}<br>${dstr}`;
+ lastStamp=stamp;$('counter').textContent=timecode(campaignT);
+ const gt=(23*3600+47*60+campaignT)%86400,hh=gt/3600|0,mm=(gt%3600)/60|0,ss=gt%60|0;$('ts').innerHTML=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}<br>${dstr}`;
  }
  $('batfill').style.width=P.bat*100+'%';$('batfill').style.background=P.bat<.2?'var(--rec)':'#fff';
  if(P.raised&&!$('noise').hidden&&T-grainTime>=1/24){grainTime=T;const d=nimg.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}nctx.putImageData(nimg,0,0);}
