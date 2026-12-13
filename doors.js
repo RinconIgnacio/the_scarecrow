@@ -59,7 +59,9 @@ function buildDoors({scene,farm,blds,P,C,fx,soundAt}){
   fx('door',level,{rate:quick?1.27:d.low?1.06:.84,pos:soundAt(d.pos)});
   return true;
  }
+ // True when a door finished opening or closing, so the creature's grid can follow its leaves.
  function update(dt){
+  let settled=false;
   for(const d of entries){
    if(!d.speed)continue;
    // A closing pair must never trap someone standing across its path.
@@ -69,9 +71,10 @@ function buildDoors({scene,farm,blds,P,C,fx,soundAt}){
    d.t=clamp(d.t+d.speed*dt,0,1);pose(d);
    if(!d.t||d.t===1){
     if(!d.t)fx('shut',.28*clamp(1-P.pos.distanceTo(d.pos)/22,0,1),{pos:soundAt(d.pos)});
-    d.speed=0;
+    d.speed=0;settled=true;
    }
   }
+  return settled;
  }
  function collide(p,r){
   for(const d of entries){

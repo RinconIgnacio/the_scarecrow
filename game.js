@@ -406,7 +406,7 @@ doors=buildDoors({scene,farm,blds,P,C,fx,soundAt});
 const casaDoor=doors.entries.find(d=>!d.low&&Math.abs(d.x+32)<.1&&Math.abs(d.z-36)<.1);
 const hands=firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks:window.actorMotion});
 function reset(first){
- doors.reset();hands.reset();
+ doors.reset();if(Z.farm)rebuildNav();hands.reset();
  P.airTime=P.altitude=P.vertical=P.land=0;
  for(const w of wards){w.anim=0;for(const l of w.leaves)l.hinge.rotation.y=0}
  stopThreat();capture.reset();C.wasSearching=false;C.nextWhistle=0;
@@ -945,6 +945,10 @@ function rebuildNav(bounds){
    }
   }
  }
+ // An open farm door's leaves stand out from the wall: the creature walks round them instead of pushing into one.
+ if(!bounds)for(const d of doors?.entries||[])if(!d.low&&d.t===1)for(const l of d.leaves)for(let a=0;a<=d.w;a+=.25){
+  const x=l.pivot.position.x+a*l.dx,z=d.z+a*l.dz;
+  for(let j=Math.ceil((z-.5)*2);j<=(z+.5)*2;j++)for(let i=Math.ceil((x-.5)*2);i<=(x+.5)*2;i++)walls[(j+navMid)*navSize+i+navMid]=1}
 }
 const cellIndex=(x,z)=>(Math.round(z*2)+navMid)*navSize+Math.round(x*2)+navMid;
 const cellPoint=n=>new THREE.Vector3((n%navSize-navMid)*.5,0,(Math.floor(n/navSize)-navMid)*.5);
@@ -976,7 +980,7 @@ function nav(goal){
    const n=queue[head++];
    for(let i=0;i<4;i++){
     const near=n+steps[i];
-    if(walls[near]||nextCell[near])continue;
+    if(walls[near]&&near!==start||nextCell[near])continue;   // a leaf that swung open onto it must not strand it
     nextCell[near]=n;queue[tail++]=near;
    }
   }
@@ -1069,7 +1073,7 @@ function siegeStep(dt){
  siegeHit();return null;
 }
 function cUpdate(dt){
- if(Z.farm)doors.update(dt);
+ if(Z.farm&&doors.update(dt))rebuildNav();
  const items=parts(),pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);let goal=null,speed=0,goalY=0;
  if(C.state==='wait'){C.timer-=dt;if(C.timer<0){if(Z.farm)crossing();else appear('roam')}return}
  if(C.hold>0){if(C.hold>=OPEN_HOLD)fx('roar',.35,{pos:soundAt(C.pos,C.y+1.2)});C.hold-=dt;sound?.hunt(false);animateCreature(dt,0,false,false,pd);return}   // the grace waits out the hold
