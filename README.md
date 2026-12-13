@@ -70,6 +70,8 @@ From the repository root, `python tests/playtest.py` generates a separate `playt
 
 With the game served locally on port 3000, run `python tests/launch.py` to load the actual character assets, start the game and open the pause map with both input modes. Pass the Pages URL as the first argument to test a deployment. Requires Playwright and Chromium.
 
+`python tests/route.py --runs 16` plays continuous seeded runs with the real keyboard and touch handlers: a scripted player opens doors, collects the parts and the padlock key, returns to the truck and hides in the nearest wardrobe when the creature hunts nearby. It writes a local-only `route.html` and fails if a run gets stuck or the page throws. Escapes and captures are reported per seed. The route is fixed and naive, so they do not estimate a person's success rate.
+
 To measure performance on your device, play for ten seconds and open **Pause → Settings → Display**. The game shows the average FPS and render resolution for the latest active play interval. This information stays in memory and clears when you change graphics settings or restart.
 
 ## How it was built

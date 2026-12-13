@@ -72,3 +72,16 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 - game.js mide tiempo real por fotograma. index.html y style.css muestran el promedio en los ajustes de imagen durante la pausa. README.md describe la medición. No hay cambios automáticos de calidad.
 - 239 controles por modalidad. tests/checks.js comprueba pausa, ventana de diez segundos y reinicio al cambiar la resolución. Revisados 390 × 844, 812 × 413 y 1140 × 740 con tiempos simulados. Ningún dato simulado debe citarse como FPS de hardware real.
 - Falta conservar la prueba de recorrido, verificar los paquetes y publicar la entrega. Continúa pendiente una prueba en teléfono físico.
+
+## v16 · Recorrido reproducible · 13 de diciembre
+
+- Continuación con Claude tras el límite de Codex. Se verificó primero el trabajo heredado en 5287ff2 desde un clon limpio: tests/checks.js pasó 239 controles en escritorio y 239 con táctil emulado, tests/title.py pasó los cuatro modos y tests/launch.py pasó ambas modalidades con servidor local. Revisadas las capturas de la carretera y el mapa.
+- Nuevos tests/route.js y tests/route.py. Partidas continuas con semilla, teclado y táctil reales, puertas, piezas, llave del candado, regreso a la camioneta y escondite al ser cazado. route.html queda fuera del índice. Falla si una partida se atasca o la página lanza un error.
+- 16 partidas por modalidad con semilla 1: ninguna atascada, 1 huida y 15 capturas, resultados idénticos en escritorio y táctil. El bot corre al armario a la vista del enemigo, que puede seguirlo; no estima la dificultad para una persona.
+- Siguiente paso: reconstruir y verificar las dos ediciones autónomas y publicar v16 en main y Pages. Sigue pendiente una prueba en teléfono físico.
+
+## v16 · Paquete autónomo · 13 de diciembre
+
+- bundle.py generó The-Scarecrow.html público de 56,9 MB fuera del repositorio. Con tests/checks.js inyectado pasó 239 controles en escritorio y 239 en táctil. Sin modificar, abierto desde file://, pasó portada, Jugar, salto de la introducción, HUD y mapa en ambas modalidades, sin errores ni peticiones externas fallidas. Revisadas las capturas de la carretera táctil.
+- La edición privada no se pudo comprobar: sus recursos no están en este clon y el respaldo privado de Codex no está en esta PC.
+- index.html ya usa ?v=16 en sus 24 recursos. main no tiene commits fuera de la rama de desarrollo, así que puede avanzar sin forzar.

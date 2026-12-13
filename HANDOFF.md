@@ -16,6 +16,10 @@ creature.js comparte vértices, UV y pesos entre el cuerpo completo y assets/cre
 
 En game.js el criterio habitual de interacción es la distancia. Con las tres piezas, si la batería y la camioneta están al alcance, ahora se elige la que quede mejor centrada. Esto evita gastar una acción en recoger la batería durante la huida. La intención se comprueba en tests/checks.js al mirar las dos posiciones a un metro del capó. No se ha movido ningún objeto.
 
+## Recorrido continuo · v16
+
+tests/route.py construye route.html con bundle.py e inyecta tests/route.js en el mismo punto que playtest.py. Cada partida fija Math.random con una semilla, llama a reset(false) y conduce al jugador con `keys` o el joystick `joy` y el botón tbE. Busca rutas con su propia búsqueda en anchura sobre la rejilla `walls` del depredador, sin tocar su caché. Abre puertas cuando el foco es una puerta cerrada y salta la cinemática con endCut(). Si el enemigo caza a menos de 20 m, va al armario más cercano a menos de 16 m y sale tras 4 s de calma. Una partida se marca atascada tras 25 s sin avanzar. Uso: `python tests/route.py --runs 16 --seed 1`. Si cambian los nombres `walls`, `walkableCell`, `cellPoint`, `steps`, `inter`, `wards`, `joy`, `tRun` o `endCut`, actualiza route.js.
+
 ## Medición local · v16
 
 Después de jugar al menos un segundo, abre Pausa → Ajustes → Imagen. El panel muestra los FPS medios, la duración de la muestra y los píxeles de la imagen renderizada. game.js registra en memoria hasta diez segundos de juego activo antes de limitar el paso de la simulación. No incluye menús, pausas ni cinemáticas. Cambiar la resolución, el grano, las sombras, el campo de visión o el tamaño de pantalla inicia otra muestra. No se almacena ni envía telemetría. Para comparar en teléfono, recorre el mismo tramo al menos diez segundos por configuración y registra modelo del dispositivo y navegador.
