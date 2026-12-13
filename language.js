@@ -406,7 +406,9 @@ const language=(()=>{
   'Se alejó.':'It moved away.',
   'La luz te deja ver, y le deja verte. {key} baja la cámara y la apaga.':'The light lets you see, and lets it see you. {key} lowers the camera and turns it off.',
   'Sujetar las tablas':'Hold the boards',
-  'Párate adentro, frente a la puerta.':'Stand inside, facing the door.'
+  'Párate adentro, frente a la puerta.':'Stand inside, facing the door.',
+  'Tapa lo que rompió':'Board up what it broke',
+  'Vuelve adentro':'Get back inside'
  };
  const entries=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
  const aria=[...document.querySelectorAll('#tc [aria-label]')].map(el=>[el,el.getAttribute('aria-label')]);

@@ -423,10 +423,11 @@ function timecode(seconds){
  return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,Math.floor(seconds)%60].map(n=>String(n).padStart(2,'0')).join(':')
 }
 let objT=0;
+const siegeClock=g=>{const s=Math.ceil(Math.max(0,g.seconds-goalT));return ' · '+(s/60|0)+':'+String(s%60).padStart(2,'0')+(siegeWhy?' · '+tr(siegeWhy):'')};
 function updObj(){
  const before=$('obj').innerHTML,c=chap(),line=(ok,text)=>`<div class="${ok?'ok':''}">${text}</div>`;
  $('obj').innerHTML=(c.any?c.goals:[current()].filter(Boolean)).map(g=>g.kind==='collect'&&!g.items?line(false,tr(g.text)+` ${g.ids.filter(gotId).length}/${g.ids.length}`):g.kind==='collect'?
-  g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(g.text)+(g.siege?'':g.kind==='survive'&&g===started?survBar(g):''))).join('')
+  g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(g.text)+(g.siege?siegeClock(g):g.kind==='survive'&&g===started?survBar(g):''))).join('')
   +`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`
   +(P.bottles?`<div class="tapes">${tr('Botellas')} ${P.bottles} · ${TOUCH?'G':'[G]'} ${tr('lanzar')}</div>`:'');
  $('tbG').dataset.count=String(P.bottles);
@@ -1113,7 +1114,7 @@ function cUpdate(dt){
    C.yaw=lerpA(C.yaw,Math.atan2(dx,dz),dt*6);
    if(!C.fly&&C.state!=='flyby'){if(moved<st*.3)C.stuck+=dt;else C.stuck=Math.max(0,C.stuck-dt);if(C.stuck>1.3){
     const b=bAt(C.pos);
-    if(current()?.siege){if(C.entry)C.pos.copy(boards[C.entry].in);siegeResume()}   // never flies or cuts a search in the siege
+    if(current()?.siege){if(C.entry&&C.state==='search'){C.check=null;C.tgt=searchPick()}else{if(C.entry)C.pos.copy(boards[C.entry].in);siegeResume()}}   // never flies or cuts a search in the siege: stuck inside (an open door leaf) it searches elsewhere
     else if(b){C.state='search';C.tgt.copy(b.dIn);C.search=Math.max(C.search,4);C.aware=0}
     else if(canFly())C.fly=true;
     else if(C.state==='hunt'){searchAt(C.last,STUCK_SEARCH);C.aware=.6}else if(C.state==='search'){C.check=null;C.tgt=searchPick()}else C.tgt=roamPick();
@@ -1484,7 +1485,7 @@ function stepCaptions(dt){
  subtitle(n.text,n.need)}
 let tollT=0;
 function stepGoals(dt){
- campaignT+=dt;const g=current();goalT+=dt;if(itemFor('puerta'))boardStep(dt,g);
+ campaignT+=dt;const g=current();if(!g?.siege||houseHolds())goalT+=dt;if(itemFor('puerta'))boardStep(dt,g);   // the siege clock runs only while the house holds
  stepCaptions(dt);
  // Nico's flashlight: three quick blinks at the spot he is calling from, then dark.
  // He holds it up over the corn so she can see it.
@@ -1519,6 +1520,12 @@ function boardStep(dt,g){
   o.on=g?.id==='board'?!P.got[id]:!!g?.siege&&b.hp<b.max&&!C.entry;
   o.label=b.hp?'Sujetar las tablas':b.label;
   b.rotation.x*=Math.exp(-dt*14);b.rotation.z*=Math.exp(-dt*14)}
+ if(!g?.siege)return;
+ // The countdown and why it waits, redrawn once a second; with SIEGE.end left it goes, unseen, and they hear it go.
+ const left=Math.max(0,g.seconds-goalT);
+ siegeWhy=C.entry?'':!inHouse(P.pos)?'Vuelve adentro':Object.values(boards).some(b=>!b.hp)?'Tapa lo que rompió':'';
+ const key=Math.ceil(left)+siegeWhy;if(key!==siegeKey){siegeKey=key;updObj()}
+ if(C.state!=='wait'&&!C.entry&&left<=SIEGE.end){fx('wings',.4);Object.assign(C,{state:'wait',timer:Infinity});C.g.visible=false;speak(g.leave)}
 }
 // Why a survive goal's clock is stopped ('' = it runs), and the objective's bar for it.
 const survWhy=g=>C.state==='hunt'?'Te persigue':C.aware?'Te vio':g.hide&&!P.hidden&&!P.crouch?'Escóndete o agáchate':'';

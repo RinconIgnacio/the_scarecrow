@@ -1,4 +1,6 @@
 // Audit finding 4: boarding the house does nothing mechanical. Chapter 3 siege, all six openings boarded, 10 seeded sieges per behaviour.
+// Rewritten for T4 (the siege as a mechanic): it enters only through an opening it broke, idle players lose slowly and audibly,
+// and hiding alone neither wins nor loses the siege (T4-siege.md section 5).
 // Run: tests/probe.sh stealth-4-boarded-house-siege   (add 1 for touch emulation)
 // Pasted into the game block in place of the final frame(); like tests/checks.js. Each line is PASS/FAIL <name> <measured>;
 // an assertion states what the game should do, so FAIL today = the defect is live. INFO lines are measurements.
@@ -46,27 +48,27 @@ try{
  function hideIn(o){for(const [x,z] of [[-26.5,25.9],[-26.4,25.8],[-26.6,26],[-26.2,25.6]]){P.pos.set(x,0,z);P.yaw=Math.atan2(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.pitch=Math.atan2(o.pos.y-1.62,Math.hypot(P.pos.x-o.pos.x,P.pos.z-o.pos.z));tick(2);if(focus===o){press('KeyE');return P.hidden===o}}return false}
  const IDS=['puerta','oeste1','oeste2','este','este2','este3'];
  // behave(): what the player does once the last board is up
- function siege(seed,{boards=true,behave,before}){
+ function siege(seed,{behave,before}){
   seedRandom(seed);chapterStart('house');need(Z.farm&&C.state==='wait','house chapter, creature off');
   before?.();
   for(const g of chap().goals){if(g.id==='board')break;P.done[g.id]=1;for(const i of g.ids||[g.id])P.got[i]=1}
   P.pos.set(-35.5,0,30.5);advance();need(current().id==='board'&&C.state==='flyby','board goal wakes the creature (state '+C.state+')');
   const order=[...IDS];for(let i=order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}
-  if(boards)for(const id of order){need(useItem(itemFor(id)),'board '+id);tick(45)}
-  else{for(const id of IDS)P.got[id]=1;tick(30*26);advance()}                   // same goal finished with no boards put up
-  need(!P.dead,'alive when the siege starts');need(current()?.id==='siege'&&C.state==='search','siege running, creature searching (state '+C.state+')');
-  need(!boards||IDS.every(id=>boards_[id].visible),'all six boards visible');
-  const door=frontDoor();need(door&&!door.open&&door.t===0,'front door shut when the siege starts');
-  const r={start:S.t,cStart:C.pos.clone(),cFly:C.fly,doorOpen:null,entries:[],inside:0,hunts:[],dead:null,doorOpens:0,survived:false,minD:1e9};
+  for(const id of order){need(useItem(itemFor(id)),'board '+id);tick(45)}
+  need(!P.dead,'alive when the siege starts');need(current()?.id==='siege'&&C.state==='siege','siege running, creature at the boards (state '+C.state+')');
+  need(IDS.every(id=>boards_[id].visible),'all six boards visible');
+  const door=frontDoor();need(door&&!door.open&&door.t===0&&door.locked,'front door shut and barred when the siege starts');
+  const r={start:S.t,cStart:C.pos.clone(),cFly:C.fly,doorOpen:null,entries:[],inside:0,hunts:[],dead:null,doorOpens:0,lockedOpen:0,survived:false,minD:1e9};
   behave(r);
-  let was=inHouse(C.pos)&&C.y<1.5,wasOpen=door.open,wasHunt=false;const c0=chap();
+  let was=C.entry,wasOpen=door.open,wasHunt=false;const c0=chap();
   for(let f=0;f<125*30;f++){
    tick();const t=S.t-r.start;
-   if(P.dead){r.dead=t;r.deadState=C.state;break}
+   if(P.dead){r.dead=t;r.deadState=C.state;r.clatters=heardLog.filter(h=>h.cue==='fx:clatter'&&h.t>=r.start).length;break}
    if(cut||chap()!==c0||!current()){r.survived=true;r.end=t;break}
-   const now=inHouse(C.pos)&&C.y<1.5;
-   if(now&&!was)r.entries.push({t,x:C.pos.x,z:C.pos.z,via:Math.abs(C.pos.x+32)<1.3&&C.pos.z>34.5?'front door':Math.abs(C.pos.x+29.65)<1.2&&C.pos.z<25.5?'back crawl gap':'elsewhere'});
-   if(now)r.inside+=DT;was=now;
+   // an entry is C.entry turning non-null: which opening, its hp then, and where it stood
+   if(C.entry&&!was){const b=boards_[C.entry];r.entries.push({t,x:C.pos.x,z:C.pos.z,id:C.entry,hp:b.hp,atIn:C.pos.distanceTo(b.in)<.05,via:Math.abs(C.pos.x+29.65)<1.2&&C.pos.z<25.5?'back crawl gap':C.entry})}
+   if(inHouse(C.pos)&&C.y<1.5)r.inside+=DT;was=C.entry;
+   if(door.locked&&door.open)r.lockedOpen++;
    if(door.open&&!wasOpen){r.doorOpens++;if(r.doorOpen==null)r.doorOpen=t}wasOpen=door.open;
    if(C.state==='hunt'&&!wasHunt)r.hunts.push(t);wasHunt=C.state==='hunt';
    r.minD=Math.min(r.minD,Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z));
@@ -86,16 +88,18 @@ try{
  const corner=batch('boarded, crouched in the far corner',{behave(){P.pos.set(-38.2,0,24.8);P.yaw=Math.PI;P.pitch=0;if(!P.crouch)press('KeyC');need(P.crouch,'crouched')}});
  const ward=batch('boarded, hidden in the wardrobe (first use)',{behave(){need(hideIn(wards[0]),'hid in the wardrobe')}});
  const peek=batch('boarded, hidden in the wardrobe after one calm look inside earlier',{before(){need(hideIn(wards[0]),'calm look inside');tick(30);press('KeyE');need(!P.hidden&&!wards[0].used,'stepped out, a calm look leaves the place unknown (T3 rule 11)')},behave(){need(hideIn(wards[0]),'hid again')}});
- const bare=batch('NOT boarded, standing in the kitchen',{boards:false,behave(){P.pos.set(-35.5,0,30.5);P.yaw=Math.PI;P.pitch=0}});
  const all=[stand,corner,ward,peek];
- const sieges=all.length*RUNS,enteredN=all.reduce((n,b)=>n+b.entered.length,0),openedN=all.reduce((n,b)=>n+b.opened.length,0);
- check(enteredN===0,'boarded-house-keeps-the-creature-out','it walked into the fully boarded house in '+enteredN+' of '+sieges+' sieges');
- const elsewhere=[...all,bare].reduce((n,b)=>n+b.rs.reduce((m,r)=>m+r.entries.filter(e=>e.via!=='front door').length,0),0);
- check(elsewhere===0,'control-it-never-comes-through-a-wall-window-or-the-crawl-gap',elsewhere+' entries anywhere but the front door in '+(sieges+RUNS)+' sieges');
- check(openedN===0,'boarded-front-door-stays-shut','it opened the boarded front door in '+openedN+' of '+sieges+' sieges');
- check(stand.died.length===0,'standing-inside-a-boarded-house-is-survivable','killed in '+stand.died.length+' of '+RUNS+' sieges standing in the kitchen');
+ const IDLE_DEATH_MIN=45,IDLE_DEATH_MAX=75;
+ const sieges=all.length*RUNS,ents=all.flatMap(b=>b.rs.flatMap(r=>r.entries)),lockedOpen=all.reduce((n,b)=>n+b.rs.reduce((m,r)=>m+r.lockedOpen,0),0);
+ check(!ents.some(e=>e.hp>0),'boarded-house-keeps-the-creature-out',ents.filter(e=>e.hp>0).length+' entries through an opening with hp>0 in '+sieges+' sieges ('+ents.length+' entries, all through a broken board)');
+ check(ents.every(e=>e.atIn)&&!ents.some(e=>e.via==='back crawl gap'),'control-it-never-comes-through-a-wall-window-or-the-crawl-gap',ents.filter(e=>!e.atIn).length+' of '+ents.length+' entries away from the broken opening\'s inside point, '+ents.filter(e=>e.via==='back crawl gap').length+' by the crawl gap');
+ check(lockedOpen===0,'boarded-front-door-stays-shut',lockedOpen+' frames with the barred door open in '+sieges+' sieges');
+ const idle=(b,name)=>{const d=b.died.map(r=>r.dead),m=median(d),few=b.died.filter(r=>r.clatters<4).length;
+  check(b.died.length>=9&&m>=IDLE_DEATH_MIN&&m<=IDLE_DEATH_MAX&&!few,'idle-loses-slowly-and-visibly('+name+': killed >= 9/10, median '+IDLE_DEATH_MIN+'-'+IDLE_DEATH_MAX+' s, >= 4 clatters before each death)',
+   'killed '+b.died.length+'/'+RUNS+', median '+(m==null?'-':f2(m))+' s, '+few+' deaths with fewer than 4 clatters before them')};
+ idle(stand,'standing in the kitchen');idle(corner,'crouched in the far corner');
+ check(!ward.rs.some(r=>r.survived)&&!ward.died.length,'hiding-alone-does-not-finish-the-siege','unused wardrobe: completed '+ward.rs.filter(r=>r.survived).length+'/'+RUNS+', killed '+ward.died.length+'/'+RUNS);
  check(peek.died.length===0,'one-calm-look-in-the-wardrobe-does-not-doom-the-siege-hide','killed in '+peek.died.length+' of '+RUNS+' sieges (finding 7 in a real scenario); without the earlier look: '+ward.died.length+' of '+RUNS);
- info('boards-vs-none','boarded: entered '+stand.entered.length+'/'+RUNS+', killed '+stand.died.length+'/'+RUNS+' ; not boarded: entered '+bare.entered.length+'/'+RUNS+', killed '+bare.died.length+'/'+RUNS);
  // the player and the boards
  {seedRandom(1);chapterStart('house');for(const g of chap().goals){if(g.id==='board')break;P.done[g.id]=1;for(const i of g.ids||[g.id])P.got[i]=1}P.pos.set(-35.5,0,30.5);advance();
   Object.assign(C,{state:'wait',timer:1e9});C.g.visible=false;
