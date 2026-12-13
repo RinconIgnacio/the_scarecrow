@@ -662,13 +662,14 @@ function wings(k){
 function park(g,x,z,yaw){g.position.set(x,0,z);g.rotation.set(0,yaw,0);g.visible=true}
 const shake=(k)=>{camera.position.x+=rnd(-1,1)*k;camera.position.y+=rnd(-1,1)*k};
 const once=(key,fn)=>{if(!cut[key]){cut[key]=true;fn()}};
+const gripR=new THREE.Vector3();
 // One light for interiors staged in cutscenes; dark otherwise.
 const cineLamp=new THREE.PointLight(0xc6d2dc,0,13,1.5);scene.add(cineLamp);
 let dawn=false;
 function cineReset(){
  dawn=false;for(const h of hazards)h.visible=false;
  for(const g of [story.rival,story.cruiser,story.nico,story.torch,story.sack,story.dressed])g.visible=false;
- story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;for(const a of story.nico.arms)a.rotation.x=0;
+ story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
  cineLamp.intensity=0;C.g.rotation.x=C.g.rotation.z=0;
 }
 const CUES={
@@ -719,10 +720,17 @@ const CUES={
   tick(dt,t){const k=THREE.MathUtils.smoothstep(t,.4,3);C.tor.rotation.x=.107+.6*k;C.head.rotation.x=-.035-.3*k}},
  choose:{start(){CUES.breathe.start()},tick(dt,t){const k=THREE.MathUtils.smoothstep(t,0,1.8);C.g.rotation.y=2.3*k;C.tor.rotation.x=.107+.5*k;
    wings(THREE.MathUtils.smoothstep(t,2.6,3.6));if(t>2.6)once('wing',()=>fx('wings',.5))}},
- lift:{start(){standAt(-14,-71,0);wings(1);story.nico.visible=true;story.nico.upper.rotation.x=.2;fx('wings',.6);fx('toll',.3,{delay:1})},
-  tick(dt,t){C.y=6+t*t*1.1;C.phase+=dt*7;animateCreature(dt,0,true,false,20);
-   story.nico.position.set(C.pos.x,C.y-1.4,C.pos.z+.35);story.nico.rotation.set(.3*Math.sin(t*3),0,.2*Math.sin(t*2.3))}},
- dies:{start(){CUES.lift.start()},tick(dt,t){CUES.lift.tick(dt,t+6);document.body.style.setProperty('--light',String(Math.max(0,1-t/5.2)*$('brightness').value/100))}},
+ // It carries Nico off by the arms: head down, legs swinging under him.
+ lift:{start(){standAt(-14,-71,.8);wings(1);story.nico.visible=true;story.nico.upper.rotation.x=.12;story.nico.head.rotation.x=.55;scene.fog.density=.012;fx('wings',.6);fx('toll',.3,{delay:1})},
+  tick(dt,t){C.y=7+t*t*.75;C.pos.x=-14-Math.max(0,t-3)**2*.9;C.phase+=dt*7;animateCreature(dt,0,true,false,20);C.g.updateMatrixWorld(true);
+   const n=story.nico,grip=C.clawL.getWorldPosition(offset).add(C.clawR.getWorldPosition(gripR)).multiplyScalar(.5);
+   // Arms up in its claws, body hanging below its talons so he reads against the sky.
+   n.position.set(grip.x,grip.y-2.02,grip.z-.3);n.rotation.set(.1*Math.sin(t*2.1),0,.08*Math.sin(t*1.7));
+   n.legs.forEach((l,k)=>l.rotation.set(.3*Math.sin(t*3.1+k*1.9)-.12,0,(k?.05:-.05)));
+   n.arms.forEach((a,k)=>a.rotation.set(.1,0,(k?1:-1)*(Math.PI-.28)));
+   // Hold the creature in frame as it climbs: the operator chases it with the lens.
+   camera.lookAt(facing.lerp(gripR.set(C.pos.x,C.y-.6,C.pos.z),.8))}},
+ dies:{start(){CUES.lift.start()},tick(dt,t){CUES.lift.tick(dt,6+t*.6);document.body.style.setProperty('--light',String(Math.max(0,1-t/5.2)*$('brightness').value/100))}},
  // Epilogue: dawn, the dressed post.
  dawn:{start(){dawn=true;story.dressed.visible=true;C.g.visible=false}},
  hazards:{tick(dt,t){for(const h of hazards)h.visible=t%1<.5}}
@@ -741,6 +749,8 @@ function nextShot(){
  // weather.js strikes when (t+24)%31 reaches 0, so shift the storm clock to land one on cue.
  if(shot.flash!=null)cineOffset=((7-S.t-cut.clock-shot.flash)%31+31)%31;
  subtitle(shot.line,shot.dur+.4);
+ // `fov` narrows the lens for a zoomed shot; every other shot uses the cutscene default.
+ camera.fov=shot.fov||48;camera.updateProjectionMatrix();
  CUES[shot.cue]?.start?.()
 }
 function tickCut(dt){

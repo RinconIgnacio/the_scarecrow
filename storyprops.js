@@ -48,14 +48,20 @@ function buildStoryProps({scene,farm,props,M,cols,touch}){
  const siren=[halo(cruiser,-.4,1.75,0,1.4,0xff2020,.95),halo(cruiser,.4,1.75,0,1.4,0x2050ff,.95)];
 
  // Nico: a dark figure with a mustard jacket. No face, only a shape at found-footage distance.
- const jacket=lambert(0x5c4a1c);
+ // Legs and head hang from pivots so the lift cue can carry him limp under the creature.
+ const jacket=lambert(0x5c4a1c),denimDark=lambert(0x101318);
  function figure(){
   const g=new THREE.Group(),upper=new THREE.Group();upper.position.y=.92;g.add(upper);
-  for(const s of [-1,1])rod(g,black,[s*.11,.94,0],[s*.13,0,.04],.075,.06);
-  cube(upper,jacket,0,.3,0,.44,.62,.25);
-  const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.27,.55,0);upper.add(a);rod(a,jacket,[0,0,0],[s*.04,-.55,.06],.06,.05);return a});
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),black);head.position.y=.76;upper.add(head);
-  g.visible=false;scene.add(g);return Object.assign(g,{upper,arms})
+  const legs=[-1,1].map(s=>{const l=new THREE.Group();l.position.set(s*.1,.94,0);g.add(l);
+   rod(l,denimDark,[0,0,0],[s*.02,-.48,.03],.08,.065);rod(l,denimDark,[s*.02,-.48,.03],[s*.03,-.9,0],.062,.05);cube(l,black,s*.03,-.92,.06,.1,.07,.25);return l});
+  // Jacket: tapered body, collar and a hem that hangs open below the belt.
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.2,.64,10),jacket);body.scale.z=.62;body.position.y=.32;upper.add(body);
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(.1,.035,5,10),jacket);collar.rotation.x=Math.PI/2;collar.position.y=.64;upper.add(collar);
+  const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.25,.58,0);upper.add(a);rod(a,jacket,[0,0,0],[s*.05,-.56,.04],.065,.05);
+   const hand=new THREE.Mesh(new THREE.SphereGeometry(.045,6,4),black);hand.position.set(s*.055,-.6,.04);a.add(hand);return a});
+  const head=new THREE.Group();head.position.y=.68;upper.add(head);
+  rod(head,black,[0,0,0],[0,.1,.01],.05);const skull=new THREE.Mesh(new THREE.SphereGeometry(.115,10,8),black);skull.position.set(0,.2,.01);skull.scale.set(.9,1.05,1);head.add(skull);
+  g.visible=false;scene.add(g);return Object.assign(g,{upper,arms,legs,head})
  }
  const nico=figure();
  // His flashlight, dropped down the drain in the fall scene.
