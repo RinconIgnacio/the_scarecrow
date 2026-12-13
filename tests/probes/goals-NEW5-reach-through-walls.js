@@ -75,21 +75,26 @@ try{
  for(const c of CAMPAIGN)for(const g of c.goals.filter(g=>g.kind==='reach')){
   playTo(c.id,g.id);calm();
   const p=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point],r=g.r||p.r||2,room=bAt(p);
-  let cells=0,behind=[];
+  let cells=0,behind=[],clear=[];
   for(let dz=-Math.ceil(r*2);dz<=r*2;dz++)for(let dx=-Math.ceil(r*2);dx<=r*2;dx++){
    const x=Math.round(p.x*2)/2+dx/2,z=Math.round(p.z*2)/2+dz/2,d=Math.hypot(x-p.x,z-p.z);
    if(d>=r-.05||walls[cellIndex(x,z)])continue;cells++;
    const wall=blocked(x+.01,z+.01,p.x,p.z)&&(!Z.farm||bAt({x,z})!==room);
-   if(wall)behind.push({x,z,d});
+   if(wall)behind.push({x,z,d});else if(!blocked(x,z,p.x,p.z))clear.push({x,z,d});
   }
   total++;
-  if(!behind.length){log(`ok   ch${c.chapter} ${c.id}/${g.id} r=${r} at (${p.x},${p.z})${room?' inside '+room.name:''}: all ${cells} walkable cells in range have a clear line to the spot`);continue}
+  // The goal still completes from the clear cell nearest the spot.
+  const completesClear=()=>{clear.sort((a,b)=>a.d-b.d);const s=clear[0];if(!s)return ok(false,`ch${c.chapter} ${c.id}/${g.id}: has a clear cell in range`,'none');
+   P.hidden=null;P.pos.set(s.x,0,s.z);tick(2);const fired=chap()!==c||goalDone(g);
+   ok(fired,`ch${c.chapter} ${c.id}/${g.id} "${g.text}": still completes from a clear cell inside its radius`,`stood at (${s.x},${s.z}), ${s.d.toFixed(1)} m from the spot: completed=${fired}`);skipScenes()};
+  if(!behind.length){log(`ok   ch${c.chapter} ${c.id}/${g.id} r=${r} at (${p.x},${p.z})${room?' inside '+room.name:''}: all ${cells} walkable cells in range have a clear line to the spot`);completesClear();continue}
   behind.sort((a,b)=>b.d-a.d);const s=behind[0];
   P.hidden=null;P.pos.set(s.x,0,s.z);const before=current().id;tick(2);
   const fired=chap()!==c||goalDone(g);if(fired)through++;
   ok(!fired,`ch${c.chapter} ${c.id}/${g.id} "${g.text}": does not complete from behind a wall`,
    `r=${r} m around (${p.x},${p.z})${room?' inside '+room.name:''}; ${behind.length} of ${cells} walkable cells in range are behind a wall; stood at (${s.x},${s.z})${Z.farm?(bAt(s)?' inside '+bAt(s).name:' outdoors'):''}, ${s.d.toFixed(1)} m away with a wall between: goal '${before}' completed=${fired}`);
   skipScenes();
+  if(!fired)completesClear();
  }
  log(`INFO ${through} of ${total} reach goals complete with a wall between the player and the spot`);
 }catch(e){log("PROBE ERROR "+e.stack)}

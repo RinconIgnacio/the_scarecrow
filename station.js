@@ -471,7 +471,7 @@ function buildStation(ctx){
   const t=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.03,8),glow(0xc08a40));t.position.y=.19;g.add(t);item('bat','b','Tomar batería',g,x,y,z)}
  const bottleGlass=new THREE.MeshLambertMaterial({color:0x2f5a34,emissive:0x2f5a34,emissiveIntensity:.15,transparent:true,opacity:.86});
  for(const [x,y,z] of [[-9.6,.52,-8.4],[-8,.05,-31],[-10.6,.05,-16.6]]){const g=new THREE.Group();rod(g,bottleGlass,[0,0,0],[0,.2,0],.045);rod(g,bottleGlass,[0,.2,0],[0,.29,0],.045,.016);g.rotation.z=pi/2;item('bottle','botella','Tomar botella',g,x,y,z)}
- marks.push({x:-11.83,y:1.75,z:-17.6,yaw:pi/2},{x:1.95,y:1.6,z:-30.42,yaw:0});
+ marks.push({x:-11.83,y:1.75,z:-17.6,yaw:pi/2},{x:1.95,y:1.6,z:-30.32,yaw:0});
  // ---------- hiding places ----------
  // Each spot fits the engine's 1.3 x 0.8 m hiding box; `mesh` is the matching furniture, built without a collider.
  function hide(kind,x,z,yaw,build){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=yaw;group.add(g);build(g);hides.push({x,z,yaw,kind,mesh:g})}

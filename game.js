@@ -554,7 +554,7 @@ function pauseGame(){
 }
 addEventListener('blur',pauseGame);
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
-function begin(id){$(id).classList.add('hide');$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
+function begin(id){away=false;$(id).classList.add('hide');$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
 $('go').onclick=()=>{P.tapes=[];startChapter(0,'start')};
 $('resume').onclick=()=>begin('pause');
 // Rewind restarts the current chapter with the tapes held when it began.
@@ -761,7 +761,7 @@ const CUES={
 function play(name,done){
  stopThreat();const zone=Z.id;if(!Z.farm)enterZone('farm');
  cut={name,shots:STORY.scenes[name],i:-1,clock:0,done,zone};
- away=false;setNV(false);S.running=false;clearInput();$('hud').hidden=true;$('tc').classList.remove('on');$('chapter').classList.remove('on');
+ setNV(false);S.running=false;clearInput();$('hud').hidden=true;$('tc').classList.remove('on');$('chapter').classList.remove('on');
  document.body.classList.add('cine');beam.intensity=0;camera.fov=48;camera.updateProjectionMatrix();
  nextShot()
 }
@@ -1243,7 +1243,7 @@ function stepGoals(dt){
  // Chapter 7: the church bell tolls on its own the whole time.
  if(chap().toll&&!chapterOver){Z.bell&&(Z.bell.rotation.z=.45*Math.sin(campaignT*1.5));if((tollT-=dt)<=0){tollT=4.2;fx('toll',.2)}}if(!g||chapterOver)return;
  if(skipping){if(goalT>1)done(g.id);return}
- if(g.kind==='reach'){const p=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<(g.r||p.r||2))done(g.id)}
+ if(g.kind==='reach'){const p=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<(g.r||p.r||2)&&!blocked(P.pos.x,P.pos.z,p.x,p.z))done(g.id)}
  else if((g.kind==='wait'||g.kind==='survive')&&goalT>=g.seconds)done(g.id);
 }
 // E at a use item finishes the current use goal or one spot of a collect goal. `hold` makes it a timed

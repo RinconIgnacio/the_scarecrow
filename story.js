@@ -36,9 +36,9 @@ const STORY={
      say:['NICO (radio): Adentro de la capilla había herramientas. Papá arregló el techo una vez.','Huele a cera vieja. Las bancas están llenas de paja.']},
     {id:'pry',kind:'use',item:'drain',hold:4,text:'Haz palanca en la reja del desagüe',note:'La reja cede un poco. Abajo algo respira. O se queja.',
      say:'LUCÍA: Nico, aquí hay alguien. Abajo.'},
-    {id:'nico',kind:'reach',at:[-1.5,-60],r:3,text:'Alumbra el camino para Nico',
+    {id:'nico',kind:'reach',at:[-1.5,-60],r:3,blink:true,text:'Alumbra el camino para Nico',
      say:['NICO (radio): ¡Voy! Alúmbrame el camino, no veo nada.','NICO (radio): Ya veo tu luz. Estoy en el camino.']},
-    {id:'look',kind:'use',item:'drain',text:'Vuelve al desagüe con Nico',say:'NICO: ¿Dónde? ¿Aquí? Déjame ver.'}
+    {id:'look',kind:'use',item:'drain',nico:true,text:'Vuelve al desagüe con Nico',say:'NICO: ¿Dónde? ¿Aquí? Déjame ver.'}
    ],
    outro:'fall',next:'drain'},
   {id:'drain',chapter:2,title:'EL DESAGÜE',zone:'crypt',spawn:'start',creature:'wait',wake:600,
@@ -112,7 +112,7 @@ const STORY={
      say:['NICO: Aquí. Agáchate. Está dando vueltas.','NICO: Quieta. No corras.']},
     {id:'camp',kind:'reach',at:[-46.5,75.5],r:4,nico:true,text:'Vuelve al camino por el campamento viejo',
      say:'NICO: Por aquí acampaba Tomás. Antes de la Ruta 9.'},
-    {id:'truck',kind:'use',text:'Vuelve a la camioneta con Nico',early:'Todavía no. Está justo encima.',say:'NICO: Ahora. Corre a la camioneta.'}
+    {id:'truck',kind:'use',nico:true,text:'Vuelve a la camioneta con Nico',early:'Todavía no. Está justo encima.',say:'NICO: Ahora. Corre a la camioneta.'}
    ],
    outro:'roof',next:'station'},
   {id:'station',chapter:6,title:'LA COMISARÍA',zone:'station',spawn:'arrival',intro:'cruiser',creature:'wait',wake:900,

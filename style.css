@@ -30,6 +30,7 @@ main h1 span:after{content:'';width:2.45em;height:4px;background:#d9240d;clip-pa
 main h1 strong{font-weight:normal;display:block;color:transparent;background:url(assets/distress.png) repeat;background-clip:text;-webkit-background-clip:text;padding:.04em 0;transform-origin:left center;transform:scale(.9,1.38);margin-top:.17em}
 nav{margin-top:8vh;display:grid;justify-items:start;gap:1.35vh}
 button{background:transparent;color:var(--ink);display:flex;align-items:center;gap:.82em;text-transform:uppercase;font:normal clamp(20px,min(2.15vw,4vh),40px)/1.2 Barlow,sans-serif;letter-spacing:.105em;padding:.26em .1em;min-height:0;transition:transform .2s,color .2s}
+button[hidden]{display:none}
 button svg{width:.92em;height:.92em}
 #go,button:hover,button:focus-visible,form button,.card button{color:var(--rec)}
 button:hover,button:focus-visible{background:none;transform:translateX(.25em)}

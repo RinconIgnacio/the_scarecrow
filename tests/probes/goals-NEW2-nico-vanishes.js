@@ -76,9 +76,9 @@ try{
   for(let n=0;n<40&&chap()===c&&current()&&!P.won;n++){
    const g=current();
    // walk forward 2 s with the real W key so a following Nico has to keep up
-   calm();const from=P.pos.clone();keys.KeyW=true;tick(60);keys.KeyW=false;
+   calm();const from=P.pos.clone();keys.KeyW=true;let blink=false,blinkAt=null;for(let k=0;k<90;k++){if(k===60)keys.KeyW=false;if(k<60||!blink)tick();if(blinker.visible&&!blink){blink=true;blinkAt=blinker.position.clone()}}keys.KeyW=false;
    const nico=story.nico,d=Math.hypot(nico.position.x-P.pos.x,nico.position.z-P.pos.z);
-   rows.push({c,g,visible:nico.visible,near:nico.visible&&d<3,d,says:withNico(g),flag:!!g.nico});
+   rows.push({c,g,blink,blinkAt,visible:nico.visible,near:nico.visible&&d<3,d,says:withNico(g),flag:!!g.nico});
    if(chap()!==c||current()!==g)continue;   // the walk itself finished a reach goal
    playGoal(g);skipScenes();
   }
@@ -91,6 +91,9 @@ try{
  ok(truck.near,'ch5 wings/truck "Vuelve a la camioneta con Nico": Nico is still with the player',`visible=${truck.visible}; he was following one goal earlier (camp: visible=${camp.visible})`);
  const look=rows.find(r=>r.c.id==='chapel'&&r.g.id==='look');
  log(`INFO ch1 chapel/look "Vuelve al desagüe con Nico": figure visible=${look.visible} (no goal in Chapter 1 sets nico; he is only in the outro cutscene)`);
+ const bn=rows.find(r=>r.c.id==='chapel'&&r.g.id==='nico');
+ ok(bn.blink&&bn.blinkAt&&Math.hypot(bn.blinkAt.x+1.5,bn.blinkAt.y-2.2,bn.blinkAt.z+60)<.01,'ch1 chapel/nico "Alumbra el camino para Nico": his flashlight blinks at (-1.5, 2.2, -60) within 3 s',`blink=${bn.blink} at ${bn.blinkAt?bn.blinkAt.toArray().map(v=>v.toFixed(1)).join(','):'-'}`);
+ ok(look.visible&&look.d<2.5,'ch1 chapel/look "Vuelve al desagüe con Nico": Nico is with the player',`visible=${look.visible}, ${look.d.toFixed(1)} m after a 2 s walk`);
  const iv=rows.find(r=>r.c.id==='station'&&r.g.id==='interview');
  log(`INFO ch6 station/interview "Esconde a Nico en la sala de interrogatorios": figure visible=${iv.visible} (onGoal shows Nico only on the farm: story.nico.visible=!!g.nico&&Z.farm)`);
 }catch(e){log("PROBE ERROR "+e.stack)}
