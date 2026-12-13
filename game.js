@@ -220,14 +220,14 @@ function initAudio(){
  sound=createSoundscape(AC,master);
 }
 const fx=(name,level,options)=>sound?.play(name,level,options);
-function panAt(pos){
- const x=pos.x-P.pos.x,z=pos.z-P.pos.z;
- return (Math.cos(P.yaw)*x-Math.sin(P.yaw)*z)/Math.max(1,Math.hypot(x,z));
-}
+// A sound's place around the ears: x right, y up, z behind (the Web Audio listener faces -z and never moves).
+function soundAt(p,h=1.6){const x=p.x-P.pos.x,z=p.z-P.pos.z,c=Math.cos(P.yaw),s=Math.sin(P.yaw);return [c*x-s*z,h-camera.position.y,s*x+c*z]}
+// A creature cue through a wall: the search whistle's wall factor, for every cue.
+const WALL_GAIN=.38;
 function flushCrow(pos){
- const pan=panAt(pos),level=.26/(1+P.pos.distanceTo(pos)*.07);
- fx('caw',level,{pan,rate:rnd(.84,1.04)});
- for(let i=0;i<3;i++)fx('swish',level*.55,{rate:rnd(1.15,1.42),delay:i*.24,pan});
+ const at=soundAt(pos),level=.26/(1+P.pos.distanceTo(pos)*.07);
+ fx('caw',level,{pos:at,rate:rnd(.84,1.04)});
+ for(let i=0;i<3;i++)fx('swish',level*.55,{rate:rnd(1.15,1.42),delay:i*.24,pos:at});
 }
 let titleMusic=false;
 function setMusic(on){
@@ -278,7 +278,8 @@ function creatureSound(duration,hz,volume){
    micLevel=Math.min(1,Math.sqrt(volume*signal*3));
   }
  }
- fx(hz===170?'boots'+Math.floor(Math.random()*3):'flap',volume*.78,{pan:panAt(C.pos),rate:hz===170?.65:1.18})
+ const wall=C.y<2.5&&blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z);
+ fx(hz===170?'boots'+Math.floor(Math.random()*3):'flap',volume*.78*(wall?WALL_GAIN:1),{pos:soundAt(C.pos,C.y+1.2),muffle:wall,rate:hz===170?.65:1.18})
 }
 // Roll once per search, never once per frame. Only count real walking time.
 function searchVoice(dt,moved,air,pd){
@@ -296,8 +297,8 @@ function searchVoice(dt,moved,air,pd){
  }
  if(C.whistleLeft>0){
   const wall=blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z);
-  const volume=.29*Math.pow(clamp(1-pd/48,0,1),2)*(wall?.38:1);
-  sound?.whistle(true,volume,panAt(C.pos));
+  const volume=.29*Math.pow(clamp(1-pd/48,0,1),2)*(wall?WALL_GAIN:1);
+  sound?.whistle(true,volume,soundAt(C.pos,C.y+1.6),wall);
   C.whistleLeft-=dt;
  }else sound?.whistle(false);
 }
@@ -371,7 +372,7 @@ function clearInput(){
  joy.id=look.id=null;joy.x=joy.y=0;
  $('knob').style.transform='';$('tbRun').classList.remove('act');
 }
-doors=buildDoors({scene,farm,blds,P,C,fx,panAt});
+doors=buildDoors({scene,farm,blds,P,C,fx,soundAt});
 const hands=firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks:window.actorMotion});
 function reset(first){
  doors.reset();hands.reset();

@@ -49,7 +49,7 @@ function runChecks(){
   S.started=S.running=true;reset(true);C.timer=500;
   const calls=[],realSound=sound;
   try{
-   sound={whistle:(on,gain,pan)=>calls.push({on,gain,pan}),hunt:()=>{},play:()=>{}};
+   sound={whistle:(on,gain,pos)=>calls.push({on,gain,pos}),hunt:()=>{},play:()=>{}};
    Object.assign(C,{state:'search',y:0,wasSearching:true,whistleDelay:.05,whistleLeft:0});
    C.pos.set(P.pos.x+6,0,P.pos.z);
    searchVoice(.1,0,false,6);
@@ -58,7 +58,7 @@ function runChecks(){
    check(!calls.at(-1).on,'no airborne whistle');
    searchVoice(.1,.32,false,6);
    const near=calls.at(-1);
-   check(near.on&&near.pan>.8&&C.nextWhistle>=S.t+50,'rare walking whistle and cooldown');
+   check(near.on&&near.pos[0]/Math.hypot(...near.pos)>.8&&C.nextWhistle>=S.t+50,'rare walking whistle and cooldown');
    searchVoice(.1,.32,false,38);
    check(near.gain>calls.at(-1).gain*5,'whistle distance');
    C.state='hunt';searchVoice(.1,.32,false,6);
