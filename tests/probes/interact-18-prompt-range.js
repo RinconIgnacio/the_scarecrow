@@ -51,6 +51,10 @@ try{
   start(i);
   const todo=inter.filter(o=>!done.has(keyOf(o)));
   for(const o of todo){
+   // Board spots are live only in the board goal (T4 change 6, boardStep sets them each frame): measure each there,
+   // with the other five counted as boarded so it stays alone.
+   const gb=boards[o.id]&&goalAt(o.id),skipped=gb?chap().goals.slice(0,chap().goals.indexOf(gb)).filter(g=>!P.done[g.id]):[],boarded=gb?Object.keys(boards).filter(id=>id!==o.id&&!P.got[id]):[];
+   for(const g of skipped)P.done[g.id]=1;for(const id of boarded)P.got[id]=1;
    const others=inter.filter(x=>x!==o&&x.on);for(const x of others)x.on=false;
    const wasOn=o.on;o.on=true;   // measured alone, as if its goal were current (items wait for their goal, T1 change 9)
    const res={};
@@ -78,6 +82,7 @@ try{
     }
    }
    for(const x of others)x.on=true;o.on=wasOn;
+   for(const g of skipped)delete P.done[g.id];for(const id of boarded)delete P.got[id];
    const row=r=>{
     if(r.reach===null)return 'NO PROMPT from any sampled spot'+(r.blockedDirs?` (${r.blockedDirs}/${r.dirs} spots blocked by a wall)`:'');
     const lv=r.level.length?`${f(r.level[0])}–${f(r.level.at(-1))} m`:'never';
@@ -105,6 +110,8 @@ try{
  const pairs=new Map();
  for(let i=0;i<CAMPAIGN.length;i++){
   start(i);
+  // The board spots are live only in the board goal (T4 change 6): pair them as they are then.
+  if(CAMPAIGN[i].id==='house'){for(const g of chap().goals){if(g.id==='board')break;P.done[g.id]=1}tick(1)}
   const things=[...inter];
   if(Z.farm)for(const d of doors.entries)things.push(Object.assign(d,{name:(bAt(new THREE.Vector3(d.x,0,d.z+(d.low?1:-1)))?.name||'?')+(d.low?' hatch':' front'),isDoor:true}));
   for(let a=0;a<things.length;a++)for(let b=a+1;b<things.length;b++){

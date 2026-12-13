@@ -46,7 +46,7 @@ function buildDoors({scene,farm,blds,P,C,fx,soundAt}){
  }
  function reset(){
   for(const d of entries){
-   Object.assign(d,{sign:1,t:0,open:false,speed:0,label:'Abrir puerta',on:true});
+   Object.assign(d,{sign:1,t:0,open:false,speed:0,label:'Abrir puerta',on:true,locked:false});
    pose(d);
   }
  }
@@ -77,7 +77,7 @@ function buildDoors({scene,farm,blds,P,C,fx,soundAt}){
   for(const d of entries){
    if(Math.abs(p.x-d.x)>2||Math.abs(p.z-d.z)>2)continue;
    if(!d.open&&Math.abs(p.x-d.x)<d.w+.12&&Math.abs(p.z-d.z)<r+.27){
-    if(p===C.pos&&!d.low)toggle(d,C,true);
+    if(p===C.pos&&!d.low&&!d.locked)toggle(d,C,true);   // it never opens a barred door
     if(p===P.pos&&P.crouch&&d.low&&!d.speed)toggle(d,P,true);
    }
    for(const l of d.leaves){
@@ -109,7 +109,7 @@ function buildDoors({scene,farm,blds,P,C,fx,soundAt}){
  }
  function focus(){
   for(const d of entries){
-   if(d.speed||d.low&&!P.crouch)continue;
+   if(d.speed||d.locked||d.low&&!P.crouch)continue;
    if(d.open&&Math.abs(P.pos.z-d.z)<.41&&Math.abs(P.pos.x-d.x)<d.w+.24)continue; // update() would reopen it
    const x=d.x-P.pos.x,z=d.z-P.pos.z,dist=Math.hypot(x,z);
    if(dist>2.17)continue;

@@ -78,7 +78,8 @@ try{
   return {
    done:Object.keys(P.done).sort().join(','),got:Object.keys(P.got).sort().join(','),
    unlocked:P.unlocked,padlock:padlock.visible,
-   itemsOff:inter.map((o,i)=>o.on?null:key(o)+'#'+i).filter(Boolean).join(','),
+   // the six board spots' `on` is re-derived every frame by boardStep (T4 change 6), so they do not count
+   itemsOff:inter.map((o,i)=>o.on||boards[o.id]?null:key(o)+'#'+i).filter(Boolean).join(','),
    // ward and obj meshes are re-derived from item.on and distance every frame (game.js world()), so only the other kinds count
    meshHidden:inter.map((o,i)=>o.mesh.visible||o.kind==='ward'||o.kind==='obj'?null:key(o)+'#'+i).filter(Boolean).join(','),
    boards:Object.keys(boards).filter(k=>boards[k].visible).join(','),

@@ -183,11 +183,17 @@ const spot=(id,label,x,y,z,c)=>item('use',id,label,new THREE.Object3D(),x,y,z,{o
 spot('banca','Revisar las bancas',-16.2,.75,-70.5,'chapel');spot('pila','Revisar la pila bautismal',-10.4,.9,-65.4,'chapel');spot('sacristia','Revisar la sacristía',-17.4,1,-79.2,'chapel');
 // Chapter 3: three places the fuse could be, then the doors and windows to board up.
 spot('caja','Revisar la caja de herramientas',44,1.2,-15,'house');spot('molino','Revisar la caja del molino',17.6,1,47.2,'house');spot('guantera','Revisar la guantera',.6,1.1,79.3,'house');
+// The siege (T4): hits per board, the hit rhythm, the visit and climb timers, the knocks, when it leaves, its walk, the hold.
+const SIEGE={hpWindow:7,hpDoor:9,gap0:1.3,gap1:1,visit:6,visitDoor:6.5,braced:2,wind:.8,climb:4,inSearch:15,
+ doorEvery:3,knocks:3,knockGap:1.6,end:9,walk:2.6,hold:2.5};
+let siegeWhy='',siegeKey='';   // the siege objective line (updObj runs before the siege block is reached)
 const boards={};
-for(const [id,label,x,z,side] of [['puerta','Atrancar la puerta',-32,35.5,0],['oeste1','Tapar la ventana',-38.45,27.12,1],['oeste2','Tapar la ventana',-38.45,32.88,1],['este','Tapar la ventana',-25.55,30,1],['este2','Tapar la ventana',-25.55,27.12,1],['este3','Tapar la ventana',-25.55,32.88,1]]){
+// id, label, spot x, z, side window, the stand point outside (ox, oz), Nico's call for that opening
+for(const [id,label,x,z,side,ox,oz,call] of [['puerta','Atrancar la puerta',-32,35.5,0,-32,37.8,'NICO: ¡La puerta!'],['oeste1','Tapar la ventana',-38.45,27.12,1,-40.3,27.12,'NICO: ¡Junto al teléfono!'],['oeste2','Tapar la ventana',-38.45,32.88,1,-40.3,32.88,'NICO: ¡Junto a la radio!'],['este','Tapar la ventana',-25.55,30,1,-24,30,'NICO: ¡La ventana del medio!'],['este2','Tapar la ventana',-25.55,27.12,1,-23.6,27.12,'NICO: ¡Junto al ropero!'],['este3','Tapar la ventana',-25.55,32.88,1,-23.6,32.88,'NICO: ¡Frente a la radio!']]){
  const g=new THREE.Group();g.position.set(x,0,z);g.visible=false;scene.add(g);boards[id]=g;
  for(const [y,r] of [[1.25,.12],[1.75,-.08],[2.2,.05]])farm.cube(g,M.wood2,0,y,0,side?.05:2.5,.17,side?1.6:.05).rotation[side?'x':'z']=r;
  spot(id,label,x+(side?(x<-32?.5:-.5):0),1.4,z+(side?0:-.5),'house');
+ Object.assign(g,{hp:0,max:id==='puerta'?SIEGE.hpDoor:SIEGE.hpWindow,label,call,in:new THREE.Vector3(x+(side?(x<-32?.5:-.5):0),0,z+(side?0:-.5)),out:new THREE.Vector3(ox,0,oz)});
 }
 // Optional story in the house: the photo wall and Tomás's room.
 for(const [id,label,note,x,y,z] of [['fotos','Mirar las fotos','Tomás, Nico y yo en la feria del 2014. Alguien recortó a Tomás de todas las demás.',-25.5,1.6,26.5],
@@ -396,6 +402,7 @@ function clearInput(){
  $('knob').style.transform='';$('tbRun').classList.remove('act');
 }
 doors=buildDoors({scene,farm,blds,P,C,fx,soundAt});
+const casaDoor=doors.entries.find(d=>!d.low&&Math.abs(d.x+32)<.1&&Math.abs(d.z-36)<.1);
 const hands=firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks:window.actorMotion});
 function reset(first){
  doors.reset();hands.reset();
@@ -408,7 +415,7 @@ function reset(first){
  cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
  focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
- Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),pv:new THREE.Vector3(),pp:P.pos.clone(),check:null,grace:0,hold:0,breakOff:false,lures:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
+ Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),pv:new THREE.Vector3(),pp:P.pos.clone(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
  C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
@@ -1216,7 +1223,13 @@ scene.add(farmRoot);
 const CAMPAIGN=STORY.campaign,chapterIndex=id=>CAMPAIGN.findIndex(c=>c.id===id);
 const goalsFor=zone=>CAMPAIGN.filter(c=>c.zone===zone).flatMap(c=>c.goals);
 const zones={farm:{id:'farm',farm:true,group:farmRoot,cols:[...cols],wards:[...wards],marks:[...marks],ceilingAt:farmCeiling}};
-Object.assign(zones.farm,{use(id){if(boards[id])boards[id].visible=true},reset(){for(const b of Object.values(boards))b.visible=false}});
+// A board shows one plank per third of its hits left; barring the door locks it, breaking that board bursts it open.
+function planks(b){const k=Math.ceil(b.hp*3/b.max);b.children.forEach((m,i)=>m.visible=i<k);b.visible=k>0;return k}
+function boardUp(id){const b=boards[id];if(!b)return;b.hp=b.max;planks(b);
+ if(id==='puerta'){if(casaDoor.open)doors.toggle(casaDoor,C,true);casaDoor.locked=true}}
+function breakBoard(id){const b=boards[id];b.hp=0;planks(b);const pos=soundAt(b.position);
+ if(id==='puerta'){casaDoor.locked=false;if(!casaDoor.open)doors.toggle(casaDoor,C,true);fx('clatter',.6,{pos})}else fx('glass',.6,{pos})}
+Object.assign(zones.farm,{use:boardUp,reset(){for(const b of Object.values(boards)){b.hp=0;planks(b);b.rotation.set(0,0,0)}casaDoor.locked=false}});
 const zoneCtx={scene,touch:LOWGFX,canvasTex,surface:farm.surface,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
 // A hiding place the zone built itself keeps its mesh; otherwise it gets a wardrobe.
 function hideSpot(h,z){
@@ -1424,9 +1437,8 @@ function stepCaptions(dt){
  subtitle(n.text,n.need)}
 let tollT=0;
 function stepGoals(dt){
- campaignT+=dt;goalT+=dt;
+ campaignT+=dt;const g=current();goalT+=dt;if(itemFor('puerta'))boardStep(dt,g);
  stepCaptions(dt);
- const g=current();
  // Nico's flashlight: three quick blinks at the spot he is calling from, then dark.
  // He holds it up over the corn so she can see it.
  const b=goalT%2.8;blinker.visible=!!(g?.blink&&Z.farm&&!chapterOver)&&(b<.3||b>.5&&b<.8||b>1&&b<1.3);
@@ -1453,12 +1465,21 @@ function stepGoals(dt){
  if(C.breakOff&&C.state!=='hunt')C.breakOff=false;
  if(C.breakOff&&!cut&&!inView(C.pos)){C.breakOff=false;C.state='roam';placeFair(true);searchAt(C.pos,current().seconds);C.aware=0}   // it lost you: it searches where it lands, far from the way back
 }
+// The six board spots: live only for the board goal, and in the siege only on a damaged board while it is outside.
+// The jolt of a hit decays here. Off before the board goal, so the front door's own prompt wins.
+function boardStep(dt,g){
+ for(const id in boards){const b=boards[id],o=itemFor(id);
+  o.on=g?.id==='board'?!P.got[id]:!!g?.siege&&b.hp<b.max&&!C.entry;
+  o.label=b.hp?'Sujetar las tablas':b.label;
+  b.rotation.x*=Math.exp(-dt*14);b.rotation.z*=Math.exp(-dt*14)}
+}
 // Why a survive goal's clock is stopped ('' = it runs), and the objective's bar for it.
 const survWhy=g=>C.state==='hunt'?'Te persigue':C.aware?'Te vio':g.hide&&!P.hidden&&!P.crouch?'Escóndete o agáchate':'';
 const survBar=g=>{const n=Math.min(10,Math.floor(goalT/g.seconds*10)),w=survWhy(g);return ' '+'▮'.repeat(n)+'▯'.repeat(10-n)+(w?' · '+tr(w):'')};
 // E at a use item finishes the current use goal or one spot of a collect goal. `hold` makes it a timed
 // action: stay facing the spot until it is done (frame() counts it down), walking off cancels it.
 function useGoal(id){
+ if(id==='puerta'&&(bAt(P.pos)?.name!=='casa'||casaDoor.open&&P.pos.z>35.4)){P.busy=null;return msg('Párate adentro, frente a la puerta.',2)}   // never lock yourself out
  const g=goalAt(id),o=itemFor(id);
  if(!g||g!==current())return msg(g?.early||'Todavía no.',2.5);
  const spot=g.kind==='collect';

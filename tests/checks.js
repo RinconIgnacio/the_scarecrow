@@ -276,7 +276,7 @@ function runChecks(){
   P.yaw+=Math.PI;tick(3);check(!P.busy&&!P.got.banca,'turning away cancels a held action');
   check(useItem(pew)&&P.got.banca&&$('obj').textContent.includes('1/3'),'search counts its spots');
   startChapter(chapterIndex('house'));finishUpTo('board');useItem(inter.find(o=>o.id==='puerta'));check(boards.puerta.visible,'door boarded');
-  $('retry').onclick();check(!boards.puerta.visible&&!P.got.puerta,'boards come down on retry');
+  $('retry').onclick();check(!boards.puerta.visible&&!P.got.puerta,'boards come down on retry');check(!casaDoor.locked&&!boards.puerta.hp,'door unlocks on retry');
   // The crypt gate opens the creature's nav grid and closes again on a new attempt.
   startChapter(chapterIndex('drain'));finishUpTo('gate');const gateCell=cellIndex(23.25,-54);check(walls[gateCell],'gate shut');
   useItem(inter.find(o=>o.id==='gate'));check(!walls[gateCell]&&goalDone({id:'gate'}),'gate opens the tunnel');

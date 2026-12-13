@@ -396,7 +396,9 @@ const language=(()=>{
   'Te vio':'It saw you',
   'Escóndete o agáchate':'Hide or crouch',
   'Se alejó.':'It moved away.',
-  'La luz te deja ver, y le deja verte. {key} baja la cámara y la apaga.':'The light lets you see, and lets it see you. {key} lowers the camera and turns it off.'
+  'La luz te deja ver, y le deja verte. {key} baja la cámara y la apaga.':'The light lets you see, and lets it see you. {key} lowers the camera and turns it off.',
+  'Sujetar las tablas':'Hold the boards',
+  'Párate adentro, frente a la puerta.':'Stand inside, facing the door.'
  };
  const entries=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
  const aria=[...document.querySelectorAll('#tc [aria-label]')].map(el=>[el,el.getAttribute('aria-label')]);
