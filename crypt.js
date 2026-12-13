@@ -371,21 +371,26 @@ function buildCrypt(ctx){
   candles.push({flame,glow,lamp,ph:rnd(0,9)})
  }
  // Sack heads: a burlap bag stuffed with straw and tied off at the neck. The straw settles low, so the
- // bag bulges at the jaw, sags at the crown and pokes out two dog-eared corners; three lumpy variants.
+ // bag bulges at the jaw, its crown sags between the two corners of the bag, and it slumps to one side.
+ // Offsets are absolute (not radius scales) so the corners survive at the crown, where the radius is ~0.
  const sackHeads=[0,1,2].map(v=>{
-  const prof=[[.03,-.17],[.08,-.145],[.14,-.095],[.162,-.03],[.155,.04],[.13,.11],[.085,.16],[.03,.185],[0,.19]];
-  const geo=new THREE.LatheGeometry(prof.map(([r,y])=>new THREE.Vector2(r,y)),touch?7:9).rotateY(pi),pos=geo.attributes.position;// lathe seam to the back
+  const prof=[[.03,-.17],[.08,-.145],[.14,-.095],[.162,-.03],[.155,.04],[.14,.12],[.11,.165],[.055,.19],[0,.195]];
+  const geo=new THREE.LatheGeometry(prof.map(([r,y])=>new THREE.Vector2(r,y)),touch?7:8).rotateY(pi),pos=geo.attributes.position;// lathe seam to the back
   for(let i=0;i<pos.count;i++){
-   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),a=Math.atan2(z,x),top=THREE.MathUtils.smoothstep(y,.06,.19);
-   let k=1+.2*(1-.75*Math.max(0,Math.sin(a))**3)*(noise(Math.round(x*28)+v*11,Math.round(y*28),Math.round(z*28))-.5);// smoother where the face is stitched
-   k*=1-.18*THREE.MathUtils.smoothstep(-y,.1,.17)*(.5+.5*Math.cos(a*7+v));// pleats gathered at the tie
-   k+=.3*top*Math.pow(Math.abs(Math.cos(a)),8);// the bag's two top corners
-   pos.setXYZ(i,x*k,y-.05*top*(1-Math.pow(Math.abs(Math.cos(a)),4))*(.7+.3*Math.sin(a+v*2)),z*k*.93)
+   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),r=Math.hypot(x,z),a=Math.atan2(z,x),top=THREE.MathUtils.smoothstep(y,.04,.19);
+   const c=r<1e-4?0:Math.abs(Math.cos(a))**2,corner=top*c;
+   let k=1+.24*(1-.75*Math.max(0,Math.sin(a))**3)*(noise(Math.round(x*12)+v*11,Math.round(y*12),Math.round(z*12))-.5);// smoother where the face is stitched
+   k*=1-.16*(1-THREE.MathUtils.smoothstep(y,-.17,-.06))*(.5+.5*Math.cos(a*4+v));// pleats gathered at the tie
+   const R=r*k+.045*corner,lean=(v-1)*.03*(y+.17)/.36;
+   pos.setXYZ(i,r<1e-4?lean:Math.cos(a)*R+lean,y+.012*corner-.035*top*(1-c),r<1e-4?0:Math.sin(a)*R*.93-.015*top)
   }
-  geo.computeVertexNormals();return geo
+  geo.computeVertexNormals();
+  // The bag's bottom seam runs over the crown from corner to corner: the vertices on the lathe's x axis.
+  const seam=[];for(let i=0;i<pos.count;i++)if(Math.abs(pos.getZ(i)+.015*THREE.MathUtils.smoothstep(pos.getY(i),.04,.19))<1e-4&&pos.getY(i)>.1)seam.push([pos.getX(i),pos.getY(i)]);
+  geo.userData.seam=seam.sort((p,q)=>p[0]-q[0]).filter((p,k,l)=>!k||p[0]-l[k-1][0]>1e-3);return geo
  });
  // The gathered mouth of the bag hanging below the rope tie.
- const sackNeck=new THREE.CylinderGeometry(.04,.085,.07,touch?6:7,1,true);
+ const sackNeck=new THREE.CylinderGeometry(.04,.085,.07,6,1,true);
  {const pos=sackNeck.attributes.position;for(let i=0;i<pos.count;i++){const a=Math.atan2(pos.getZ(i),pos.getX(i)),k=1+.22*Math.cos(a*5)*(pos.getY(i)<0?1:0);pos.setX(i,pos.getX(i)*k);pos.setZ(i,pos.getZ(i)*k)}sackNeck.computeVertexNormals()}
  // Local frame: origin on the floor against the wall, +Z out into the room.
  function effigy(wx,wz,ry,n,size=1){
@@ -395,16 +400,16 @@ function buildCrypt(ctx){
   // Head: a burlap bag stuffed with straw, stitched shut, sometimes under a hat.
   const tilt=(noise(n,3,4)-.5)*.6,H=P(0,1.83,cz,0,(noise(n,5,6)-.3)*.25,tilt);
   const in_=(x,y,z,ryy=0,rx=0,rz=0,sx=1,sy=sx,sz=sx)=>H.clone().multiply(at(x,y,z,ryy,rx,rz,sx,sy,sz));
-  put(sackHeads[n%3],burlap,in_(0,0,0,(noise(n,9,9)-.5)*.5));
-  // Seam over the crown, front to back: short stitches of coarse thread.
-  for(let i=0;i<4;i++){const a=1.25+i*.5;put(unit.box,thread,in_(0,.01+Math.sin(a)*.152,Math.cos(a)*.15,0,a-pi/2,0,.035,.006,.006))}
+  const head=sackHeads[n%3],Hy=in_(0,0,0,(noise(n,9,9)-.5)*.5);put(head,burlap,Hy);
+  // The crown seam, corner to corner: short stitches of coarse thread across it.
+  head.userData.seam.forEach((p,k,l)=>{if(!k)return;const q=l[k-1];put(unit.box,thread,Hy.clone().multiply(at((p[0]+q[0])/2,(p[1]+q[1])/2+.004,-.015,0,0,Math.atan2(p[1]-q[1],p[0]-q[0]),.006,.006,.04)))});
   for(const s of [-1,1]){
    if(n%4===1&&s>0)put(unit.can,thread,in_(.055,.03,.146,0,pi/2,0,.022,.01,.022));
    else for(const r of [-.78,.78])put(unit.box,thread,in_(s*.055,.03,.148,0,0,r,.065,.009,.009))
   }
   for(let i=-1;i<=1;i++)put(unit.box,thread,in_(i*.035,-.065,.142,0,0,0,.006,.03,.006));
   put(unit.box,thread,in_(0,-.065,.142,0,0,0,.11,.005,.005));
-  if(n%5===0||n%5===3){put(unit.can,felt,in_(0,.15,0,0,0,0,.27,.012,.27));put(unit.can,felt,in_(0,.22,0,0,0,0,.13,.13,.13))}
+  if(n%5===0||n%5===3){put(unit.can,felt,in_(0,.2,0,0,0,0,.3,.012,.3));put(unit.can,felt,in_(0,.27,0,0,0,0,.13,.13,.13))}
   put(sackNeck,burlap,P(0,1.645,cz,(noise(n,2,7)-.5)*2));
   put(new THREE.TorusGeometry(.052,.013,3,8),rope,P(0,1.67,cz,0,pi/2));
   for(let i=0;i<3;i++)put(unit.cone,straw,P((i-1)*.03,1.66,cz+.02,0,0,(i-1.5)*.5,.025,.09,.025));
