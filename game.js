@@ -1757,6 +1757,15 @@ function afterIntro(){
  tapeRun={v:2,ch:c.id,start:{...cpSnap(),opening:true}};tapeRun.cp=tapeRun.start;cpWant=false;store('run',tapeRun);   // always: a chapter always has a checkpoint
 }
 loadTapes();reset(true);applyChapter();camera.position.set(.4,1.62,75);
+// Metres from the eye to what the held torch lights first, up to TORCH_NEAR: the floor under a lowered view, or the
+// first collider straight ahead (a 2D ray, as blocked() reads them). Close up the torch dims, so face-first into a
+// wall it no longer blows out; down a tunnel it keeps its full reach (stealth-T3-light).
+const TORCH_NEAR=3;
+function torchNear(){
+ const fx=-Math.sin(P.yaw)||1e-9,fz=-Math.cos(P.yaw)||1e-9,x=P.pos.x,z=P.pos.z,down=.245-P.pitch;let t=down>.05?P.eye/Math.sin(Math.min(down,1.5)):TORCH_NEAR;
+ for(const c of cols){if(c.low)continue;const a=(c.x0-x)/fx,b=(c.x1-x)/fx,u=(c.z0-z)/fz,v=(c.z1-z)/fz,n=Math.max(Math.min(a,b),Math.min(u,v));
+  if(n>=0&&n<t&&n<=Math.min(Math.max(a,b),Math.max(u,v)))t=n}
+ return t}
 // Storm, lights and props keep moving during cutscenes too.
 function world(dt,T){
  if(S.running&&objT>0&&(objT-=dt)<=0)$('obj').classList.remove('on');
@@ -1794,7 +1803,7 @@ function world(dt,T){
   if(o.kind==='ward'||o.kind==='obj')o.mesh.visible=o.on&&o.pos.distanceToSquared(camera.position)<range*range;
  }
  if(!cut)beam.intensity=P.dead?.12:P.hidden||!P.raised||P.nv?0:P.got.torch||P.got.linterna?1.5:.55;
- torchBeam.intensity=cut||P.dead||!beam.intensity||!(P.got.torch||P.got.linterna)?0:TORCH;
+ torchBeam.intensity=cut||P.dead||!beam.intensity||!(P.got.torch||P.got.linterna)?0:TORCH*clamp((torchNear()/TORCH_NEAR)**2,.12,1);
  for(const o of inter)if(['bat','obj','tape','bottle','padkey'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
  if(subT>0){subT-=dt;if(subT<=0)$('sub').classList.remove('on')}
  else if(subT>-1&&(subT-=dt)<=-.7&&!$('sub').classList.contains('on')){subT=-1;$('sub').textContent=''}   // a read caption leaves the page once faded
