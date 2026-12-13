@@ -147,7 +147,7 @@ const recLight=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshB
 recLight.position.set(-.55,.22,-.45);recLight.visible=false;post.add(recLight);
 farm.halo(recLight,0,0,0,.5,0xff2a1a,.9);
 // ---------- campaign pieces on the farm ----------
-const story=buildStoryProps({scene,farm,props,M,cols,touch:TOUCH});post.add(story.dressed);
+const story=buildStoryProps({scene,farm,props,M,cols,touch:TOUCH,canvasTex});post.add(story.dressed);
 item('obj','huellas','Grabar las huellas',story.tracks,-9.5,.1,-88.2,{only:['chapel']});
 item('obj','tela','Tomar el jirón de costal',story.cloth,-22.4,.04,-77.2,{only:['chapel']});
 item('obj','pluma','Tomar la pluma',story.feather,-16.4,.04,-61.4,{only:['chapel']});

@@ -1,7 +1,7 @@
 // Farm pieces the campaign adds: the chapel drain, the black truck, the sheriff's cruiser,
 // Nico's silhouette, the farmhouse phone and CB radio, the barn fuse, the chapel-yard evidence
 // and the dressed post for the epilogue. Every mesh is built here; game.js decides when it shows.
-function buildStoryProps({scene,farm,props,M,cols,touch}){
+function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const {cube,rod,halo}=farm;
  const lambert=c=>new THREE.MeshLambertMaterial({color:c});
  const black=lambert(0x070707),rust=lambert(0x6a3218),concrete=farm.surface('stone',0x77736b);
@@ -49,7 +49,15 @@ function buildStoryProps({scene,farm,props,M,cols,touch}){
 
  // Nico: a dark figure with a mustard jacket. No face, only a shape at found-footage distance.
  // Legs and head hang from pivots so the lift cue can carry him limp under the creature.
- const jacket=lambert(0x5c4a1c),denimDark=lambert(0x101318);
+ // Mustard duck canvas: twill, double-stitched seams, faded wear and grime; shared by Nico and the post.
+ const jacket=new THREE.MeshLambertMaterial({color:0x8c8070,side:THREE.DoubleSide,map:canvasTex(touch?128:256,touch?128:256,(g,w,h)=>{
+  g.fillStyle='#a8822e';g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(60,40,8,.22)';g.lineWidth=1;for(let i=-h;i<w;i+=3){g.beginPath();g.moveTo(i,h);g.lineTo(i+h,0);g.stroke()}
+  for(let i=0;i<40;i++){const x=Math.random()*w,y=Math.random()*h,r=w*(.04+Math.random()*.12),q=g.createRadialGradient(x,y,0,x,y,r),pale=i%3===0;
+   q.addColorStop(0,pale?'rgba(230,205,140,.28)':'rgba(40,26,6,.3)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}
+  g.strokeStyle='rgba(50,32,6,.55)';g.setLineDash([3,3]);for(const x of [w*.25,w*.27,w*.75,w*.77]){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
+  g.setLineDash([]);for(let i=0;i<6;i++){g.fillStyle='rgba(20,12,2,.7)';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*2,Math.random()*3,0,7);g.fill()}
+ },2)}),denimDark=lambert(0x101318);
  function figure(){
   const g=new THREE.Group(),upper=new THREE.Group();upper.position.y=.92;g.add(upper);
   const legs=[-1,1].map(s=>{const l=new THREE.Group();l.position.set(s*.1,.94,0);g.add(l);
@@ -72,14 +80,50 @@ function buildStoryProps({scene,farm,props,M,cols,touch}){
  const sack=new THREE.Group();sack.visible=false;scene.add(sack);
  cube(sack,M.hay,0,0,0,.45,.9,.4).rotation.z=.2;rod(sack,black,[-.2,.3,0],[.2,.34,0],.02);
 
- // The scarecrow on the empty post at dawn, wearing Nico's jacket.
+ // The scarecrow on the empty post at dawn, wearing Nico's jacket. Local -Z faces the epilogue camera.
+ // Crossbar runs y 2.62 at x -1.25 to 2.5 at x 1.25; the post top is at y 3.4.
  const dressed=new THREE.Group();dressed.visible=false;
- // Hung from the post's crossbar (y 2.62 at x -1.25 to 2.5 at x 1.25), arms along it.
- cube(dressed,jacket,0,2.1,.08,.5,.75,.28);rod(dressed,jacket,[-.25,2.44,.08],[-1.05,2.54,.08],.075);rod(dressed,jacket,[.25,2.42,.08],[1.05,2.46,.08],.075);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),M.hay);head.position.set(0,2.92,.06);head.scale.y=1.15;dressed.add(head);
- rod(dressed,black,[0,2.46,.08],[0,2.74,.07],.11,.09);
- for(const s of [-1,1])rod(dressed,M.hay,[s*.12,1.62,.08],[s*.15,1.2,.1],.03,.01);
-
+ const barY=x=>2.56-.048*x,seg=touch?10:16;
+ // Body: an open-fronted tube shaped neck, shoulders, chest and hem, with fold ripples and a sagging, uneven hem.
+ {const geo=new THREE.CylinderGeometry(1,1,1,seg,touch?6:9,true,Math.PI+.35,2*Math.PI-.7),pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i)+.5,z=pos.getZ(i),a=Math.atan2(x,z);// y 0 hem, 1 collar
+   const r=y>.86?.13+(1-y)/.14*.17:.3-.06*Math.min(1,(.86-y)/.3)+.03*(1-Math.min(1,y/.25));
+   const fold=1+.1*Math.sin(a*6+y*3)*(1-y*.6)+.04*Math.sin(a*13-y*7);
+   const lapel=Math.PI-Math.abs(a)<.75&&y>.5&&y<.88?1.18:1;// the open front's edges turn out as lapels
+   pos.setXYZ(i,x*r*fold*lapel*(y>.86?1:1.05),1.72+y*.98-(y<.1?.05*(1+Math.sin(a*3)):0)-.04*Math.sin(a)*(1-y),z*r*fold*.58)}
+  geo.computeVertexNormals();dressed.add(new THREE.Mesh(geo,jacket))}
+ // Collar turned up around the back of the neck.
+ {const c=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,5,seg,Math.PI*1.5),jacket);c.rotation.set(Math.PI/2,0,Math.PI*1.25);c.position.y=2.69;c.scale.set(1.05,.62,1.6);dressed.add(c);
+  // Straw stuffing fills the open front around the post.
+  rod(dressed,M.hay,[0,1.78,0],[0,2.62,0],.16,.12)}
+ // Empty sleeves hung over the crossbar: flattened, wrinkled, the cuffs flopping down past the bar's end.
+ for(const s2 of [-1,1]){
+  const curve=new THREE.CatmullRomCurve3([[.24,2.62],[.5,barY(s2*.5)+.01],[.82,barY(s2*.82)],[1.0,barY(s2)-.1],[1.06,barY(s2)-.34]].map(([x,y])=>new THREE.Vector3(s2*x,y,.01)));
+  const n=touch?10:18,rs=touch?6:8,geo=new THREE.TubeGeometry(curve,n,.1,rs,false),pos=geo.attributes.position,c=new THREE.Vector3();
+  for(let i=0;i<=n;i++){curve.getPointAt(i/n,c);const u=i/n;
+   for(let j=0;j<=rs;j++){const k=i*(rs+1)+j,x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k);
+    const w=(1-.25*u)*(1+.1*Math.sin(u*37+j*1.7)+.06*Math.sin(u*13));// taper to the cuff, crumpled
+    const dy=(y-c.y)*w,hang=dy<0?1.6:1;pos.setXYZ(k,c.x+(x-c.x)*w,c.y+dy*hang,c.z+(z-c.z)*w*.75)}}
+  geo.computeVertexNormals();dressed.add(new THREE.Mesh(geo,jacket));
+  for(let t=0;t<3;t++)rod(dressed,M.hay,[s2*1.06,barY(s2)-.4,.01],[s2*(1.04+.05*(t-1)),barY(s2)-.55-.04*t,.03*(t-1)],.02,.004);
+ }
+ // Straw spilling from the hem and two thin bundles for legs.
+ for(let t=0;t<7;t++){const a=Math.PI*.15+t*.25;rod(dressed,M.hay,[Math.sin(a)*.25,1.72,Math.cos(a)*.15],[Math.sin(a)*.29,1.52-.06*(t%3),Math.cos(a)*.17],.022,.004)}
+ for(const s2 of [-1,1])rod(dressed,M.hay,[s2*.1,1.7,0],[s2*.14,1.05,-.02],.045,.015);
+ // Head: a worn sack pulled over the post top, bulging low, tied at the neck with the mouth of the bag hanging.
+ {const prof=[[.05,-.24],[.12,-.2],[.2,-.1],[.215,0],[.2,.1],[.16,.19],[.09,.25],[0,.27]];
+  const geo=new THREE.LatheGeometry(prof.map(([r,y])=>new THREE.Vector2(r,y)),seg).rotateY(Math.PI),pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),a=Math.atan2(z,x),top=THREE.MathUtils.smoothstep(y,.12,.27);
+   const k=1+.08*Math.sin(a*3+y*9)+.07*Math.sin(a*5-y*4)+.3*top*Math.abs(Math.cos(a))**8;
+   pos.setXYZ(i,x*k,y-.05*top*(1-Math.abs(Math.cos(a))**4),z*k*.9)}
+  geo.computeVertexNormals();
+  const head=new THREE.Mesh(geo,farm.surface('sack',0xb8a68a,1,1,.02));head.position.set(0,3.16,0);head.rotation.set(.12,0,.1);dressed.add(head);
+  const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.06,.13,.1,seg,1,true),head.material);skirt.material.side=THREE.DoubleSide;skirt.position.set(0,2.88,0);dressed.add(skirt);
+  const tie=new THREE.Mesh(new THREE.TorusGeometry(.07,.016,4,10),M.dark);tie.rotation.x=Math.PI/2;tie.position.y=2.93;dressed.add(tie);
+  // Stitched eyes and mouth on the -Z face, coarse dark thread.
+  for(const s2 of [-1,1])for(const r of [-.8,.8])cube(head,black,s2*.075,.04,-.2,.09,.014,.014).rotation.z=r;
+  for(let k=-2;k<=2;k++)cube(head,black,k*.035,-.08,-.2,.012,.045,.012);cube(head,black,0,-.08,-.203,.16,.01,.01);
+ }
  // Farmhouse: a wall phone by the kitchen door and the old CB radio on a shelf.
  const phone=new THREE.Group();cube(phone,black,0,0,0,.08,.3,.2);cube(phone,M.metal,.05,.06,0,.04,.06,.16);
  cube(scene,M.wood2,-37.8,.45,34.9,.8,.9,.5);cols.push({x0:-38.2,x1:-37.4,z0:34.65,z1:35.15,low:1,top:.9});
