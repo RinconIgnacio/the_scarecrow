@@ -698,6 +698,7 @@ function throwBottle(){
 function lure(at){
  if(['wait','flyby'].includes(C.state)||C.pos.distanceTo(at)>60||(C.state==='hunt'&&sees())||!reached[walkableCell(at)])return false;
  C.lures++;const wise=C.lures>2;if(wise)msg('Ya no cae con las botellas. Viene hacia donde la lanzaste.',3.5);
+ if(C.state==='siege'){siegeGo(nearestBoard(wise?P.pos:at));C.aware=Math.min(C.aware,.6);return true}   // it goes to the opening nearest the bottle
  searchAt(wise?P.pos:at,10);C.aware=Math.min(C.aware,.6);return true
 }
 // What a bottle cannot pass at (x,y,z), coming from a: the ground, the map edge, a ceiling or roof from its underside up,
@@ -1006,15 +1007,58 @@ function searchAt(at,time){const n=walkableCell(at),spot=reached[n]?cellPoint(n)
 // When it loses sight it runs to where you were heading, not where it last saw you.
 function predict(){const p=C.last.clone().addScaledVector(C.pv,1.6);p.x=clamp(p.x,-EDGE,EDGE);p.z=clamp(p.z,-EDGE,EDGE);if(reached[cellIndex(p.x,p.z)])C.last.copy(p)}
 // A search point near where it last knew you were, on a cell it can walk to.
-function searchPick(){for(let i=0;i<8;i++){const v=V3([clamp(C.last.x+rnd(-7,7),-EDGE,EDGE),0,clamp(C.last.z+rnd(-7,7),-EDGE,EDGE)]);if(reached[cellIndex(v.x,v.z)]&&!(bAt(v)&&!bAt(C.last)))return v}return C.last.clone()}
+function searchPick(){for(let i=0;i<8;i++){const v=V3([clamp(C.last.x+rnd(-7,7),-EDGE,EDGE),0,clamp(C.last.z+rnd(-7,7),-EDGE,EDGE)]);if(reached[cellIndex(v.x,v.z)]&&!(bAt(v)&&!bAt(C.last))&&!(C.entry&&!bAt(v)))return v}return C.last.clone()}
 function roamPick(){if(!Z.farm){const r=Z.roam||[];return (r[Math.random()*r.length|0]||C.pos).clone()}if(Math.random()<.4){const v=guardPick();if(v)return v}const rad=clamp(40-parts()*8,16,40);for(let i=0;i<10;i++){const a=rnd(0,6.28),d=rnd(rad*.6,rad),v=new THREE.Vector3(clamp(P.pos.x+Math.cos(a)*d,-EDGE,EDGE),0,clamp(P.pos.z+Math.sin(a)*d,-EDGE,EDGE));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return new THREE.Vector3(0,0,0)}
 function startFlyby(){C.firstPass=false;const a=rnd(0,6.28),dx=Math.cos(a),dz=Math.sin(a);C.from=new THREE.Vector3(P.pos.x-dx*85,0,P.pos.z-dz*85);C.to=new THREE.Vector3(clamp(P.pos.x+dx*70,-110,110),0,clamp(P.pos.z+dz*70,-110,110));C.pos.copy(C.from);C.y=20;C.state='flyby';C.g.visible=true;}
+// ---------- siege (Chapter 3) ----------
+// It works round the barred house one opening at a time, and comes in only where a board gives way.
+const inHouse=p=>bAt(p)?.name==='casa';
+const houseHolds=()=>inHouse(P.pos)&&!C.entry&&Object.values(boards).every(b=>b.hp>0);
+const siegeGo=id=>Object.assign(C,{attack:id,mode:'walk'});
+const nearestBoard=p=>Object.keys(boards).reduce((a,b)=>p.distanceTo(boards[b].out)<p.distanceTo(boards[a].out)?b:a);
+function siegePick(){
+ C.visits++;
+ if(C.visits%SIEGE.doorEvery===0&&C.attack!=='puerta')return 'puerta';
+ const w=Object.keys(boards).filter(i=>i!=='puerta'&&i!==C.attack),hp=i=>boards[i].hp/boards[i].max;
+ if(Math.random()<.5)return w.reduce((a,b)=>hp(b)+Math.random()*.01<hp(a)?b:a);   // the weakest window
+ return w.reduce((a,b)=>P.pos.distanceTo(boards[b].out)>P.pos.distanceTo(boards[a].out)?b:a);   // the farthest one
+}
+function siegeStart(){
+ Object.assign(C,{aware:0,fly:false,approach:null,sawHide:false,check:null,stuck:0,y:0,visits:0,entry:null,
+  attack:'puerta',mode:'hit',knocks:SIEGE.knocks,st:SIEGE.wind+1,vt:0,braced:0});
+ if(inHouse(C.pos)){C.entry='puerta';searchAt(C.pos,SIEGE.inSearch);return}   // it was already in: search, then out
+ C.state='siege';C.pos.copy(boards.puerta.out);C.g.visible=true;   // behind the shut door: never in view
+}
+function siegeResume(){Object.assign(C,{state:'siege',aware:0,check:null,fly:false,approach:null});if(!C.entry)siegeGo(siegePick())}
+function siegeHit(){
+ const b=boards[C.attack],near=clamp(1-P.pos.distanceTo(b.position)/22,0,1),pos=soundAt(b.position);
+ b.rotation[C.attack==='puerta'?'z':'x']=rnd(-.04,.04);
+ if(C.knocks>0){C.knocks--;C.st=SIEGE.knockGap;fx('door',.35*near,{rate:.9,pos});if(!C.knocks)siegeGo(siegePick());return}
+ const gap=SIEGE.gap0+(SIEGE.gap1-SIEGE.gap0)*clamp(goalT/current().seconds,0,1),held=P.busy?.id===C.attack,k=planks(b);
+ C.st=gap;C.vt+=gap;if(held)C.braced++;else b.hp--;
+ fx('door',.6*near+.1,{rate:held?.75:.55,pos});
+ if(planks(b)<k)fx('clatter',.4*near+.05,{pos});
+ if(!b.hp){breakBoard(C.attack);Object.assign(C,{mode:'climb',st:SIEGE.climb});speak('NICO: ¡Arrancó las tablas! ¡Tápala o escóndete!',2,3);return}
+ if(C.vt>=(C.attack==='puerta'?SIEGE.visitDoor:SIEGE.visit)||C.braced>=SIEGE.braced)siegeGo(siegePick());
+}
+// Where it walks this frame (null = stand and face the board).
+function siegeStep(dt){
+ if(C.entry){const e=boards[C.entry];if(C.pos.distanceTo(e.in)>1)return e.in;   // leaves the way it came
+  C.pos.copy(e.out);C.entry=null;siegeGo(siegePick());return null}
+ const b=boards[C.attack];
+ if(C.mode==='walk'){if(C.pos.distanceTo(b.out)>.6)return b.out;
+  Object.assign(C,{mode:b.hp?'hit':'climb',st:b.hp?SIEGE.wind:SIEGE.climb,vt:0,braced:0});speak(b.call,2,2.5)}
+ C.face=b.position;
+ if((C.st-=dt)>0)return null;
+ if(C.mode==='climb'){C.entry=C.attack;C.pos.copy(b.in);searchAt(b.in,SIEGE.inSearch);C.aware=0;return null}
+ siegeHit();return null;
+}
 function cUpdate(dt){
  if(Z.farm)doors.update(dt);
  const items=parts(),pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);let goal=null,speed=0,goalY=0;
  if(C.state==='wait'){C.timer-=dt;if(C.timer<0){if(Z.farm)crossing();else appear('roam')}return}
  if(C.hold>0){if(C.hold>=OPEN_HOLD)fx('roar',.35,{pos:soundAt(C.pos,C.y+1.2)});C.hold-=dt;sound?.hunt(false);animateCreature(dt,0,false,false,pd);return}   // the grace waits out the hold
- const see=sees();
+ const see=sees()&&!(C.state==='siege'&&inHouse(P.pos));   // T4 rule 17: working the boards it hunts only a player outside, never one seen through a broken opening
  if(see&&dt)C.pv.lerp(V3([(P.pos.x-C.pp.x)/dt,0,(P.pos.z-C.pp.z)/dt]).clampLength(0,7),Math.min(1,dt*4));C.pp.copy(P.pos);
  if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?4.4:15;C.fly=true;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){C.state='roam';C.tgt=roamPick();C.flyT=rnd(70,110)}}
  else{
@@ -1027,15 +1071,16 @@ function cUpdate(dt){
    if(C.aware>=1){C.state='hunt';C.last.copy(P.pos);C.lost=0;C.aware=1;msg('¡CORRE!',1.5)}}
   const noise=P.hidden||!P.moving||P.crouch?0:P.sprint?24:7;
   const heard=!see&&pd<noise&&(pd<noise*.5||!blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z));
-  if(heard&&C.state!=='hunt')searchAt(P.pos,9);
+  if(heard&&C.state!=='hunt'&&C.state!=='siege')searchAt(P.pos,9);
   if(C.state==='roam'){C.flyT-=dt;if(C.flyT<0&&pd>30&&!C.fly&&canFly()){startFlyby();return}
    if(see){speed=0;goal=null;C.face=P.pos}else{if(C.wait>0){C.wait-=dt}else{goal=C.tgt;speed=2.3;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.5){C.tgt=roamPick();if(Math.random()<.35)C.wait=rnd(2,5)}}}}
+  else if(C.state==='siege'){goal=siegeStep(dt);speed=goal?SIEGE.walk:0}
   else if(C.state==='search'&&C.check){goal=C.check.front;speed=3.3;
    if(!C.fly&&C.pos.distanceTo(goal)<1.3){const w=C.check;goal=null;C.face=w.pos;
     if(P.hidden===w&&(w.used>1||C.sawHide))return die();                          // second check, or it watched you get in
     if(!C.wait){C.wait=2.5;w.anim=.06;fx('door',.3,{rate:.62,pos:soundAt(w.pos)})}  // the door jolts about 19 degrees; the slit stays
     else if((C.wait-=dt)<=0){C.wait=0;if(P.hidden===w){w.used=2;msg('Sacudió la puerta y siguió de largo. La próxima vez la abre.',4)}C.check=null}}}
-  else if(C.state==='search'){goal=C.tgt;speed=3.3;C.search-=dt;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.3)C.tgt=searchPick();if(C.search<0){C.aware=0;C.state='roam';C.tgt=roamPick()}}
+  else if(C.state==='search'){goal=C.tgt;speed=3.3;C.search-=dt;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.3)C.tgt=searchPick();if(C.search<0){C.aware=0;if(current()?.siege)siegeResume();else{C.state='roam';C.tgt=roamPick()}}}
   else if(C.state==='hunt'){speed=5.1+.3*items;
    if((current()?.chase||C.breakOff)&&!P.hidden){C.last.copy(P.pos);C.lost=0;speed=pd<CHASE_GAP?Math.min(speed,CHASE_CLOSE):Math.max(speed,CHASE_FAST)}   // the chase band: in the fog behind you
    if(C.sawHide&&P.hidden){goal=P.hidden.front;if(C.y<1.2&&C.pos.distanceTo(goal)<1.3&&!blocked(C.pos.x,C.pos.z,goal.x,goal.z))return die()}
@@ -1068,7 +1113,8 @@ function cUpdate(dt){
    C.yaw=lerpA(C.yaw,Math.atan2(dx,dz),dt*6);
    if(!C.fly&&C.state!=='flyby'){if(moved<st*.3)C.stuck+=dt;else C.stuck=Math.max(0,C.stuck-dt);if(C.stuck>1.3){
     const b=bAt(C.pos);
-    if(b){C.state='search';C.tgt.copy(b.dIn);C.search=Math.max(C.search,4);C.aware=0}
+    if(current()?.siege){if(C.entry)C.pos.copy(boards[C.entry].in);siegeResume()}   // never flies or cuts a search in the siege
+    else if(b){C.state='search';C.tgt.copy(b.dIn);C.search=Math.max(C.search,4);C.aware=0}
     else if(canFly())C.fly=true;
     else if(C.state==='hunt'){searchAt(C.last,STUCK_SEARCH);C.aware=.6}else if(C.state==='search'){C.check=null;C.tgt=searchPick()}else C.tgt=roamPick();
     C.stuck=0
@@ -1390,7 +1436,7 @@ function goalSpots(g){
  const ids=g.kind==='collect'?g.ids.filter(id=>!gotId(id)):['use','obj','exit'].includes(g.kind)&&(g.item||g.id)?[g.item||g.id]:[];
  return ids.map(itemFor).filter(o=>o?.on).map(o=>o.pos);
 }
-const holdOf=o=>o.kind==='use'&&goalAt(o.id)===current()?current().hold||0:0;
+const holdOf=o=>current()?.siege&&boards[o.id]?SIEGE.hold:o.kind==='use'&&goalAt(o.id)===current()?current().hold||0:0;
 const labelOf=o=>tr(o.kind==='truck'?(!chap().harvest?'Subir a la camioneta':parts()===3?'Reparar y arrancar':'Revisar la camioneta'):o.kind==='use'&&goalAt(o.id)?.label||o.label);
 // The goal this item or spot serves next: the first unfinished goal that takes it.
 function goalAt(id){return chap().goals.find(g=>!goalDone(g)&&(g.kind==='collect'?g.ids.includes(id)&&!P.got[id]:g.kind==='obj'?g.id===id:g.kind==='use'&&(g.item||g.id)===id))}
@@ -1411,7 +1457,8 @@ function onGoal(g){
  if(g.creature)wake(g.creature);
  if(g.power!=null)Z.setPower?.(g.power);
  // Surviving means it is looking for you right now: from its side, SURV_OFF short of you, never straight onto you.
- if(g.kind==='survive'&&C.state!=='hunt'){wake('stalk');const d=C.pos.clone().sub(P.pos).setY(0),L=d.length();searchAt(L>SURV_OFF?P.pos.clone().addScaledVector(d,SURV_OFF/L):C.pos.clone(),g.seconds)}
+ if(g.siege)siegeStart();
+ else if(g.kind==='survive'&&C.state!=='hunt'){wake('stalk');const d=C.pos.clone().sub(P.pos).setY(0),L=d.length();searchAt(L>SURV_OFF?P.pos.clone().addScaledVector(d,SURV_OFF/L):C.pos.clone(),g.seconds)}
 }
 // Captions: one line at a time. pri 0 dialogue, 1 a tape transcript, 2 a callout to read now.
 // Higher pri goes first and cuts in; s is a fixed time, 0 = reading time from the text.
@@ -1480,6 +1527,12 @@ const survBar=g=>{const n=Math.min(10,Math.floor(goalT/g.seconds*10)),w=survWhy(
 // action: stay facing the spot until it is done (frame() counts it down), walking off cancels it.
 function useGoal(id){
  if(id==='puerta'&&(bAt(P.pos)?.name!=='casa'||casaDoor.open&&P.pos.z>35.4)){P.busy=null;return msg('Párate adentro, frente a la puerta.',2)}   // never lock yourself out
+ const sg=current(),sb=boards[id];
+ if(sg?.siege&&sb){const o=itemFor(id);if(C.entry||sb.hp>=sb.max)return;   // the spot is off then anyway
+  if(P.busy?.o!==o){P.busy={o,id,left:SIEGE.hold,hold:SIEGE.hold};fx('swish',.12);return}
+  P.busy=null;const was=sb.hp;boardUp(id);fx('wood1',.3,{rate:.8});
+  if(!was&&C.state==='siege'&&C.attack===id&&C.mode==='climb')siegeGo(siegePick());   // boarded in time: it moves on
+  return}
  const g=goalAt(id),o=itemFor(id);
  if(!g||g!==current())return msg(g?.early||'Todavía no.',2.5);
  const spot=g.kind==='collect';

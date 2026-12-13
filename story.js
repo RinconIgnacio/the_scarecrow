@@ -84,8 +84,9 @@ const STORY={
     {id:'board',kind:'collect',ids:['puerta','oeste1','oeste2','este','este2','este3'],hold:3,creature:'stalk',text:'Atranca la puerta y las ventanas',
      miss:'Otra más.',note:'La casa está cerrada. Lo que se pueda cerrar.',
      say:['REYES (radio): Aquí la ayudante Reyes. ¿Granja Ibarra?','REYES (radio): Quédense adentro. Cierren todo. Estoy a cuarenta minutos.','NICO: Hay tablas en el pasillo. Ayúdame.']},
-    {id:'siege',kind:'survive',seconds:120,text:'Aguanta adentro hasta que llegue Reyes',
-     say:['Algo prueba la puerta. Despacio. Como quien toca.','NICO: Está en el techo, Lu. Camina.','REYES (radio): ...Ibarra... me oyen... el puente...']}
+    {id:'siege',kind:'survive',siege:true,seconds:120,text:'Aguanta adentro. Que no entre.',
+     say:['Algo prueba la puerta. Despacio. Como quien toca.','NICO: Golpea donde está débil. Sujeta esa tabla, Lu.'],
+     leave:['REYES (radio): ...Ibarra... me oyen... el puente...','NICO: Se fue. Lo oí meterse al maíz.']}
    ],
    next:'harvest'},
   {id:'harvest',chapter:4,title:'LA COSECHA',zone:'farm',spawn:{x:.4,z:75,yaw:0},intro:'intro',creature:'wait',wake:9,harvest:true,
