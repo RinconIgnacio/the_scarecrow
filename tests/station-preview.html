@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- Standalone viewer for station.js. Serve the repo root over HTTP and open tests/station-preview.html (tests/station-shots.js drives it in ego lite).
+     WASD/arrows fly, mouse drag looks, Q/E down/up, P toggles power. window.view(x,y,z,yaw,pitch) jumps the camera. -->
+<html><head><meta charset="utf-8"><base href="../"><title>Station preview</title>
+<script>window.__errors=[];addEventListener('error',e=>__errors.push(String(e.message||e.target?.src||e)),true);{const ce=console.error;console.error=(...a)=>{__errors.push(a.map(String).join(' '));ce(...a)}}</script>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}#hud{position:fixed;left:8px;top:6px;color:#cde;font:12px monospace;text-shadow:0 0 3px #000}</style>
+</head><body><div id="hud"></div>
+<script src="assets/three.min.js"></script>
+<script src="assets/GLTFLoader.js"></script>
+<script src="station.js"></script>
+<script src="tests/station-check.js"></script>
+<script>
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.045,320);camera.rotation.order='YXZ';scene.add(camera);
+const touch=/touch/.test(location.search);
+// The same helpers game.js and farm.js hand to a zone.
+function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep)}return t}
+const scanned=['boards','roof','soil','stone'];
+function surface(name,color,u=1,v=u){
+ const scan=scanned.includes(name),load=f=>{const t=new THREE.TextureLoader().load('assets/'+f+'.webp');t.wrapS=t.wrapT=scan?THREE.RepeatWrapping:THREE.MirroredRepeatWrapping;t.repeat.set(u,v);t.anisotropy=4;return t};
+ const tex=load(name);
+ if(!scan)return new THREE.MeshPhongMaterial({color,map:tex,bumpMap:tex,bumpScale:.015,shininess:9,specular:0x181818});
+ return new THREE.MeshPhongMaterial({color,map:tex,normalMap:load(name+'-n'),shininess:9,specular:0x181818});
+}
+function mesh(p,geo,mat,x=0,y=0,z=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=!mat.isMeshBasicMaterial;m.receiveShadow=true;p.add(m);return m}
+const cube=(p,m,x,y,z,w,h,d)=>mesh(p,new THREE.BoxGeometry(w,h,d),m,x,y,z);
+function rod(p,m,a,b,r,end=r,n=8){const s=new THREE.Vector3(...a),f=new THREE.Vector3(...b);const part=mesh(p,new THREE.CylinderGeometry(end,r,s.distanceTo(f),n),m,...s.clone().lerp(f,.5).toArray());part.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),f.sub(s).normalize());return part}
+const haloMap=canvasTex(128,128,g=>{const a=g.createRadialGradient(64,64,0,64,64,64);for(const [r,v] of [[0,1],[.12,.46],[.4,.12],[1,0]])a.addColorStop(r,'rgba(255,255,255,'+v+')');g.fillStyle=a;g.fillRect(0,0,128,128)});
+function halo(parent,x,y,z,size,color=0xff932e,opacity=.7){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:haloMap,color,opacity,depthWrite:false,blending:THREE.AdditiveBlending}));s.position.set(x,y,z);s.scale.set(size,size,1);parent.add(s);return s}
+const loader=new THREE.GLTFLoader(),cache={};let pending=0;
+function model(file,done){
+ if(!cache[file]){pending++;cache[file]=new Promise(ok=>loader.load('assets/'+file+'.glb',g=>{
+  g.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;o.material=new THREE.MeshPhongMaterial({map:m.map,normalMap:m.normalMap,normalScale:m.normalScale,transparent:m.transparent,opacity:m.opacity,side:m.side,shininess:m.metalness>.5?30:8,specular:m.metalness>.5?0x2a2620:0x111111});o.castShadow=o.receiveShadow=true});
+  pending--;ok(g.scene)},undefined,e=>{pending--;console.error('model '+file,e)}))}
+ cache[file].then(s=>done(s.clone()));
+}
+const L=c=>new THREE.MeshLambertMaterial({color:c});
+const M={wood:L(0x4a3a2c),wood2:L(0x2e241c),dark:L(0x111111),metal:L(0x3c3f42),stone:L(0x5c5a55),white:L(0x8a877d),rust:L(0x5a2e20),hay:L(0x8a7440)};
+const zone=buildStation({scene,touch,canvasTex,surface,model,cube,rod,halo,M});
+window.zone=zone;window.builtHidden=zone.group.visible===false;zone.group.visible=true;
+scene.background=new THREE.Color(zone.fog.color);scene.fog=new THREE.FogExp2(zone.fog.color,zone.fog.density);
+scene.add(new THREE.HemisphereLight(zone.ambient.color,0x2a2420,zone.ambient.intensity));
+const moon=new THREE.DirectionalLight(0x8fb8d0,.5);moon.position.set(20,40,30);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);
+Object.assign(moon.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:120});scene.add(moon,moon.target);
+const head=new THREE.SpotLight(0xffefcf,1.2,19,.61,1,1.4);head.position.set(.14,-.15,0);head.target.position.set(0,-.16,-1);camera.add(head,head.target);head.visible=/flash/.test(location.search);
+const s=zone.spawns.arrival;camera.position.set(s.x,1.62,s.z);camera.rotation.y=s.yaw;
+window.view=(x,y,z,yaw,pitch=0)=>{camera.position.set(x,y,z);camera.rotation.set(pitch,yaw,0)};
+window.modelsPending=()=>pending;window.flash=on=>head.visible=!!on;
+window.triangles=()=>{let n=0;zone.group.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,c=g.index?g.index.count/3:g.attributes.position.count/3;n+=c*(o.isInstancedMesh?o.count:1)});return Math.round(n)};
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyP')zone.setPower(!window.powered);if(e.code==='KeyP')window.powered=!window.powered});addEventListener('keyup',e=>keys[e.code]=false);
+window.powered=true;
+let drag=null;addEventListener('mousedown',e=>drag=[e.clientX,e.clientY]);addEventListener('mouseup',()=>drag=null);
+addEventListener('mousemove',e=>{if(!drag)return;camera.rotation.y-=(e.clientX-drag[0])*.004;camera.rotation.x=Math.max(-1.5,Math.min(1.5,camera.rotation.x-(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]});
+const clock=new THREE.Clock();let t=0;
+(function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.1);t+=dt;
+ const f=new THREE.Vector3(-Math.sin(camera.rotation.y),0,-Math.cos(camera.rotation.y)),r=new THREE.Vector3(-f.z,0,f.x),v=6*dt;
+ if(keys.KeyW||keys.ArrowUp)camera.position.addScaledVector(f,v);if(keys.KeyS||keys.ArrowDown)camera.position.addScaledVector(f,-v);
+ if(keys.KeyD||keys.ArrowRight)camera.position.addScaledVector(r,v);if(keys.KeyA||keys.ArrowLeft)camera.position.addScaledVector(r,-v);
+ if(keys.KeyE)camera.position.y+=v;if(keys.KeyQ)camera.position.y-=v;
+ moon.position.set(camera.position.x+20,40,camera.position.z+30);moon.target.position.set(camera.position.x,0,camera.position.z);
+ zone.update?.(dt,t,camera.position);renderer.render(scene,camera);
+ document.getElementById('hud').textContent=`${camera.position.x.toFixed(1)} ${camera.position.z.toFixed(1)} · tris ${renderer.info.render.triangles} · calls ${renderer.info.render.calls}`;
+})();
+</script></body></html>
