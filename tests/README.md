@@ -1,0 +1,42 @@
+# Tests
+
+Every test here is a script that runs inside the game's own script block, in place of its final `frame()` call, so
+it sees every game internal. It ends by leaving a `<pre>` as the only child of `<body>`. The runner builds a bundle
+of the working tree in memory, serves it from a port of its own, opens it in ego lite (the `ego-browser` command)
+and prints that `<pre>`. Nothing is written into the repository and no other server is needed.
+
+## Probes: the regression suite
+
+`tests/probes/` holds one probe per known defect or map check. Each prints `PASS` and `FAIL` lines worded as what the
+game should do, so a `FAIL` is a live defect and its line turns to `PASS` when the defect is fixed.
+
+```
+tests/probe.sh stealth-7-hide-use-count      # one probe, whole output (name, or a path to the file)
+tests/probe.sh stealth-7-hide-use-count 1    # the same on a phone: 0 desktop, 1 touch, both
+tests/probes.sh stealth- goals-19            # every probe whose name contains one of the words
+tests/probes.sh                              # all of them, about 4 minutes
+tests/probes.sh -j 2 --out /tmp/now.tsv      # two pages at a time (default 4); also write the table to a file
+```
+
+`tests/probes.sh` prints one line per run (`name  pass  fail  waived  status`) and a total. Status is `ok`, `FAIL`
+(a `FAIL` line that is not waived) or `ERROR` (the probe threw, timed out or printed nothing). It exits non-zero
+unless every run is `ok`. `tests/probe.sh` exits the same way.
+
+- `probes/RUN.tsv`: the probes that need more than one desktop run at 1280x720 (a phone, a touchscreen laptop,
+  another viewport, a run with nothing beside it, a longer time limit). `tests/probe.sh` with no mode runs these rows.
+- `probes/WAIVERS.tsv`: probe, a piece of the `FAIL` line, reason. A matching `FAIL` counts as waived, is listed
+  under the table and does not fail the run. Empty today.
+- `probes/BASELINE.tsv`: the table from a full run before any fix, written with
+  `tests/probes.sh --out tests/probes/BASELINE.tsv`. Compare a later run with `diff`.
+  Two full runs gave identical counts. One known flaky line: `world-S3-safe-pockets` farm random spots (see its header).
+
+A new probe is a `.js` file in `tests/probes/` that starts with a comment saying what it checks.
+
+## Playtest and pacing
+
+```
+tests/probe.sh tests/checks.js both          # the scripted playtest, desktop then touch: "passed N checks"
+tests/probe.sh tests/pacing.js               # each chapter's pacing lower bound
+```
+
+`python3 tests/playtest.py out.html [script.js]` still writes the same page to a file, to open by hand.

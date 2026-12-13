@@ -1,20 +1,28 @@
 """Build a local-only copy that runs an in-page script inside the game's block (default checks.js).
   python3 tests/playtest.py playtest.html            # scripted checks
   python3 tests/playtest.py pacing.html pacing.js    # pacing lower bounds
+tests/probe.sh builds the same page in memory and opens it in ego lite (see tests/README.md).
 """
 from pathlib import Path
 import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
-out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('playtest.html')
-script = sys.argv[2] if len(sys.argv) > 2 else 'checks.js'
-if out.exists():
-    raise SystemExit(f'Choose an unused output path instead of {out}')
-subprocess.run([sys.executable, root / 'bundle.py', out], check=True)
-html = out.read_text(encoding='utf8')
 marker = 'frame();\n}'
-assert html.count(marker) == 1, 'Game loop entry point changed'
-checks = Path(__file__).with_name(script).read_text(encoding='utf8')
-html = html.replace(marker, checks + '\n}')
-out.write_text(html, encoding='utf8')
+
+
+def bundle(out):
+    """Bundle the working tree into `out` and return its HTML; an in-page script goes in place of `marker`."""
+    subprocess.run([sys.executable, root / 'bundle.py', out], check=True)
+    html = out.read_text(encoding='utf8')
+    assert html.count(marker) == 1, 'Game loop entry point changed'
+    return html
+
+
+if __name__ == '__main__':
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('playtest.html')
+    script = sys.argv[2] if len(sys.argv) > 2 else 'checks.js'
+    if out.exists():
+        raise SystemExit(f'Choose an unused output path instead of {out}')
+    checks = Path(__file__).with_name(script).read_text(encoding='utf8')
+    out.write_text(bundle(out).replace(marker, checks + '\n}'), encoding='utf8')

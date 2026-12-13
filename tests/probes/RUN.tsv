@@ -1,0 +1,24 @@
+# Runs that differ from the default, which is one run per probe: desktop, 1280x720, beside other runs, 180 s limit.
+# A probe listed here runs once per row, as "probe@mode-WIDTHxHEIGHT", and only as listed. Empty cells take the default.
+# mode: desktop | touch (a phone: coarse pointer, touch events, 5 touch points)
+#       | finetouch (a touchscreen laptop: fine pointer plus touch events, 10 touch points)
+# solo: 1 = runs after the others with nothing beside it (probes that assert on measured milliseconds)
+# timeout: seconds until the run counts as an error
+# Every run has an origin of its own (so its own localStorage, emptied before and after) and may reload its page.
+probe	mode	width	height	solo	timeout
+input-13-touch-detection	desktop
+input-13-touch-detection	touch
+input-13-touch-detection	finetouch
+input-16-menu-buttons	desktop
+input-16-menu-buttons	touch	375	667
+input-25-sprint-direction	desktop
+input-25-sprint-direction	touch
+input-language-switch-layout	desktop
+input-language-switch-layout	touch
+input-language-switch-layout	touch	375	667
+input-language-switch-layout	touch	667	375
+interact-20-hold-actions	desktop
+interact-20-hold-actions	touch
+perf-27-nav-reflood	desktop			1
+perf-27-zone-switch	desktop			1
+perf-baseline-frame	desktop			1
