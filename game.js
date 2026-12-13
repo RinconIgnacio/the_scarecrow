@@ -29,6 +29,8 @@ function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.widt
 // `cols` always holds the live zone's colliders; enterZone swaps them.
 const cols=[];let doors,Z={id:'farm',farm:true};
 const farm=buildFarm(scene,camera,cols,rnd,canvasTex,LOWGFX),{head,beam}=farm;
+// A held flashlight (Nico's, Reyes'): a warm narrow cone ahead, on only while the camera lamp is on (T3's sight rule).
+const torchBeam=new THREE.SpotLight(0xffd29a,0,22,.45,.5,1);torchBeam.position.set(.25,-.3,0);torchBeam.target.position.set(0,-.25,-1);camera.add(torchBeam,torchBeam.target);
 const props=buildProps({scene,cols});
 M.wood=farm.wood;M.wood2=farm.surface('boards',0x604735);
 M.white=farm.surface('boards',0xfff6db,3,1);M.rust=farm.surface('boards',0xb85841,4,1);
@@ -890,7 +892,7 @@ function showLog(){
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
-const EDGE=117,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,LEAVE_FAR=20,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
+const TORCH=4,EDGE=117,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,LEAVE_FAR=20,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
@@ -1576,6 +1578,7 @@ function world(dt,T){
   if(o.kind==='ward'||o.kind==='obj')o.mesh.visible=o.on&&o.pos.distanceToSquared(camera.position)<range*range;
  }
  if(!cut)beam.intensity=P.dead?.12:P.hidden||!P.raised||P.nv?0:P.got.torch||P.got.linterna?1.5:.55;
+ torchBeam.intensity=cut||P.dead||!beam.intensity||!(P.got.torch||P.got.linterna)?0:TORCH;
  for(const o of inter)if(['bat','obj','tape','bottle','padkey'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
  if(subT>0){subT-=dt;if(subT<=0)$('sub').classList.remove('on')}
 }
