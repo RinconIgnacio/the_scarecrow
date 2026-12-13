@@ -303,3 +303,8 @@ html.touch #finder{bottom:14%}html.touch #mic{bottom:9%}
  .quick button{min-height:36px;min-width:26px;justify-content:center}
  #coverToggle{font-size:12px}
 }
+
+/* Chapter select */
+#chapterList{list-style:none;padding:0;margin:18px 0;display:grid;gap:6px}
+#chapterList button{width:100%;text-align:left;padding:10px 12px;border:1px solid #908c7544;background:#0006;color:var(--ink);font:inherit;letter-spacing:.06em}
+#chapterList button:disabled{opacity:.35}

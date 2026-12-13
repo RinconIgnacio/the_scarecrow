@@ -154,27 +154,29 @@ function runChecks(){
   aim(belt.pos.x,belt.pos.z+1.5,belt);check(!P.got.correa&&belt.on&&padlock.visible,'belt padlocked');
   aim(padKey.pos.x,padKey.pos.z+1.2,padKey);check(P.unlocked&&!padlock.visible&&$('obj').querySelectorAll('.ok').length===1,'padlock key');
   for(const o of inter.filter(o=>o.kind==='obj')){
-   aim(o.pos.x,o.pos.z+1.5,o);if(cnt()===3)break;
+   aim(o.pos.x,o.pos.z+1.5,o);if(parts()===3)break;
    tick();check(P.got[o.id]&&!o.mesh.visible&&C.state==='search'&&$('chapter').classList.contains('on'),'collect '+o.id);C.state='wait';C.timer=500
   }
   check(cut?.name==='finale'&&!S.running&&$('hud').hidden&&document.body.classList.contains('cine'),'finale starts');
   tick(35);if(!$('steady').checked&&!reduced.matches)check(moon.intensity>1.2,'lightning on cue');
   tick(115);check(cut?.i===1&&C.g.visible&&Math.abs(C.pos.z-46)<.01,'creature on the road');
   tick(150);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search','finale hands back control');C.state='wait';C.timer=500;
-  aim(.4,77.5,truck);check(P.won&&!S.running&&cut?.name==='ending','ending');
+  aim(.4,77.5,truck);check(!S.running&&cut?.name==='ending','ending');
   tick(200);check(farm.truck.position.z<79,'truck drives away');
-  press('Space');check(cut?.name==='truth','truth after all tapes');
-  tick(200);check(!cut&&!$('win').classList.contains('hide')&&!$('winTruth').hidden,'win');$('win').classList.add('hide');
+  // The campaign goes on: the truck stops without Nico and Chapter 5 begins.
+  press('Space');check(!cut&&S.running&&chap().id==='wings'&&$('chapter').classList.contains('on'),'Chapter 5 after the ending');
+  CH=chapterIndex('harvest');applyChapter();
   reset(true);S.running=true;tick(156);check(C.state==='flyby'&&C.g.visible,'flyby');
   check(farm.update(7.08,false)>.35,'lightning');
   check(farm.update(7.08,true)===0,'reduced motion lightning');
   check(farm.truck.position.z===80,'truck reset');
   const lines=[...STORY.chapters.flat(),...STORY.tapes.map(t=>t.line),...Object.values(STORY.scenes).flat().map(s=>s.line)];
   document.querySelector('[data-lang=en]').click();check(lines.every(l=>tr(l)!==l),'story translated');document.querySelector('[data-lang=es]').click();
-  $('go').onclick();check(cut?.name==='intro'&&$('hud').hidden,'intro');
+  const harvest=()=>startChapter(chapterIndex('harvest'),'start');
+  harvest();check(cut?.name==='intro'&&$('hud').hidden,'intro');
   tick(Math.ceil(STORY.scenes.intro.reduce((t,s)=>t+s.dur,0)*30)+8);check(!cut&&S.running&&C.state==='wait'&&!C.g.visible,'intro ends');
-  $('go').onclick();press('KeyE');check(cut?.name==='intro','E does not skip');press('Space');check(!cut&&S.running&&!$('hud').hidden,'skip intro');
-  $('go').onclick();window.dispatchEvent(new Event('blur'));press('Space');check(!S.running&&!$('pause').classList.contains('hide'),'focus lost in a scene pauses after it');$('pause').classList.add('hide');S.running=true;
+  harvest();press('KeyE');check(cut?.name==='intro','E does not skip');press('Space');check(!cut&&S.running&&!$('hud').hidden,'skip intro');
+  harvest();window.dispatchEvent(new Event('blur'));press('Space');check(!S.running&&!$('pause').classList.contains('hide'),'focus lost in a scene pauses after it');$('pause').classList.add('hide');S.running=true;
   for(const b of blds){
    reset(true);P.hidden=wards[0];C.state='roam';C.fly=true;C.g.visible=true;C.y=12;
    C.pos.set(b.cx+b.w/2+2,0,b.cz);C.tgt.copy(C.pos);
@@ -213,6 +215,62 @@ function runChecks(){
   die();tick(25);
   check(C.pos.z>P.pos.z&&$('hud').hidden,'unobstructed capture near wall');
   check(camera.position.y===1.63&&Math.abs(camera.rotation.z)<.001,'reduced motion capture');
+  // ---------- campaign ----------
+  // Play all seven chapters from the prologue: skip each scene, finish each goal with a
+  // scripted position or an E press at the real item, and check the next chapter begins.
+  $('steady').checked=false;$('over').classList.add('hide');$('win').classList.add('hide');
+  const skipScenes=()=>{for(let n=0;cut&&n<20;n++)press('Space')};
+  const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+  function useItem(o){
+   for(const r of [1.2,1.8,.7,2.4])for(let k=0;k<8;k++){
+    const a=k*Math.PI/4;P.hidden=null;P.pos.set(o.pos.x+Math.sin(a)*r,0,o.pos.z+Math.cos(a)*r);collide(P.pos,.35);
+    const d=Math.hypot(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.yaw=Math.atan2(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.pitch=Math.atan2(o.pos.y-1.62,d);
+    tick(2);if(focus===o){button('E');return true}
+   }
+   return false
+  }
+  try{localStorage.removeItem('the-scarecrow.chapter')}catch(e){}
+  const warned=[],warn=console.warn;console.warn=(...a)=>{warned.push(a.join(' '));warn(...a)};
+  P.tapes=[];startChapter(0,'start');check(cut?.name==='prologue','campaign opens on the prologue');
+  const seen=[];
+  for(let step=0;step<120&&$('win').classList.contains('hide');step++){
+   skipScenes();if(!$('win').classList.contains('hide'))break;
+   const c=chap(),g=current();
+   if(!seen.includes(c.id)){seen.push(c.id);check(S.running&&Z.id===c.zone&&$('chapter').textContent.includes(chapterLabel()[1]),'chapter '+c.chapter+' '+c.id+' starts in '+c.zone)}
+   if(!g){tick();continue}
+   calm();
+   if(g.kind==='reach'){const t=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];P.pos.set(t.x,0,t.z);tick(2)}
+   else if(g.kind==='wait'||g.kind==='survive')tick(Math.ceil(g.seconds*30)+3);
+   else if(g.kind==='collect'){
+    for(const id of g.ids)if(!gotId(id)){const o=inter.find(o=>id==='candado'?o.kind==='padkey':o.id===id);check(o&&useItem(o),c.id+' takes '+id);if(!cut)calm()}
+   }else{
+    const o=inter.find(o=>g.kind==='exit'?o.kind==='exit'&&(!g.item||o.id===g.item):o.id===(g.item||g.id));
+    check(o&&useItem(o),c.id+' '+g.kind+' '+g.id)
+   }
+   tick();check(cut||chap()!==c||goalDone(g),'goal '+c.id+' '+g.id);
+   if(g.kind==='exit'&&g.spawn&&chap()===c)check(Math.hypot(P.pos.x-Z.spawns[g.spawn].x,P.pos.z-Z.spawns[g.spawn].z)<.5,'exit '+g.id+' moves to '+g.spawn);
+  }
+  check(seen.join()===CAMPAIGN.map(c=>c.id).join(),'every chapter in order: '+seen.join());
+  console.warn=warn;check(!warned.length,'no goal skipped or zone fallback: '+warned.join(' | '));
+  check(P.won&&!$('win').classList.contains('hide')&&$('winTruth').hidden,'campaign ends on the epilogue');
+  check(stored('chapter',0)===CAMPAIGN.length-1&&!$('chapters').hidden,'furthest chapter saved');
+  $('chapters').onclick();check(chapterMenu.open&&$('chapterList').querySelectorAll('button:not(:disabled)').length===CAMPAIGN.length,'chapter select');chapterMenu.close();
+  $('win').classList.add('hide');P.tapes=STORY.tapes.map((t,i)=>i);CH=CAMPAIGN.length-1;finish();press('Space');
+  check(cut?.name==='truth','truth after all tapes');press('Space');
+  check(!cut&&!$('win').classList.contains('hide')&&!$('winTruth').hidden,'win');$('win').classList.add('hide');
+  // Rewind restarts the current chapter with the tapes held when it began.
+  P.tapes=[];startChapter(chapterIndex('house'));
+  const barnTape=inter.find(o=>o.kind==='tape');calm();check(barnTape&&useItem(barnTape)&&P.tapes.length===1,'house tape');
+  useItem(inter.find(o=>o.id==='phone'));check(goalDone(chap().goals[0]),'phone goal');
+  $('retry').onclick();check(chap().id==='house'&&!P.done.phone&&!P.tapes.length&&S.running&&Z.id==='farm','rewind restarts the chapter');
+  // Every zone builds for real (not the placeholder) and swaps colliders and the nav grid.
+  for(const id of ['crypt','station']){
+   enterZone(id);check(cols.length===zones[id].cols.length&&!farmRoot.visible&&zones[id].group.visible&&zones[id].roam.length>2&&!zones[id].placeholder,'zone '+id);
+  }
+  enterZone('farm');check(farmRoot.visible&&cols.length===zones.farm.cols.length,'back to the farm');
+  const words=[...CAMPAIGN.flatMap(c=>[c.title,c.say,...c.goals.flatMap(g=>[g.text,g.say,g.note,g.early,g.label,...Object.values(g.items||{}).flat()])]),...allItems.map(o=>o.label)].flat().filter(Boolean);
+  document.querySelector('[data-lang=en]').click();const untranslated=words.filter(l=>tr(l)===l);document.querySelector('[data-lang=es]').click();
+  check(!untranslated.length,'campaign translated '+untranslated.slice(0,3).join(' | '));
   return (TOUCH?'Touch':'Desktop')+' passed '+checks.length+' checks';
  }finally{document.querySelector("[data-lang="+originalLanguage+"]").click();renderer.render=render;clock.getDelta=delta;window.requestAnimationFrame=raf;S.running=false}
 }

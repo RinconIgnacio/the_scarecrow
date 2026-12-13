@@ -10,13 +10,20 @@ root = Path(__file__).resolve().parent
 out = Path(sys.argv[1] if len(sys.argv) > 1 else 'The-Scarecrow.html')
 
 
+# Zone files built in parallel; the game falls back to a placeholder room without them.
+OPTIONAL = {'crypt.js', 'station.js'}
+
+
 def uri(path):
     mime = mimetypes.guess_type(path)[0] or 'application/octet-stream'
     return 'data:' + mime + ';base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
 
 
 def script(match):
-    code = (root / match[1].split('?')[0]).read_text(encoding='utf8')
+    path = root / match[1].split('?')[0]
+    if not path.exists() and match[1].split('?')[0] in OPTIONAL:
+        return ''
+    code = path.read_text(encoding='utf8')
     return '<script>' + code.replace('</script>', '<\\/script>') + '</script>'
 
 
