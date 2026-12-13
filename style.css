@@ -227,7 +227,8 @@ body:has(.scr:not(.hide)) :is(#hud,#chapter,#sub,#noise){visibility:hidden}
  .notebook{width:min(100%,84vh);justify-self:center}
 }
 @media(max-aspect-ratio:4/5){
- .pauseLayout{width:min(92vw,490px);display:flex;flex-direction:column;gap:12px}
+ .pauseLayout{width:min(92vw,490px);display:flex;flex-direction:column;gap:8px}
+ #pause{padding-block:2vmin}   /* a 375x667 phone fits it all without scrolling (touch buttons are 44 px) */
  .pauseLayout section{width:100%}
  #pause h1{font-size:36px;margin-bottom:.25em}
  #pause nav{display:flex;flex-wrap:wrap;column-gap:1em;align-items:center;margin-top:.35em}
@@ -324,6 +325,9 @@ html.touch .top.right #musicToggle{min-height:44px;min-width:44px}
    Portrait stacks the HUD lines upward from just above the controls; landscape keeps them in the middle column. */
 @media (orientation:portrait) and (max-width:540px){
  html.touch #sub{top:calc(150px + env(safe-area-inset-top));bottom:auto;width:90vw;font-size:15px}
+ /* The chapter card sits between the subtitle (from 150 px, up to three lines) and the message above the controls; it
+    never wraps, so its wide-spaced first frames stay one line. */
+ html.touch #chapter{top:36%}html.touch #chapter b{white-space:nowrap}
  html.touch #msg,html.touch #prompt,html.touch #finder,html.touch #mic,html.touch #stam{top:auto}
  html.touch #msg{bottom:calc(344px + env(safe-area-inset-bottom));max-width:90vw;font-size:15px}
  html.touch #mic{bottom:calc(322px + env(safe-area-inset-bottom))}

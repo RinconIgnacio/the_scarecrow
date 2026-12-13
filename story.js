@@ -97,7 +97,7 @@ const STORY={
     {id:'parts',kind:'collect',ids:['llaves','gasolina','candado','correa'],text:'Repara la camioneta',
      items:{llaves:['Casa','las llaves'],gasolina:['Granero','el bidón de gasolina'],candado:['Cementerio','la llave del candado'],correa:['Capilla','la correa del ventilador']}},
     {id:'lie',kind:'survive',seconds:45,hide:true,text:'Escóndete hasta que deje el camino',
-     say:['Sabe lo que vine a llevarme. Se queda en el camino, entre la camioneta y yo.','Agachada en el maíz. Cuento sus pasos.']},
+     say:['Sabe lo que vine a llevarme. Se queda en el camino, entre la camioneta y yo.','No me muevo. Cuento sus pasos.']},
     {id:'truck',kind:'use',text:'Vuelve a la camioneta',early:'Todavía no. Sigue en el camino.'}
    ],
    outro:'ending',next:'wings'},

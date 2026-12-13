@@ -105,9 +105,9 @@ function runChecks(){
   $('logTab').click();check(!$('logPage').hidden&&!$('emptyTapes').hidden,'empty log');
   $('mapTab').click();check($('mapTab').getAttribute('aria-pressed')==='true','back to map');
   document.querySelector('[data-lang=en]').click();
-  check($('fieldMap').getAttribute('aria-label')==='Farm map'&&$('pauseChapter').textContent.includes('THE FARM'),'map in English');
+  check($('fieldMap').getAttribute('aria-label')==='Farm map'&&$('pauseChapter').textContent.includes('THE HARVEST'),'map in English');
   document.querySelector('[data-lang=es]').click();
-  check($('pauseChapter').textContent.includes('LA GRANJA'),'map in Spanish');
+  check($('pauseChapter').textContent.includes('LA COSECHA'),'map in Spanish');   // the chapter's own title, as Chapters lists it
   // Held keys survive a pause (T7 rule 2); letting go on the pause screen stops her.
   if(!TOUCH)for(const code of ['KeyW','ShiftLeft'])window.dispatchEvent(new KeyboardEvent('keyup',{code}));
   press('Escape');tick();check(S.running&&$('pause').classList.contains('hide')&&!P.moving,'resume');

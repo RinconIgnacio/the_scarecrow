@@ -204,12 +204,13 @@ try{
   useItem(inter.find(o=>o.kind==='bottle'));
   pauseGame();const b=document.querySelector('#pause .restart'),[label,arm]=b.children,g1=current().id;
   b.click();const first={arm:!arm.hidden&&label.hidden,g:current().id,paused:!$('pause').classList.contains('hide')&&!S.running};
-  await wait(3100);const disarmed=arm.hidden&&!label.hidden;
+  await wait(3100);const kept=!arm.hidden&&label.hidden;
+  document.body.click();const disarmed=arm.hidden&&!label.hidden;
   b.click();const rearmed=!arm.hidden&&current().id===g1&&!S.running;
   b.click();tick(1);
-  ok(first.arm&&first.g===g1&&first.paused&&disarmed&&rearmed,'H. Reiniciar capítulo: the first press only arms it ("Pulsa otra vez para reiniciar"), and after 3.1 s it has disarmed',
-   `first press: second span shown=${first.arm}, goal '${first.g}' (was '${g1}'), still paused=${first.paused}; after 3.1 s label back=${disarmed}; a press then re-arms=${rearmed}`);
-  ok(current().id===start.g&&P.bottles===start.bottles&&Math.abs(P.bat-start.bat)<.002&&!cut&&P.tapes.length===tapes&&S.running&&$('pause').classList.contains('hide'),'H. a second press within 3 s returns to the chapter\'s first objective with what she held then, no cutscene, tapes kept',
+  ok(first.arm&&first.g===g1&&first.paused&&kept&&disarmed&&rearmed,'H. Reiniciar capítulo: the first press only arms it ("Pulsa otra vez para reiniciar"); it stays armed (3.1 s later too) until a click lands elsewhere',
+   `first press: second span shown=${first.arm}, goal '${first.g}' (was '${g1}'), still paused=${first.paused}; after 3.1 s still armed=${kept}; after a click elsewhere label back=${disarmed}; a press then re-arms=${rearmed}`);
+  ok(current().id===start.g&&P.bottles===start.bottles&&Math.abs(P.bat-start.bat)<.002&&!cut&&P.tapes.length===tapes&&S.running&&$('pause').classList.contains('hide'),'H. the second press returns to the chapter\'s first objective with what she held then, no cutscene, tapes kept',
    `goal '${current().id}' (start '${start.g}'), bottles ${P.bottles}/${start.bottles}, battery ${Math.round(P.bat*100)}%/${Math.round(start.bat*100)}%, scene ${cut?.name||'none'}, tapes ${P.tapes.length}/${tapes}, running ${S.running}`);
   // the game-over line, Spanish then English
   const lineFor=()=>{killPlayer();const t=$('overCp').textContent,f=document.activeElement?.id;$('retry').click();tick(2);return [t,f]};

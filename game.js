@@ -915,7 +915,7 @@ $('logTab').onclick=()=>showPage(true);
 const SKETCH_TITLES={crypt:'BAJO LA CAPILLA',station:'COMISARÍA DE SAN ISIDRO'};
 function showLog(){
  $('pauseTime').textContent=timecode(campaignT);
- $('pauseChapter').textContent=chapterLabel().map(tr).join(' · ');
+ {const c=chap();$('pauseChapter').textContent=tr('CAPÍTULO '+ROMAN[c.chapter-1])+' · '+tr(c.title)}   // the chapter's own title, as Chapters lists it; the beat cards are chapterLabel()
  $('pauseObj').innerHTML=$('obj').innerHTML;
  $('tapeCount').textContent=P.tapes.length+'/'+STORY.tapes.length;
  $('emptyTapes').hidden=!!P.tapes.length||!inter.some(o=>o.kind==='tape'&&o.on);$('emptyTapes').textContent=tr('Tomás escondió sus cintas donde grababa. En este capítulo hay una.');
@@ -1470,7 +1470,7 @@ function appear(mode){
 // ---------- campaign runner ----------
 const ROMAN=['I','II','III','IV','V','VI','VII'];
 let CH=chapterIndex('harvest'),started=null,goalT=0,survShown='',campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0,tapeRun=null,cpWant=false,cpWaitT=0,gateMsgT=0;
-const CP_GRACE=8,CP_AWARE=.025,CP_WAIT_MAX=15,CP_FAR=20,CP_GROUND=1,RESTART_ARM=3000;
+const CP_GRACE=8,CP_AWARE=.025,CP_WAIT_MAX=15,CP_FAR=20,CP_GROUND=1;
 const chap=()=>CAMPAIGN[CH];
 const gotId=id=>id==='candado'?P.unlocked:!!P.got[id];
 const goalDone=g=>!!P.done?.[g.id];
@@ -1555,7 +1555,8 @@ function goalSpots(g){
  return ids.map(itemFor).filter(o=>o?.on).map(o=>o.pos);
 }
 const holdOf=o=>current()?.siege&&boards[o.id]?SIEGE.hold:o.kind==='use'&&goalAt(o.id)===current()?current().hold||0:0;
-const labelOf=o=>tr(o.kind==='truck'?(!chap().harvest?'Subir a la camioneta':parts()===3?'Reparar y arrancar':'Revisar la camioneta'):o.kind==='use'&&goalAt(o.id)?.label||o.label);
+// A use goal's own label shows only while it is the current goal; before that the item's plain label (E gives its `early` line).
+const labelOf=o=>tr(o.kind==='truck'?(!chap().harvest?'Subir a la camioneta':parts()===3?'Reparar y arrancar':'Revisar la camioneta'):o.kind==='obj'&&o.id==='correa'&&!P.unlocked?'Ver la correa encadenada':o.kind==='use'&&goalAt(o.id)===current()&&goalAt(o.id).label||o.label);
 // The goal this item or spot serves next: the first unfinished goal that takes it.
 function goalAt(id){return chap().goals.find(g=>!goalDone(g)&&(g.kind==='collect'?g.ids.includes(id)&&!P.got[id]:g.kind==='obj'?g.id===id:g.kind==='use'&&(g.item||g.id)===id))}
 function resolvable(g){
@@ -1758,13 +1759,15 @@ function toTitle(){
 function focusTitle(){const c=$('continue');(c&&!c.hidden?c:$('go')).focus({preventScroll:true})}
 for(const b of document.querySelectorAll('.toTitle'))b.onclick=toTitle;
 for(const b of document.querySelectorAll('.pickChapter'))b.onclick=$('chapters').onclick;
-// Restart throws away the chapter's progress, and Play or a chapter pick the saved run, so each takes a second press
-// within RESTART_ARM ms: the first swaps the button's label (its first span) for its warning (its second span).
-function disarm(b){clearTimeout(b.disarm);const [label,arm]=b.querySelectorAll(':scope>span');label.hidden=false;arm.hidden=true}
+// Restart throws away the chapter's progress, and Play or a chapter pick the saved run, so each takes a second press:
+// the first swaps the button's label (its first span) for its warning (its second span), which stays until a click
+// lands anywhere else or its screen closes. No timer: a warning that undid itself made the next press arm it again.
+function disarm(b){const [label,arm]=b.querySelectorAll(':scope>span');label.hidden=false;arm.hidden=true}
 function disarmAll(){for(const b of document.querySelectorAll('.restart,#go,#chapterList button'))disarm(b)}
 function secondPress(b){
  const [label,arm]=b.querySelectorAll(':scope>span'),armed=!arm.hidden;disarm(b);if(armed)return true;
- label.hidden=true;arm.hidden=false;b.disarm=setTimeout(()=>disarm(b),RESTART_ARM);return false}
+ label.hidden=true;arm.hidden=false;return false}
+document.addEventListener('click',e=>{const t=e.target.closest?.('button');for(const b of document.querySelectorAll('.restart,#go,#chapterList button'))if(b!==t)disarm(b)},true);
 for(const b of document.querySelectorAll('.restart'))b.onclick=()=>{if(secondPress(b))cpRestore(tapeRun.start,b.closest('.scr').id)};
 showContinue();focusTitle();
 function playAll(names,done){const [first,...rest]=names;play(first,rest.length?()=>playAll(rest,done):done)}

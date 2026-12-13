@@ -38,3 +38,6 @@ goals-1-resume	touch
 goals-1-rewind-grace	desktop
 goals-1-rewind-grace	touch
 perf-NEW-2-warmup	desktop			1
+layout-small-card-pause	touch	375	667
+layout-small-card-pause	touch	667	375
+layout-small-card-pause	desktop

@@ -142,7 +142,7 @@ const language=(()=>{
   'REYES (radio): ...Ibarra... me oyen... el puente...':'REYES (radio): ...Ibarra... do you copy... the bridge...',
   'Escóndete hasta que deje el camino':'Hide until it leaves the road',
   'Sabe lo que vine a llevarme. Se queda en el camino, entre la camioneta y yo.':'It knows what I came to take. It stays on the road, between me and the truck.',
-  'Agachada en el maíz. Cuento sus pasos.':'Crouched in the corn. I count its steps.',
+  'No me muevo. Cuento sus pasos.':'I don\'t move. I count its steps.',
   'Todavía no. Sigue en el camino.':'Not yet. It’s still on the road.',
   'Sigue la linterna de Nico entre el maíz':'Follow Nico’s flashlight through the corn',
   'El pajar está vacío. Su gorra en la paja.':'The loft is empty. His cap is in the straw.',
@@ -411,7 +411,7 @@ const language=(()=>{
   'Tapa lo que rompió':'Board up what it broke',
   'Vuelve adentro':'Get back inside',
   'La cinta vuelve a: «{goal}»':'The tape rewinds to: “{goal}”',
-  'Sigue rondando':'Still prowling','Aguantó. Se fue a otra.':'It held. It went for another.','No me voy sin Nico.':'Not leaving without Nico.'
+  'Sigue rondando':'Still prowling','Aguantó. Se fue a otra.':'It held. It went for another.','No me voy sin Nico.':'Not leaving without Nico.','Ver la correa encadenada':'Look at the chained fan belt'
  };
  const entries=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
  const aria=[...document.querySelectorAll('#tc [aria-label]')].map(el=>[el,el.getAttribute('aria-label')]);

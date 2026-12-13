@@ -1,6 +1,6 @@
 // Every survive goal's suggested spot is real cover. For each survive goal outside the siege, the player stands where the
-// game tells them to hide (Nico's spot in chapter 5 is where walking to his flashlight leaves you; "Agachada en el maíz"
-// is the corn next to the chapel; a goal that says hide is its nearest hiding place; chapter 7's street is where the
+// game tells them to hide (Nico's spot in chapter 5 is where walking to his flashlight leaves you; chapter 4's lie-low
+// is crouching in the corn next to the chapel, where the last part is; a goal that says hide is its nearest hiding place; chapter 7's street is where the
 // chase leaves you, with it hunting 12 m behind), crouches with the camera lowered, and waits. The creature is live: each seed puts it roaming
 // 25-60 m away before the goal starts, the way it is in play. A spot passes when 8 of 10 seeds survive the goal.
 // Run: tests/probe.sh stealth-hide-spots
@@ -134,7 +134,7 @@ try{
  // Each case: chapter, survive goal, where to be and how (crouch there, or hide in a hiding place).
  const cases=[
   {ch:'drain',goal:'hide',where:'the nearest hiding place to the generator lamp',spot:()=>({ward:nearestWard(itemFor('lamp').pos)})},
-  {ch:'harvest',goal:'lie',where:'"crouched in the corn": the corn nearest the chapel',spot:()=>cornSpot({x:-14,y:0,z:-66})},
+  {ch:'harvest',goal:'lie',where:'crouched in the corn nearest the chapel',spot:()=>cornSpot({x:-14,y:0,z:-66})},
   {ch:'wings',goal:'hide',where:'Nico\'s spot: where walking to his flashlight stops you',spot:nicoSpot},
   {ch:'station',goal:'dark',where:'the nearest hiding place to Reyes\' flashlight',spot:()=>({ward:nearestWard(itemFor('linterna').pos)})},
   {ch:'station',goal:'noise',where:'the nearest hiding place to the generator',spot:()=>({ward:nearestWard(Z.points.generator)})},

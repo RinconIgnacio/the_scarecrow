@@ -111,7 +111,7 @@ try{
  const want=(s,hold)=>(TOUCH?(hold?'Mantén · ':''):hold?'[Mantén E] ':'[E] ')+s;
  const say=(g,id,text,hold)=>{const o=inter.find(o=>o.id===id);calm();const seen=o&&aimAt(o)?promptOf():'(could not focus)';ok(seen===want(text,hold),`${chap().id}/${g}: the ${id} prompt reads "${want(text,hold)}"`,`"${seen}"`);return o};
  playTo('chapel','pry');say('pry','drain','Hacer palanca en la reja',true);
- playTo('chapel','nico');const drain=say('nico','drain','Mostrarle el desagüe a Nico',false);press('KeyE');
+ playTo('chapel','nico');const drain=say('nico','drain','Revisar el desagüe',false);press('KeyE');   // a goal's own label waits for its goal; E says why
  ok($('msg').textContent==='Primero ve por Nico.','chapel/nico: E at the drain answers "Primero ve por Nico."',`"${$('msg').textContent}"`);
  playTo('drain','lamp');say('lamp','lamp','Encender la lámpara',true);
  playTo('house','call');say('call','radio','Pedir ayuda por la radio',false);
