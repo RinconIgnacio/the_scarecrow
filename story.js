@@ -2,7 +2,7 @@
 // Spanish is the original script. English lives in language.js like every other runtime string.
 // A shot moves the camera from `from` to `to` while looking from `look` to `lookTo`; `fov` zooms the lens.
 // `cue` names a staging action in game.js; `flash` is the second a lightning strike lands.
-// Every cutscene is staged on the farm, whatever zone the chapter around it uses.
+// A cutscene is staged on the farm unless `stage` names another zone for it.
 const STORY={
  // Chapter 4's own beats: the card shown as each repair part turns up.
  chapters:[
@@ -174,6 +174,8 @@ const STORY={
  bottles:[[3.4,69],[-3.2,21],[-24.5,38.5],[29.6,-3.2],[19.5,12.5],[41,-25.5],[-8.2,-56],[-11,41],[11.5,-40]],
  // The empty post in the north-east clearing, where it all started.
  post:{x:56.6,z:41.6},
+ // The zone a cutscene plays in when it is not the farm.
+ stage:{taken:'station'},
  scenes:{
   // Chapter 1 opens with three scenes: the road, the chapel, the ditch.
   prologue:[
@@ -228,12 +230,13 @@ const STORY={
    {dur:5,from:[1.2,1.4,-86],to:[1,1.4,-96],look:[-.5,1.2,-110],lookTo:[-.6,1.2,-112],cue:'cruiser',line:'A la entrada del pueblo nos espera una patrulla.'},
    {dur:5,from:[1.4,1.5,-101],to:[1.2,1.5,-103],look:[-1,1.5,-110],lookTo:[-1,1.5,-110],cue:'cruiser',line:'REYES: Suban. En la comisaría me cuentan todo.'}
   ],
+  // Chapter 7 ends where it is played: the bell across the street, the interview room, the alley behind the station.
   taken:[
-   {dur:4.4,from:[-18,1.5,-51],to:[-17.3,1.55,-52.2],look:[-14,10.1,-61.2],lookTo:[-14,10.5,-61.2],fov:30,cue:'toll',flash:1,line:'Prenden las luces. La campana de enfrente no para.'},
-   {dur:5,from:[-14,1.6,-65.6],to:[-14,1.62,-66.4],look:[-14,2.2,-69],lookTo:[-14,2,-68.4],cue:'breathe',line:'Está entre Nico y yo. Se inclina. Me respira.'},
-   {dur:5,from:[-16.6,1.5,-66.8],to:[-16.4,1.5,-67.3],look:[-13,1.7,-69.8],lookTo:[-13,1.9,-70],cue:'choose',line:'Me deja. Respira a Nico. Abre las alas.'},
-   {dur:6,from:[2,1.6,-65],to:[1.8,1.55,-65.6],look:[-14,11,-71],lookTo:[-14,30,-71],fov:20,flash:3.6,cue:'lift',line:'Se lo lleva por el techo, hacia la tormenta.'},
-   {dur:6,from:[1.8,1.55,-65.6],to:[1.6,1.5,-66],look:[-14,34,-71],lookTo:[-14,90,-71],fov:22,cue:'dies',line:'Grabo el cielo hasta que se acaba la batería.'}
+   {dur:4.4,from:[-4.3,1.5,-7.2],to:[-4.6,1.55,-6.6],look:[-7.9,9.9,10.3],lookTo:[-7.9,10.1,10.3],fov:30,cue:'toll',flash:1,line:'Prenden las luces. La campana de enfrente no para.'},
+   {dur:5,from:[-1,1.6,-17.8],to:[-.9,1.62,-18.5],look:[-.4,2.1,-21.4],lookTo:[-.4,1.9,-21.4],cue:'breathe',line:'Está entre Nico y yo. Se inclina. Me respira.'},
+   {dur:5,from:[-3.4,1.5,-18],to:[-3.2,1.5,-18.4],look:[-.8,1.8,-21.1],lookTo:[-.8,2,-21.3],cue:'choose',line:'Me deja. Respira a Nico. Abre las alas.'},
+   {dur:6,from:[-6.5,1.55,-31.5],to:[-6.3,1.5,-31.8],look:[.4,5,-24.4],lookTo:[.4,25,-24.4],fov:20,flash:3.6,cue:'lift',line:'Se lo lleva por el techo, hacia la tormenta.'},
+   {dur:6,from:[-6.3,1.5,-31.8],to:[-6.1,1.45,-32],look:[.4,34,-24.4],lookTo:[.4,90,-24.4],fov:22,cue:'dies',line:'Grabo el cielo hasta que se acaba la batería.'}
   ],
   epilogue:[
    {dur:5,from:[38,2.2,28],to:[44,2,33],look:[56.6,2.2,41.6],lookTo:[56.6,2,41.6],cue:'dawn',line:'Amanece sobre la granja Ibarra.'},
