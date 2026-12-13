@@ -420,7 +420,7 @@ function reset(first){
  cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
  focus=null;clearHud();P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
- Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
+ Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
  C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
@@ -929,7 +929,7 @@ function showLog(){
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
-const TORCH=4,EDGE=105,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,LEAVE_FAR=20,GONE_FAR=24,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
+const TORCH=4,EDGE=105,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,GONE_FAR=24,AWAY_T=30,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
@@ -1039,11 +1039,14 @@ function searchAt(at,time){const n=walkableCell(at),spot=reached[n]?cellPoint(n)
  let best=25;for(const w of wards)if(w.used&&w.front.distanceTo(at)<best){best=w.front.distanceTo(at);C.check=w}}
 // A search point near where it last knew you were, on a cell it can walk to.
 function searchPick(){for(let i=0;i<8;i++){const v=V3([clamp(C.last.x+rnd(-7,7),-EDGE,EDGE),0,clamp(C.last.z+rnd(-7,7),-EDGE,EDGE)]);if(reached[cellIndex(v.x,v.z)]&&!(bAt(v)&&!bAt(C.last))&&!(C.entry&&!bAt(v)))return v}return C.last.clone()}
-function roamPick(){if(!Z.farm){const r=Z.roam||[];return (r[Math.random()*r.length|0]||C.pos).clone()}if(Math.random()<.4){const v=guardPick();if(v)return v}const rad=clamp(40-parts()*8,16,40);for(let i=0;i<10;i++){const a=rnd(0,6.28),d=rnd(rad*.6,rad),v=new THREE.Vector3(clamp(P.pos.x+Math.cos(a)*d,-EDGE,EDGE),0,clamp(P.pos.z+Math.sin(a)*d,-EDGE,EDGE));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return new THREE.Vector3(0,0,0)}
+function roamPick(){if(C.awayT>0&&Z.farm)return awayPick();if(!Z.farm){const r=(Z.roam||[]).filter(p=>!C.awayT||p.distanceTo(P.pos)>=GONE_FAR),all=r.length?r:Z.roam||[];return (all[Math.random()*all.length|0]||C.pos).clone()}if(Math.random()<.4){const v=guardPick();if(v)return v}const rad=clamp(40-parts()*8,16,40);for(let i=0;i<10;i++){const a=rnd(0,6.28),d=rnd(rad*.6,rad),v=new THREE.Vector3(clamp(P.pos.x+Math.cos(a)*d,-EDGE,EDGE),0,clamp(P.pos.z+Math.sin(a)*d,-EDGE,EDGE));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return new THREE.Vector3(0,0,0)}
 // A farm point 45 m from you on its own side (on from you through it), one it can walk to and outside every building.
 function awayPick(){const a0=Math.atan2(C.pos.z-P.pos.z,C.pos.x-P.pos.x);
  for(let i=0;i<16;i++){const a=a0+(i%2?1:-1)*Math.ceil(i/2)*.4,v=V3([clamp(P.pos.x+Math.cos(a)*45,-EDGE,EDGE),0,clamp(P.pos.z+Math.sin(a)*45,-EDGE,EDGE)]);if(reached[cellIndex(v.x,v.z)]&&!bAt(v)&&v.distanceTo(P.pos)>=GONE_FAR)return v}
  return roamPick()}
+// It is really leaving: out of the world, or roaming at least GONE_FAR away and not closing on you; in your view it
+// must also be facing away.
+const gone=()=>!C.g.visible||C.state==='wait'||C.state==='roam'&&!C.aware&&C.gap>=GONE_FAR&&C.closing<=0&&(!inView(C.pos)||Math.sin(C.yaw)*(P.pos.x-C.pos.x)+Math.cos(C.yaw)*(P.pos.z-C.pos.z)<=0);
 function startFlyby(){C.firstPass=false;const a=rnd(0,6.28),dx=Math.cos(a),dz=Math.sin(a);C.from=new THREE.Vector3(P.pos.x-dx*85,0,P.pos.z-dz*85);C.to=new THREE.Vector3(clamp(P.pos.x+dx*70,-EDGE,EDGE),0,clamp(P.pos.z+dz*70,-EDGE,EDGE));C.pos.copy(C.from);C.y=20;C.state='flyby';C.g.visible=true;}
 // ---------- siege (Chapter 3) ----------
 // It works round the barred house one opening at a time, and comes in only where a board gives way.
@@ -1094,6 +1097,7 @@ function siegeStep(dt){
 function cUpdate(dt){
  if(Z.farm&&doors.update(dt))rebuildNav();
  const items=parts(),pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);let goal=null,speed=0,goalY=0;
+ if(dt){const v=(C.gap-pd)/dt;C.closing=Math.abs(v)>20?0:C.closing+(v-C.closing)*Math.min(1,dt);C.gap=pd;C.awayT=Math.max(0,C.awayT-dt)}   // m/s it closes on you, smoothed over about a second; a jump (placed, moved) restarts it
  if(C.state==='wait'){C.timer-=dt;if(C.timer<0){if(Z.farm)crossing();else appear('roam')}return}
  if(C.hold>0){if(C.hold>=OPEN_HOLD)fx('roar',.35,{pos:soundAt(C.pos,C.y+1.2)});C.hold-=dt;sound?.hunt(false);animateCreature(dt,0,false,false,pd);return}   // the grace waits out the hold
  const see=!(C.state==='siege'&&inHouse(P.pos))&&sees();   // sees() last, so `see` keeps its distance (0.6 s to notice point blank); T4 rule 17: working the boards it hunts only a player outside, never one seen through a broken opening
@@ -1440,7 +1444,7 @@ function placeFair(force){const need=leadWalk();
 const inView=v=>{if(unseen(v))return false;const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1,half=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect);return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(half)};
 // A survive goal's search gives up: it walks off to the roam point most on its own side, away from you.
 function sendAway(){if(C.state==='hunt'||C.state==='wait'||!C.g.visible)return;const far=Z.farm?awayPick():(Z.roam||[]).reduce((a,p)=>{const s=p.distanceTo(P.pos)-p.distanceTo(C.pos);return !a||s>a.s?{p,s}:a},null)?.p;
- Object.assign(C,{state:'roam',aware:0,check:null,wait:0,grace:GRACE});C.tgt=far?far.clone():roamPick()}
+ Object.assign(C,{state:'roam',aware:0,check:null,wait:0,grace:GRACE,awayT:LEAVE_LEAD+AWAY_T});C.tgt=far?far.clone():roamPick()}
 // ---------- creature modes ----------
 function wake(mode){
  // An awake creature in sight, hunting, flying by or already far enough keeps its place.
@@ -1609,12 +1613,18 @@ function stepGoals(dt){
  if(g.kind==='reach'){const p=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<(g.r||p.r||2)&&!blocked(P.pos.x,P.pos.z,p.x,p.z))done(g.id)}
  else if(g.kind==='wait'&&goalT>=g.seconds)done(g.id);
  else if(g.kind==='survive'){
-  if(!g.siege&&survWhy(g))goalT-=dt;                          // paused, never reset; the siege holds its own clock (T4)
+  if(!g.siege&&survWhy(g)&&goalT<g.seconds)goalT-=dt;                          // paused, never reset; the siege holds its own clock (T4)
   else if(goalT>=g.seconds){
-   if(!g.siege){if(C.state==='search')Object.assign(C,{search:0,check:null,wait:0});msg('Se alejó.',2.5)}
-   done(g.id);
-   if(!g.siege&&C.state!=='hunt'&&C.g.visible&&C.pos.distanceTo(P.pos)<LEAVE_FAR&&!inView(C.pos)){placeFair(true);C.state='roam';C.tgt=roamPick()}
-   return}
+   goalT=g.seconds;
+   // The time is up, but it ends only once it is really leaving. Close and out of sight it is moved off; otherwise you
+   // wait while it walks away.
+   const away=g.siege||gone(),near=!away&&C.state!=='hunt'&&C.gap<GONE_FAR&&!inView(C.pos);
+   if(away||near){
+    if(!g.siege){if(C.state==='search')Object.assign(C,{search:0,check:null,wait:0});msg('Se alejó.',2.5)}
+    done(g.id);
+    if(near){placeFair(true);Object.assign(C,{state:'roam',aware:0,awayT:AWAY_T});C.tgt=roamPick()}
+    return}
+   if(C.state==='search'||C.state==='roam'&&!C.awayT)sendAway()}
   else if(!g.siege&&goalT>=g.seconds-LEAVE_LEAD&&goalT-dt<g.seconds-LEAVE_LEAD)sendAway();
   objT=Math.max(objT,1);                                      // the objective stays on screen for the whole goal (the siege's too)
   if(!g.siege){const s=survBar(g);if(s!==survShown){survShown=s;updObj()}}}
@@ -1637,7 +1647,7 @@ function boardStep(dt,g){
  if(C.state!=='wait'&&!C.entry&&left<=SIEGE.end){fx('wings',.4);Object.assign(C,{state:'wait',timer:Infinity});C.g.visible=false;speak(g.leave)}
 }
 // Why a survive goal's clock is stopped ('' = it runs), and the objective's bar for it.
-const survWhy=g=>C.state==='hunt'?'Te persigue':C.aware?'Te vio':g.hide&&!P.hidden&&!P.crouch?'Escóndete o agáchate':'';
+const survWhy=g=>C.state==='hunt'?'Te persigue':C.aware?'Te vio':g.hide&&!P.hidden&&!P.crouch?'Escóndete o agáchate':goalT>=g.seconds&&!gone()?'Está cerca':'';
 const survBar=g=>{const n=Math.min(10,Math.floor(goalT/g.seconds*10)),w=survWhy(g);return ' '+'▮'.repeat(n)+'▯'.repeat(10-n)+(w?' · '+tr(w):'')};
 // E at a use item finishes the current use goal or one spot of a collect goal. `hold` makes it a timed
 // action: stay facing the spot until it is done (frame() counts it down), walking off cancels it.
@@ -1823,7 +1833,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.walk){P.busy=null;msg(HALF,1)}else if((b.left-=Math.min(real,HOLD_STEP))<=0)useGoal(b.id)}   // a hold runs on the wall clock (slow frames do not stretch it), a stall adds at most HOLD_STEP
   const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);
   let p='';
-  if(P.hidden)p=keyTag('E')+tr('Salir')+' · '+tr(C.sawHide?'Te vio entrar':C.check===P.hidden?'Viene a revisar aquí':(C.state==='search'||C.state==='hunt')&&pd<18?'Está cerca':'A salvo');
+  if(P.hidden)p=keyTag('E')+tr('Salir')+' · '+tr(C.sawHide?'Te vio entrar':C.check===P.hidden?'Viene a revisar aquí':gone()?'A salvo':pd<GONE_FAR||C.closing>0?'Está cerca':'Sigue rondando');
   else if(P.busy){const k=Math.min(10,Math.round((1-P.busy.left/P.busy.hold)*10));p=labelOf(P.busy.o)+' '+'▮'.repeat(k)+'▯'.repeat(10-k)}
   else if(focus)p=keyTag('E',holdOf(focus))+labelOf(focus);
   else if(atGap(2.5))p=P.crouch?tr('Pasa por debajo'):keyTag('C')+tr('Agáchate para pasar');
