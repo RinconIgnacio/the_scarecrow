@@ -95,6 +95,10 @@ try{
  }
  // light and night vision
  const same=(a,b)=>table[a].every((v,i)=>v===table[b][i]);
+ // A8: it notices faster the closer you are (0.6 s point blank .. 6 s at the edge). A `see` that lost sees()' distance
+ // (a boolean) fills at the edge rate everywhere: every time would be the same ~6 s.
+ {const t=table['open stand light-on nv-off'];
+  check(t[0]<2&&t.every((v,i)=>!i||v>t[i-1]),'detection-time-grows-with-distance-open(5m < 2s)',DIST.map((d,i)=>d+'m='+f2(t[i])).join(' '))}
  info('night-vision-changes-detection',same('open stand light-on nv-off','open stand light-on nv-ON')&&same('corn stand light-on','corn stand light-on nv-ON')?'no: identical times with NV on and off':'yes');
  info('camera-light-changes-detection','lowering the camera (light off) only shortens the sight radius; times inside the radius '+(DIST.every((d,i)=>table['open stand light-OFF(camera lowered)'][i]==null||table['open stand light-OFF(camera lowered)'][i]===table['open stand light-on nv-off'][i])?'are identical':'differ'));
  // --- assertions: warning time and a cue of its own, in the open ---
