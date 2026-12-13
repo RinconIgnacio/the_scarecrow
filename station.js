@@ -186,10 +186,10 @@ function buildStation(ctx){
    for(let x=x0+.06;x<x1-.3;){const bw=.28+rand()*.18,bh=.22+rand()*.2;if(rand()<.82&&y<h-.3)B(cardboard[Math.floor(rand()*3)],x,Math.min(x+bw,x1-.04),y+.03,y+.03+bh,z0+.04,z1-.04);x+=bw+.02}
   }
  }
- shelving(4.5,10.5,-8.65,-8.18,2.3,3);col(4.5,10.5,-8.65,-8.15,{low:1});
- shelving(5.6,9.6,-11.45,-10.95,2.3,7);col(5.6,9.6,-11.45,-10.95,{low:1});
- shelving(11.35,11.85,-14.6,-12.25,2.3,11);col(11.35,11.85,-14.6,-12.25,{low:1});
- shelving(11.35,11.85,-10.75,-9,2.3,13);col(11.35,11.85,-10.75,-9,{low:1});
+ shelving(4.5,10.5,-8.65,-8.18,2.3,3);col(4.5,10.5,-8.65,-8.15,{low:1,top:2.3});
+ shelving(5.6,9.6,-11.45,-10.95,2.3,7);col(5.6,9.6,-11.45,-10.95,{low:1,top:2.3});
+ shelving(11.35,11.85,-14.6,-12.25,2.3,11);col(11.35,11.85,-14.6,-12.25,{low:1,top:2.3});
+ shelving(11.35,11.85,-10.75,-9,2.3,13);col(11.35,11.85,-10.75,-9,{low:1,top:2.3});
  for(let i=0;i<5;i++)cabinet(5.65+i*.5,-14.53,pi);col(5.4,7.9,-14.85,-14.2,{low:1,top:1.33});
  B(cardboard[0],7.2,7.6,1.33,1.5,-14.7,-14.35);
  sign(9.8,2.75,-15.17,pi,1.1,.26,doorSign('ARCHIVO'));
@@ -245,12 +245,12 @@ function buildStation(ctx){
   g.fillStyle='#c8ccc6';g.fillRect(0,0,w,h);g.fillStyle='#3a3f3b';for(let i=0;i<6;i++)g.fillRect(w*.2,h*.08+i*7,w*.6,3);
   for(let i=0;i<6;i++)g.fillRect(w*.2,h*.82+i*5,w*.6,2);g.fillRect(w*.78,h*.45,w*.08,h*.1);g.strokeStyle='#5a5f5b';g.lineWidth=3;g.strokeRect(1,1,w-2,h-2);noise(g,w,h,600,.2)})});
  function lockers(x,z0,z1){for(let z=z0;z<z1-.01;z+=.4){B(steel,x-.5,x,0,1.9,z,z+.4);const f=new THREE.Mesh(new THREE.PlaneGeometry(.38,1.86),locker);f.position.set(x-.505,.95,z+.2);f.rotation.y=-pi/2;S.add(f)}}
- lockers(7.35,-25.6,-22.4);lockers(7.35,-20.8,-18);col(6.85,7.35,-25.6,-22.4,{low:1});col(6.85,7.35,-20.8,-18,{low:1});
+ lockers(7.35,-25.6,-22.4);lockers(7.35,-20.8,-18);col(6.85,7.35,-25.6,-22.4,{low:1,top:1.9});col(6.85,7.35,-20.8,-18,{low:1,top:1.9});
  low(wood,3.1,3.5,.42,.47,-24,-21);for(const z of [-23.8,-21.2])B(steelDark,3.27,3.33,0,.42,z-.03,z+.03);
  sign(3.2,2.05,-25.84,0,.4,.22,plate('PELIGRO','ALTO VOLTAJE','#d8b020','#1a1a1a'));
  // ---------- back vestibule and exit ----------
  low(steel,11.1,11.8,0,1.5,-25.4,-24.7);rod(S,steel,[11.45,0,-25.05],[11.45,1.5,-25.05],.3);
- shelving(7.66,8.1,-25.6,-23.2,1.9,17);col(7.65,8.1,-25.6,-23.2,{low:1});
+ shelving(7.66,8.1,-25.6,-23.2,1.9,17);col(7.65,8.1,-25.6,-23.2,{low:1,top:1.9});
  sign(10,2.78,-25.83,0,.7,.24,(g,w,h)=>{g.fillStyle='#b01c10';g.fillRect(0,0,w,h);text(g,'SALIDA',w/2,h/2,h*.7,'#ffe6dc')},true);
  halo(group,10,2.78,-25.7,1.6,0xff2a1a,.55);
  {const leaf=new THREE.Group();leaf.position.set(10.8,0,-26.2);leaf.rotation.y=pi-.25;S.add(leaf);B(steelDark,0,1.55,0,2.4,-.025,.025,leaf);B(chrome,1.35,1.42,1,1.08,.025,.06,leaf)}

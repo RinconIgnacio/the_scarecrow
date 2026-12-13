@@ -196,7 +196,7 @@ function wardrobe(x,z,yaw,zone){
  farm.cube(g,M.wood,0,2.28,0,1.44,.13,.94);
  g.rotation.y=yaw;
  const f=new THREE.Vector3(-Math.sin(yaw+Math.PI),0,-Math.cos(yaw+Math.PI));const w=Math.abs(Math.sin(yaw))>.5;
- (zone?zone.cols:cols).push({x0:x-(w?.4:.65),x1:x+(w?.4:.65),z0:z-(w?.65:.4),z1:z+(w?.65:.4),low:1});
+ (zone?zone.cols:cols).push({x0:x-(w?.4:.65),x1:x+(w?.4:.65),z0:z-(w?.65:.4),z1:z+(w?.65:.4),low:1,top:2.3});
  const o=item('ward','w','Esconderse',g,x,0,z,zone&&{zone:zone.id,parent:zone.group});o.pos.y=1.2;o.camYaw=yaw+Math.PI;o.front=new THREE.Vector3(x+f.x*1.1,0,z+f.z*1.1);o.leaves=leaves;if(!zone)wards.push(o);return o}
 wardrobe(-26,24.7,0);wardrobe(28.5,-18.2,0);wardrobe(-18.3,-77.5,Math.PI/2);
 item('truck','truck','',new THREE.Object3D(),1.2,1,79,{only:['harvest','wings']});
@@ -848,10 +848,12 @@ $('skip').onclick=()=>{if(cut)endCut()};
 const EDGE=117,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
- const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;if(C.y>3)r*=1.2;
- if(!P.raised)r*=.76;
+ const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
+ if(!P.raised||P.nv)r*=.76;                      // the lamp is off: camera lowered, or infrared night vision
  if(C.y>3&&bAt(P.pos))return false;
- if(d>r)return false;if(d>4&&C.y<3&&(Math.sin(C.yaw)*dx+Math.cos(C.yaw)*dz)/d<.3)return false;return C.y>4||!blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z)}
+ if(d>r)return false;if(d>4&&(Math.sin(C.yaw)*dx+Math.cos(C.yaw)*dz)/d<.3)return false;   // facing cone in the air too
+ if(blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z,C.y<3&&(P.crouch&&d>2?.75:1.7)))return false;  // walls always; low cover only from the ground
+ return Math.max(d/r,.01)}
 // A half-metre grid includes furniture and low fences, which block walking
 // but not visibility. The creature cannot follow the player through crawl gaps.
 const navSize=475,navMid=237,navCount=navSize*navSize;
@@ -1156,7 +1158,7 @@ const zoneCtx={scene,touch:TOUCH,canvasTex,surface:farm.surface,model:props.mode
 function hideSpot(h,z){
  if(!h.mesh)return wardrobe(h.x,h.z,h.yaw,z);
  const w=Math.abs(Math.sin(h.yaw))>.5,f=new THREE.Vector3(Math.sin(h.yaw),0,Math.cos(h.yaw));
- z.cols.push({x0:h.x-(w?.4:.65),x1:h.x+(w?.4:.65),z0:h.z-(w?.65:.4),z1:h.z+(w?.65:.4),low:1});
+ z.cols.push({x0:h.x-(w?.4:.65),x1:h.x+(w?.4:.65),z0:h.z-(w?.65:.4),z1:h.z+(w?.65:.4),low:1,top:2});
  const o=item('ward','w','Esconderse',h.mesh,h.x,0,h.z,{zone:z.id,parent:z.group});
  o.pos.y=1.2;o.camYaw=h.yaw+Math.PI;o.front=new THREE.Vector3(h.x+f.x*1.1,0,h.z+f.z*1.1);o.leaves=[];return o
 }

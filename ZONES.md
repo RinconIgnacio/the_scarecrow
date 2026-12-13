@@ -32,6 +32,7 @@ The builder returns:
  id:'crypt',
  group,                       // THREE.Group, visible=false at build time
  cols:[{x0,x1,z0,z1,low,top,gap}], // same shape as game.js colliders; walls fully enclose the walkable area
+                              // For sight, a `low` collider without `top` counts as 1.0 m tall: crouch cover.
  bounds:{x0,x1,z0,z1},        // inside ±110 m
  interior:true,               // engine hides sky, rain, corn and moon; uses fog below
  fog:{color:0x0b0d0e,density:.09},

@@ -59,7 +59,7 @@ try{
   crypt:[['crypt-effigy-table',23,-22,null]],
   station:[['station-desk-0.76m',-7.5,-13,.76],['station-parked-cruiser-1.5m',-19.5,-3.4,1.5],['station-water-cooler-1.05m',-7.55,-7.3,1.05],['station-dumpster-1.25m',6.5,-27.2,null]]};
  // Tall furniture flagged `low` with no `top`: see-through even for a standing player.
- const TALL={farm:[],crypt:[],station:[['station-2.3m-shelving',7.6,-11.2,null]]};
+ const TALL={farm:[],crypt:[],station:[['station-2.3m-shelving',7.6,-11.2,2.3]]};
  const summary=[];
  for(const [zone,chapter] of [['farm','chapel'],['crypt','drain'],['station','station']]){
   seedRandom(3);chapterStart(chapter);need(Z.id===zone,'zone '+zone);tick(30);
