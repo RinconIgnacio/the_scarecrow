@@ -437,9 +437,9 @@ function updObj(){
 }
 let msgT=0,currentMessage;
 // Chapter starts, Rewind, Restart, Continue and the title begin with an empty message line and no caption, shown or queued.
+function clearMsg(){msgT=0;currentMessage=null;const m=$('msg');m.style.transition='none';m.style.opacity=0;m.textContent='';m.offsetWidth;m.style.transition=''}
 function clearHud(){
- msgT=0;currentMessage=null;const m=$('msg');m.style.transition='none';m.style.opacity=0;m.textContent='';m.offsetWidth;m.style.transition='';
- subT=0;sayQ=[];sayNow=null;$('sub').classList.remove('on');$('sub').textContent=''}
+ clearMsg();subT=0;sayQ=[];sayNow=null;$('sub').classList.remove('on');$('sub').textContent=''}
 function msg(t,s=3){
  currentMessage=typeof t==='function'?t:()=>tr(t);
  $('msg').textContent=currentMessage();$('msg').style.opacity=1;msgT=s}
@@ -1627,18 +1627,20 @@ const survWhy=g=>C.state==='hunt'?'Te persigue':C.aware?'Te vio':g.hide&&!P.hidd
 const survBar=g=>{const n=Math.min(10,Math.floor(goalT/g.seconds*10)),w=survWhy(g);return ' '+'▮'.repeat(n)+'▯'.repeat(10-n)+(w?' · '+tr(w):'')};
 // E at a use item finishes the current use goal or one spot of a collect goal. `hold` makes it a timed
 // action: stay facing the spot until it is done (frame() counts it down), walking off cancels it.
+const HALF='Lo dejaste a medias.',HOLD_STEP=.25;
+function holdStart(o,id,hold){P.busy={o,id,left:hold,hold};fx('swish',.12);if(msgT>0&&currentMessage?.()===tr(HALF))clearMsg()}
 function useGoal(id){
  if(id==='puerta'&&(bAt(P.pos)?.name!=='casa'||casaDoor.open&&P.pos.z>35.4)){P.busy=null;return msg('Párate adentro, frente a la puerta.',2)}   // never lock yourself out
  const sg=current(),sb=boards[id];
  if(sg?.siege&&sb){const o=itemFor(id);if(C.entry||sb.hp>=sb.max)return;   // the spot is off then anyway
-  if(P.busy?.o!==o){P.busy={o,id,left:SIEGE.hold,hold:SIEGE.hold};fx('swish',.12);return}
+  if(P.busy?.o!==o)return holdStart(o,id,SIEGE.hold);
   P.busy=null;const was=sb.hp;boardUp(id);fx('wood1',.3,{rate:.8});
   if(!was&&C.state==='siege'&&C.attack===id&&C.mode==='climb')siegeGo(siegePick());   // boarded in time: it moves on
   return}
  const g=goalAt(id),o=itemFor(id);
  if(!g||g!==current())return msg(g?.early||'Todavía no.',2.5);
  const spot=g.kind==='collect';
- if(g.hold&&P.busy?.o!==o){P.busy={o,id,left:g.hold,hold:g.hold};fx('swish',.12);return}
+ if(g.hold&&P.busy?.o!==o)return holdStart(o,id,g.hold);
  P.busy=null;fx('swish',.2);
  if(spot){
   P.got[id]=1;o.on=false;Z.use?.(id);
@@ -1787,14 +1789,14 @@ function world(dt,T){
  for(const o of inter)if(['bat','obj','tape','bottle','padkey'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
  if(subT>0){subT-=dt;if(subT<=0)$('sub').classList.remove('on')}
 }
-function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
+function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Math.min(real,.05),T=clock.elapsedTime;
  if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
  if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);if(!Z.farm)reveal();cUpdate(dt);if(P.dead)return;updateThrows(dt);stepGoals(dt);
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
   focus=pick();
-  if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.walk){P.busy=null;msg('Lo dejaste a medias.',1.6)}else if((b.left-=dt)<=0)useGoal(b.id)}
+  if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.walk){P.busy=null;msg(HALF,1)}else if((b.left-=Math.min(real,HOLD_STEP))<=0)useGoal(b.id)}   // a hold runs on the wall clock (slow frames do not stretch it), a stall adds at most HOLD_STEP
   const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);
   let p='';
   if(P.hidden)p=keyTag('E')+tr('Salir')+' · '+tr(C.sawHide?'Te vio entrar':C.check===P.hidden?'Viene a revisar aquí':(C.state==='search'||C.state==='hunt')&&pd<18?'Está cerca':'A salvo');
