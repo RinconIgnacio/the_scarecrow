@@ -341,3 +341,6 @@ html.touch .top.right #musicToggle{min-height:44px;min-width:44px}
  html.touch #stam{bottom:calc(152px + env(safe-area-inset-bottom))}
  html.touch #prompt{bottom:calc(104px + env(safe-area-inset-bottom))}
 }
+
+/* Back stays on screen when the panel scrolls (the shorter Controls text left it half clipped at 1280x720). */
+#panel form{position:sticky;bottom:0;background:#0e0c0b;z-index:1}

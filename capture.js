@@ -16,7 +16,8 @@ function createCapture(C,world,farm){
  const grip=new THREE.Vector3(),release=new THREE.Vector3();
  const rails=[],folds=[];
  const glow=new THREE.PointLight(0xb8d5ff,0,1.9);
- C.head.add(glow);glow.position.set(.28,-.21,.54);
+ // In the scene, not the creature: a light that comes and goes with the creature recompiles every material.
+ world.add(glow);
  let body,beat=0;
  function build(){
   stage.background=new THREE.Color(0x0b1117);
@@ -156,6 +157,7 @@ function createCapture(C,world,farm){
   C.head.rotation.y=.109*Math.sin(5*t);
   C.tails.rotation.set(.25*open,.12*Math.sin(7*t),-.06);
   glow.intensity=.42+.34*open;
+  C.g.updateMatrixWorld(true);C.head.localToWorld(glow.position.set(.28,-.21,.54));
  }
  // Solve the two arm segments in torso space. Keep the elbow outside the
  // ribs, and constrain the wrist to the sleeve rather than stretching it.
@@ -254,5 +256,5 @@ function createCapture(C,world,farm){
   rails[0].position.x=-edge*.88;
   rails[1].position.x=edge*.96;
  }
- return {stage,lens,reset,roar,feed};
+ return {stage,lens,reset,roar,feed,glow,prepare(){if(!body)build()}};
 }

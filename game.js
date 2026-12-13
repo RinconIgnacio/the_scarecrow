@@ -1130,11 +1130,17 @@ function animateCreature(dt,moved,air,see,pd){
  C.g.position.set(C.pos.x,C.y,C.pos.z);C.g.rotation.y=C.yaw}
 function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*Math.min(1,t)}
 // ---------- player ----------
+// Surface -> [sample family, level, rate]. Zones name their own surfaces; the farm's are worked out here.
+// No new audio files: stone is the gravel set slowed, straw the grass set, asphalt a thin wet slap of the water set.
+const STEPS={gravel:['gravel',1,1],grass:['grass',1,1],wood:['wood',1,1],water:['water',1,1],
+ stone:['gravel',.8,.8],straw:['grass',.85,.9],asphalt:['water',.45,1.15]};
 function footfall(room,corn){
- const strength=P.crouch?.052:P.sprint?.21:.13;
- const rut=Math.abs(Math.abs(P.pos.x)-1.15)<.47;
- const surface=room?(room.name==='capilla'?'boots':'wood'):corn?'grass':rut?'water':'gravel';
- fx(surface+Math.floor(Math.random()*3),strength*2.25,{rate:rnd(.91,1.07)});
+ const x=P.pos.x,z=P.pos.z,road=Math.abs(x)<2.4,
+  name=!Z.farm?Z.surfaceAt?.(x,z)||(room?'stone':'gravel')
+   :room?(room.name==='capilla'?'straw':'wood'):corn?'grass':road&&Math.abs(Math.abs(x)-1.15)<.47?'water'
+   :road||paths.some(p=>dSeg(x,z,...p)<.9)?'gravel':'grass';
+ const [sample,level,rate]=STEPS[name]||STEPS.gravel,strength=P.crouch?.052:P.sprint?.21:.13;
+ fx(sample+Math.floor(Math.random()*3),strength*2.25*level,{rate:rate*rnd(.91,1.07)});
 }
 function pUpdate(dt){
  const room=Z.farm?bAt(P.pos):Z.interior||Z.roofs?.some(r=>P.pos.x>r.x0&&P.pos.x<r.x1&&P.pos.z>r.z0&&P.pos.z<r.z1)?{name:'capilla'}:null;weatherAudio(room);
@@ -1203,7 +1209,7 @@ document.addEventListener('localechange',()=>{
 // ---------- zones ----------
 // Everything built so far is the farm. Other zones get their own group; only one is shown.
 const farmRoot=new THREE.Group(),farmSky=scene.background;
-for(const o of [...scene.children])if(![camera,C.g,amb,cineLamp].includes(o))farmRoot.add(o);
+for(const o of [...scene.children])if(![camera,C.g,amb,cineLamp,capture.glow].includes(o))farmRoot.add(o);
 scene.add(farmRoot);
 const CAMPAIGN=STORY.campaign,chapterIndex=id=>CAMPAIGN.findIndex(c=>c.id===id);
 const goalsFor=zone=>CAMPAIGN.filter(c=>c.zone===zone).flatMap(c=>c.goals);
@@ -1259,6 +1265,31 @@ function enterZone(id){
 }
 const canFly=()=>Z.farm;
 function rebuildZoneNav(){cols.length=0;cols.push(...Z.cols);rebuildNav(Z.farm?null:Z.bounds);floodReach()}
+// Build every shader while the title is up: one hidden draw per zone and light set, forced visible and unculled.
+const WARM_FALLBACK_MS=8000;// starts the warm-up if onLoad never fires (nothing to load in an offline build)
+let warmQ=['farm','truck','rest','crypt','station'];const warmed={};
+const warmRT=new THREE.WebGLRenderTarget(32,32,{encoding:renderer.outputEncoding});
+const under=(o,a)=>{for(let p=o.parent;p;p=p.parent)if(p===a)return true;return false};
+function predraw(stage,cam,roots,except){
+ const shown=[],culled=[];
+ for(const r of roots)r.traverse(o=>{if(o.isLight||o===except||except&&under(o,except))return;
+  if(!o.visible){shown.push(o);o.visible=true}if(o.frustumCulled){culled.push(o);o.frustumCulled=false}});
+ renderer.setRenderTarget(warmRT);renderer.render(stage,cam);renderer.setRenderTarget(null);
+ for(const o of shown)o.visible=false;for(const o of culled)o.frustumCulled=true;
+}
+function warm(id){
+ if(warmed[id])return;warmed[id]=true;
+ if(id==='rest'){renderer.setRenderTarget(warmRT);hands.render();renderer.setRenderTarget(null);
+  capture.prepare();const was=C.g.visible;capture.stage.add(C.g);predraw(capture.stage,capture.lens,[capture.stage]);capture.reset();C.g.visible=was;return}
+ const zone=id==='truck'?'farm':id,rival=story.rival,rv=rival.visible,shown={};
+ for(const k in zones){shown[k]=zones[k].group.visible;zones[k].group.visible=k===zone}
+ // The truck's headlight is a light: the farm needs programs with and without it.
+ rival.visible=id!=='farm';predraw(scene,camera,[zones[zone].group,C.g],id==='farm'?rival:null);
+ rival.visible=rv;for(const k in zones)zones[k].group.visible=shown[k];
+}
+function warmNext(){if(S.started){warmQ=[];return}const id=warmQ.shift();if(id){warm(id);setTimeout(warmNext,0)}}
+{const prev=THREE.DefaultLoadingManager.onLoad;THREE.DefaultLoadingManager.onLoad=()=>{prev?.();setTimeout(warmNext,0)}}
+setTimeout(()=>{if(warmQ.length===5)warmNext()},WARM_FALLBACK_MS);
 function spawnPoint(c){
  if(typeof c.spawn==='object')return c.spawn;
  return Z.spawns[c.spawn]||Z.points[c.spawn]||Object.values(Z.spawns)[0];
