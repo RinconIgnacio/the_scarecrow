@@ -183,7 +183,7 @@ const STORY={
    {dur:5,from:[.8,1.3,4],to:[.8,1.3,18],look:[.8,1.2,-14],lookTo:[.8,1.2,0],cue:'tailgate',line:'LUCÍA: Guarda eso, Nico. Y ponte el cinturón.'},
    {dur:5,from:[.8,1.3,18],to:[.8,1.3,30],look:[-1.5,1.2,4],lookTo:[-1.5,1.2,60],cue:'pass',line:'Se nos pega, toca el claxon y nos rebasa.'},
    {dur:4.5,from:[.8,1.3,30],to:[.8,1.3,36],look:[0,1.1,60],lookTo:[0,1.1,70],cue:'gone',line:'Sin placa. Las ventanas pintadas de negro.'},
-   {dur:5.5,from:[-3.3,1.55,40.6],to:[-3,1.5,40.4],look:[-1.2,1.45,40.2],lookTo:[-1.2,1.4,40.1],cue:'freeze',line:'NICO: Lo grabé. Pausa... Mira. No hay nadie al volante.'}
+   {dur:5.5,from:[-.7,1.62,46],to:[-.7,1.62,46],look:[-1.2,1.62,41.3],fov:32,cue:'freeze',line:'NICO: Lo grabé. Pausa... Mira. No hay nadie al volante.'}
   ],
   chapelSighting:[
    {dur:6,from:[1.6,1.35,-84.5],to:[1.2,1.35,-79],look:[-12,6.5,-70],lookTo:[-11,5,-73],fov:52,cue:'sighting',flash:2,line:'La capilla de los Ibarra. La camioneta negra está detrás.'},
@@ -194,8 +194,8 @@ const STORY={
   ditch:[
    {dur:4.5,from:[.8,1.3,56],to:[.8,1.3,68],look:[.8,1.2,40],lookTo:[.8,1.2,52],cue:'ram',line:'Los faros vuelven. Vienen directo.'},
    {dur:4,from:[5.2,1,86],to:[4.8,.9,85.2],look:[2.5,.8,80],lookTo:[2.5,.7,79.6],cue:'sputter',flash:1.5,line:'Terminamos en la cuneta. El motor se muere.'},
-   {dur:5,from:[1.8,1.5,82.5],to:[1.6,1.5,81.2],look:[.4,1.3,40],lookTo:[.2,1.3,20],cue:'hazards',line:'NICO: Alguien va en esos costales, Lu. Tenemos que volver.'},
-   {dur:4,from:[4.2,1.4,76],to:[4,1.4,76.6],look:[2.5,1.2,80],lookTo:[2.5,1.2,80],cue:'hazards',line:'LUCÍA: Tú te quedas con las intermitentes. Yo voy.'}
+   {dur:5,from:[5.4,1.5,84],to:[5.1,1.5,83.2],look:[4,1.45,79.6],lookTo:[4,1.4,79.4],cue:'stay',line:'NICO: Alguien va en esos costales, Lu. Tenemos que volver.'},
+   {dur:4,from:[4.2,1.4,76],to:[4,1.4,76.6],look:[2.5,1.2,80],lookTo:[2.5,1.2,80],cue:'stay',line:'LUCÍA: Tú te quedas con las intermitentes. Yo voy.'}
   ],
   fall:[
    {dur:4.5,from:[-5.2,1.6,-73.8],to:[-5.6,1.6,-74.6],look:[-8.2,.4,-76],lookTo:[-8.3,.3,-76],cue:'lean',line:'NICO: ¿Hola? ¿Hay alguien ahí abajo?'},

@@ -795,7 +795,7 @@ function cineReset(){
  dawn=false;for(const h of hazards)h.visible=false;
  for(const g of [story.rival,story.cruiser,story.nico,story.torch,story.sack,story.dressed])g.visible=false;
  story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
- cineLamp.intensity=0;C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;
+ cineLamp.intensity=0;C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;document.body.classList.remove('paused');
 }
 const CUES={
  sputter:{start(){for(let i=0;i<3;i++)fx('engine',.35,{length:.49,delay:.3+i*.6,rate:.76})},
@@ -814,7 +814,8 @@ const CUES={
  pass:{start(){story.rivalLights(true);fx('horn',.45);fx('rev',.4)},
   tick(dt,t){const k=t/5;park(story.rival,-2.4,camera.position.z-12+k*k*40,Math.PI)}},
  gone:{start(){story.rivalLights(true)},tick(dt,t){park(story.rival,-.4,camera.position.z+24+t*7,Math.PI)}},
- freeze:{start(){park(story.rival,-1.2,40.3,Math.PI);fx('camera',.25,{rate:.6})}},
+ // Nico's tape, paused on the cab as it rode their bumper: lit by their headlights, windows painted black.
+ freeze:{start(){park(story.rival,-1.2,40.3,Math.PI);story.rivalLights(true);cineLamp.position.set(-1.2,1.3,47);cineLamp.intensity=.35;document.body.classList.add('paused');fx('camera',.25,{rate:.6})}},
  // The chapel: a tall figure feeds a bundle into the drain, then turns its head.
  // The sighting shows only coat and hat: the wings stay folded until later.
  sighting:{start(){park(story.rival,-13,-87.5,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);wings(0);story.sack.visible=true;story.sack.position.set(-8,1.3,-76)}},
@@ -862,7 +863,9 @@ const CUES={
  dies:{start(){CUES.lift.start()},tick(dt,t){CUES.lift.tick(dt,6+t*.6);document.body.style.setProperty('--light',String(Math.max(0,1-t/5.2)*$('brightness').value/100))}},
  // Epilogue: dawn, the dressed post.
  dawn:{start(){dawn=true;story.dressed.visible=true;C.g.visible=false}},
- hazards:{tick(dt,t){for(const h of hazards)h.visible=t%1<.5}}
+ hazards:{tick(dt,t){for(const h of hazards)h.visible=t%1<.5}},
+ // Out of the ditched truck, Nico stands at the passenger door.
+ stay:{start(){park(story.nico,4.1,79.4,.3)},tick:(dt,t)=>CUES.hazards.tick(dt,t)}
 };
 function play(name,done){
  shelve();stopThreat();const zone=Z.id,stage=STORY.stage[name]||'farm';if(zone!==stage)enterZone(stage);

@@ -50,6 +50,10 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  if(!touch){beam=new THREE.SpotLight(0xfff0d0,0,45,.5,.7,1);beam.position.set(0,1.1,-2.7);beam.target.position.set(0,0,-22);rival.add(beam,beam.target)}
  function rivalLights(on){for(const h of lights)h.visible=on;for(const h of tails)h.visible=on;if(beam)beam.intensity=on?2.6:0}
  rivalLights(false);
+ // Its windows are painted black: matte panels over the model's windshield and cab windows.
+ {const paint=new THREE.MeshBasicMaterial({color:0x030303});
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(1,.36),paint);w.position.set(0,1.8,-1.22);w.rotation.set(.61,Math.PI,0);rival.add(w);
+  for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.62,.36),paint);p.position.set(s*.76,1.82,-.72);p.rotation.order='ZYX';p.rotation.set(0,s*Math.PI/2,s*.3);rival.add(p)}}
  const cruiser=vehicle('cruiser');
  const siren=[halo(cruiser,-.4,1.75,0,1.4,0xff2020,.95),halo(cruiser,.4,1.75,0,1.4,0x2050ff,.95)];
 

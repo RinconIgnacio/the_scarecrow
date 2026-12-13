@@ -158,6 +158,10 @@ body.cine #sub{bottom:3.2vh}
 @media (prefers-reduced-motion:reduce){#chapter.on{animation-name:chapterFade}@keyframes chapterFade{0%,100%{opacity:0}16%,72%{opacity:1}}}
 #skip{position:fixed;right:var(--pad);bottom:calc(12vh + 12px);z-index:7;display:none;width:auto;margin:0;padding:.45em 1em;background:#0008;border:1px solid #fff5;color:var(--ink);font:clamp(12px,1vw,16px) Mono,monospace;letter-spacing:.15em;cursor:pointer}
 body.cine #skip{display:block}
+/* A paused tape inside a cutscene: the deck's PAUSE readout and a band of tracking noise. */
+#paused{position:fixed;left:var(--inset);top:calc(12vh + var(--pad));z-index:6;display:none;pointer-events:none;font:clamp(16px,1.6vw,26px) Mono,monospace;letter-spacing:.14em;color:var(--ink);text-shadow:0 1px 6px #000}
+#paused:after{content:'';position:fixed;left:0;right:0;top:71%;height:3.2vh;background:repeating-linear-gradient(90deg,#fff2 0 3px,#0006 3px 9px,#fff1 9px 14px);filter:blur(.6px);opacity:.8}
+body.cine.paused #paused{display:block}
 #obj .tapes{margin-top:.5em;color:#d9c48a}
 #log{margin:0 0 18px;padding-left:1.2em;max-height:30vh;overflow:auto;font:clamp(14px,1.2vw,18px)/1.4 Barlow,sans-serif;text-align:left}
 #log li{margin-bottom:.5em}
