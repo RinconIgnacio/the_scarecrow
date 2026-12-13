@@ -100,3 +100,9 @@ Checkpoint inicial en dev/recovery-20261213 sobre 61fb0f6. Se recuperaron nueve 
 ## Integración v15 · 13 de diciembre
 
 La recuperación 4e59c65 se integró con 11693cd, que añade el mapa de pausa, las transcripciones y la niebla. index.html carga fieldmap.js, creature.js y predator.js con versión 15. Se conservaron ambas traducciones y los estilos del mapa y del pulso. Los GLB adaptados incluyen sus materiales. La copia privada de los originales se verificó fuera del repositorio y de la raíz del servidor.
+
+## Caza y vuelo · v15
+
+game.js controla el estado y la percepción visual. predator.js recibe sonidos discretos, gestiona miedo y calcula el vuelo. Al salir de la introducción hay un margen junto a la camioneta. Alejarse 32 m, obtener una pieza o escuchar una cinta activa la cuenta. La primera pasada recorre la carretera. La patrulla posterior parte del enemigo o de un objetivo del mapa. El sonido guarda el lugar donde se produjo. Al perder visión solo se extrapola una vez la velocidad previamente observada. Una pista de olor dura 8 s y tiene un error de 3,2 a 6,3 m. No permite revisar armarios. Al agacharse sin ser visto baja el pulso. La franja roja señala cuándo se deja rastro.
+
+En terreno despejado con contacto visual a 12–32 m, el Creeper asciende y puede abortar si pierde de vista al jugador. Tras el aviso queda fijado el rumbo. El tiempo de llegada al punto previsto es de al menos 1,08 s. La salida sigue 6,5 m y luego investiga el lugar. El enfriamiento es de 15 s. Las pruebas de tests/checks.js esperan las mallas y comparan esquivas y capturas con pasos de 20, 60 y 144 Hz.

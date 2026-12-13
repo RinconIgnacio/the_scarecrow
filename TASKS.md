@@ -10,3 +10,9 @@
 ## Integración de main · 13 de diciembre
 
 Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar la distribución de la granja. Pasaron 197 comprobaciones por modalidad tras la integración. Los tres modelos pasan glTF Validator sin errores ni avisos. Por probar con la interfaz integrada quedan la previsión del ataque, el sonido, el rastro, el campo visual dentro del armario y la publicación.
+
+## Percepción y ataque · 13 de diciembre
+
+- En game.js y predator.js se eliminó el seguimiento en pleno picado. Al oír sin ver, el enemigo investiga un punto. El vuelo puede empezar desde una patrulla aérea. tests/checks.js cubre rumbo, ocultación, ruido, calma y caducidad del rastro.
+- Chromium pasó 222 comprobaciones en cada modalidad. Revisados el aviso en pantalla, la aproximación y la captura. Portada verificada en cuatro modos, incluido el respaldo en canvas.
+- Queda verificar visualmente la esquiva, los armarios, el mapa, el HUD pequeño, las copias autónomas y la versión en Pages. No se ha medido rendimiento en un teléfono físico.

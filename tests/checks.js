@@ -197,6 +197,53 @@ function runChecks(){
   for(const c of grass.cells)for(let i=0;i<c.full;i++){c.m.getMatrixAt(i,m4);const x=m4.elements[12],z=m4.elements[14];blades++;
    if(Math.abs(x)<2.4||blds.some(b=>Math.abs(x-b.cx)<b.w/2&&Math.abs(z-b.cz)<b.d/2))stray++}
   check(blades>50000&&!stray,'grass stays off the road and floors '+blades);
+  // Real rig loading and the visual assets are checked before simulating the loop.
+  check(C.g.children.filter(m=>m.isSkinnedMesh).length===2,'creature body and facial surface bound');
+  for(const hz of [20,60,144]){
+   for(const dodge of [false,true]){
+    reset(true);P.pos.set(0,0,28);
+    Object.assign(C,{state:'hunt',y:0,yaw:0,fly:false,aware:1});C.g.visible=true;
+    C.pos.set(0,0,7);C.last.copy(P.pos);
+    let warning=0,crossed=false;
+    for(let i=1;i<=hz*3.3&&!P.dead;i++){
+     cUpdate(1/hz);
+     if(!warning&&predator.locked){
+      warning=i;
+      check($('msg').textContent===tr('¡En picado! Esquiva hacia un lado.'),'audible and visible dive cue '+hz);
+     }
+     if(dodge&&warning&&i-warning>.26*hz)P.pos.x=Math.min(4,P.pos.x+6/hz);
+     if(C.pos.z>=27&&!crossed){
+      crossed=true;
+      check(!!warning&&(i-warning)/hz>.91,'advance dive warning '+hz);
+      check(Math.abs(C.pos.x)<.03,'committed path '+hz);
+     }
+    }
+    check(!!warning&&(P.dead!==dodge),'avoidable aerial strike '+hz+' dodge '+dodge);
+   }
+  }
+  reset(true);P.pos.set(0,0,28);
+  Object.assign(C,{state:'hunt',y:0,yaw:0,fly:false,aware:1});C.g.visible=true;
+  C.pos.set(0,0,7);C.last.copy(P.pos);
+  for(let i=0;i<20;i++)cUpdate(1/60);
+  P.hidden=wards[0];P.pos.copy(wards[0].front);
+  for(let i=0;i<66;i++)cUpdate(1/60);
+  check(!predator.locked&&!P.dead&&C.last.z===28,'breaking sight during climb aborts the dive');
+  reset(true);C.state='roam';C.g.visible=true;C.pos.set(0,0,18);C.y=0;C.yaw=0;
+  P.pos.set(0,0,9);check(!sees(),'no eyes behind the head');
+  predator.noise(P.pos,24);P.pos.set(0,0,5);cUpdate(1/30);
+  check(C.state==='search'&&C.clue==='sound'&&C.last.z===9,'sound stays at emission point');
+  reset(true);C.state='roam';C.g.visible=true;C.pos.set(0,0,18);C.y=0;C.yaw=0;
+  P.pos.set(0,0,9);P.fear=.97;
+  const old=P.pos.clone();predator.sense(.01,false,9);
+  P.crouch=true;P.pos.set(0,0,1);
+  let scent=null;
+  for(let i=0;i<105;i++)scent=predator.sense(1/30,false,17)||scent;
+  check(scent?.kind==='scent'&&scent.point.distanceTo(old)>3&&scent.point.distanceTo(old)<6.4,'scent is stale and approximate');
+  check(P.fear<.1&&!C.check,'crouching restores calm without giving away a wardrobe');
+  reset(true);C.state='roam';C.g.visible=true;C.pos.set(0,0,18);C.y=0;
+  P.pos.set(0,0,9);P.fear=1;predator.sense(.01,false,9);P.hidden=wards[0];
+  C.pos.set(0,0,60);for(let i=0;i<255;i++)predator.sense(1/30,false,51);
+  C.pos.set(0,0,18);check(!predator.sense(.03,false,9)&&!P.fear,'old scent expires');
   // The creature predicts, remembers hiding places, guards parts and learns the bottle trick.
   reset(true);P.pos.set(90,0,-100);Object.assign(C,{state:'hunt',fly:false,y:0,lost:0,sawHide:false});C.g.visible=true;
   C.pos.set(0,0,-60);C.last.set(0,0,40);C.pv.set(0,0,3);cUpdate(1/30);check(Math.abs(C.last.z-44.8)<.01&&C.last.x===0,'creature predicts where you ran');
@@ -219,6 +266,9 @@ function runChecks(){
  }finally{document.querySelector("[data-lang="+originalLanguage+"]").click();renderer.render=render;clock.getDelta=delta;window.requestAnimationFrame=raf;S.running=false}
 }
 const result=document.createElement('pre');
-try{result.textContent=runChecks()}
+async function verifyGame(){
+try{await assetsReady;result.textContent=runChecks()}
 catch(error){result.textContent=error.stack;console.error(error)}
 document.body.replaceChildren(result);
+}
+verifyGame();

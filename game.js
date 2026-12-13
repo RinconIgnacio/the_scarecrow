@@ -473,8 +473,9 @@ function updateTape(dt){
  if($('charge').textContent!==remaining)$('charge').textContent=remaining;
 }
 function crossing(){
- C.from=P.pos.clone().add(new THREE.Vector3(7,0,-45));
- C.to=P.pos.clone().add(new THREE.Vector3(-6,0,32));
+ // A fixed sweep down Route 9, even if the player explored the cemetery first.
+ C.from=new THREE.Vector3(7,0,-8);
+ C.to=new THREE.Vector3(-6,0,72);
  C.pos.copy(C.from);C.state='flyby';C.y=6;C.g.visible=true;C.firstPass=true;
 }
 function alarm(){
@@ -602,7 +603,7 @@ function throwBottle(){
  fx('swish',.23)
 }
 function lure(at,origin=P.pos){
- if(['wait','flyby'].includes(C.state)||C.pos.distanceTo(at)>60||(C.state==='hunt'&&sees()))return false;
+ if(predator.locked||['wait','flyby'].includes(C.state)||C.pos.distanceTo(at)>60||(C.state==='hunt'&&sees()))return false;
  C.lures++;const wise=C.lures>2;if(wise)msg('Ya no cae con las botellas. Viene hacia donde la lanzaste.',3.5);
  searchAt(wise?origin:at,10,'glass');C.aware=Math.min(C.aware,.6);return true
 }
@@ -733,12 +734,18 @@ function showLog(){
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
 const inCorn=p=>cornAt(p.x,p.z);
-function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
- const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;if(C.y>3)r*=1.2;
- if(!P.raised)r*=.76;
- if(C.y>3&&(bAt(P.pos)||P.crouch&&inCorn(P.pos)))return false;
- if(C.y>3&&d>7&&(Math.sin(C.yaw)*dx+Math.cos(C.yaw)*dz)/d<-.04)return false;
- if(d>r)return false;if(d>4&&C.y<3&&(Math.sin(C.yaw)*dx+Math.cos(C.yaw)*dz)/d<.3)return false;return !blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z)}
+function sees(ignoreHide=false){
+ if(!C.g.visible||C.state==='wait'||(P.hidden&&!ignoreHide))return false;
+ const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);
+ const air=C.y>3,corn=inCorn(P.pos);
+ if(air&&(bAt(P.pos)||P.crouch&&corn))return false;
+ const range=(corn?(P.crouch?3.5:11):P.crouch?20:34)*(P.raised?1:.76)*(air?1.2:1);
+ if(d>range)return false;
+ // A pass exposes a wider strip, with a small blind spot behind the wings.
+ const bearing=(Math.sin(C.yaw)*dx+Math.cos(C.yaw)*dz)/Math.max(.01,d);
+ if(d>(air?4:1.45)&&bearing<(air?-.04:.3))return false;
+ return !blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z);
+}
 // A half-metre grid includes furniture and low fences, which block walking
 // but not visibility. The creature cannot follow the player through crawl gaps.
 const navSize=475,navMid=237,navCount=navSize*navSize;
@@ -856,7 +863,7 @@ function cUpdate(dt){
   if(C.timer<0)crossing();
   return;
  }
- const see=sees();
+ const see=!predator.locked&&sees();
  const clue=predator.sense(dt,see,pd);
  if(see){
   if(C.contact&&dt)C.pv.lerp(P.pos.clone().sub(C.pp).multiplyScalar(1/dt).clampLength(0,7),Math.min(1,dt*6));
@@ -865,11 +872,14 @@ function cUpdate(dt){
  }
  C.contact=see;
  let pass=null;
- if(C.state==='flyby'&&!C.firstPass&&see){C.state='roam';C.tgt.copy(C.pos)}
+ if(C.state==='flyby'&&!C.firstPass){
+  if(see){C.state='roam';C.tgt.copy(C.pos);C.flyT=rnd(70,110)}
+  else if(clue)searchAt(clue.point,8,clue.kind);
+ }
  if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?4.4:15;C.fly=true;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){C.state='roam';C.tgt=roamPick();C.flyT=rnd(70,110)}}
  else{
   if(C.state!=='hunt'){if(see){C.aware+=dt*(1.4+2.5*(1-pd/34));}else C.aware=Math.max(0,C.aware-dt*.15);
-   if(C.aware>=1){C.state='hunt';C.last.copy(P.pos);C.lost=0;C.aware=1;msg('¡CORRE!',1.5)}}
+   if(see&&C.aware>=1){C.state='hunt';C.check=null;C.clue='sight';C.last.copy(P.pos);C.lost=0;C.aware=1;msg('¡CORRE!',1.5)}}
   if(clue&&C.state!=='hunt')searchAt(clue.point,clue.kind==='scent'?5:8,clue.kind);
   if(C.state==='roam'){C.flyT-=dt;if(C.flyT<0&&!see&&!C.fly&&!bAt(C.pos)&&flightHeight(null,0)===0){startFlyby();return}
    if(see){speed=0;goal=null;C.face=P.pos}else{if(C.wait>0){C.wait-=dt}else{goal=C.tgt;speed=2.3;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.5){C.tgt=roamPick();if(Math.random()<.35)C.wait=rnd(2,5)}}}}
@@ -877,9 +887,24 @@ function cUpdate(dt){
    if(C.search<0)C.check=null;
    else if(!C.fly&&C.pos.distanceTo(goal)<1.3){if(P.hidden===C.check&&C.check.used>1)return die();C.check=null}}
   else if(C.state==='search'){goal=C.tgt;speed=3.3;C.search-=dt;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.3){C.tgt=new THREE.Vector3(clamp(C.last.x+rnd(-7,7),-105,105),0,clamp(C.last.z+rnd(-7,7),-105,105));if(bAt(C.tgt)&&!bAt(C.last))C.tgt.copy(C.last)}if(C.search<0){C.aware=0;C.state='roam';C.tgt=roamPick()}}
-  else if(C.state==='hunt'){speed=5.1+.3*items;
-   if(C.sawHide&&P.hidden){goal=P.hidden.front;if(C.y<1.2&&C.pos.distanceTo(goal)<1.3&&!blocked(C.pos.x,C.pos.z,goal.x,goal.z))return die()}
-   else{if(see||clue){C.last.copy(see?P.pos:clue.point);C.clue=see?'sight':'sound';if(!see)C.pv.setScalar(0);C.lost=0;goal=C.last}else{if(!C.lost)predict();C.lost+=dt;goal=C.last;if(C.lost>4.5||C.pos.distanceTo(C.last)<1.2){searchAt(C.last,10,C.clue||'sight');C.aware=.2;C.sawHide=false}}}
+  else if(C.state==='hunt'&&!predator.locked){
+   speed=5.1+.3*items;
+   if(C.sawHide&&P.hidden){
+    goal=P.hidden.front;
+    if(C.y<1.2&&C.pos.distanceTo(goal)<1.3&&!blocked(C.pos.x,C.pos.z,goal.x,goal.z))return die();
+   }else if(see){
+    C.last.copy(P.pos);C.clue='sight';C.lost=0;goal=C.last;
+   }else if(clue){
+    // Hearing does not maintain visual pursuit through a closed door.
+    C.pv.setScalar(0);C.aware=.35;searchAt(clue.point,8,clue.kind);
+    goal=C.tgt;speed=3.3;
+   }else{
+    if(!C.lost)predict();
+    C.lost+=dt;goal=C.last;
+    if(C.lost>4.5||C.pos.distanceTo(C.last)<1.2){
+     searchAt(C.last,10,C.clue||'sight');C.aware=.2;C.sawHide=false;
+    }
+   }
   }
   pass=predator.attack(dt,see,pd);
   if(pass){goal=pass.goal;speed=pass.speed;goalY=pass.height}
@@ -897,7 +922,7 @@ function cUpdate(dt){
    if(landing&&C.y<.6){C.fly=false;C.stuck=0;C.approach=null}
   }
  }
- if(C.fly){
+ if(C.fly&&!pass){
   const safe=flightHeight(goalY===0?null:goal,goalY);
   if(safe>goalY&&C.y<safe-2)speed*=.35;
   goalY=safe;
@@ -917,14 +942,15 @@ function cUpdate(dt){
  else if(C.face){C.yaw=lerpA(C.yaw,Math.atan2(C.face.x-C.pos.x,C.face.z-C.pos.z),dt*3)}
  C.face=null;
  // contact
- if(!P.hidden&&C.y<1.2&&C.state!=='flyby'&&C.pos.distanceTo(P.pos)<(predator.locked?1.16:1.4)&&
+ if(!P.hidden&&(!predator.locked||(!bAt(P.pos)&&!(P.crouch&&inCorn(P.pos))))&&C.y<1.2&&C.state!=='flyby'&&C.pos.distanceTo(P.pos)<(predator.locked?1.16:1.4)&&
     !blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z,true))return die();
  // sounds
  const air=C.fly||C.state==='flyby',pace=2.8;
  sound?.hunt(C.state==='hunt'&&!cut&&!P.dead&&!P.won);
  searchVoice(dt,moved,air,pd);
  const beat=Math.floor(C.phase/Math.PI);
- C.phase+=air?dt*7:moved*pace;
+ // Slow the wing cycle and draw the elbows aft in the committed glide.
+ C.phase+=air?dt*7*(1-.76*C.dive):moved*pace;
  if(!air&&Math.floor(C.phase/Math.PI)!==beat){
   creatureSound(.14,170,.5*Math.pow(clamp(1-pd/35,0,1),2))
  }
@@ -946,7 +972,7 @@ function animateCreature(dt,moved,air,see,pd){
  C.hat.rotation.x=-.028+.024*stride*Math.sin(2*C.phase-.44)-.023*lift;
  C.jaw.rotation.x=.008+.022*alert+.007*breath;
  C.tor.rotation.set(.062+.91*lift+(.204+.039*Math.sin(2*C.phase))*alert*(1-lift)+.018*breath,-.158*step+.036*breath,.047*step+.029*lift*sw);
- C.tor.rotation.z+=C.bank;C.tor.rotation.x+=.22*C.dive;
+ C.tor.rotation.z+=C.bank;C.tor.rotation.x+=.29*C.dive;
  C.tor.position.set(-.046*step,hip+.008*breath+.065*sw*lift,.017*stride*Math.sin(C.phase*2));
  const turn=see?lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),1)-C.yaw:C.state==='search'?.72*Math.sin(S.t*2.5):0;
  C.head.rotation.y+=(clamp(turn,-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
@@ -977,8 +1003,8 @@ function animateCreature(dt,moved,air,see,pd){
   // Fold the wrists behind the shoulder blades. The outer membranes
   // follow the downstroke with a delay, then fan out in flight.
   wing.scale.set(.74+.88*spread-.56*C.dive,.78+.46*spread-.17*C.dive,1);
-  wing.rotation.set(-.16*lift,sign*(1.28*(1-spread)+.68*C.dive),sign*(-.98*(1-spread)+sw*.53*lift+.032*breath),'YXZ');
-  C['fan'+side].rotation.set(.13*lift,sign*.085*lift,sign*.28*lift*Math.sin(C.phase-1.17));
+  wing.rotation.set(-.16*lift,sign*(1.28*(1-spread)+.68*C.dive),sign*(-.98*(1-spread)+sw*.53*lift*(1-.84*C.dive)+.032*breath),'YXZ');
+  C['fan'+side].rotation.set(.13*lift,sign*.085*lift,sign*(.28*lift*Math.sin(C.phase-1.17)-.19*C.dive));
   C['cheek'+side].rotation.y=-sign*.038*alert;
  }
  C.g.position.set(C.pos.x,C.y,C.pos.z);C.g.rotation.y=C.yaw}
