@@ -39,7 +39,8 @@ try{
   log(`    labels drawn: ${labels.join(' | ')}`);
   log(`    red objective circles: ${red.length} at ${red.map(e=>'('+e.x+','+e.y+')').join(' ')}; red done-ticks: ${rec.ticks}; arrow at map px (${rec.arrow?.x},${rec.arrow?.y}) expected-from-pos (${px},${py}) = ${here(P.pos.x,P.pos.z)} on the farm map`);
   log(`    aria-label="${canvas.getAttribute('aria-label')}" header="${$('pauseChapter').textContent}" legend="${[...document.querySelectorAll('#mapPage .legend span')].map(s=>s.textContent).join(' / ')}" tapes-hint="${$('emptyTapes').textContent}"`);
-  T(paused&&rec.arrow&&Math.abs(rec.arrow.x-px)<.2&&Math.abs(rec.arrow.y-py)<.2,`ch${c.chapter}-${c.id} probe-sanity pause opened and the map was drawn`,`paused=${paused} arrow=${JSON.stringify(rec.arrow)}`);
+  T(paused&&rec.arrow&&(c.zone!=='farm'||Math.abs(rec.arrow.x-px)<.2&&Math.abs(rec.arrow.y-py)<.2),   // a zone sketch has its own scale
+   `ch${c.chapter}-${c.id} probe-sanity pause opened and the map was drawn`,`paused=${paused} arrow=${JSON.stringify(rec.arrow)}`);
   if(c.zone!=='farm'){
    T(!labels.includes('GRANJA IBARRA'),`ch${c.chapter}-${c.id} map outside the farm is not the farm survey`,`zone=${Z.id} title drawn="${labels[0]}" (${labels.length} farm labels)`);
    T(canvas.getAttribute('aria-label')!=='Mapa de la granja',`ch${c.chapter}-${c.id} map label names the live zone`,`aria-label="${canvas.getAttribute('aria-label')}" in zone ${Z.id}`);

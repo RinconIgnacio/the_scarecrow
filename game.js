@@ -1,6 +1,7 @@
 
 {
 const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const put=(o,k,v)=>{if(o[k]!=v)o[k]=v};   // a HUD write only on change; loose: style reads back strings
 const tr=language.translate;
 if(typeof THREE==='undefined'){$('note').textContent=tr('No se pudo cargar el motor 3D.');throw 0}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -474,7 +475,7 @@ function cameraMode(raised,zoom){
  if(!raised)setNV(false);
  $('hud').classList.toggle('lowered',!P.raised);
  $('hud').classList.toggle('zoom',P.zoom);
- $('mic').hidden=!(P.zoom&&P.bat);
+ put($('mic'),'hidden',!(P.zoom&&P.bat));
  $('tbCamera').classList.toggle('act',P.raised);
  $('tbZoom').classList.toggle('act',P.zoom);
  $('noise').style.visibility=P.raised?'visible':'hidden';
@@ -498,7 +499,7 @@ function updateTape(dt){
  camera.updateProjectionMatrix();
  if(P.dead)return;
  const aim=camera.getWorldDirection(facing);
- $('mic').hidden=!(P.zoom&&P.bat);
+ put($('mic'),'hidden',!(P.zoom&&P.bat));
  let hint=P.zoom?'2×':'';
  if(P.zoom&&P.bat){
   $('mic').style.setProperty('--level',Math.ceil(Math.min(1,micLevel)*10)*10+'%');
@@ -673,7 +674,14 @@ function showWin(){document.exitPointerLock?.();
  const m=campaignT/60|0,s=campaignT%60|0;$('winT').textContent=`● ${tr('PRUEBAS')} ${filmed.size}/${MARK_TOTAL} · ${tr('CINTAS')} ${P.tapes.length}/${STORY.tapes.length} · ${m}:${String(s).padStart(2,'0')}`;
  $('winTruth').hidden=P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide');
  store('run',null);tapeRun=null;$('again').focus({preventScroll:true})}
+// The game-over line fits where she was caught.
+const OVER_LINES={field:'La grabación termina en un borrón de alas y dientes.',
+ house:'La cámara cae sobre las tablas del piso. Sigue grabando una puerta abierta.',
+ crypt:'La cinta termina en la oscuridad del túnel. Lo último que se oye es paja mojada.',
+ station:'La cinta termina sobre el piso de la comisaría. Algo sigue respirando cerca del micrófono.'};
+let deathAt='field';
 function die(){
+ deathAt=Z.farm?(bAt(P.pos)?'house':'field'):Z.id;
  $('hud').hidden=true;$('tc').classList.remove('on');$('sub').classList.remove('on');subT=0;P.dead=true;weatherAudio();S.deadT=0;P.hidden=null;$('slit').style.display='none';stopThreat();setNV(false);
  fx('roar',.68);
  fx('boots1',.44,{rate:.6});
@@ -890,14 +898,18 @@ function showPage(tapes){
 }
 $('mapTab').onclick=()=>showPage(false);
 $('logTab').onclick=()=>showPage(true);
+const SKETCH_TITLES={crypt:'BAJO LA CAPILLA',station:'COMISARÍA DE SAN ISIDRO'};
 function showLog(){
  $('pauseTime').textContent=timecode(campaignT);
  $('pauseChapter').textContent=chapterLabel().map(tr).join(' · ');
  $('pauseObj').innerHTML=$('obj').innerHTML;
  $('tapeCount').textContent=P.tapes.length+'/'+STORY.tapes.length;
- $('emptyTapes').hidden=!!P.tapes.length;
- $('fieldMap').setAttribute('aria-label',tr('Mapa de la granja'));
- if(!$('pause').classList.contains('hide'))drawFieldMap($('fieldMap'),P,fields,paths,blds,tr);
+ $('emptyTapes').hidden=!!P.tapes.length||!inter.some(o=>o.kind==='tape'&&o.on);$('emptyTapes').textContent=tr('Tomás escondió sus cintas donde grababa. En este capítulo hay una.');
+ const goals=chap().harvest?[]:goalSpots(current()),title=SKETCH_TITLES[Z.id];
+ $('fieldMap').setAttribute('aria-label',tr(Z.farm?'Mapa de la granja':'Croquis: '+title));
+ $('legendGoal').textContent=tr(chap().harvest?'Pendiente':'Objetivo');$('legendFound').hidden=!chap().harvest;
+ if(!$('pause').classList.contains('hide'))Z.farm?drawFieldMap($('fieldMap'),P,fields,paths,blds,tr,{harvest:!!chap().harvest,goals})
+  :drawZoneSketch($('fieldMap'),P,Z,Z.seen,tr,title,goals);
  $('log').innerHTML=P.tapes.map(i=>`<li>${tr(STORY.tapes[i].line)}</li>`).join('');
  $('logWrap').hidden=!P.tapes.length
 }
@@ -1326,9 +1338,23 @@ function enterZone(id){
   z.roam=[...Object.values(z.points),...Object.values(z.spawns)].filter(p=>reached[walkableCell(V3([p.x,0,p.z]))]).map(p=>V3([p.x,0,p.z]));
  }
  setNV(P.nv);
+ // Play pressed before the title's warm-up finished: pay each pass once, here. Not at boot: assets are still loading.
+ if(warmQ.length<5){warm(id);if(id==='farm')warm('truck');warm('rest')}
 }
 const canFly=()=>Z.farm;
 function rebuildZoneNav(){cols.length=0;cols.push(...Z.cols);rebuildNav(Z.farm?null:Z.bounds);floodReach()}
+// The pause sketch of a zone fills in the floor and walls she has passed within SKETCH_R, never through a wall.
+const SKETCH_R=3;
+function reveal(){
+ const seen=Z.seen||(Z.seen=new Uint8Array(navCount)),c=cellIndex(P.pos.x,P.pos.z),r=SKETCH_R*2;
+ for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++){
+  const n=c+j*navSize+k;if(seen[n]||j*j+k*k>r*r)continue;
+  const x=(n%navSize-navMid)*.5,z=(Math.floor(n/navSize)-navMid)*.5;
+  const wall=cols.some(o=>!o.low&&x>o.x0&&x<o.x1&&z>o.z0&&z<o.z1);
+  if(!wall&&blocked(P.pos.x,P.pos.z,x,z))continue;
+  seen[n]=wall?2:1;   // a wall cell counts though the ray to its centre ends inside it
+ }
+}
 // Build every shader while the title is up: one hidden draw per zone and light set, forced visible and unculled.
 const WARM_FALLBACK_MS=8000;// starts the warm-up if onLoad never fires (nothing to load in an offline build)
 let warmQ=['farm','truck','rest','crypt','station'];const warmed={};
@@ -1741,7 +1767,7 @@ function world(dt,T){
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
  if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
- if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);cUpdate(dt);if(P.dead)return;updateThrows(dt);stepGoals(dt);
+ if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);if(!Z.farm)reveal();cUpdate(dt);if(P.dead)return;updateThrows(dt);stepGoals(dt);
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
   focus=pick();
@@ -1753,13 +1779,13 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   else if(focus)p=keyTag('E',holdOf(focus))+labelOf(focus);
   else if(atGap(2.5))p=P.crouch?tr('Pasa por debajo'):keyTag('C')+tr('Agáchate para pasar');
   if($('prompt').textContent!==p)$('prompt').textContent=p;
-  $('tbE').classList.toggle('act',!!P.busy);
+  if($('tbE').classList.contains('act')!==!!P.busy)$('tbE').classList.toggle('act',!!P.busy);
   const danger=C.state==='hunt'?1:C.state==='wait'?0:Math.max(C.aware,clamp(1-pd/22,0,1));
   const va=Math.round((C.state==='hunt'?1:C.aware)*20)/20;if(va!==vigA){vigA=va;$('vig').style.setProperty('--aware',va)}
   hb-=dt;if(danger>.15&&hb<0){heart(.4+danger*.6);hb=1.1-danger*.65}
   crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden)fx('crickets',.056,{rate:rnd(.94,1.05),length:1.6})}
   if(danger>.3&&!P.hidden&&!$('steady').checked){camera.position.x+=rnd(-1,1)*.012*danger;camera.position.y+=rnd(-1,1)*.012*danger}
-  $('stamfill').style.width=P.stam*100+'%';$('stam').style.opacity=P.stam<.99?1:0}
+  put($('stamfill').style,'width',Math.round(P.stam*100)+'%');put($('stam').style,'opacity',P.stam<.99?1:0)}
  else if(P.dead){
   S.deadT+=dt;
   const still=$('steady').checked||reduced.matches;
@@ -1786,7 +1812,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
    capture.feed(S.deadT-1.85,camera,still,fx);
    $('flash').style.opacity=1-THREE.MathUtils.smoothstep(S.deadT,1.85,2.12)+THREE.MathUtils.smoothstep(S.deadT,6,6.55);
   }
-  if(S.deadT>6.55&&$('over').classList.contains('hide')){document.exitPointerLock&&document.exitPointerLock();const m=campaignT/60|0,s=campaignT%60|0;$('overT').textContent=`● ${tr('SEÑAL PERDIDA')} · ${m}:${String(s).padStart(2,'0')}`;$('over').classList.remove('hide');
+  if(S.deadT>6.55&&$('over').classList.contains('hide')){document.exitPointerLock&&document.exitPointerLock();const m=campaignT/60|0,s=campaignT%60|0;$('overT').textContent=`● ${tr('SEÑAL PERDIDA')} · ${m}:${String(s).padStart(2,'0')}`;$('over').classList.remove('hide');$('overLine').textContent=tr(OVER_LINES[deathAt]||OVER_LINES.field);
    $('overCp').textContent=tr('La cinta vuelve a: «{goal}»').replace('{goal}',tr(chap().goals.find(g=>g.id===tapeRun?.cp.g)?.text||''));$('retry').focus({preventScroll:true})}}
  
  if(!P.dead){
@@ -1801,13 +1827,13 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  updateTape(dt);
  world(dt,T);
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
- $('dot').style.visibility=(T%1.2)<.7?'visible':'hidden';
+ put($('dot').style,'visibility',(T%1.2)<.7?'visible':'hidden');
  const stamp=Math.floor(campaignT)+dstr;
  if(stamp!==lastStamp){
  lastStamp=stamp;$('counter').textContent=timecode(campaignT);
  const gt=(23*3600+47*60+campaignT)%86400,hh=gt/3600|0,mm=(gt%3600)/60|0,ss=gt%60|0;$('ts').innerHTML=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}<br>${dstr}`;
  }
- $('batfill').style.width=P.bat*100+'%';$('batfill').style.background=P.bat<.2?'var(--rec)':'#fff';
+ put($('batfill').style,'width',Math.round(P.bat*100)+'%');put($('batfill').style,'backgroundColor',P.bat<.2?'var(--rec)':'white');
  if(P.raised&&!$('noise').hidden&&T-grainTime>=1/24){grainTime=T;const d=nimg.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}nctx.putImageData(nimg,0,0);}
  renderer.render(scene,camera);if(!P.dead)hands.render()}
 frame();

@@ -8,9 +8,9 @@ const lines=[];const log=t=>lines.push(t);
 const fin=()=>{const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre)};
 (async()=>{
 try{
- let loaded=false;THREE.DefaultLoadingManager.onLoad=()=>{loaded=true};
+ let loaded=false;{const prev=THREE.DefaultLoadingManager.onLoad;THREE.DefaultLoadingManager.onLoad=()=>{prev?.();loaded=true}}   // chained: the game's title warm-up runs on it
  for(let i=0;i<120&&!loaded;i++)await new Promise(r=>setTimeout(r,500));
- await new Promise(r=>setTimeout(r,1500));
+ await new Promise(r=>setTimeout(r,1500));for(let i=0;i<60&&warmQ.length;i++)await new Promise(r=>setTimeout(r,250));log('warm-up queue left '+warmQ.length);
  const now=()=>performance.now(),f=(v,d=2)=>v.toFixed(d);
  window.requestAnimationFrame=()=>{};clock.getDelta=()=>{clock.elapsedTime+=1/30;return 1/30};
  const press=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code}));

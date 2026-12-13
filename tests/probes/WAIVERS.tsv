@@ -1,3 +1,10 @@
 probe	assertion text	reason
 perf-27-nav-reflood	no-player-spot-without-route-crypt-gate-open	cellar sealed from the creature by design
 stealth-NEW1-air-sight-ch4-opening	ch4-opening-standing-still-is-not-hunted-in-the-first-30s	T2: no grace on the farm flyby; T3's >=4 s warning and on-foot start replace it
+perf-28-dom-alloc	no-vector3-alloc-	T7: garbage only, no measured cost; left out
+perf-28-dom-alloc	no-per-item-garbage-in-world-	T7: garbage only, no measured cost; left out
+input-30-gamepad	the game polls navigator.getGamepads() while playing	T7: gamepad deferred
+input-30-gamepad	left stick forward moves the player	T7: gamepad deferred
+input-30-gamepad	right stick turns the view	T7: gamepad deferred
+input-30-gamepad	A (button 0) jumps	T7: gamepad deferred
+input-30-gamepad	Start (button 9) pauses	T7: gamepad deferred

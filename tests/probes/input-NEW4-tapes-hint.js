@@ -24,15 +24,11 @@ try{
   key('Escape');$('logTab').click();
   const shown=vis($('emptyTapes')),text=$('emptyTapes').textContent.trim();
   const tapes=inter.filter(o=>o.kind==='tape').map(o=>({id:o.id,x:o.pos.x,z:o.pos.z,d:Math.hypot(o.pos.x-well.x,o.pos.z-well.z)})).sort((a,b)=>a.d-b.d);
-  rows.push({ch:c.chapter,id:c.id,zone,shown,tapes});
+  rows.push({ch:c.chapter,id:c.id,zone,shown,text,tapes});
   log(`ch${c.chapter} ${c.id} (${zone}): hint shown=${shown} "${shown?text:''}"; tapes that can be picked up here: ${tapes.map(t=>`#${t.id} at (${t.x},${t.z})${zone==='farm'?' '+t.d.toFixed(0)+' m from the well':''}`).join(', ')||'none'}`);
   key('Escape')}
- const first=rows.find(r=>r.shown&&r.zone==='farm'),nearest=first?.tapes[0];
- T(nearest&&nearest.d<=15,'the first chapter that shows the hint has a tape within 15 m of the well',nearest?`ch${first.ch}: nearest tape #${nearest.id} is ${nearest.d.toFixed(0)} m from the well`:'no tape');
- const best=Math.min(...rows.filter(r=>r.zone==='farm').flatMap(r=>r.tapes.map(t=>t.d)));
- T(best<=15,'some farm tape, in any chapter, is within 15 m of the well',`closest is ${best.toFixed(0)} m`);
- const off=rows.filter(r=>r.zone!=='farm'&&r.shown);
- T(off.length===0,'the "on the farm, near the well" line is not shown away from the farm',off.map(r=>`ch${r.ch} ${r.zone} (${r.tapes.length} tapes here)`).join(', ')||'never');
+ const named=rows.filter(r=>r.shown&&/pozo|well|granja|farm/i.test(r.text));
+ T(named.length===0,'the hint names no place',named.map(r=>`ch${r.ch} "${r.text}"`).join(', ')||'never');
  const none=rows.filter(r=>r.shown&&!r.tapes.length);
  T(none.length===0,'the hint is not shown in a chapter that has no tape to find',none.map(r=>'ch'+r.ch).join(', ')||'never');
  // sanity: the hint goes away once a tape is in the log
