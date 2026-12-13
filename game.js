@@ -637,13 +637,16 @@ function aimOff(o){
  // A low item ahead counts at any pitch: measured flat, like doors.focus().
  return a<=CONE||h<FEET||-dx*Math.sin(P.yaw)-dz*Math.cos(P.yaw)>=Math.cos(CONE)*h?a:-1;
 }
+// A use spot offers itself only to its current goal; a later goal's spot stays quiet unless that goal says why not
+// yet (`early`). The siege's board spots and optional look items are never held back.
+const offered=o=>o.kind!=='use'||!!current()?.siege&&!!boards[o.id]||(g=>!!g&&(g===current()||!!g.early))(goalAt(o.id));
 function pick(){
  if(P.hidden)return null;
  camera.getWorldDirection(facing);
  if(P.busy&&aimOff(P.busy.o)>=0)return P.busy.o;
  let best=null,bs=Infinity,bd=Infinity;
  const offer=(o,s,d)=>{if(s<bs-1e-6||s<bs+1e-6&&d<bd){best=o;bs=s;bd=d}};
- for(const o of inter){if(!o.on)continue;const a=aimOff(o);
+ for(const o of inter){if(!o.on||!offered(o))continue;const a=aimOff(o);
   if(a>=0)offer(o,o.kind==='ward'&&C.state==='hunt'?a-HIDE_FIRST:a,offset.subVectors(o.pos,camera.position).length())}
  const d=Z.farm&&doors.focus();
  // Re-boarding the burst front door from inside: the board spot takes E, not the open doorway behind it.

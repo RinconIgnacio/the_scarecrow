@@ -53,7 +53,8 @@ try{
   for(const o of todo){
    // Board spots are live only in the board goal (T4 change 6, boardStep sets them each frame): measure each there,
    // with the other five counted as boarded so it stays alone.
-   const gb=boards[o.id]&&goalAt(o.id),skipped=gb?chap().goals.slice(0,chap().goals.indexOf(gb)).filter(g=>!P.done[g.id]):[],boarded=gb?Object.keys(boards).filter(id=>id!==o.id&&!P.got[id]):[];
+   // Every use spot answers only its current goal (play test 2 item 6), so each is measured in its goal too.
+   const gb=(boards[o.id]||o.kind==='use')&&goalAt(o.id),skipped=gb?chap().goals.slice(0,chap().goals.indexOf(gb)).filter(g=>!P.done[g.id]):[],boarded=gb&&boards[o.id]?Object.keys(boards).filter(id=>id!==o.id&&!P.got[id]):[];
    for(const g of skipped)P.done[g.id]=1;for(const id of boarded)P.got[id]=1;
    const others=inter.filter(x=>x!==o&&x.on);for(const x of others)x.on=false;
    const wasOn=o.on;o.on=true;   // measured alone, as if its goal were current (items wait for their goal, T1 change 9)

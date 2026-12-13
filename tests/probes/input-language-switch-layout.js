@@ -34,9 +34,9 @@ const finish_=()=>{try{document.querySelector('[data-lang='+lang0+']').click();f
  const phone=inter.find(o=>o.id==='phone'),radio=inter.find(o=>o.id==='radio');
  const aim=o=>{for(const r of [1.2,1.8,.7,2.4])for(let k=0;k<8;k++){const a=k*Math.PI/4;P.pos.set(o.pos.x+Math.sin(a)*r,0,o.pos.z+Math.cos(a)*r);collide(P.pos,.35);
    const d=Math.hypot(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.yaw=Math.atan2(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.pitch=Math.atan2(o.pos.y-1.62,d);tick(2);if(focus===o)return true}return false};
- const aimedRadio=aim(radio);key('KeyE');tick(1);// too early: the "not yet" message for the radio
+ const aimedPhone=aim(phone);key('KeyE');tick(1);// the phone's note (a later goal's spot offers nothing, play test 2 item 6)
  subtitle('NICO: No me quedo solo en la camioneta. Ni loco.',30);
- const aimedPhone=aim(phone);tick(1);
+ const aimedRadio=aim(radio);tick(1);   // the radio's goal is current now: its prompt
  const live=()=>({objective:txt($('obj')),prompt:txt($('prompt')),message:$('msg').style.opacity>0?txt($('msg')):'',subtitle:$('sub').classList.contains('on')?txt($('sub')):'',
   touchLabels:[...document.querySelectorAll('#tc [aria-label]')].map(e=>e.getAttribute('aria-label')).join(','),dateStamp:dstr.split(' ')[0]});
  const esLive=live();
@@ -68,11 +68,11 @@ const finish_=()=>{try{document.querySelector('[data-lang='+lang0+']').click();f
  const round=el=>{const r=rect(el),c=getComputedStyle(el);return parseFloat(c.borderTopLeftRadius)>=Math.min(r.r-r.l,r.b-r.t)/2-1||c.borderTopLeftRadius.includes('%')&&parseFloat(c.borderTopLeftRadius)>=50};
  const hitCircle=(A,f)=>{if(!f.round)return hitAny(A,[f.r]);const cx=(f.r.l+f.r.r)/2,cy=(f.r.t+f.r.b)/2,rad=Math.min(f.r.r-f.r.l,f.r.b-f.r.t)/2-1;
   return A.some(a=>Math.hypot(cx-Math.max(a.l,Math.min(cx,a.r)),cy-Math.max(a.t,Math.min(cy,a.b)))<rad)};
- // A2. The same collisions in a state nothing was forced into: she is still aiming at the kitchen phone
+ // A2. The same collisions in a state nothing was forced into: she is still aiming at the radio
  //     (real prompt from the real aim), then holds sprint (real stamina bar).
  if(TOUCH){tick(1);const btn=[...document.querySelectorAll('#tc .tb'),$('joy')].filter(vis).map(el=>({id:el.id,r:rect(el),round:round(el)}));
   const over=btn.filter(f=>hitCircle(inked($('prompt')),f)).map(f=>f.id+box(f.r));
-  T(focus===phone&&over.length===0,'A2. touch: the prompt for the item she is aiming at is clear of the touch buttons',`aiming at phone=${focus===phone}; "${txt($('prompt'))}" ${box(rect($('prompt')))} is printed over: ${over.join(', ')||'nothing'}`);
+  T(focus===radio&&over.length===0,'A2. touch: the prompt for the item she is aiming at is clear of the touch buttons',`aiming at radio=${focus===radio}; "${txt($('prompt'))}" ${box(rect($('prompt')))} is printed over: ${over.join(', ')||'nothing'}`);
   window.dispatchEvent(new KeyboardEvent('keydown',{code:'ShiftLeft'}));key('KeyW');tick(12);
   const bar=rect($('stam')),under=btn.filter(f=>hitCircle([bar],f)).map(f=>f.id+box(f.r));
   T($('stam').style.opacity==='1'&&under.length===0,'A2. touch: the stamina bar is clear of the touch buttons while sprinting',`sprinting=${P.sprint} bar opacity=${$('stam').style.opacity} ${box(bar)} lies across: ${under.join(', ')||'nothing'}`);
