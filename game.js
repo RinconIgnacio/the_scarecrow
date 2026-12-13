@@ -1450,7 +1450,10 @@ const goalDone=g=>!!P.done?.[g.id];
 const current=()=>chap().goals.find(g=>!goalDone(g));
 const store=(k,v)=>{try{localStorage.setItem('the-scarecrow.'+k,JSON.stringify(v))}catch(e){}};
 const stored=(k,v)=>{try{return JSON.parse(localStorage.getItem('the-scarecrow.'+k))??v}catch(e){return v}};
-function saveTapes(){store('tapes',[...new Set([...stored('tapes',[]),...P.tapes])])}
+// Tape ids are indexes into STORY.tapes; a stored list that is not an array, or holds anything else, is cleaned up.
+const tapeIds=v=>Array.isArray(v)?[...new Set(v.filter(i=>Number.isInteger(i)&&i>=0&&i<STORY.tapes.length))]:[];
+function loadTapes(){P.tapes=tapeIds(stored('tapes',[]))}
+function saveTapes(){store('tapes',tapeIds([...tapeIds(stored('tapes',[])),...P.tapes]))}
 function chapterLabel(){const c=chap();return c.harvest?STORY.chapters[Math.min(parts(),3)]:['CAPÍTULO '+ROMAN[c.chapter-1],c.title]}
 // Collect and pick-up goals finish on their own; the rest are finished by done().
 function finished(g){return g.kind==='collect'?g.ids.every(gotId):g.kind==='obj'?gotId(g.id):false}
@@ -1463,13 +1466,15 @@ function advance(){
  if(g!==started){started=g;goalT=0;onGoal(g)}
 }
 function done(id){if(P.done)P.done[id]=1;advance()}
-// A checkpoint: everything no goal can rebuild, by value. Never the creature's position.
+// A checkpoint: everything no goal can rebuild, by value. Never the creature's position. Pick-ups and hiding places
+// are named by zone and place, so a save outlives a change to the order they are built in.
+const placeId=o=>o.zone+'@'+o.pos.x.toFixed(2)+','+o.pos.z.toFixed(2);
 function cpSnap(){
  const at=P.hidden?P.hidden.front:P.pos,r=n=>Math.round(n*100)/100;
  return {g:current()?.id??null,got:Object.keys(P.got),key:P.unlocked,pos:[r(at.x),r(at.z),r(P.yaw)],
   bat:Math.round(P.bat*1000)/1000,bottles:P.bottles,
-  taken:allItems.flatMap((o,i)=>o.zone===Z.id&&!o.on&&(o.kind==='bat'||o.kind==='bottle')?[i]:[]),
-  hides:wards.map(w=>w.used||0),lures:C.lures,filmed:[...filmed],t:Math.round(campaignT),
+  taken:allItems.flatMap(o=>o.zone===Z.id&&!o.on&&(o.kind==='bat'||o.kind==='bottle')?[placeId(o)]:[]),
+  hides:Object.fromEntries(wards.filter(w=>w.used).map(w=>[placeId(w),w.used])),lures:C.lures,filmed:[...filmed],t:Math.round(campaignT),
   cr:C.state==='wait'?(isFinite(C.timer)?Math.max(CP_GRACE,Math.round(C.timer)):null):'roam'};
 }
 // Standing on floor: a free nav cell within CP_GROUND (the grid inflates walls by 0.46 m). Not walkableCell(): it only
@@ -1501,8 +1506,9 @@ function cpRestore(cp,screen){
  for(const g of c.goals.slice(0,n))if(g.kind==='use'){const id=g.item||g.id,o=itemFor(id);if(o&&!c.goals.some(x=>!goalDone(x)&&x.kind==='use'&&(x.item||x.id)===id))o.on=false}
  if(nav)rebuildZoneNav();
  P.bat=cp.bat;P.bottles=cp.bottles;
- for(const i of cp.taken||[]){const o=allItems[i];if(o?.zone===Z.id&&(o.kind==='bat'||o.kind==='bottle')){o.on=false;o.mesh.visible=false}}
- (cp.hides||[]).forEach((u,i)=>{if(wards[i])wards[i].used=u});C.lures=cp.lures||0;
+ const taken=new Set(cp.taken);
+ for(const o of allItems)if(o.zone===Z.id&&(o.kind==='bat'||o.kind==='bottle')&&taken.has(placeId(o))){o.on=false;o.mesh.visible=false}
+ for(const w of wards)w.used=cp.hides?.[placeId(w)]||0;C.lures=cp.lures||0;
  place({x:cp.pos[0],z:cp.pos[1],yaw:cp.pos[2]});collide(P.pos,.35);
  if(screen)begin(screen);
  resumePlay();card(...chapterLabel());advance();   // advance() runs onGoal(current): its line, Nico, its items
@@ -1694,8 +1700,10 @@ $('chapters').onclick=()=>{
  chapterMenu.showModal();
 };
 showChapters();
-// A saved run is usable only in the current format, for a chapter that still exists.
-function savedRun(){const r=stored('run',null);return r?.v===1&&chapterIndex(r.ch)>=0&&r.cp&&r.start?r:null}
+// A saved run is usable only in the current format (v2: places, not indexes), for a chapter that still exists, with
+// checkpoints cpRestore can place: an older or damaged save offers no Continue.
+const cpUsable=cp=>Array.isArray(cp?.pos)&&cp.pos.length===3&&cp.pos.every(Number.isFinite)&&Number.isFinite(cp.t)&&Number.isFinite(cp.bat);
+function savedRun(){const r=stored('run',null);return r?.v===2&&chapterIndex(r.ch)>=0&&cpUsable(r.cp)&&cpUsable(r.start)?r:null}
 function showContinue(){const r=savedRun(),c=r&&CAMPAIGN[chapterIndex(r.ch)];$('continue').hidden=!c;
  if(c)$('continueAt').textContent=tr('CAPÍTULO '+ROMAN[c.chapter-1])+' · '+tr(c.title)}
 $('continue').onclick=()=>{const r=savedRun();if(!r)return;tapeRun=r;CH=chapterIndex(r.ch);cpRestore(r.cp,'start')};
@@ -1725,9 +1733,9 @@ function afterIntro(){
  place(spawnPoint(c));wake(c.creature||'off');resumePlay();
  card(...chapterLabel());if(c.say)msg(c.say,4);
  advance();
- tapeRun={v:1,ch:c.id,start:cpSnap()};tapeRun.cp=tapeRun.start;cpWant=false;store('run',tapeRun);   // always: a chapter always has a checkpoint
+ tapeRun={v:2,ch:c.id,start:cpSnap()};tapeRun.cp=tapeRun.start;cpWant=false;store('run',tapeRun);   // always: a chapter always has a checkpoint
 }
-P.tapes=stored('tapes',[]);reset(true);applyChapter();camera.position.set(.4,1.62,75);
+loadTapes();reset(true);applyChapter();camera.position.set(.4,1.62,75);
 // Storm, lights and props keep moving during cutscenes too.
 function world(dt,T){
  if(S.running&&objT>0&&(objT-=dt)<=0)$('obj').classList.remove('on');

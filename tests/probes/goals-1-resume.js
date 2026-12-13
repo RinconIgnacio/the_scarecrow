@@ -137,14 +137,14 @@ try{
  if(bottles.length<3||!bats.length)throw Error('station has '+bottles.length+' bottles and '+bats.length+' batteries');
  useItem(bottles[0]);useItem(bottles[1]);useItem(bats[0]);
  calm();playGoal(current());calm();tick(2);                       // prisoner -> checkpoint at 'cigarros'
- const cp1=JSON.parse(JSON.stringify(tapeRun.cp));
+ const cp1=JSON.parse(JSON.stringify(tapeRun.cp)),hides1=wards.map(w=>w.used||0).join('');
  useItem(bottles[2]);press('KeyG');tick(60);calm();useItem(wards[1]);press('KeyE');wards[0].used=2;
  press('KeyF');for(let n=0;n<300;n++){calm();tick()}press('KeyF');
  const atDeath={bottles:P.bottles,bat:P.bat,hides:wards.map(w=>w.used||0).join('')};
  rewind();
- ok(current().id===cp1.g&&P.bottles===cp1.bottles&&Math.abs(P.bat-cp1.bat)<.002&&wards.map(w=>w.used||0).join('')===cp1.hides.join('')&&bottles[2].on&&!bottles[0].on&&!bottles[1].on&&!bats[0].on,
+ ok(current().id===cp1.g&&P.bottles===cp1.bottles&&Math.abs(P.bat-cp1.bat)<.002&&wards.map(w=>w.used||0).join('')===hides1&&bottles[2].on&&!bottles[0].on&&!bottles[1].on&&!bats[0].on,
   'B. Rewind after a real death restores bottles, battery, used hiding places and pick-ups to the checkpoint',
-  `checkpoint at '${cp1.g}': ${cp1.bottles} bottles / ${Math.round(cp1.bat*100)}% / hides ${cp1.hides.join('')}; at death ${atDeath.bottles} / ${Math.round(atDeath.bat*100)}% / ${atDeath.hides}; after Rewind ${P.bottles} / ${Math.round(P.bat*100)}% / ${wards.map(w=>w.used||0).join('')}, bottle 3 back=${bottles[2].on}, bottles 1-2 and the battery still gone=${!bottles[0].on&&!bottles[1].on&&!bats[0].on}`);
+  `checkpoint at '${cp1.g}': ${cp1.bottles} bottles / ${Math.round(cp1.bat*100)}% / hides ${hides1}; at death ${atDeath.bottles} / ${Math.round(atDeath.bat*100)}% / ${atDeath.hides}; after Rewind ${P.bottles} / ${Math.round(P.bat*100)}% / ${wards.map(w=>w.used||0).join('')}, bottle 3 back=${bottles[2].on}, bottles 1-2 and the battery still gone=${!bottles[0].on&&!bottles[1].on&&!bats[0].on}`);
  ok(C.state==='wait'&&!C.g.visible,'B. right after Rewind the creature is out of the world',`state=${C.state} visible=${C.g.visible} timer=${C.timer}`);
  // ---------- C ----------
  {const before=sig(),json=localStorage.getItem('the-scarecrow.run');
@@ -226,6 +226,21 @@ try{
   CH=chapterIndex('harvest');reset(true);applyChapter();showContinue();focusTitle();const r1=localStorage.getItem('the-scarecrow.run');
   window.dispatchEvent(new Event('blur'));const r2=localStorage.getItem('the-scarecrow.run');
   ok(r0&&r0===r1&&r1===r2,'H. loading the page with a run saved, and a blur on the title, leave it byte-identical',`${r0?.length} bytes; boot path ${r0===r1?'same':'CHANGED'}; blur ${r1===r2?'same':'CHANGED'}`)}
+ // ---------- I: saves Continue cannot use, and stored tape lists ----------
+ {const good=JSON.parse(localStorage.getItem('the-scarecrow.run'));const shown=[];let threw='';
+  const bad={'v1':{...good,v:1},'cp without pos':{...good,cp:{...good.cp,pos:undefined}},'start pos a string':{...good,start:{...good.start,pos:'1,2,3'}},
+   'cp t null':{...good,cp:{...good.cp,t:null}},'start without bat':{...good,start:{...good.start,bat:undefined}},'cp pos with a NaN':{...good,cp:{...good.cp,pos:[1,null,0]}}};
+  for(const [k,r] of Object.entries(bad)){try{store('run',r);showContinue();if(!$('continue').hidden)shown.push(k);$('continue').click()}catch(e){threw+=k+': '+e.message+'; '}}
+  store('run',good);showContinue();const goodShown=!$('continue').hidden;
+  ok(!shown.length&&!threw&&goodShown,'I. a v1 save, or one whose checkpoint lacks an array pos or a finite t or bat, offers no Continue and throws nothing',
+   `Continue shown for: ${shown.join()||'none'}${threw?'; THREW '+threw:''}; the good save still offers it=${goodShown}`);
+  const keep=P.tapes;let tThrew='',a,b,c;
+  try{localStorage.setItem('the-scarecrow.tapes',JSON.stringify({0:1}));loadTapes();a=JSON.stringify(P.tapes);
+   localStorage.setItem('the-scarecrow.tapes',JSON.stringify([1,99,-1,'2',1.5,3,3]));loadTapes();b=JSON.stringify(P.tapes);
+   saveTapes();c=localStorage.getItem('the-scarecrow.tapes');calm();tick(1);pauseGame();showLog()}catch(e){tThrew=e.message}
+  P.tapes=keep;$('resume').click();tick(1);
+  ok(!tThrew&&a==='[]'&&b==='[1,3]'&&c==='[1,3]','I. a stored tape list that is not an array, or holds bad ids, loads as the valid tapes only and the pause log draws',
+   `object -> ${a}; [1,99,-1,"2",1.5,3,3] -> ${b}, saved back ${c}${tThrew?'; THREW '+tThrew:''}`)}
 }catch(e){log("PROBE ERROR "+e.stack)}
 finally{restore()}
 const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);
