@@ -1021,16 +1021,22 @@ function animateCreature(dt,moved,air,see,pd){
   const sign=side==='L'?-1:1,knee=C['k'+side],leg=C['l'+side],wing=C['w'+side];
   // The foot travels backwards at body speed in stance. Solve a two-link
   // leg to meet it, then lift the toe and recover before the next footfall.
-  const phase=(C.phase/cycle+(sign>0?.5:0))%1;
+  const phase=((C.phase/cycle+(sign>0?.5:0))%1+1)%1;
   const swing=clamp((phase-stance)/(1-stance),0,1),bend=Math.sin(Math.PI*swing);
   const forward=(stance*.5-phase+swing*swing*(3-2*swing))*cycle/(pace*creatureScale)*stride;
-  const drop=hip-.13-stride*(.16+.12*alert)*bend*bend;
-  const flex=Math.acos(clamp((drop*drop+forward*forward-.52**2-.5**2)/.52,-1,1));
-  const thigh=-Math.atan2(forward,drop)-Math.atan2(.5*Math.sin(flex),.52+.5*Math.cos(flex));
+  // Distances from the rig after the slight inward roll of the thighs.
+  // The shin points 4.8 degrees back in bind pose. Compensate that offset
+  // and lift the ankle by the projected length of the claws on toe-off.
+  const toe=.31*bend*bend*stride;
+  const ankle=side==='L'?.141:.137;
+  const drop=hip-ankle-.29*Math.sin(toe)-stride*(.105+.07*alert)*bend*bend;
+  const upper=.503,lower=.534;
+  const flex=Math.acos(clamp((drop*drop+forward*forward-upper*upper-lower*lower)/(2*upper*lower),-1,1));
+  const thigh=-Math.atan2(forward,drop)-Math.atan2(lower*Math.sin(flex),upper+lower*Math.cos(flex))+.011;
   leg.position.y=hip;leg.rotation.z=-sign*.078;
-  knee.rotation.x=flex*(1-lift)+.51*lift;
+  knee.rotation.x=(flex-.095)*(1-lift)+.51*lift;
   leg.rotation.x=thigh*(1-lift)+lift*(.55+.13*sign);
-  C['boot'+side].rotation.x=(-thigh-flex+.39*bend*stride)*(1-lift);
+  C['boot'+side].rotation.x=(toe-thigh-flex+.095)*(1-lift);
   const armSwing=-sign*Math.cos(C.phase-.79)*stride;
   C['claw'+side].rotation.z=-sign*(.06+.12*alert+.13*armSwing+.07*breath);
   C['a'+side].rotation.set(-.28*lift+(1-lift)*(-.16*alert+armSwing*(.41+.26*alert)),.08*sign*alert,sign*(-.291+.16*alert+.09*lift+.05*sw*stride));

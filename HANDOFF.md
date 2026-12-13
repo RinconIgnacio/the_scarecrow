@@ -1,3 +1,13 @@
+# The Scarecrow · Continuidad de v16
+
+Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. Continúa desde la rama de desarrollo y conserva el mapa de v15. Las notas históricas sobre geometría procedural son anteriores a la integración del modelo Blender.
+
+## Apoyo de las garras · 13 de diciembre de 2026
+
+assets/creeper.glb conserva las tres texturas de v15. La exportación separa por conectividad las islas de cada pie de la tela cercana. Antes el faldón influía en los dedos. En game.js la cinemática de las rodillas usa la longitud y los ángulos del esqueleto y eleva el tobillo según la inclinación de los dedos. La versión de caché de index.html y creature.js es 16. bundle.py admite la consulta de versión del modelo en la edición autónoma. No cambies la escala del modelo sin repetir la prueba del contacto.
+
+tests/checks.js mide los vértices de los dos pies durante la marcha y la carrera. Verifica el modelo exportado antes de migrar. La copia privada v16 incluye un Blender y un GLB con siete animaciones. El original y la versión v15 están separados de esta exportación. Falta comprobar presupuesto de dibujo en móvil y dificultad en un recorrido continuo.
+
 # The Scarecrow · Continuidad de v15
 
 **13 de diciembre de 2026** · [Juego](https://rinconignacio.github.io/the_scarecrow/) · [Repositorio](https://github.com/RinconIgnacio/the_scarecrow)

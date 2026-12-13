@@ -55,7 +55,7 @@ function buildCreature(C){
   C.obscured=on;
  };
  async function load(){
-  const {scene}=await loadActorModel('assets/creeper.glb');
+  const {scene}=await loadActorModel('assets/creeper.glb?v=16');
   const parts=[];
   scene.traverse(o=>{if(o.isSkinnedMesh)parts.push(o)});
   if(parts.length!==2)throw Error('Missing character surface');

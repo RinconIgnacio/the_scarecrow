@@ -203,6 +203,33 @@ function runChecks(){
   check(blades>50000&&!stray,'grass stays off the road and floors '+blades);
   // Real rig loading and the visual assets are checked before simulating the loop.
   check(C.g.children.filter(m=>m.isSkinnedMesh).length===2,'creature body and facial surface bound');
+  // Test the bound vertices, since a coat weight on a toe is invisible
+  // to any check that only measures the ankle joint.
+  const hide=C.g.children.find(m=>m.isSkinnedMesh&&m.geometry.attributes.position.count>10000);
+  const attr=hide.geometry.attributes,feet=[[],[]],sole=new THREE.Vector3();
+  for(let i=0;i<attr.position.count;i++){
+   const name=hide.skeleton.bones[attr.skinIndex.getX(i)].name;
+   if(name==='Foot_L'||name==='Foot_R')feet[Number(name==='Foot_R')].push(i);
+  }
+  for(const speed of [2.3,5.1]){
+   reset(true);C.y=0;C.pos.setScalar(0);C.stride=1;C.alert=speed>4?1:0;C.state=C.alert?'hunt':'roam';
+   let worst=1,contact=0,peak=0;
+   for(let n=0;n<24;n++){
+    C.phase=n*Math.PI/12;animateCreature(1/30,speed/30,false,false,30);C.g.updateMatrixWorld(true);
+    feet.forEach((indices,side)=>{
+     let y=Infinity;
+     for(const i of indices){
+      hide.boneTransform(i,sole);
+      // r128 reads normalized byte weights as raw bytes on the CPU.
+      if(attr.skinWeight.normalized)sole.divideScalar(255);
+      y=Math.min(y,sole.applyMatrix4(hide.matrixWorld).y);
+     }
+     if((n+side*12)%24<7)contact=Math.max(contact,y);
+     worst=Math.min(worst,y);peak=Math.max(peak,y);
+    });
+   }
+   check(worst>=-.002&&contact<.012&&peak>.09,'claws plant and clear the ground at '+speed);
+  }
   for(const hz of [20,60,144]){
    for(const dodge of [false,true]){
     reset(true);P.pos.set(0,0,28);

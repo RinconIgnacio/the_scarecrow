@@ -28,7 +28,7 @@ html = re.sub(r'(src|poster)="(assets/cover\.(?:webp|mp4))\?v=\w+"', lambda m: f
 audio = {p.relative_to(root/"assets/audio").with_suffix("").as_posix(): uri(p) for p in (root/"assets/audio").rglob("*.mp3")}
 html = html.replace("</head>", "<script>window.embeddedAudio=" + json.dumps(audio) + "</script></head>")
 textures = {'assets/' + p.name: uri(p) for p in [*(root/'assets').glob('*.webp'), *(root/'assets').glob('*.glb')] if p.stem != 'cover'}
-loader = '<script>const textures=' + json.dumps(textures) + ';THREE.DefaultLoadingManager.setURLModifier(url=>textures[url]||url);</script>'
+loader = '<script>const textures=' + json.dumps(textures) + ';THREE.DefaultLoadingManager.setURLModifier(url=>textures[url.split("?")[0]]||url);</script>'
 html = re.sub(r'<script src="farm\.js', lambda m: loader + m[0], html)
 html = re.sub(r'<script src="([^"]+)"></script>', script, html)
 assert '<script src=' not in html and 'href="style.css' not in html, 'a script or stylesheet was not inlined'

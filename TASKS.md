@@ -48,3 +48,9 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 - SHA-256 idéntico en el HTML de inicio, nueve scripts y estilos, tres actores, el silbido alternativo, la música y el vídeo de portada. La comprobación en Chromium se repitió fuera del entorno restringido por un error local de confianza del certificado. tests/title.py pasó en cuatro modos y tests/launch.py pasó en ambas modalidades desde Pages. Se revisaron capturas del menú, el primer tramo y el mapa.
 - En las copias autónomas pública y privada pasaron 230 comprobaciones por modalidad. El respaldo privado local conserva el historial completo de la edición estable, las fuentes originales, las exportaciones y las huellas de integridad. No se subió a GitHub.
 - Pendientes para una iteración posterior. Medir la fluidez en un teléfono físico, evaluar una partida humana completa y comprobar el contacto de los pies al transferir las animaciones a otro motor. No hay errores de publicación abiertos.
+
+## v16 · Apoyo y migración
+
+- game.js y assets/creeper.glb corrigen un hundimiento de hasta 7,5 cm en carrera. Se observaron cuatro poses de perfil por ciclo y se midieron 120 muestras por cada una de cinco velocidades. Los mínimos de cada pie quedaron entre 0,7 y 2,8 mm sobre la referencia plana.
+- Pasaron 232 comprobaciones por modalidad. El validador glTF no encontró errores ni avisos en el modelo web ni en la exportación. Blender recuperó 24 huesos, siete acciones y las tres texturas originales.
+- Pendiente medir la carga gráfica con emulación táctil, jugar una ruta continua con IA, comprobar las copias autónomas y publicar. No hay teléfono físico conectado.
