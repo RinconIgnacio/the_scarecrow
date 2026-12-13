@@ -94,6 +94,7 @@ box(.2,.3,.2,new THREE.MeshBasicMaterial({color:0xffb060}),36,3.45,-12,0,0,false
 for(const x of [-14.5,-13.6,-13.2])box(.06,.25,.06,new THREE.MeshBasicMaterial({color:0xffe0a0}),x,1.13,-79.6,0,0,false);
 const cullScenery=farm.batchScenery();
 const crows=createCrows(scene,blds,flushCrow);
+const wingShadow=createWingShadow(scene);
 const grass=buildGrass({scene,camera,touch:TOUCH,rnd,bare:(x,z)=>Math.abs(x)<2.4||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
  blds.some(b=>Math.abs(x-b.cx)<b.w/2+.4&&Math.abs(z-b.cz)<b.d/2+.4)||cols.some(c=>x>c.x0-.15&&x<c.x1+.15&&z>c.z0-.15&&z<c.z1+.15)});
 // ---------- interactables ----------
@@ -399,7 +400,7 @@ function reset(first){
  focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.unlocked=false;padlock.visible=true;P.tapes=[];P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),pv:new THREE.Vector3(),pp:P.pos.clone(),check:null,lures:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
- C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
+ C.g.visible=false;wingShadow.hide();cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);amb.intensity=P.nv?1.55:.63;amb.color.set(P.nv?0x95aebc:0x92b9d0);scene.fog.density=P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
 function timecode(seconds){
@@ -438,8 +439,8 @@ for(const [x,z,clue] of [[-32,24.22,'La cinta anterior también empezó en esta 
  marks.push({mesh,clue});
 }
 const finder=$('finder');
-for(const [id,text,code] of [['tbCamera','CAM','KeyQ'],['tbZoom','2×','KeyZ']]){
- const button=document.createElement('button');button.id=id;button.className='tb';button.textContent=text;
+for(const [id,code] of [['tbCamera','KeyQ'],['tbZoom','KeyZ']]){
+ const button=document.createElement('button');button.id=id;button.className='tb';button.innerHTML=TOUCH_ICONS[id];
  button.onclick=()=>act(code);$('tc').append(button);
 }
 function syncCameraLabels(){
@@ -510,10 +511,13 @@ function updateTape(dt){
  if($('charge').textContent!==remaining)$('charge').textContent=remaining;
 }
 function crossing(){
- // A fixed sweep down Route 9, even if the player explored the cemetery first.
- C.from=new THREE.Vector3(7,0,-8);
- C.to=new THREE.Vector3(-6,0,72);
- C.pos.copy(C.from);C.state='flyby';C.y=6;C.g.visible=true;C.firstPass=true;
+ // The first pass is never seen: it crosses high over the player, wherever
+ // they are, and only the shadow of its spread wings sweeps the ground.
+ const z0=clamp(P.pos.z+58,-100,100),z1=clamp(P.pos.z-72,-100,100);
+ C.from=new THREE.Vector3(clamp(P.pos.x+5,-100,100),0,z0);
+ C.to=new THREE.Vector3(clamp(P.pos.x-4,-100,100),0,z1);
+ C.passYaw=Math.atan2(C.from.x-C.to.x,C.from.z-C.to.z);
+ C.pos.copy(C.from);C.state='flyby';C.y=18;C.g.visible=false;C.firstPass=true;
 }
 function alarm(){
  if(C.state==='hunt')return;
@@ -702,19 +706,14 @@ function standAt(x,z,yaw){
 const CUES={
  sputter:{start(){for(let i=0;i<3;i++)fx('engine',.35,{length:.49,delay:.3+i*.6,rate:.76})},
   tick(dt,t){head.intensity=t>2.4?0:Math.random()<.35?.35:2.4}},
- // A single shadow above the truck. No perception or AI runs in this shot.
- flyby:{start(){
-   C.silhouette(true);
-   Object.assign(C,{y:10,yaw:-.22,phase:0,lift:1,twitch:10});
-   C.g.visible=true;
-  },tick(dt,t){
-   C.pos.set(8-3.04*t,0,30+13.5*t);
-   C.y=10+.62*Math.sin(t*1.4);
-   C.phase=t*6.35+.8;
-   animateCreature(dt,0,true,false,20);
-   if(Math.abs(t-2.6)<.82&&Math.sin(C.phase)>=0&&Math.sin(C.phase-6.35*dt)<0)
-    creatureSound(.28,260,.32);
-   C.g.visible=t<3.68;
+ // Something passes overhead and is never shown: a distant wingbeat and the
+ // shadow of spread wings overtaking the camera down the road.
+ // No perception or AI runs in this shot.
+ flyby:{start(){C.g.visible=false;wingShadow.hide()},tick(dt,t){
+   C.g.visible=false;
+   const phase=t*5.2,fade=clamp(t/.5,0,1)*clamp((5.1-t)/.7,0,1);
+   wingShadow.show(1.6-.3*t,82-8.6*t,.05,phase,fade);
+   if(t>.3&&t<4.4&&Math.sin(phase)>=0&&Math.sin(phase-5.2*dt)<0)fx('flap',.11+.05*Math.sin(t),{rate:.86,pan:.15});
   }},
  bell:{start(){for(let i=0;i<3;i++)fx('bell',.36,{delay:i*1.4})}},
  stand:{start(){standAt(.4,46,Math.PI)}},
@@ -732,6 +731,7 @@ function play(name,done){
 }
 function nextShot(){
  const shot=cut.shots[++cut.i];
+ wingShadow.hide();
  if(!shot)return endCut();
  Object.assign(cut,{shot,t:0,boomed:false,from:V3(shot.from),to:V3(shot.to),look:V3(shot.look),lookTo:V3(shot.lookTo||shot.look)});
  // weather.js strikes when (t+24)%31 reaches 0, so shift the storm clock to land one on cue.
@@ -749,7 +749,7 @@ function tickCut(dt){
  if(cut.t>=shot.dur)nextShot()
 }
 function endCut(){
- const scene=cut;cut=null;cineOffset=0;recLight.visible=false;
+ const scene=cut;cut=null;cineOffset=0;recLight.visible=false;wingShadow.hide();
  document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;
  scene.done()
 }
@@ -934,7 +934,8 @@ function cUpdate(dt){
   if(see){C.state='roam';C.tgt.copy(C.pos);C.flyT=rnd(70,110)}
   else if(clue)searchAt(clue.point,8,clue.kind);
  }
- if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?4.4:15;C.fly=true;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){C.state='roam';C.tgt=roamPick();C.flyT=rnd(70,110)}}
+ if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?18:15;C.fly=true;if(C.firstPass)C.g.visible=false;
+  if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){if(C.firstPass)C.g.visible=true;C.state='roam';C.tgt=roamPick();C.flyT=rnd(70,110)}}
  else{
   if(C.state!=='hunt'){if(see){C.aware+=dt*(1.4+2.5*(1-pd/34));}else C.aware=Math.max(0,C.aware-dt*.15);
    if(see&&C.aware>=1){C.state='hunt';C.check=null;C.clue='sight';C.last.copy(P.pos);C.lost=0;C.aware=1;msg('¡CORRE!',1.5)}}
@@ -1019,7 +1020,11 @@ function cUpdate(dt){
  if(!air&&Math.floor(C.phase/Math.PI)!==beat){
   creatureSound(.14,170,.5*Math.pow(clamp(1-pd/35,0,1),2))
  }
- if(air&&Math.sin(C.phase)>=0&&Math.sin(previousPhase)<0){const v=Math.pow(clamp(1-pd/60,0,1),2);creatureSound(.28,260,.6*v)}
+ const unseenPass=C.state==='flyby'&&C.firstPass;
+ // High overhead on the first pass, its wings sound far away.
+ if(air&&Math.sin(C.phase)>=0&&Math.sin(previousPhase)<0){const v=Math.pow(clamp(1-pd/60,0,1),2);creatureSound(.28,260,(unseenPass?.22:.6)*v)}
+ if(unseenPass)wingShadow.show(C.pos.x,C.pos.z,C.passYaw,C.phase,clamp(C.pos.distanceTo(C.from)/10,0,1)*clamp(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)/10,0,1));
+ else wingShadow.hide();
  animateCreature(dt,moved,air,see,pd);
 }
 function animateCreature(dt,moved,air,see,pd){

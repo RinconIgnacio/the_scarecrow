@@ -1,3 +1,19 @@
+# The Scarecrow · Continuidad de v17
+
+Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v16 está publicada en main y Pages (02e06d8). v17 se desarrolla en dev/recovery-20261213.
+
+## Misterio al principio · v17
+
+Decisión del usuario: la figura del Creeper debe ser un misterio al principio. Ni la cinemática ni la primera pasada lo muestran: solo un aleteo lejano y la sombra de sus alas abiertas en el suelo. No vuelvas a mostrar la silueta en la toma `flyby` de la intro ni bajes la primera pasada.
+
+- wingshadow.js crea la sombra (`show(x,z,yaw,fase,opacidad)` y `hide()`). Es un plano horizontal a 7 cm del suelo con textura de canvas difuminada. El ala abierta se simula escalando el ancho con la fase.
+- La toma `flyby` en game.js mantiene `C.g.visible=false` y mueve la sombra de z 82 hacia el norte a 8,6 m/s. nextShot, endCut y reset ocultan la sombra.
+- crossing() calcula `C.from`/`C.to` a 58 m detrás y 72 m delante del jugador y guarda `C.passYaw`. Durante `flyby` con `firstPass`, el cuerpo queda oculto, vuela a 18 m y la sombra lo sigue. `sees()` devuelve falso mientras está oculto. Al llegar a `C.to` pasa a `roam` y vuelve a ser visible.
+
+## Botones táctiles · v17
+
+icons.js define `TOUCH_ICONS` con SVG en una rejilla de 24 unidades: extremidades como trazos redondeados y cabezas o sólidos con la clase `f`. Rellena tbE, tbRun, tbC, tbF, tbJump, tbP y tbG al cargar. game.js usa tbCamera y tbZoom al crearlos. Los estilos `.tb svg.ic` están en el bloque `<style>` de index.html.
+
 # The Scarecrow · Continuidad de v16
 
 Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. Continúa desde la rama de desarrollo y conserva el mapa de v15. Las notas históricas sobre geometría procedural son anteriores a la integración del modelo Blender.

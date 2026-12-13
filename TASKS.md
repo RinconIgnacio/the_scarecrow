@@ -85,3 +85,15 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 - bundle.py generó The-Scarecrow.html público de 56,9 MB fuera del repositorio. Con tests/checks.js inyectado pasó 239 controles en escritorio y 239 en táctil. Sin modificar, abierto desde file://, pasó portada, Jugar, salto de la introducción, HUD y mapa en ambas modalidades, sin errores ni peticiones externas fallidas. Revisadas las capturas de la carretera táctil.
 - La edición privada no se pudo comprobar: sus recursos no están en este clon y el respaldo privado de Codex no está en esta PC.
 - index.html ya usa ?v=16 en sus 24 recursos. main no tiene commits fuera de la rama de desarrollo, así que puede avanzar sin forzar.
+
+## v16 · Publicación verificada · 13 de diciembre
+
+- main avanzó sin forzar a 02e06d8, el mismo SHA local y remoto en la rama de desarrollo y en main. GitHub Pages sirvió ?v=16 a los ~40 s. Catorce archivos servidos (HTML, nueve scripts, estilos y los tres GLB más creeper-lod.bin) coinciden byte a byte con origin/main. tests/title.py pasó los cuatro modos y tests/launch.py ambas modalidades contra la URL pública.
+
+## v17 · Misterio y siluetas · 13 de diciembre (en desarrollo)
+
+- Pedido del usuario: el Creeper no debe verse al principio. En la cinemática solo se oye un aleteo lejano y se ve la sombra de sus alas abiertas en el suelo. La primera pasada del juego lo reemplaza por lo mismo. Los botones táctiles usan siluetas en lugar de letras.
+- wingshadow.js dibuja en canvas una sombra difuminada de 10,4 × 5,2 m (alas con membranas, cuerpo, ala del sombrero) sobre un plano en el suelo que aletea con la fase. game.js: la toma `flyby` de la intro oculta al Creeper y desliza la sombra por el camino con aleteos lejanos; story.js baja la mirada de esa toma al camino. crossing() ya no recorre una línea fija: pasa a 18 m de altura por encima de donde esté el jugador, invisible, con aleteo al 37 % del volumen y la sombra debajo. Al terminar la pasada vuelve a ser visible en `roam`, fuera del alcance de la niebla.
+- icons.js define las siluetas SVG (mano, corredor, figura agachada, videocámara con luna, salto, pausa, botella, videocámara y lupa). index.html las estiliza y carga los nuevos scripts con ?v=17. El GLB conserva ?v=16 porque no cambió.
+- 242 controles por modalidad (nuevos: la intro solo muestra la sombra, la primera pasada cruza a menos de 4 m en planta y a más de 12 m de altura sin mostrarse, y la sombra se retira al terminar). title.py y launch.py pasan en local. route.py: 16 partidas por modalidad sin atascos. Revisadas capturas de la toma de la intro, la primera pasada preparada en el camino y los botones táctiles normales y activos.
+- Pendiente: decisión del usuario sobre publicar v17 en main. La sombra sobre el maíz queda bajo las plantas.
