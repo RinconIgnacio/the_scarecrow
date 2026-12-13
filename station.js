@@ -39,7 +39,7 @@ function buildStation(ctx){
  const steel=phong(0x5b6260,40,0x555555),steelDark=phong(0x2e3332,40,0x444444),olive=phong(0x5f6650,24,0x333333);
  const chrome=phong(0x55585a,50,0x6a6a6a),glass=phong(0x0b1114,90,0x8a8a8a),rubber=matte(0x101010);
  const cardboard=[matte(0xb08a5c),matte(0x9a7850),matte(0xc4a77e)],paper=matte(0xd8d2c0);
- const black=phong(0x0c0d0f,70,0x6a6a6a),white=phong(0xb4b4ae,60,0x4a4a4a),bronze=phong(0x6a5230,44,0x6a5a40);
+ const black=phong(0x0c0d0f,70,0x6a6a6a),white=phong(0xb4b4ae,60,0x4a4a4a),bronze=phong(0x8a6a38,60,0xb09060,{emissive:0x24180a});
  const silhouette=matte(0x060505),wood=boards,dark=M.dark;
  const puddle=phong(0x141a1e,120,0xb0b0b0,{transparent:true,opacity:.6});
  // Fluorescent tubes and the lit office windows go dark with the power; the exit sign does not.
@@ -208,16 +208,28 @@ function buildStation(ctx){
  for(const x of [-8.6,-4.6]){low(steel,x-.25,x+.25,0,.45,-25.85,-25.4);B(steel,x-.2,x+.2,.45,.85,-25.85,-25.7)}
  // Tally marks scratched into cell 1.
  sign(-11.83,1.3,-23,pi/2,.8,.5,(g,w,h)=>{g.strokeStyle='rgba(40,35,30,.8)';g.lineWidth=3;for(let k=0;k<6;k++){const x=10+k*36;for(let i=0;i<4;i++){g.beginPath();g.moveTo(x+i*7,20);g.lineTo(x+i*7+3,90);g.stroke()}g.beginPath();g.moveTo(x-4,70);g.lineTo(x+30,35);g.stroke()}});
- // The old prisoner in cell 2: a dark figure sitting on the bunk edge, elbows on knees, hat low.
+ // The old prisoner in cell 2: sitting on the bunk edge, elbows on knees, hat pushed back, face up to the bars.
  const prisoner=new THREE.Group();prisoner.position.set(-6.3,0,-25.15);group.add(prisoner);
- const torso=new THREE.Mesh(new THREE.SphereGeometry(1,touch?8:12,touch?6:10),silhouette);torso.scale.set(.21,.33,.14);torso.position.set(0,.86,.08);torso.rotation.x=.42;prisoner.add(torso);
- const headM=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),silhouette);headM.position.set(0,1.16,.27);prisoner.add(headM);
- cube(prisoner,silhouette,0,1.24,.29,.46,.018,.44).rotation.x=.35;rod(prisoner,silhouette,[0,1.24,.29],[0,1.36,.25],.12,.11);
+ const shirt=matte(0x34404a),pants=matte(0x3e3830),flesh=phong(0x8a6650,10,0x1a1410),hatFelt=matte(0x2e2822),boot=matte(0x141210);
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.52,touch?7:10),shirt);torso.scale.z=.72;torso.position.set(0,.8,.11);torso.rotation.x=.48;prisoner.add(torso);
+ rod(prisoner,shirt,[-.19,1.0,.22],[.19,1.0,.22],.075);
+ const headM=new THREE.Group();headM.position.set(0,1.1,.3);headM.rotation.x=-.25;prisoner.add(headM);
+ rod(headM,flesh,[0,-.08,-.02],[0,.02,0],.045);
+ const face=new THREE.Mesh(new THREE.SphereGeometry(.1,touch?8:12,touch?6:10),flesh);face.position.y=.1;face.scale.set(.9,1.1,1);headM.add(face);
+ cube(headM,hatFelt,0,.2,-.02,.36,.014,.34).rotation.x=-.2;rod(headM,hatFelt,[0,.2,-.02],[0,.3,-.04],.105,.095);
+ cube(headM,boot,0,.11,.095,.13,.012,.01);// brow shadow line
  for(const s of [-1,1]){
-  rod(prisoner,silhouette,[s*.11,.52,0],[s*.13,.55,.43],.075,.065);rod(prisoner,silhouette,[s*.13,.55,.43],[s*.14,.06,.49],.058,.05);
-  cube(prisoner,silhouette,s*.14,.04,.55,.1,.08,.24);
-  rod(prisoner,silhouette,[s*.21,1.07,.16],[s*.17,.66,.4],.05,.045);rod(prisoner,silhouette,[s*.17,.66,.4],[s*.05,.64,.55],.042,.038);
+  rod(prisoner,pants,[s*.1,.52,.02],[s*.13,.56,.43],.075,.065);rod(prisoner,pants,[s*.13,.56,.43],[s*.14,.08,.49],.058,.05);
+  cube(prisoner,boot,s*.14,.045,.55,.1,.09,.25);
+  rod(prisoner,shirt,[s*.2,1.0,.22],[s*.15,.64,.42],.05,.045);rod(prisoner,shirt,[s*.15,.64,.42],[s*.05,.66,.56],.042,.038);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),flesh);hand.position.set(s*.035,.66,.58);prisoner.add(hand);
  }
+ // One bare bulb on a cord in front of him; touch keeps the glowing bulb but drops the light.
+ const bulbMat=new THREE.MeshBasicMaterial({color:0xffd9a0});
+ rod(S,dark,[-6.3,ROOM,-23.9],[-6.3,2.62,-23.9],.006);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),bulbMat);bulb.position.set(-6.3,2.58,-23.9);group.add(bulb);
+ const bulbGlow=halo(group,-6.3,2.58,-23.9,.9,0xffc070,.6);
+ if(!touch)light(0xffc98a,1.3,7,-6.3,2.5,-23.9);
  sign(-8,2.75,-15.17,pi,1.1,.26,doorSign('CELDAS'),false);
  // ---------- corridor ----------
  low(wood,-11.5,-9.5,.42,.47,-15.6,-15.15);for(const x of [-11.35,-9.65])B(steelDark,x-.03,x+.03,0,.42,-15.55,-15.2);
@@ -293,8 +305,48 @@ function buildStation(ctx){
  B(asphalt,-70,70,-.1,0,-5,5);B(walk,-70,70,-.1,.08,-8,-5);B(walk,-70,70,-.1,.08,5,8.6);
  for(const z of [-5,5])B(curb,-70,70,-.04,.1,z-.09,z+.09);
  for(let x=-60;x<60;x+=6)B(matte(0x8a8264),x,x+3,0,.004,-.07,.07);
+ // Puddles, and one merged overlay of rain rings over all of them (`size` is each puddle's radius in metres).
+ const ringPos=[],ringUV=[],ringSize=[],disc=new THREE.CircleGeometry(1,touch?10:16).toNonIndexed();
  for(const [x,z,sx,sz] of [[-13,-4.3,2.2,.9],[2,4.2,3,1],[18,-4.1,2.6,.8],[-27,4.4,1.8,.7],[9,.5,1.4,1.1],[-6,-1.2,1.1,.7],[26,1.8,2,.9],[-14.5,-30,2.4,1.6],[9,-33,1.8,1.2]]){
-  const p=new THREE.Mesh(new THREE.CircleGeometry(1,touch?10:16),puddle);p.rotation.x=-pi/2;p.scale.set(sx,sz,1);p.position.set(x,z<-20?.012:.006,z);p.receiveShadow=true;group.add(p)}
+  const p=new THREE.Mesh(new THREE.CircleGeometry(1,touch?10:16),puddle);p.rotation.x=-pi/2;p.scale.set(sx,sz,1);p.position.set(x,z<-20?.012:.006,z);p.receiveShadow=true;group.add(p);
+  const a=disc.attributes;for(let i=0;i<a.position.count;i++){ringPos.push(x+a.position.getX(i)*sx,(z<-20?.012:.006)+.004,z-a.position.getY(i)*sz);ringUV.push(a.uv.getX(i),a.uv.getY(i));ringSize.push(sx,sz)}}
+ const rainTime={value:0};
+ {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ringPos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(ringUV,2));g.setAttribute('size',new THREE.Float32BufferAttribute(ringSize,2));
+  const rings=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{time:rainTime},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+   vertexShader:`attribute vec2 size;varying vec2 vUv,vSize;void main(){vUv=uv;vSize=size;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`uniform float time;varying vec2 vUv,vSize;
+    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    void main(){
+     vec2 p=(vUv-.5)*2.*vSize/.42,cell=floor(p),f=fract(p)-.5;
+     float h=hash(cell),age=fract(time*(.8+.5*h)+h*7.),r=age*.48;
+     vec2 c=(vec2(hash(cell+3.1),hash(cell+7.7))-.5)*.3;
+     float ring=smoothstep(.035,0.,abs(length(f-c)-r))*(1.-age)*step(.25,h);
+     float edge=1.-smoothstep(.75,1.,length(vUv-.5)*2.);
+     gl_FragColor=vec4(vec3(.62,.72,.8)*ring*edge*.55,1.);
+    }`}));
+  rings.renderOrder=2;group.add(rings)}
+ // Rain: slanted streaks wrapped around the eye in one draw, cut out under the station's roofs.
+ // shortcut: a roof is an axis-aligned box in the shader; upgrade if the zone gets angled roofs.
+ const roofs=[{x0:-12.15,x1:12.15,z0:-26.15,z1:-7.85},{x0:-6.4,x1:-1.6,z0:-8,z1:-6.2},{x0:-3.1,x1:3.1,z0:-35.6,z1:-30.4}];
+ {const seeds=[],tips=[];
+  for(let i=0;i<(touch?700:2000);i++){const p=[Math.random()*24,Math.random()*10,Math.random()*24];seeds.push(...p,...p);tips.push(0,1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(seeds,3));g.setAttribute('tip',new THREE.Float32BufferAttribute(tips,1));
+  const rain=new THREE.LineSegments(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+   uniforms:{time:rainTime,roofs:{value:roofs.map(r=>new THREE.Vector4((r.x0+r.x1)/2,(r.z0+r.z1)/2,(r.x1-r.x0)/2+.3,(r.z1-r.z0)/2+.3))}},
+   vertexShader:`attribute float tip;varying float alpha;uniform float time;uniform vec4 roofs[${roofs.length}];
+    void main(){
+     vec3 box=vec3(24.,10.,24.),velocity=vec3(1.4,-10.-position.y*.3,.5);
+     vec3 drop=mod(position+time*velocity-cameraPosition+box*.5,box)-box*.5;
+     float dist=length(drop);
+     drop+=velocity*tip*.016;
+     vec3 world=drop+cameraPosition;
+     bool inside=false;
+     for(int i=0;i<${roofs.length};i++)inside=inside||all(lessThan(abs(world.xz-roofs[i].xy),roofs[i].zw));
+     alpha=(inside||world.y<0.)?0.:.2*smoothstep(.45,1.6,dist)*(1.-smoothstep(4.,12.,dist))*(1.-tip*.8);
+     gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+    }`,
+   fragmentShader:`varying float alpha;void main(){gl_FragColor=vec4(.68,.8,.9,alpha);}`}));
+  rain.frustumCulled=false;group.add(rain)}
  // Building blocks along both sides; the far ends of the street are closed by barricades.
  col(-70,-12.15,-26,-8);col(16,70,-26,-8);col(-70,70,8.6,30);
  function shop(x0,x1,z0,z1,h,mat,face,o={}){
@@ -348,12 +400,14 @@ function buildStation(ctx){
  rod(S,dark,[TX,12.7,TZ],[TX,13.7,TZ],.04);B(dark,TX-.3,TX+.3,13.35,13.42,TZ-.04,TZ+.04);
  B(boardsDark,TX-1.1,TX+1.1,10.55,10.7,TZ-.08,TZ+.08);
  // The bell swings from its yoke; the engine drives zone.bell.rotation.
- const bell=new THREE.Group();bell.position.set(TX,10.5,TZ);bell.scale.setScalar(1.35);group.add(bell);
+ const bell=new THREE.Group();bell.position.set(TX,10.6,TZ);bell.scale.setScalar(2.05);group.add(bell);
  {const prof=[[.02,0],[.16,-.02],[.24,-.12],[.27,-.32],[.32,-.56],[.42,-.74],[.44,-.8],[.38,-.79],[.33,-.74]].map(([r,y])=>new THREE.Vector2(r,y));
   const b=new THREE.Mesh(new THREE.LatheGeometry(prof,touch?12:22),bronze);b.material.side=THREE.DoubleSide;b.castShadow=true;bell.add(b);
   cube(bell,boardsDark,0,.02,0,.5,.12,.16);rod(bell,dark,[0,-.1,0],[0,-.66,0],.02);
   const clap=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),dark);clap.position.y=-.68;bell.add(clap);
-  rod(bell,matte(0x6a5a40),[.05,-.7,0],[.12,-2.05,.06],.012)}
+  rod(bell,matte(0x6a5a40),[.05,-.7,0],[.12,-1.35,.06],.01)}
+ // A lamp in the belfry so the bell reads from the street as it swings; touch relies on the bronze's glow.
+ if(!touch)light(0xffb46a,1.4,7.5,TX,9.2,TZ-1.9,false);
  // ---------- street furniture ----------
  // One sodium lamp still works; its twin on the north side is dead.
  for(const [x,z,s,on] of [[-3.4,7.6,-1,true],[-27,-7.4,1,false]]){
@@ -450,7 +504,7 @@ function buildStation(ctx){
  let power=true;
  function setPower(on){
   power=!!on;for(const l of lights)if(l.userData.power)l.intensity=power?l.userData.base:0;
-  tube.color.setHex(power?0xeef6ff:0x15191c);blinds.color.setHex(power?0x8d968a:0x0e1112);
+  tube.color.setHex(power?0xeef6ff:0x15191c);bulbMat.color.setHex(power?0xffd9a0:0x1a1714);bulbGlow.visible=power;blinds.color.setHex(power?0x8d968a:0x0e1112);
  }
  return {
   id:'station',group,cols,
@@ -463,10 +517,11 @@ function buildStation(ctx){
    cells:{x:-6,z:-18.4,r:2},office:{x:-4.5,z:-9.5,r:3},records:{x:8,z:-12.8,r:2.5}},
   items,hides,marks,
   creature:{spawn:{x:-11.5,z:-33.5},flight:false},
-  roofs:[{x0:-12.15,x1:12.15,z0:-26.15,z1:-7.85},{x0:-6.4,x1:-1.6,z0:-8,z1:-6.2},{x0:-3.1,x1:3.1,z0:-35.6,z1:-30.4}],
+  roofs,
   bell,prisoner,cruiser:car,setPower,lights,
   update(dt,t){
-   prisoner.children[0].scale.y=.33+.006*Math.sin(t*1.1);
+   rainTime.value=t;
+   torso.scale.y=1+.02*Math.sin(t*1.1);
    if(sodium){const f=Math.random()<.03?.25:1;sodium.material.color.setHex(f<1?0x5a3a1a:0xffb35a);if(street)street.intensity=1.5*f}
    if(!power)return;
    // The office tube stutters now and then; red light pulses slowly.
