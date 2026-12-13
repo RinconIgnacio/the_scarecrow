@@ -22,3 +22,8 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 - Verificados el picado lateral, el rastro, el armario desde dentro, las puertas, la cámara en mano, el mapa, las transcripciones y el final en capturas del motor. Se corrigieron dos solapamientos táctiles de style.css.
 - Prueba en Chromium bloqueando hands.glb dos veces y cambiando de español a inglés. Se observó Cargando, Retry y Play tras recargar. Las comprobaciones de lógica pasaron 222 por modalidad.
 - Pendientes las copias autónomas, Pages y el rendimiento en un móvil real. En poses extremas del final, parte del borde del abrigo puede atravesar el suelo.
+
+## Memoria y sigilo · 13 de diciembre
+
+- game.js, predator.js y tests/checks.js distinguen una visita física de un escondite usado en secreto. Verificados visualmente la búsqueda tras las rendijas, el aviso al regresar y la ausencia de seguimiento tras el tercer lanzamiento lejano.
+- Pasaron 228 pruebas por modalidad, incluidas la memoria tras reiniciar, las inspecciones con el armario vacío y las botellas sin testigos. Sigue pendiente ajustar la postura agachada del final, comprobar las copias autónomas y publicar.

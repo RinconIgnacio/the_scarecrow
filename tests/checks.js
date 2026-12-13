@@ -250,13 +250,27 @@ function runChecks(){
   let guarded=0;for(let i=0;i<200;i++){const v=roamPick();if(inter.some(o=>o.kind==='obj'&&o.on&&Math.hypot(v.x-o.pos.x,v.z-o.pos.z)<17.5))guarded++}
   check(guarded>50,'creature guards missing parts '+guarded);
   reset(true);Object.assign(C,{state:'roam',fly:false,y:0,lures:2});C.g.visible=true;C.pos.set(0,0,20);P.pos.set(0,0,60);
-  check(lure(V3([0,0,10]))&&C.tgt.distanceTo(P.pos)<.01&&C.lures===3,'third bottle sends it to the thrower');
-  for(const [uses,caught] of [[1,false],[2,true]]){
-   reset(true);const w=wards[0];w.used=uses;P.hidden=w;P.pos.copy(w.front);Object.assign(C,{state:'hunt',lost:4.6,fly:false,y:0,sawHide:false});C.g.visible=true;
-   C.last.copy(w.front);C.pos.copy(w.front).add(V3([0,0,6]));collide(C.pos,.45);
-   for(let i=0;i<300&&!P.dead;i++)cUpdate(1/30);
-   check(P.dead===caught&&(caught||!C.check),'hiding place used '+uses+' times')
-  }
+  P.bottles=1;throwBottle();const distant=thrown.pop();scene.remove(distant.mesh);
+  check(!distant.origin&&!lure(V3([0,0,10]),distant.origin)&&C.state==='roam','unseen distant throw never reveals the player');
+  P.pos.set(0,0,12);P.bottles=1;throwBottle();const near=thrown.pop();scene.remove(near.mesh);
+  P.pos.set(0,0,37);
+  check(near.origin&&lure(V3([0,0,10]),near.origin)&&C.tgt.z===12,'heard throw records launch point only');
+  reset(true);const w=wards[0];
+  Object.assign(C,{state:'roam',fly:false,y:0,aware:0});C.g.visible=true;
+  C.pos.copy(w.front).add(V3([0,0,2]));P.pos.set(0,0,65);
+  searchAt(w.front,5,'scent');check(!C.check,'scent never selects a wardrobe');
+  searchAt(w.front,5,'sight');check(C.check===w&&!w.inspected,'a nearby empty wardrobe is also investigated');
+  for(let i=0;i<60;i++)cUpdate(1/30);
+  check(w.inspected,'visiting the empty wardrobe builds memory');
+  reset(true);check(!w.inspected,'restart clears the memory');
+  Object.assign(C,{state:'hunt',lost:4.6,fly:false,y:0,sawHide:false});C.g.visible=true;
+  P.hidden=w;P.pos.copy(w.front);C.last.copy(w.front);C.pos.copy(w.front).add(V3([0,0,6]));collide(C.pos,.45);
+  for(let i=0;i<150&&!P.dead;i++)cUpdate(1/30);
+  check(!P.dead&&w.inspected&&!C.check,'the first unwitnessed hiding place is safe');
+  searchAt(w.front,10,'sight');C.pos.copy(w.front);cUpdate(1/30);
+  check(!P.dead,'checking a familiar wardrobe takes time');
+  for(let i=0;i<60&&!P.dead;i++)cUpdate(1/30);
+  check(P.dead,'repeated search of an inspected wardrobe');
   tick(76);check(C.g.parent===capture.stage&&$('over').classList.contains('hide'),'feeding shot');tick(125);check(!$('over').classList.contains('hide'),'death');$('over').classList.add('hide');reset(false);tick();check(C.g.parent===scene&&C.hat.visible,'restore creature after capture');check(!P.dead&&P.bat===.6&&!P.recordings&&inter.every(o=>o.on),'retry');
   P.pos.set(-32,0,24.5);P.yaw=0;C.pos.set(-32,0,25.55);$('steady').checked=true;
   die();tick(25);

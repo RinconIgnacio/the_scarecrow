@@ -10,11 +10,12 @@ function createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,panAt}){
   P.fear=0;C.bank=C.dive=0;C.contact=false;C.clue=null;
   pulse.hidden=true;
  }
+ function audible(at,radius){
+  const range=radius*(blocked(C.pos.x,C.pos.z,at.x,at.z)?.45:1);
+  return radius>0&&Math.hypot(C.pos.x-at.x,C.pos.z-at.z,C.y)<=range;
+ }
  function noise(at,radius){
-  if(radius<=0||C.state==='wait'||(C.state==='flyby'&&C.firstPass)||P.hidden)return;
-  const muffled=blocked(C.pos.x,C.pos.z,at.x,at.z);
-  const range=radius*(muffled?.45:1);
-  if(Math.hypot(C.pos.x-at.x,C.pos.z-at.z,C.y)>range)return;
+  if(C.state==='wait'||(C.state==='flyby'&&C.firstPass)||P.hidden||!audible(at,radius))return;
   // Sample at emission, including footsteps, landings and door slams.
   sound=at.clone();sound.y=0;
  }
@@ -108,5 +109,5 @@ function createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,panAt}){
   const height=.24+7.76*(1-descend)+5.2*rise;
   return {goal:f.end,height,speed:closing>0?f.speed:16};
  }
- return {reset,noise,sense,attack,cancel,get locked(){return flight?.part==='dive'}};
+ return {reset,audible,noise,sense,attack,cancel,get locked(){return flight?.part==='dive'}};
 }

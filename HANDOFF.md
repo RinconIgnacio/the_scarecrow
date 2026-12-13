@@ -110,3 +110,7 @@ En terreno despejado con contacto visual a 12–32 m, el Creeper asciende y pued
 ## Carga y controles táctiles · v15
 
 index.html desactiva el inicio mientras se descargan los tres modelos. creature.js reintenta una vez cada carga fallida, también para firstperson.js y capture.js. game.js y language.js muestran el estado en ambos idiomas y ofrecen recargar si falla dos veces. La animación de portada es independiente de las descargas. style.css separa el pulso del contador REC y baja la resistencia por debajo del botón de correr en móvil. Se comprobaron visualmente las tres fases de carga, la esquiva, el escondite y el mapa. Falta validar los paquetes completos y Pages.
+
+## Memoria del depredador · v15
+
+En game.js el Creeper puede buscar un armario cercano al último avistamiento, incluso vacío. Solo memoriza los armarios que ha inspeccionado en persona durante 0,85 s y con el paso libre. Si te ve entrar durante la persecución, puede seguirte de inmediato. El olor y el ruido nunca seleccionan un armario. predator.js comparte el cálculo de audición con el lanzamiento de botellas. Tras dos distracciones solo puede deducir el origen si vio el lanzamiento o lo oyó a 14 m como máximo. El sonido del aleteo sigue la fase real del planeo. Se actualizaron README.md y los avisos de language.js.

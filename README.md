@@ -18,8 +18,9 @@ Tomás hid **five tapes** around the farm: at the well, the silos, the empty pos
 - **Creature AI** with a state machine — `roam` → `search` → `hunt`, plus scripted `flyby` events
 - **Stealth system**: crouching in the corn makes you almost invisible; sprinting makes noise
 - **Found-footage HUD**: REC indicator, timestamp, battery meter, night-vision filter, film grain and vignette
-- **A smarter creature.** When it loses sight of you it runs to where you were heading. It patrols the parts you still need, and the truck once you have them all. It checks hiding places you used before, and finds you if you hide in the same one twice. After two bottles it stops falling for them and comes to where you threw from.
-- **Empty bottles** lie around the farm. Carry up to three and press G (or tap G) to throw one. The creature goes to check the breaking glass unless it can already see you.
+- **Aerial pursuit.** A silhouette passes overhead. You have time to learn the controls at the truck. Break sight during the climb or dodge sideways after the warning. Once the dive starts, its path is fixed.
+- **Fear and memory.** A red pulse means you leave a short, imprecise scent trail outdoors. Crouch, stay still or hide to calm down. The creature searches around the last sighting and remembers wardrobes it inspected. It can catch you if it sees you enter or checks a familiar wardrobe again.
+- **Empty bottles** lie around the farm. Carry up to three and press G (or tap G) to throw one. Breaking glass draws the creature away unless it is watching you. After two distractions it can trace a throw back to its starting point if it saw or heard the launch.
 - **Survival resources** include stamina and a battery shared by night vision and the directional microphone.
 - **Cinematic cutscenes** use the game's own camera, creature, storm and truck, with lightning timed to each shot
 - **Objective tracker**, hiding spots, pause / game-over / win screens
@@ -78,7 +79,7 @@ Designed and iterated with AI-assisted development (Claude). I directed the game
 - Using AI as a development partner while staying responsible for testing and design decisions
 
 ## Note
-The current visual pass includes AI-generated artwork and a procedural enemy adapted from a supplied visual reference. Three.js r128 uses the MIT license. Anton, Barlow Condensed, Lacquer and Share Tech Mono are bundled under the SIL Open Font License. See the notices in assets/.
+The current visual pass includes AI-generated artwork and a rigged creature adapted from the supplied Blender model. See [character credits](assets/character-credits.txt) for the hands, traveler and creature. Three.js r128 uses the MIT license. Anton, Barlow Condensed, Lacquer and Share Tech Mono are bundled under the SIL Open Font License. See the notices in assets/.
 
 ### Crows and sound
 
