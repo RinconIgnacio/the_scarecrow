@@ -639,7 +639,7 @@ function aimOff(o){
 }
 // A use spot offers itself only to its current goal; a later goal's spot stays quiet unless that goal says why not
 // yet (`early`). The siege's board spots and optional look items are never held back.
-const offered=o=>o.kind!=='use'||!!current()?.siege&&!!boards[o.id]||(g=>!!g&&(g===current()||!!g.early))(goalAt(o.id));
+const offered=o=>(o.id!=='puerta'||barFrom(P.pos))&&(o.kind!=='use'||!!current()?.siege&&!!boards[o.id]||(g=>!!g&&(g===current()||!!g.early))(goalAt(o.id)));
 function pick(){
  if(P.hidden)return null;
  camera.getWorldDirection(facing);
@@ -649,8 +649,10 @@ function pick(){
  for(const o of inter){if(!o.on||!offered(o))continue;const a=aimOff(o);
   if(a>=0)offer(o,o.kind==='ward'&&C.state==='hunt'?a-HIDE_FIRST:a,offset.subVectors(o.pos,camera.position).length())}
  const d=Z.farm&&doors.focus();
- // Re-boarding the burst front door from inside: the board spot takes E, not the open doorway behind it.
- if(d&&!(d===casaDoor&&current()?.siege&&!boards.puerta.hp&&itemFor('puerta').on&&inHouse(P.pos))){const e=camera.position,t=(d.z-e.z)/facing.z,x=e.x+facing.x*t,y=e.y+facing.y*t,dist=offset.subVectors(d.pos,e).length();
+ // Barring the front door from inside (the board goal, or re-boarding it in the siege): the board spot takes E, not
+ // the door behind it; barring shuts an open door.
+ const bar=d===casaDoor&&itemFor('puerta');
+ if(d&&!(bar?.on&&offered(bar))){const e=camera.position,t=(d.z-e.z)/facing.z,x=e.x+facing.x*t,y=e.y+facing.y*t,dist=offset.subVectors(d.pos,e).length();
   // The doorway under the crosshair wins outright.
   if(t>0&&Math.abs(x-d.x)<=d.w&&y>=0&&y<=d.h)offer(d,0,t);else offer(d,Math.acos(clamp(offset.dot(facing)/dist,-1,1)),dist)}
  return best;
@@ -1040,6 +1042,9 @@ function startFlyby(){C.firstPass=false;const a=rnd(0,6.28),dx=Math.cos(a),dz=Ma
 // ---------- siege (Chapter 3) ----------
 // It works round the barred house one opening at a time, and comes in only where a board gives way.
 const inHouse=p=>bAt(p)?.name==='casa';
+// Where barring the front door works: inside, and out of the open door's swing (boardUp shuts the door). The prompt
+// is offered only here, so a hold that is offered always bars it.
+const barFrom=p=>inHouse(p)&&!(casaDoor.open&&p.z>35.4);
 const houseHolds=()=>inHouse(P.pos)&&!C.entry&&Object.values(boards).every(b=>b.hp>0);
 const siegeGo=id=>Object.assign(C,{attack:id,mode:'walk'});
 const nearestBoard=p=>Object.keys(boards).reduce((a,b)=>p.distanceTo(boards[b].out)<p.distanceTo(boards[a].out)?b:a);
@@ -1633,7 +1638,7 @@ const survBar=g=>{const n=Math.min(10,Math.floor(goalT/g.seconds*10)),w=survWhy(
 const HALF='Lo dejaste a medias.',HOLD_STEP=.25;
 function holdStart(o,id,hold){P.busy={o,id,left:hold,hold};fx('swish',.12);if(msgT>0&&currentMessage?.()===tr(HALF))clearMsg()}
 function useGoal(id){
- if(id==='puerta'&&(bAt(P.pos)?.name!=='casa'||casaDoor.open&&P.pos.z>35.4)){P.busy=null;return msg('Párate adentro, frente a la puerta.',2)}   // never lock yourself out
+ if(id==='puerta'&&!barFrom(P.pos)){P.busy=null;return msg('Párate adentro, frente a la puerta.',2)}   // never lock yourself out
  const sg=current(),sb=boards[id];
  if(sg?.siege&&sb){const o=itemFor(id);if(C.entry||sb.hp>=sb.max)return;   // the spot is off then anyway
   if(P.busy?.o!==o)return holdStart(o,id,SIEGE.hold);
