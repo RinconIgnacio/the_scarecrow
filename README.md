@@ -67,6 +67,8 @@ Run `python -m http.server 3000` in this folder and open http://localhost:3000/.
 
 From the repository root, `python tests/playtest.py` generates a separate `playtest.html`. Open it in a desktop browser and reload with touch emulation enabled to exercise both input paths. The checks use scripted positions and time steps with drawing disabled. They include safe landings beside all three roofs, lightning with reduced motion, and a full campaign run: every chapter from the prologue to the epilogue, each goal finished at its real item, rewind and chapter select. Verify the actual artwork, frame rate and sound separately in the game.
 
+`python tests/playtest.py pacing.html pacing.js` builds a page that prints each chapter's pacing lower bound instead.
+
 Zones (`crypt.js`, `station.js`) follow the contract in [ZONES.md](ZONES.md). If one is missing or fails to build, the game uses a lit placeholder room from `placeholder.js` so every chapter still plays.
 
 ## How it was built

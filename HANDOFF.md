@@ -6,6 +6,10 @@ Base commit `a108f9d3dc2194872646aa25f0cdb96babfe1030` includes touch controls.
 
 This bundle contains the complete game on main and game-checkpoint. Check git status and git fetch origin before publishing changes.
 
+## Campaign v16 (round 2)
+
+Branch `campaign-r2`, URLs use `16a`. Every chapter is longer with play, not waits. New goal options in story.js: `hold` (seconds the player must keep facing a use spot; walking off cancels it), `collect` over `use` spots (a search: `miss` shows at empty spots, `note` at the last one), `blink` (Nico's flashlight signals from a reach goal's spot), `nico` (Nico follows the player), and the chapter flag `toll` (the bell rings through Chapter 7). A zone may define `reset()` (called before each attempt) and its `use(id)` may return true when its colliders changed, so the engine rebuilds the nav grid (the crypt gate). `look` items show a note (photo wall, Tomás's room). `tests/pacing.js` prints a per-chapter lower bound: shortest nav-grid walk between goals at 3.2 m/s plus timers and cutscenes (`python3 tests/playtest.py pacing.html pacing.js`, then open it; `tests/run-page.js` drives built pages in ego lite).
+
 ## Campaign v15
 
 Branch `campaign-engine`. Script and stylesheet URLs use `15a`. `STORY.campaign` in story.js lists the seven chapters, their zone, spawn, intro and outro scenes and goals; game.js runs them (`startChapter`, `advance`, `enterZone`). Only one zone is live: `enterZone` swaps `cols`, hiding places, marks and the nav grid and shows that zone's group; the farm is `farmRoot`. Chapter 4 is the old loop. `storyprops.js` holds the cutscene-only props (black truck, cruiser, Nico, drain grate, radio, dressed post). New campaign sounds and models are credited in `assets/campaign-CC0.txt`. Saves: `the-scarecrow.chapter` (furthest) and `the-scarecrow.tapes`.
