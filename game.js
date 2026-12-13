@@ -1144,6 +1144,7 @@ document.addEventListener('localechange',()=>{
 reset(true);camera.position.set(.4,1.62,75);
 // Storm, lights and props keep moving during cutscenes too.
 function world(dt,T){
+ if(C.g.visible)C.detail(camera.position,cut||P.dead||P.zoom?0:TOUCH?16:26);
  crows.update(dt,cut||P.dead||P.won?null:P,S.t);
  if(S.running&&objT>0&&(objT-=dt)<=0)$('obj').classList.remove('on');
  const flash=farm.update(S.t+cineOffset+(cut?cut.clock:0),$('steady').checked||reduced.matches);

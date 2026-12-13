@@ -54,3 +54,9 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 - game.js y assets/creeper.glb corrigen un hundimiento de hasta 7,5 cm en carrera. Se observaron cuatro poses de perfil por ciclo y se midieron 120 muestras por cada una de cinco velocidades. Los mínimos de cada pie quedaron entre 0,7 y 2,8 mm sobre la referencia plana.
 - Pasaron 232 comprobaciones por modalidad. El validador glTF no encontró errores ni avisos en el modelo web ni en la exportación. Blender recuperó 24 huesos, siete acciones y las tres texturas originales.
 - Pendiente medir la carga gráfica con emulación táctil, jugar una ruta continua con IA, comprobar las copias autónomas y publicar. No hay teléfono físico conectado.
+
+## v16 · Geometría a distancia
+
+- En el mismo encuadre táctil de 740 × 382 con sombras, Chromium con SwiftShader pasó de 465 732 a 238 722 triángulos por fotograma a 47 m. A 6 m se conservan 465 732. Con el enemigo a la espalda bajó de 433 496 a 294 657. No son mediciones de FPS en hardware móvil. Revisados los tres encuadres antes y después.
+- creature.js, game.js, bundle.py, assets/creeper-lod.bin y tools/creature-lod.cjs implementan el cambio. El generador reproduce el índice byte a byte. tests/checks.js pasó 234 controles por modalidad.
+- Siguen pendientes el recorrido continuo, las pruebas de los paquetes finales y el despliegue de v16.

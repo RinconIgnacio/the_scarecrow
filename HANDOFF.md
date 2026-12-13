@@ -8,6 +8,10 @@ assets/creeper.glb conserva las tres texturas de v15. La exportación separa por
 
 tests/checks.js mide los vértices de los dos pies durante la marcha y la carrera. Verifica el modelo exportado antes de migrar. La copia privada v16 incluye un Blender y un GLB con siete animaciones. El original y la versión v15 están separados de esta exportación. Falta comprobar presupuesto de dibujo en móvil y dificultad en un recorrido continuo.
 
+## Geometría y rendimiento · v16
+
+creature.js comparte vértices, UV y pesos entre el cuerpo completo y assets/creeper-lod.bin. Este índice más ligero depende del orden de vértices de assets/creeper.glb. Regénéralo tras cada exportación con `node tools/creature-lod.cjs` desde la raíz y meshoptimizer 0.25.0 disponible para Node. Actualiza ambas consultas de versión y reconstruye también con bundle.py. La cara no cambia. Las tomas de historia, la derrota y el zoom usan detalle completo. En partida game.js solicita la malla ligera a 16 m en táctil o 26 m en PC, con un margen de 1 m para evitar saltos repetidos. Si falla el archivo opcional el juego utiliza la malla original. La esfera de descarte debe contener las alas desplegadas.
+
 # The Scarecrow · Continuidad de v15
 
 **13 de diciembre de 2026** · [Juego](https://rinconignacio.github.io/the_scarecrow/) · [Repositorio](https://github.com/RinconIgnacio/the_scarecrow)

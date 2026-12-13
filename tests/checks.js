@@ -206,6 +206,11 @@ function runChecks(){
   // Test the bound vertices, since a coat weight on a toe is invisible
   // to any check that only measures the ankle joint.
   const hide=C.g.children.find(m=>m.isSkinnedMesh&&m.geometry.attributes.position.count>10000);
+  const original=hide.geometry;
+  C.detail(C.g.position.clone().add(V3([0,0,40])),16);
+  check(hide.geometry.index.count<original.index.count/3&&hide.geometry.attributes.skinWeight===original.attributes.skinWeight,'distance mesh shares skinning');
+  C.detail(C.g.position,16);
+  check(hide.geometry===original&&hide.frustumCulled,'close-up restores the full model');
   const attr=hide.geometry.attributes,feet=[[],[]],sole=new THREE.Vector3();
   for(let i=0;i<attr.position.count;i++){
    const name=hide.skeleton.bones[attr.skinIndex.getX(i)].name;
@@ -312,7 +317,7 @@ function runChecks(){
 }
 const result=document.createElement('pre');
 async function verifyGame(){
-try{await assetsReady;result.textContent=runChecks()}
+try{await assetsReady;await C.detailReady;result.textContent=runChecks()}
 catch(error){result.textContent=error.stack;console.error(error)}
 document.body.replaceChildren(result);
 }

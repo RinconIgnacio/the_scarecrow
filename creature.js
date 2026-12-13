@@ -40,7 +40,16 @@ function buildCreature(C){
   if(parent)C[parent].add(bone);
   bone.name=name;C[key]=bone;bones.set(name,bone);
  }
+ // A second triangle list shares the same vertices, materials and pose.
+ // Keep the face, close shots and cutscenes at the original resolution.
+ let body,full,far;
+ C.detail=(eye,threshold)=>{
+  if(!far)return;
+  const limit=threshold+(body.geometry===far?-1:1);
+  body.geometry=threshold&&eye.distanceToSquared(C.g.position)>limit*limit?far:full;
+ };
  C.resetPose=()=>{
+  if(full)body.geometry=full;
   for(const [name,key,parent,x,y,z] of rest){
    if(!parent)continue;
    const joint=C[key];
@@ -77,9 +86,25 @@ function buildCreature(C){
    m.dispose();
    mesh.bind(skeleton,new THREE.Matrix4());
    mesh.castShadow=mesh.receiveShadow=true;
-   mesh.frustumCulled=false;
+   // r128 cannot derive animated bounds. Enclose the entire wing stroke,
+   // including banking and the bent feeding pose, in character space.
+   mesh.geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.18,0),3.35);
+   mesh.frustumCulled=true;
+   if(m.name==='Hide'){body=mesh;full=mesh.geometry}
    C.g.add(mesh);
   }
  }
  C.ready=load();
+ // A missing or incompatible optional index must never prevent Play.
+ const indices=new THREE.FileLoader().setResponseType('arraybuffer')
+  .loadAsync('assets/creeper-lod.bin?v=16');
+ C.detailReady=Promise.all([C.ready,indices]).then(([,buffer])=>{
+  const index=new Uint32Array(buffer);
+  if(!full||!index.length||index.length%3||index.length>=full.index.count||index.some(i=>i>=full.attributes.position.count))return false;
+  far=new THREE.BufferGeometry();
+  for(const [key,attr] of Object.entries(full.attributes))far.setAttribute(key,attr);
+  far.setIndex(new THREE.BufferAttribute(index,1));
+  far.boundingSphere=full.boundingSphere;
+  return true;
+ }).catch(()=>false);
 }
