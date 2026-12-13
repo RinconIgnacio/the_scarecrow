@@ -153,14 +153,16 @@ function runChecks(){
   tick(200);check(farm.truck.position.z<79,'truck drives away');
   press('Space');check(cut?.name==='truth','truth after all tapes');
   tick(200);check(!cut&&!$('win').classList.contains('hide')&&!$('winTruth').hidden,'win');$('win').classList.add('hide');
-  reset(true);S.running=true;tick(156);check(C.state==='flyby'&&C.g.visible,'flyby');
+  reset(true);S.running=true;tick(360);
+  check(C.state==='wait'&&!C.g.visible,'truck safe while stationary');
+  P.pos.set(.4,0,41);tick(156);check(C.state==='flyby'&&C.g.visible,'flyby after leaving truck');
   check(farm.update(7.08,false)>.35,'lightning');
   check(farm.update(7.08,true)===0,'reduced motion lightning');
   check(farm.truck.position.z===80,'truck reset');
   const lines=[...STORY.chapters.flat(),...STORY.tapes.map(t=>t.line),...Object.values(STORY.scenes).flat().map(s=>s.line)];
   document.querySelector('[data-lang=en]').click();check(lines.every(l=>tr(l)!==l),'story translated');document.querySelector('[data-lang=es]').click();
   $('go').onclick();check(cut?.name==='intro'&&$('hud').hidden,'intro');
-  tick(Math.ceil(STORY.scenes.intro.reduce((t,s)=>t+s.dur,0)*30)+8);check(!cut&&S.running&&C.state==='wait'&&!C.g.visible,'intro ends');
+  tick(Math.ceil(STORY.scenes.intro.reduce((t,s)=>t+s.dur,0)*30)+8);check(!cut&&S.running&&C.state==='wait'&&!C.g.visible&&!C.obscured,'intro ends');
   $('go').onclick();press('KeyE');check(cut?.name==='intro','E does not skip');press('Space');check(!cut&&S.running&&!$('hud').hidden,'skip intro');
   $('go').onclick();window.dispatchEvent(new Event('blur'));press('Space');check(!S.running&&!$('pause').classList.contains('hide'),'focus lost in a scene pauses after it');$('pause').classList.add('hide');S.running=true;
   for(const b of blds){

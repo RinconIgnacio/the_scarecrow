@@ -7,18 +7,34 @@ function createCapture(C,world,farm){
  function part(parent,geometry,material,x,y,z){
   const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);parent.add(m);return m;
  }
- const ball=new THREE.SphereGeometry(1,22,14);
- function oval(parent,m,x,y,z,w,h,d){
-  const obj=part(parent,ball,m,x,y,z);obj.scale.set(w,h,d);return obj;
- }
+ const body=new THREE.Group(),limb=new THREE.Group(),wound=new THREE.Group();
+ stage.add(body,limb);limb.add(wound);
+ const joints={};
+ const ready=new THREE.GLTFLoader().loadAsync('assets/traveler.glb').then(({scene})=>{
+  scene.traverse(o=>{
+   if(o.isBone)joints[o.name]=o;
+   if(!o.isSkinnedMesh)return;
+   const original=o.material;
+   original.map.encoding=THREE.LinearEncoding;
+   const cloth=original.name==='Shirt',hair=original.name==='Hair';
+   o.material=new THREE.MeshPhongMaterial({
+    map:original.map,vertexColors:true,skinning:true,side:THREE.DoubleSide,
+    alphaTest:hair?.32:0,specular:cloth?0x08090b:0x171518,shininess:cloth?7:21
+   });
+   o.frustumCulled=false;original.dispose();
+  });
+  body.add(scene.getObjectByName('Hips'),scene.getObjectByName('Victim'));
+  limb.add(scene.getObjectByName('Sleeve'),scene.getObjectByName('LooseArm'));
+ });
  const drops=[];
- let limb,wound,pool;
+ let pool,built=false;
  const grip=new THREE.Vector3(),release=new THREE.Vector3();
- const rails=[],folds=[];
+ const rails=[];
  const glow=new THREE.PointLight(0xb8d5ff,0,1.9);
  C.head.add(glow);glow.position.set(.28,-.21,.54);
- let body,beat=0;
+ let beat=0;
  function build(){
+  built=true;
   stage.background=new THREE.Color(0x0b1117);
   stage.fog=new THREE.FogExp2(0x14202c,.145);
   stage.add(new THREE.HemisphereLight(0x94b8d3,0x47302e,.62));
@@ -36,84 +52,38 @@ function createCapture(C,world,farm){
   for(let i=-3;i<=3;i++){
    farm.cube(stage,iron,i*.77,1.6,3.3,.06,4,.07);
   }
-  // Folded pinions trail down the back as the shoulders roll forward.
-  const hide=farm.surface('dirt',0x463941,1.5,2,.002);
-  hide.specular.setHex(0x393436);hide.shininess=10;hide.side=THREE.DoubleSide;
-  for(const sign of [-1,1]){
-   const geo=new THREE.PlaneGeometry(1,1,36,38),pos=geo.attributes.position;
-   for(let i=0;i<pos.count;i++){
-    const u=i%37/36,v=Math.floor(i/37)/38;
-    const arc=Math.sin(Math.PI*v),ridge=Math.cos(8*Math.PI*u);
-    const w=.042+.284*arc**.58;
-    pos.setXYZ(i,sign*(.032+w*u+.074*v),
-     .84-1.32*v-.15*u+.024*ridge*v,
-     -.204-(.143+.08*arc)*Math.sin(u*Math.PI)-.019*ridge-.07*arc);
+  body.position.set(-.43,.144,.97);body.rotation.y=-.39;
+  const blood=new THREE.MeshPhongMaterial({color:0x3c0304,specular:0x260c0c,shininess:58,side:THREE.DoubleSide});
+  const dark=mat(0x250404);
+  // Broken edges follow the sleeve and chest as they separate.
+  function tornEdge(parent,x,y,z,r,tilt){
+   const geo=new THREE.PlaneGeometry(1,1,45,12),v=geo.attributes.position;
+   for(let i=0;i<v.count;i++){
+    const a=i%46/45*Math.PI*2,t=Math.floor(i/46)/12;
+    const radius=r*t*(.94+.08*Math.sin(9*a)+.105*Math.sin(5*a+.5)+.05*Math.sin(18*a));
+    const noise=.42*Math.sin(a*15+5*t)+.36*Math.sin(a*6-t*4)+.12*Math.sin(a*31);
+    v.setXYZ(i,Math.cos(a)*radius,r*(.31-.23*t+noise*t*.54),Math.sin(a)*radius);
    }
-   pos.needsUpdate=true;geo.computeVertexNormals();
-   const vane=C[sign<0?'foldL':'foldR']=new THREE.Group();C.tor.add(vane);
-   part(vane,geo,hide,0,0,0);
-   vane.visible=false;folds.push(vane);
+   geo.computeVertexNormals();
+   const m=part(parent,geo,blood,x,y,z);m.rotation.x=tilt;
   }
-  const shirt=farm.surface('sack',0x585b50,3,3,.004),denim=farm.surface('sack',0x28313b,3,2,.006);
-  const skin=farm.surface('dirt',0x735343,1,1,.005),hair=mat(0x241914);
-  body=new THREE.Group();stage.add(body);
-  body.position.set(-.43,0,.974);body.rotation.y=-.39;
-  oval(body,shirt,-.22,.2,0,.445,.178,.248);
-  oval(body,denim,-.61,.17,0,.235,.155,.204);
-  oval(body,skin,.172,.2,0,.137,.088,.093);
-  oval(body,skin,.358,.188,0,.148,.141,.112);
-  oval(body,hair,.39,.163,0,.141,.13,.119);
-  oval(body,skin,.306,.322,0,.026,.035,.023);
-  oval(body,skin,.349,.181,.105,.027,.043,.016);
-  oval(body,denim,-.49,.176,0,.054,.17,.232);
-  oval(body,shirt,.105,.197,0,.059,.139,.156);
-  for(let i=0;i<5;i++)oval(body,iron,-.08*i,.376-.045*(i-2)**2*.21,0,.012,.009,.011);
-  for(const s of [-1,1]){
-   oval(body,denim,-1.08,.126,s*.132,.53,.11,.105);
-   oval(body,iron,-1.58,.145,s*.14,.148,.14,.095);
-   if(s<0)continue;
-   oval(body,shirt,.04,.18,s*.21,.132,.114,.124);
-   oval(body,shirt,-.093,.13,s*.318,.24,.093,.09).rotation.y=s*.42;
-   oval(body,shirt,-.39,.088,s*.394,.185,.076,.07);
-   oval(body,skin,-.596,.058,s*.399,.091,.042,.064);
-   for(let f=0;f<4;f++)oval(body,skin,-.68,.045,s*(.36+f*.024),.064,.018,.011);
+  tornEdge(wound,0,.241,0,.085,.12);
+  tornEdge(body,-.018,.019,-.206,.089,-1.32);
+  // Wet marks are flat irregular contours on the boards, with narrow radial streaks.
+  pool=new THREE.Group();stage.add(pool);pool.position.set(-.67,.009,.72);
+  for(let i=0;i<63;i++){
+   const a=2.4*i,r=i/63,size=.31*(1-r)**4+.005;
+   const geo=new THREE.CircleGeometry(1,38),v=geo.attributes.position;
+   for(let j=1;j<v.count;j++){
+    const w=.91+.135*Math.sin(j*1.15+i)+.1*Math.cos(j*3.61);
+    v.setXY(j,v.getX(j)*w,v.getY(j)*w);
+   }
+   const mark=part(pool,geo,i%4?blood:dark,.83*r*Math.cos(a),i*.000048,.71*r*Math.sin(a));
+   mark.rotation.set(-Math.PI/2,0,-a);mark.scale.set(size*1.48,size*.79,1);
   }
-  // The near sleeve splits at the shoulder. The forearm pivots at the
-  // monster's grip until release, then tumbles onto the floor.
-  const blood=new THREE.MeshPhongMaterial({color:0x500405,specular:0x160d0c,shininess:68});
-  const dark=mat(0x230206),bone=mat(0xc6aa83);
-  limb=new THREE.Group();stage.add(limb);
-  oval(limb,shirt,0,.124,0,.087,.165,.086);
-  oval(limb,skin,0,-.136,0,.071,.199,.067);
-  oval(limb,skin,0,-.344,.008,.058,.088,.035);
-  oval(limb,skin,.053,-.342,.023,.021,.058,.017).rotation.z=.41;
-  for(let i=0;i<4;i++){
-   const x=(i-1.5)*.025;
-   oval(limb,skin,x,-.419+.008*Math.abs(i-2),.017,.013,.055,.013).rotation.x=-.24;
-  }
-  const sleeve=oval(limb,denim,0,-.025,0,.087,.023,.081);
-  sleeve.rotation.z=.08;
-  wound=new THREE.Group();limb.add(wound);
-  oval(wound,blood,0,.264,0,.091,.056,.091);
-  oval(wound,bone,.012,.307,.006,.025,.058,.021);
-  for(let i=0;i<21;i++){
-   const a=i*2.4,x=.072*Math.cos(a),z=.072*Math.sin(a);
-   oval(wound,i%3?blood:dark,x,.228,z,.019,.062+.05*Math.sin(i*5),.022);
-  }
-  oval(body,blood,.03,.21,-.226,.126,.106,.056);
-  for(let i=0;i<28;i++){
-   const x=.1-.35*Math.random(),z=-.245+.24*Math.random();
-   const y=.2+.178*Math.sqrt(Math.max(0,1-((x+.22)/.445)**2-(z/.248)**2));
-   oval(body,i%4?blood:dark,x,y,z,.021+Math.random()*.06,.018,.031);
-  }
-  pool=new THREE.Group();stage.add(pool);pool.position.set(-.78,.014,.65);
-  for(let i=0;i<60;i++){
-   const a=2.4*i,r=i/62;
-   const size=.32*(1-r)**3+.011;
-   oval(pool,i%4?blood:dark,.85*r*Math.cos(a),i*.00008,.68*r*Math.sin(a),size*1.47,.004,size);
-  }
+  const bead=new THREE.SphereGeometry(1,7,5);
   for(let i=0;i<55;i++){
-   const drop=oval(stage,blood,0,0,0,.009,.012,.015);
+   const drop=part(stage,bead,blood,0,0,0);
    drops.push({drop,v:new THREE.Vector3(-2.55*Math.random(),.4+2.3*Math.random(),-3.5*Math.random()),delay:Math.random()*.14});
   }
   // Close, out-of-focus edges of two broken stalls frame the recording.
@@ -137,31 +107,24 @@ function createCapture(C,world,farm){
  }
  function reset(){
   if(C.g.parent!==world)world.add(C.g);
-  glow.intensity=0;C.coat.rotation.set(0,0,0);C.hat.visible=true;
-  for(const side of ['L','R']){
-   C['l'+side].position.y=1.15;
-   for(const prefix of ['l','k','boot','a','e'])C[prefix+side].rotation.set(0,0,0);
-  }
-  for(const vane of folds)vane.visible=false;
-  C.wL.visible=C.wR.visible=true;
-  C.cheekL.rotation.y=C.cheekR.rotation.y=0;
+  glow.intensity=0;C.resetPose();
   release.set(0,0,0);beat=0;
  }
  function roar(t){
-  if(!body)build();
+  if(!built)build();
   const open=smooth(t,0,.33)*(1-smooth(t,1.22,1.8));
-  C.cheekL.rotation.y=.403*open;C.cheekR.rotation.y=-.403*open;
-  C.hat.rotation.x=.067-.041*open;
+  C.cheekL.rotation.y=.062*open;C.cheekR.rotation.y=-.062*open;
+  C.hat.rotation.x=-.033-.041*open;
+  C.jaw.rotation.x=.014+.068*open;
   C.head.rotation.x-=open*.098;
   C.head.rotation.y=.109*Math.sin(5*t);
-  C.tails.rotation.set(.25*open,.12*Math.sin(7*t),-.06);
   glow.intensity=.42+.34*open;
  }
  // Solve the two arm segments in torso space. Keep the elbow outside the
  // ribs, and constrain the wrist to the sleeve rather than stretching it.
  function grasp(target){
   const arm=C.aL,elbow=C.eL;
-  const wrist=new THREE.Vector3(-.009,-.474,.14);
+  const wrist=C.clawL.position.clone().add(new THREE.Vector3(-.021,-.093,.036));
   C.g.updateMatrixWorld(true);
   const delta=C.tor.worldToLocal(target.clone()).sub(arm.position);
   const a=elbow.position.length(),b=wrist.length();
@@ -178,9 +141,8 @@ function createCapture(C,world,farm){
  }
  function feed(t,gameCamera,still,fx){
   const camera=lens;camera.aspect=gameCamera.aspect;
-  if(!body)build();
+  if(!built)build();
   if(C.g.parent!==stage)stage.add(C.g);
-  for(const vane of folds)vane.visible=true;
   C.g.position.set(0,0,0);C.g.rotation.set(0,0,0);
   const first=smooth(t,.27,.75)-smooth(t,1.12,1.54);
   const brace=smooth(t,1.42,1.92)-smooth(t,2.15,2.53);
@@ -189,26 +151,35 @@ function createCapture(C,world,farm){
   if(t>=.72&&beat===0){fx('bite3',.32);beat++}
   if(t>=2.09&&beat===1){fx('bite2',.49,{rate:.84});beat++}
   if(t>=3.64&&beat===2){fx('bite3',.39,{rate:.77});beat++}
-  C.tor.position.set(-.16-.055*Math.sin(4*t),.67-.11*bite+.085*pull,.01);
+  C.tor.position.set(-.178-.055*Math.sin(4*t),.665-.17*bite+.085*pull,.01);
   C.tor.rotation.set(1.05+.49*bite-.37*pull,-.16-.31*pull,.11*Math.sin(t*3));
   C.head.rotation.set(.28+.16*bite,-.2,-.08+.13*Math.sin(t*7));
-  C.tails.rotation.set(-.79-.32*bite,.12*Math.sin(t*4),.18*pull);
   glow.intensity=0;
-  C.clawL.rotation.z=.55*brace+.37*pull;
+  C.clawL.rotation.z=.21*brace+.12*pull;
   C.clawR.rotation.z=-.27*bite;
-  C.coat.rotation.set(.18-.28*bite+.114*pull,.08*Math.sin(t*3),.08);
+  C.coat.rotation.set(-.71-.42*bite+.24*pull,.08*Math.sin(t*3),.08);
+  C.jaw.rotation.x=.02+.062*bite;
   for(const side of ['L','R']){
    const sign=side==='L'?-1:1,wing=C['w'+side];
    C['l'+side].position.y=.62;
-   C['l'+side].rotation.x=-1.12;
-   C['k'+side].rotation.x=2.27;
+   C['l'+side].rotation.set(-.72+.079*sign+.052*pull,0,.1*sign);
+   C['k'+side].rotation.x=1.97;
    C['boot'+side].rotation.x=-1.15;
    C['a'+side].rotation.set(-1.71-1.16*bite+.46*pull,0,sign*(.15+.45*pull));
    C['e'+side].rotation.set(.52+.44*bite-.61*pull,0,0);
-   wing.visible=false;
-   folds[sign<0?0:1].rotation.set(-.08-.15*bite,sign*(-.13-.05*pull),sign*.055);
+   wing.scale.set(.76,.79,1);
+   wing.rotation.set(-.09-.11*bite,sign*1.24,sign*(-.91+.046*pull),'YXZ');
+   C['fan'+side].rotation.set(0,0,0);
   }
-  body.rotation.z=.035*first+.14*brace;
+  const jerk=smooth(t,2.14,2.34)-smooth(t,2.34,2.78);
+  const settle=t>2.33?Math.exp(-4*(t-2.33))*Math.sin(14*(t-2.33)):0;
+  if(joints.Ribs){
+   joints.Ribs.rotation.set(-.07*brace-.24*jerk,.055*first,.073*first+.23*jerk-.08*settle);
+   joints.Neck.rotation.set(-.18*first-.19*brace-.25*settle,.09*jerk,-.14*jerk);
+   joints.Knee.rotation.set(.045*brace,.064*jerk,.035*settle);
+   joints.ArmRest.rotation.z=-.15*jerk+.072*settle;
+  }
+  body.rotation.z=.008*first+.019*brace;
   body.position.z=.974-.1*brace;
   const rip=t-2.30;
   wound.visible=rip>=0;
@@ -217,17 +188,28 @@ function createCapture(C,world,farm){
   const yank=smooth(t,2.22,2.62);
   const swing=smooth(t,2.16,2.6);
   const hold=smooth(t,1.39,1.89)-smooth(t,2.78,3.49);
-  limb.position.set(-.58,.17,.627);
+  const fallTime=Math.max(0,t-2.74);
+  if(joints.Elbow){
+   joints.Elbow.rotation.set(.14+.28*swing-.17*settle,.08*hold,.39-.28*swing-.34*smooth(fallTime,0,.47));
+   joints.Wrist.rotation.set(.26*Math.sin(t*6)*hold,-.19+.42*swing,-.21+.24*Math.sin(fallTime*7));
+  }
+  limb.rotation.set(.05-.28*swing,-.66+.88*swing,-1.49+1.86*swing,'YZX');
+  const socket=body.localToWorld(new THREE.Vector3(-.004,.012,-.211));
+  limb.position.copy(socket).sub(new THREE.Vector3(0,.244,0).applyQuaternion(limb.quaternion));
+  if(hold<1){
+   const idleGrip=new THREE.Vector3(-.689+.08*bite,.21+.041*first,.773);
+   grasp(idleGrip);
+  }
   if(hold>0){
    const shoulder=C.aL.quaternion.clone(),forearm=C.eL.quaternion.clone();
-   grip.set(-.58-.47*yank,.17+.878*yank,.627-.07*yank);
+   grip.copy(limb.position).lerp(new THREE.Vector3(-1.05,1.095,.55),yank);
    const actual=grasp(grip);
    C.aL.quaternion.slerp(shoulder,1-hold);
    C.eL.quaternion.slerp(forearm,1-hold);
    C.g.updateMatrixWorld(true);
-   limb.position.lerp(C.eL.localToWorld(actual),hold);
+   limb.position.lerp(C.eL.localToWorld(actual),hold*smooth(t,2.25,2.39));
   }
-  limb.rotation.set(.46-.69*swing,.22,-1.16+1.53*swing);
+
   if(t<=2.74)release.copy(limb.position);
   if(t>2.74&&release.lengthSq()===0)release.set(-1.22,1.29,.5);
   if(t>2.74){
@@ -245,8 +227,8 @@ function createCapture(C,world,farm){
    drop.position.set(-.633+travel*v.x,Math.max(.018,height),.67+travel*v.z);
    drop.scale.set(height>.02?.005:.018,height>.02?.019:.003,height>.02?.009:.027);
   }
-  camera.position.set(-1.61,still?1.022:1.022+.018*t,-1.745);
-  camera.lookAt(-.515,.645+(still?0:.135*pull),.45);
+  camera.position.set(-1.48,still?1.28:1.28+.021*t,-1.72);
+  camera.lookAt(-.575,.63+(still?0:.135*pull),.47);
   if(!still)camera.rotateZ(-.055);
   camera.fov=Math.max(43,Math.min(85,54/camera.aspect));
   camera.updateProjectionMatrix();
@@ -254,5 +236,5 @@ function createCapture(C,world,farm){
   rails[0].position.x=-edge*.88;
   rails[1].position.x=edge*.96;
  }
- return {stage,lens,reset,roar,feed};
+ return {ready,stage,lens,reset,roar,feed};
 }

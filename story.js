@@ -27,7 +27,7 @@ const STORY={
    {dur:5.5,from:[-26,24,128],to:[-8,15,104],look:[0,2,60],lookTo:[2,1,72],flash:.9,line:'Tomás grabó su última cinta en este camino. Hace un año.'},
    {dur:4.6,from:[1.2,.75,66],to:[1.6,.9,70.5],look:[2.5,1,80],lookTo:[2.5,1.1,80],cue:'sputter',line:'La camioneta murió justo donde termina su cinta.'},
    {dur:5,from:[6.8,3.1,88],to:[5.8,3.4,85],look:[16,6,49],lookTo:[15,8.5,50],flash:2.2,line:'La granja Ibarra. Abandonada desde la sequía del 79.'},
-   {dur:5.2,from:[.4,1.62,75],to:[.4,1.5,75.6],look:[16,4,58],lookTo:[-14,4.4,64],cue:'flyby',line:'Él decía que algo vivía en el maíz. Nunca le creí.'}
+   {dur:5.2,from:[.4,1.62,75],to:[.4,1.5,75.6],look:[.4,8,63],lookTo:[.4,15.6,65],cue:'flyby',flash:2.46,line:'Él decía que algo vivía en el maíz. Nunca le creí.'}
   ],
   finale:[
    {dur:4.4,from:[-22,1.2,-50],to:[-19,1.6,-55],look:[-14,9,-66],lookTo:[-14,10.5,-70],cue:'bell',flash:1.1,line:'La campana suena sola.'},

@@ -1,0 +1,13 @@
+First Person hands rigged — DavidFischer
+https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a7a6a88db
+https://sketchfab.com/davidfischer
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for this game with trimmed arms, local joint pivots, vertex colours, new sleeves and procedural posing.
+
+Traveler — MakeHuman base and MakeHuman system assets, CC0
+https://github.com/makehumancommunity/makehuman
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+https://creativecommons.org/publicdomain/zero/1.0/
+Adapted adult model, hair, clothing, boots, eyes, skin, rigging and pose for the capture sequence.
+
+Creature — adaptation of the project owner's supplied Blender model and approved facial artwork, including a custom rig and materials.

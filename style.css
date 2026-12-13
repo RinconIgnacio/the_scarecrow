@@ -172,3 +172,11 @@ body.cine #skip{display:block}
 .playCover:before{content:'▶ ';color:var(--rec)}
 .pauseCover:after{content:'';display:inline-block;margin-left:.65em;width:.18em;height:.72em;border-inline:.17em solid #ff6448;box-sizing:content-box}
 @media(max-width:420px){#coverToggle{font-size:10px;letter-spacing:0}}
+
+#pulse{position:absolute;top:calc(var(--inset) + 2.45em);left:var(--inset);font:clamp(12px,1vw,15px) Mono,monospace;color:#d5dad3;opacity:calc(.38 + .62 * var(--fear));letter-spacing:.09em}
+#pulse svg{width:3.25em;height:1em;margin-right:.48em;vertical-align:middle}
+#pulse.trailing{color:#ff7667}
+#go:disabled{cursor:progress;color:#b19d89}
+#go:disabled svg{opacity:.38}
+
+body #slit{background:linear-gradient(#000b 0 25%,#0002 39%,transparent 46% 54%,#0002 61%,#000b 75%)}

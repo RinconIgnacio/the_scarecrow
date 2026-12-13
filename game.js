@@ -153,9 +153,13 @@ function wardrobe(x,z,yaw){
  for(const side of [-1,1]){
   farm.cube(g,M.wood2,side*.62,1.15,0,.06,2.3,.8);
   const hinge=new THREE.Group();hinge.position.set(side*.62,0,.409);g.add(hinge);
-  farm.cube(hinge,M.wood,-side*.308,1.13,0,.602,2.15,.05);
+  // Real slats reveal a strip of the room from the inside.
+  farm.cube(hinge,M.wood,-side*.308,.766,0,.602,1.42,.05);
+  farm.cube(hinge,M.wood,-side*.308,1.99,0,.602,.43,.05);
+  for(const u of [.046,.574])farm.cube(hinge,M.wood,-side*u,1.626,0,.072,.30,.05);
+  for(const y of [1.507,1.718])farm.cube(hinge,M.wood2,-side*.309,y,0,.47,.064,.052).rotation.x=-.23;
   farm.cube(hinge,farm.brass,-side*.55,1.05,.052,.046,.18,.05);
-  for(let i=0;i<4;i++)farm.cube(hinge,M.dark,-side*.308,1.51+i*.059,.028,.43,.031,.012);
+
   leaves.push({side,hinge});
  }
  farm.cube(g,M.wood,0,2.28,0,1.44,.13,.94);
@@ -166,11 +170,11 @@ function wardrobe(x,z,yaw){
 wardrobe(-26,24.7,0);wardrobe(28.5,-18.2,0);wardrobe(-18.3,-77.5,Math.PI/2);
 item('truck','t','',new THREE.Object3D(),1.2,1,79);
 // ---------- creature (original design) ----------
-const C={g:new THREE.Group(),pos:new THREE.Vector3(),yaw:0,y:0};scene.add(C.g);
+const C={g:new THREE.Bone(),pos:new THREE.Vector3(),yaw:0,y:0};scene.add(C.g);
 // At rest the crown is 2.15 m above ground, before adding the hat.
 const creatureScale=.882;
 C.g.scale.setScalar(creatureScale);
-farm.creature(C);
+buildCreature(C);
 const capture=createCapture(C,scene,farm);
 // ---------- audio ----------
 let AC=null,master,sound,shelter,nextThunder;
@@ -338,9 +342,17 @@ function clearInput(){
 }
 doors=buildDoors({scene,farm,blds,P,C,fx,panAt});
 const hands=firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks:window.actorMotion});
+const playButton=$('go');
+playButton.disabled=true;
+const assetsReady=Promise.all([C.ready,hands.ready,capture.ready]);
+assetsReady.then(()=>{playButton.disabled=false},error=>{
+ console.error(error);
+ $('note').textContent=tr('No se pudo cargar el modelo 3D. Recarga la página.');
+});
 function reset(first){
- doors.reset();hands.reset();
+ doors.reset();hands.reset();C.silhouette(false);predator.reset();
  P.airTime=P.altitude=P.vertical=P.land=0;
+ P.exitWard=null;
  for(const w of wards){w.anim=0;for(const l of w.leaves)l.hinge.rotation.y=0}
  stopThreat();capture.reset();C.wasSearching=false;C.nextWhistle=0;
  crows.reset();
@@ -467,10 +479,10 @@ function crossing(){
 function alarm(){
  if(C.state==='hunt')return;
  const b=bAt(P.pos);if(!b)return;
- if(C.state==='wait'||C.state==='flyby'||C.pos.distanceTo(P.pos)>42){
-  C.pos.copy(b.dOut);C.pos.z+=14;C.y=0;C.g.visible=true;C.fly=false;C.approach=null;
- }
- C.last.copy(P.pos);C.tgt.copy(P.pos);C.search=15;C.state='search';C.aware=.35;
+ if(C.state==='wait'){
+  C.pos.copy(b.dOut);C.pos.z+=36;C.y=13;C.g.visible=true;C.fly=true;
+ }else if(C.pos.distanceTo(b.dIn)>52)return;
+ searchAt(b.dIn,15,'alarm');C.aware=.35;
 
 }
 function atGap(range){
@@ -537,9 +549,9 @@ if(TOUCH){const J=$('joy'),K=$('knob'),R=58;
  const stopRun=e=>{tRun=false;$('tbRun').classList.remove('act')};$('tbRun').addEventListener('touchend',stopRun);$('tbRun').addEventListener('touchcancel',stopRun)}
 // ---------- interaction ----------
 let focus=null;
-function use(){if(P.hidden){const w=P.hidden;w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx('door',.23);return}
+function use(){if(P.hidden){const w=P.hidden;hands.hide(false);P.exitWard=w;w.anim=.92;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx('door',.23);return}
  if(!focus?.on)return;const o=focus;focus=null;
- if(o.kind==='door'){if(doors.toggle(o,P,P.sprint))hands.touch(o)}
+ if(o.kind==='door'){if(doors.toggle(o,P,P.sprint)){hands.touch(o);predator.noise(o.pos,P.sprint?25:11)}}
  else if(o.kind==='bat'){o.on=false;o.mesh.visible=false;P.bat=Math.min(1,P.bat+.4);fx('switch',.23);msg('Batería +40%',2)}
  else if(o.kind==='obj'&&o.id==='correa'&&!P.unlocked){msg('La correa está encadenada al altar. El candado necesita una llave.',3.5);fx('lock',.32)}
  else if(o.kind==='padkey'){o.on=false;o.mesh.visible=false;P.unlocked=true;padlock.visible=false;updObj();fx('keys',.23);msg('Una llave oxidada sobre una tumba sin nombre. Abre el candado de la capilla.',4)}
@@ -548,7 +560,9 @@ function use(){if(P.hidden){const w=P.hidden;w.anim=.74;C.sawHide=false;P.hidden
  else if(o.kind==='bottle'){if(P.bottles>=3){msg('No puedes cargar más botellas',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bottles++;updObj();fx('bottle',.23);if(P.bottles===1)msg('Lanza la botella con G para distraerlo',3.5)}
  else if(o.kind==='tape'){o.on=false;o.mesh.visible=false;P.tapes.push(o.id);updObj();fx('camera',.19,{rate:.74});
   subtitle(()=>tr('CINTA 06')+' · '+P.tapes.length+'/'+STORY.tapes.length+' — '+tr(STORY.tapes[o.id].line),9)}
- else if(o.kind==='ward'){o.anim=.74;P.airTime=P.altitude=P.vertical=0;P.hidden=o;o.used=(o.used||0)+1;if(o.used>1)msg('Ya te escondiste aquí. Lo va a recordar.',3);$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='none';fx('shut',.23);if(C.state==='hunt'&&sees(true))C.sawHide=true}
+ else if(o.kind==='ward'){
+  o.startEye=camera.position.clone();o.startYaw=P.yaw;o.startPitch=P.pitch;
+  o.anim=.92;P.exitWard=null;hands.hide(true);P.airTime=P.altitude=P.vertical=0;P.hidden=o;o.used=(o.used||0)+1;if(o.used>1)msg('Ya te escondiste aquí. Lo va a recordar.',3);$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='none';fx('shut',.23);if(C.state==='hunt'&&sees(true))C.sawHide=true}
  else if(o.kind==='truck'){const miss=['llaves','gasolina','correa'].filter(k=>!P.got[k]);if(miss.length)msg(()=>tr('Faltan')+': '+miss.map(k=>tr(NAMES[k])).join(', '),3);else win()}}
 function engine(){fx('engine',.51)}
 function win(){$('tc').classList.remove('on');P.won=true;weatherAudio();S.running=false;
@@ -557,6 +571,7 @@ function showWin(){document.exitPointerLock?.();
  const m=S.t/60|0,s=S.t%60|0;$('winT').textContent=`● ${tr('PRUEBAS')} ${P.recordings}/3 · ${tr('CINTAS')} ${P.tapes.length}/${STORY.tapes.length} · ${m}:${String(s).padStart(2,'0')}`;
  $('winTruth').hidden=P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide')}
 function die(){
+ predator.cancel();
  $('hud').hidden=true;$('tc').classList.remove('on');$('sub').classList.remove('on');subT=0;P.dead=true;weatherAudio();S.deadT=0;P.hidden=null;$('slit').style.display='none';stopThreat();setNV(false);
  fx('roar',.68);
  fx('boots1',.44,{rate:.6});
@@ -577,13 +592,13 @@ function throwBottle(){
  P.bottles--;updObj();
  const dir=camera.getWorldDirection(new THREE.Vector3()),mesh=bottleMesh();
  mesh.position.copy(camera.position).addScaledVector(dir,.4);scene.add(mesh);
- thrown.push({mesh,v:dir.multiplyScalar(14).add(new THREE.Vector3(0,3.2,0))});
+ thrown.push({mesh,origin:P.pos.clone(),v:dir.multiplyScalar(14).add(new THREE.Vector3(0,3.2,0))});
  fx('swish',.23)
 }
-function lure(at){
+function lure(at,origin=P.pos){
  if(['wait','flyby'].includes(C.state)||C.pos.distanceTo(at)>60||(C.state==='hunt'&&sees()))return false;
  C.lures++;const wise=C.lures>2;if(wise)msg('Ya no cae con las botellas. Viene hacia donde la lanzaste.',3.5);
- searchAt(wise?P.pos:at,10);C.aware=Math.min(C.aware,.6);return true
+ searchAt(wise?origin:at,10,'glass');C.aware=Math.min(C.aware,.6);return true
 }
 function updateThrows(dt){
  for(let i=thrown.length-1;i>=0;i--){
@@ -594,7 +609,7 @@ function updateThrows(dt){
   scene.remove(b.mesh);thrown.splice(i,1);
   const at=new THREE.Vector3(p.x,0,p.z),far=clamp(P.pos.distanceTo(at)/40,0,1);
   fx('glass',.54*(1-far*.7));
-  lure(at)
+  lure(at,b.origin)
  }
 }
 // ---------- cutscenes ----------
@@ -613,22 +628,32 @@ const tail=[-1,1].map(s=>farm.halo(farm.truck,s*.85,.9,2.62,1.3,0xff2a12,.85));
 function moveTruck(d){farm.truck.position.z-=d;head.position.z-=d;head.target.position.z-=d}
 function standAt(x,z,yaw){
  Object.assign(C,{y:0,yaw,fly:false,approach:null});C.pos.set(x,0,z);C.g.visible=true;
- C.g.position.set(x,0,z);C.g.rotation.y=yaw;C.hat.visible=true;
- C.tor.position.set(0,1.12,0);C.tor.rotation.set(.107,0,0);C.head.rotation.set(-.035,0,.065);
+ C.g.position.set(x,0,z);C.g.rotation.y=yaw;C.resetPose();
+ C.tor.position.set(0,1.148,0);C.tor.rotation.set(.043,0,0);C.head.rotation.set(-.034,0,.029);
  for(const side of ['L','R']){
   const sign=side==='L'?-1:1;
-  C['l'+side].position.y=1.134;C['l'+side].rotation.x=0;C['k'+side].rotation.x=.05;C['boot'+side].rotation.x=0;
-  C['a'+side].rotation.set(-.093,0,sign*.292);C['e'+side].rotation.x=-.282;
-  C['claw'+side].rotation.z=-sign*.127;
-  C['fan'+side].rotation.set(0,0,0);
-  C['w'+side].scale.set(.94,1,1);C['w'+side].rotation.set(0,sign*.09,sign*.014)
+  C['a'+side].rotation.set(.023,0,-sign*.069);
+  C['e'+side].rotation.x=-.044;
+
  }
 }
 const CUES={
  sputter:{start(){for(let i=0;i<3;i++)fx('engine',.35,{length:.49,delay:.3+i*.6,rate:.76})},
   tick(dt,t){head.intensity=t>2.4?0:Math.random()<.35?.35:2.4}},
- flyby:{start(){Object.assign(C,{firstPass:true,state:'flyby',y:4.4,from:V3([32,0,57]),to:V3([-34,0,67])});C.pos.copy(C.from);C.g.visible=true},
-  tick:dt=>cUpdate(dt)},
+ // A single shadow above the truck. No perception or AI runs in this shot.
+ flyby:{start(){
+   C.silhouette(true);
+   Object.assign(C,{y:10,yaw:-.22,phase:0,lift:1,twitch:10});
+   C.g.visible=true;
+  },tick(dt,t){
+   C.pos.set(8-3.04*t,0,30+13.5*t);
+   C.y=10+.62*Math.sin(t*1.4);
+   C.phase=t*6.35+.8;
+   animateCreature(dt,0,true,false,20);
+   if(Math.abs(t-2.6)<.82&&Math.sin(C.phase)>=0&&Math.sin(C.phase-6.35*dt)<0)
+    creatureSound(.28,260,.32);
+   C.g.visible=t<3.68;
+  }},
  bell:{start(){for(let i=0;i<3;i++)fx('bell',.36,{delay:i*1.4})}},
  stand:{start(){standAt(.4,46,Math.PI)}},
  ignite:{start(){truckSpeed=0;engine();for(const h of tail)h.visible=true},tick(dt,t){head.intensity=t<1.3?(Math.random()<.5?.3:2.6):3}},
@@ -637,7 +662,7 @@ const CUES={
  rec:{start(){for(const o of inter)if(o.kind==='bat')o.mesh.visible=false},tick(dt,t){recLight.visible=t%1.2<.7}}
 };
 function play(name,done){
- stopThreat();
+ stopThreat();predator.cancel();
  cut={name,shots:STORY.scenes[name],i:-1,clock:0,done};
  away=false;setNV(false);S.running=false;clearInput();$('hud').hidden=true;$('tc').classList.remove('on');$('chapter').classList.remove('on');
  document.body.classList.add('cine');beam.intensity=0;camera.fov=48;camera.updateProjectionMatrix();
@@ -668,7 +693,8 @@ function endCut(){
 }
 function resumePlay(){S.running=true;$('hud').hidden=false;if(TOUCH)$('tc').classList.add('on');if(away){away=false;pauseGame()}}
 function afterIntro(){
- Object.assign(C,{state:'wait',timer:9,y:30,fly:false});C.pos.set(-90,0,20);C.g.visible=false;
+ C.silhouette(false);C.resetPose();
+ Object.assign(C,{state:'wait',timer:4,y:30,fly:false,lift:0,phase:0,twitch:0});C.pos.set(-90,0,20);C.g.visible=false;
  resumePlay();chapter(0);msg('La camioneta no arranca. Sigue el camino hasta la casa.',4)
 }
 // The bell wakes it on the road between the farm and the truck. It starts searching from there.
@@ -690,8 +716,9 @@ const inCorn=p=>cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;if(C.y>3)r*=1.2;
  if(!P.raised)r*=.76;
- if(C.y>3&&bAt(P.pos))return false;
- if(d>r)return false;if(d>4&&C.y<3&&(Math.sin(C.yaw)*dx+Math.cos(C.yaw)*dz)/d<.3)return false;return C.y>4||!blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z)}
+ if(C.y>3&&(bAt(P.pos)||P.crouch&&inCorn(P.pos)))return false;
+ if(C.y>3&&d>7&&(Math.sin(C.yaw)*dx+Math.cos(C.yaw)*dz)/d<-.04)return false;
+ if(d>r)return false;if(d>4&&C.y<3&&(Math.sin(C.yaw)*dx+Math.cos(C.yaw)*dz)/d<.3)return false;return !blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z)}
 // A half-metre grid includes furniture and low fences, which block walking
 // but not visibility. The creature cannot follow the player through crawl gaps.
 const navSize=475,navMid=237,navCount=navSize*navSize;
@@ -776,35 +803,67 @@ function flightHeight(goal,base){
 function guardPick(){const need=inter.filter(o=>o.kind==='obj'&&o.on),spot=cnt()===3?farm.truck.position:need.length?need[Math.random()*need.length|0].pos:null;
  if(spot)for(let i=0;i<8;i++){const v=new THREE.Vector3(clamp(spot.x+rnd(-12,12),-105,105),0,clamp(spot.z+rnd(-12,12),-105,105));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return null}
 // It walks to where you were, then checks the nearest hiding place you have already used.
-function searchAt(at,time){Object.assign(C,{state:'search',search:time,check:null});C.tgt.copy(at);C.last.copy(at);
- let best=25;for(const w of wards)if(w.used&&w.front.distanceTo(at)<best){best=w.front.distanceTo(at);C.check=w}}
+function searchAt(at,time,clue='sight'){
+ Object.assign(C,{state:'search',search:time,check:null,clue,approach:null});
+ C.tgt.copy(at);C.last.copy(at);
+ if(clue!=='sight')return;
+ let best=7;
+ for(const w of wards)if(w.used&&w.front.distanceTo(at)<best){best=w.front.distanceTo(at);C.check=w}
+}
 // When it loses sight it runs to where you were heading, not where it last saw you.
 function predict(){const p=C.last.clone().addScaledVector(C.pv,1.6);p.x=clamp(p.x,-105,105);p.z=clamp(p.z,-105,105);if(!walls[cellIndex(p.x,p.z)])C.last.copy(p)}
-function roamPick(){if(Math.random()<.4){const v=guardPick();if(v)return v}const rad=clamp(40-cnt()*8,16,40);for(let i=0;i<10;i++){const a=rnd(0,6.28),d=rnd(rad*.6,rad),v=new THREE.Vector3(clamp(P.pos.x+Math.cos(a)*d,-105,105),0,clamp(P.pos.z+Math.sin(a)*d,-105,105));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return new THREE.Vector3(0,0,0)}
-function startFlyby(){C.firstPass=false;const a=rnd(0,6.28),dx=Math.cos(a),dz=Math.sin(a);C.from=new THREE.Vector3(P.pos.x-dx*85,0,P.pos.z-dz*85);C.to=new THREE.Vector3(clamp(P.pos.x+dx*70,-110,110),0,clamp(P.pos.z+dz*70,-110,110));C.pos.copy(C.from);C.y=20;C.state='flyby';C.g.visible=true;}
+function roamPick(){
+ if(Math.random()<.4){const v=guardPick();if(v)return v}
+ const rad=clamp(40-cnt()*8,16,40);
+ for(let i=0;i<10;i++){
+  const a=rnd(0,6.28),d=rnd(rad*.6,rad);
+  const v=new THREE.Vector3(clamp(C.pos.x+Math.cos(a)*d,-105,105),0,clamp(C.pos.z+Math.sin(a)*d,-105,105));
+  if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v;
+ }
+ return new THREE.Vector3(0,0,0)
+}
+function startFlyby(){
+ C.firstPass=false;C.from=C.pos.clone();C.to=guardPick()||roamPick();
+ C.state='flyby';C.fly=true;C.approach=null;C.g.visible=true;
+}
 function cUpdate(dt){
  doors.update(dt);
  const items=cnt(),pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);let goal=null,speed=0,goalY=0;
- if(C.state==='wait'){C.timer-=dt;if(C.timer<0)crossing();return}
+ if(C.state==='wait'){
+  // Waiting beside the truck, even after skipping the intro, never triggers a reveal.
+  if(Math.hypot(P.pos.x-.4,P.pos.z-75)<32&&!items&&!P.tapes.length)return;
+  C.timer-=dt;
+  if(C.timer<0)crossing();
+  return;
+ }
  const see=sees();
- if(see&&dt)C.pv.lerp(V3([(P.pos.x-C.pp.x)/dt,0,(P.pos.z-C.pp.z)/dt]).clampLength(0,7),Math.min(1,dt*4));C.pp.copy(P.pos);
+ const clue=predator.sense(dt,see,pd);
+ if(see){
+  if(C.contact&&dt)C.pv.lerp(P.pos.clone().sub(C.pp).multiplyScalar(1/dt).clampLength(0,7),Math.min(1,dt*6));
+  else C.pv.setScalar(0);
+  C.pp.copy(P.pos);
+ }
+ C.contact=see;
+ let pass=null;
+ if(C.state==='flyby'&&!C.firstPass&&see){C.state='roam';C.tgt.copy(C.pos)}
  if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?4.4:15;C.fly=true;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){C.state='roam';C.tgt=roamPick();C.flyT=rnd(70,110)}}
  else{
   if(C.state!=='hunt'){if(see){C.aware+=dt*(1.4+2.5*(1-pd/34));}else C.aware=Math.max(0,C.aware-dt*.15);
    if(C.aware>=1){C.state='hunt';C.last.copy(P.pos);C.lost=0;C.aware=1;msg('¡CORRE!',1.5)}}
-  const noise=P.hidden||!P.moving||P.crouch?0:P.sprint?24:7;
-  const heard=!see&&pd<noise&&(pd<noise*.5||!blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z));
-  if(heard&&C.state!=='hunt')searchAt(P.pos,9);
-  if(C.state==='roam'){C.flyT-=dt;if(C.flyT<0&&pd>30&&!C.fly){startFlyby();return}
+  if(clue&&C.state!=='hunt')searchAt(clue.point,clue.kind==='scent'?5:8,clue.kind);
+  if(C.state==='roam'){C.flyT-=dt;if(C.flyT<0&&!see&&!C.fly&&!bAt(C.pos)&&flightHeight(null,0)===0){startFlyby();return}
    if(see){speed=0;goal=null;C.face=P.pos}else{if(C.wait>0){C.wait-=dt}else{goal=C.tgt;speed=2.3;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.5){C.tgt=roamPick();if(Math.random()<.35)C.wait=rnd(2,5)}}}}
-  else if(C.state==='search'&&C.check){goal=C.check.front;speed=3.3;
-   if(!C.fly&&C.pos.distanceTo(goal)<1.3){if(P.hidden===C.check&&C.check.used>1)return die();C.check=null}}
+  else if(C.state==='search'&&C.check){goal=C.check.front;speed=3.3;C.search-=dt;
+   if(C.search<0)C.check=null;
+   else if(!C.fly&&C.pos.distanceTo(goal)<1.3){if(P.hidden===C.check&&C.check.used>1)return die();C.check=null}}
   else if(C.state==='search'){goal=C.tgt;speed=3.3;C.search-=dt;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.3){C.tgt=new THREE.Vector3(clamp(C.last.x+rnd(-7,7),-105,105),0,clamp(C.last.z+rnd(-7,7),-105,105));if(bAt(C.tgt)&&!bAt(C.last))C.tgt.copy(C.last)}if(C.search<0){C.aware=0;C.state='roam';C.tgt=roamPick()}}
   else if(C.state==='hunt'){speed=5.1+.3*items;
    if(C.sawHide&&P.hidden){goal=P.hidden.front;if(C.y<1.2&&C.pos.distanceTo(goal)<1.3&&!blocked(C.pos.x,C.pos.z,goal.x,goal.z))return die()}
-   else{if(see||heard){C.last.copy(P.pos);C.lost=0;goal=C.last}else{if(!C.lost)predict();C.lost+=dt;goal=C.last;if(C.lost>4.5||C.pos.distanceTo(C.last)<1.2){searchAt(C.last,10);C.aware=.2;C.sawHide=false}}}
-   if(pd>40&&!C.fly&&see&&!bAt(C.pos))C.fly=true}
-  if(C.fly){
+   else{if(see||clue){C.last.copy(see?P.pos:clue.point);C.clue=see?'sight':'sound';if(!see)C.pv.setScalar(0);C.lost=0;goal=C.last}else{if(!C.lost)predict();C.lost+=dt;goal=C.last;if(C.lost>4.5||C.pos.distanceTo(C.last)<1.2){searchAt(C.last,10,C.clue||'sight');C.aware=.2;C.sawHide=false}}}
+  }
+  pass=predator.attack(dt,see,pd);
+  if(pass){goal=pass.goal;speed=pass.speed;goalY=pass.height}
+  else if(C.fly){
    speed=Math.max(speed,10);
    // Keep the approach even if the player moves or disappears during descent.
    if(!C.approach){
@@ -824,9 +883,9 @@ function cUpdate(dt){
   goalY=safe;
  }
  // move
- C.y+=(goalY-C.y)*Math.min(1,dt*(C.state==='flyby'?1:1.6));if(!C.fly&&C.y<.05)C.y=0;
+ C.y+=(goalY-C.y)*Math.min(1,dt*(pass?7:C.state==='flyby'?1:1.6));if(!C.fly&&C.y<.05)C.y=0;
  let moved=0;
- if(goal&&speed>0){const tg=(C.state==='flyby'||(C.fly&&C.y>3))?goal:nav(goal);const dx=tg.x-C.pos.x,dz=tg.z-C.pos.z,d=Math.hypot(dx,dz);
+ if(goal&&speed>0){const tg=(pass||C.state==='flyby'||(C.fly&&C.y>3))?goal:nav(goal);const dx=tg.x-C.pos.x,dz=tg.z-C.pos.z,d=Math.hypot(dx,dz);
   if(d>.05){const st=Math.min(d,speed*dt),ox=C.pos.x,oz=C.pos.z;C.pos.x+=dx/d*st;C.pos.z+=dz/d*st;if(!(C.fly&&C.y>2.5))collide(C.pos,.45);moved=Math.hypot(C.pos.x-ox,C.pos.z-oz);
    C.yaw=lerpA(C.yaw,Math.atan2(dx,dz),dt*6);
    if(!C.fly&&C.state!=='flyby'){if(moved<st*.3)C.stuck+=dt;else C.stuck=Math.max(0,C.stuck-dt);if(C.stuck>1.3){
@@ -838,7 +897,7 @@ function cUpdate(dt){
  else if(C.face){C.yaw=lerpA(C.yaw,Math.atan2(C.face.x-C.pos.x,C.face.z-C.pos.z),dt*3)}
  C.face=null;
  // contact
- if(!P.hidden&&C.y<1.2&&C.state!=='flyby'&&C.pos.distanceTo(P.pos)<1.4&&
+ if(!P.hidden&&C.y<1.2&&C.state!=='flyby'&&C.pos.distanceTo(P.pos)<(predator.locked?1.16:1.4)&&
     !blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z,true))return die();
  // sounds
  const air=C.fly||C.state==='flyby',pace=2.8;
@@ -863,11 +922,12 @@ function animateCreature(dt,moved,air,see,pd){
  const breath=Math.sin(S.t*3.4);
  const stance=.357-.062*alert;
  const hip=1.134-stride*(.081+.018*alert-.03*Math.cos(2*C.phase-stance*cycle));
- C.coat.rotation.set(.09*stride+.064*step-.23*lift,.115*step,.038*stride*sw);
- C.hat.rotation.x=.09+.024*stride*Math.sin(2*C.phase-.44)-.023*lift;
- C.tails.rotation.set(-.13+.11*Math.sin(C.phase-.71)*stride,.13*breath,.11*step+.33*lift);
- C.tor.rotation.set(.062+.91*lift+.224*alert*(1-lift),-.139*step,.037*step);
- C.tor.position.set(-.046*step,hip+.008*breath+.065*sw*lift,0);
+ C.coat.rotation.set(-.035+.048*step-.42*lift-.11*alert,.108*step,.028*stride*sw);
+ C.hat.rotation.x=-.028+.024*stride*Math.sin(2*C.phase-.44)-.023*lift;
+ C.jaw.rotation.x=.008+.022*alert+.007*breath;
+ C.tor.rotation.set(.062+.91*lift+(.204+.039*Math.sin(2*C.phase))*alert*(1-lift)+.018*breath,-.158*step+.036*breath,.047*step+.029*lift*sw);
+ C.tor.rotation.z+=C.bank;C.tor.rotation.x+=.22*C.dive;
+ C.tor.position.set(-.046*step,hip+.008*breath+.065*sw*lift,.017*stride*Math.sin(C.phase*2));
  const turn=see?lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),1)-C.yaw:C.state==='search'?.72*Math.sin(S.t*2.5):0;
  C.head.rotation.y+=(clamp(turn,-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
  C.twitch-=dt;
@@ -886,23 +946,26 @@ function animateCreature(dt,moved,air,see,pd){
   const drop=hip-.13-stride*(.16+.12*alert)*bend*bend;
   const flex=Math.acos(clamp((drop*drop+forward*forward-.52**2-.5**2)/.52,-1,1));
   const thigh=-Math.atan2(forward,drop)-Math.atan2(.5*Math.sin(flex),.52+.5*Math.cos(flex));
-  leg.position.y=hip;
+  leg.position.y=hip;leg.rotation.z=-sign*.078;
   knee.rotation.x=flex*(1-lift)+.51*lift;
   leg.rotation.x=thigh*(1-lift)+lift*(.55+.13*sign);
   C['boot'+side].rotation.x=(-thigh-flex+.39*bend*stride)*(1-lift);
   const armSwing=-sign*Math.cos(C.phase-.79)*stride;
   C['claw'+side].rotation.z=-sign*(.06+.12*alert+.13*armSwing+.07*breath);
-  C['a'+side].rotation.set(-.28*lift+(1-lift)*(-.16*alert+armSwing*(.41+.26*alert)),.08*sign*alert,sign*(.115+.154*alert+.061*sw*stride));
-  C['e'+side].rotation.x=-.19-.51*alert-.17*stride*(1-armSwing);
-  wing.scale.set(.055+.945*spread,.17+.83*spread,.38+.62*spread);
-  wing.rotation.set(-.18*lift,sign*.74*(1-spread),sign*(-1.13*(1-spread)+sw*.57*lift+.042*breath));
-  C['fan'+side].rotation.set(.15*lift,sign*.11*lift,sign*.37*lift*Math.sin(C.phase-1.17));
-  C['cheek'+side].rotation.y=-sign*.14*alert;
+  C['a'+side].rotation.set(-.28*lift+(1-lift)*(-.16*alert+armSwing*(.41+.26*alert)),.08*sign*alert,sign*(-.291+.16*alert+.09*lift+.05*sw*stride));
+  C['e'+side].rotation.x=-.091-.42*alert-.14*stride*(1-armSwing)-.074*stride*sign*Math.sin(C.phase-.89)-.032*breath;
+  // Fold the wrists behind the shoulder blades. The outer membranes
+  // follow the downstroke with a delay, then fan out in flight.
+  wing.scale.set(.74+.88*spread-.56*C.dive,.78+.46*spread-.17*C.dive,1);
+  wing.rotation.set(-.16*lift,sign*(1.28*(1-spread)+.68*C.dive),sign*(-.98*(1-spread)+sw*.53*lift+.032*breath),'YXZ');
+  C['fan'+side].rotation.set(.13*lift,sign*.085*lift,sign*.28*lift*Math.sin(C.phase-1.17));
+  C['cheek'+side].rotation.y=-sign*.038*alert;
  }
  C.g.position.set(C.pos.x,C.y,C.pos.z);C.g.rotation.y=C.yaw}
 function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*Math.min(1,t)}
 // ---------- player ----------
 function footfall(room,corn){
+ predator.noise(P.pos,P.land>.95?18:P.crouch?0:P.sprint?24:corn?10:7);
  const strength=P.crouch?.052:P.sprint?.21:.13;
  const rut=Math.abs(Math.abs(P.pos.x)-1.15)<.47;
  const surface=room?(room.name==='capilla'?'boots':'wood'):corn?'grass':rut?'water':'gravel';
@@ -912,7 +975,8 @@ function pUpdate(dt){
  const room=bAt(P.pos);weatherAudio(room);
  for(const w of wards)if(w.anim>0){
   w.anim=Math.max(0,w.anim-dt);
-  const angle=1.32*Math.sin(Math.PI*w.anim/.74);
+  const t=1-w.anim/.92;
+  const angle=1.35*THREE.MathUtils.smoothstep(t,0,.36)*(1-THREE.MathUtils.smoothstep(t,.61,1));
   for(const l of w.leaves)l.hinge.rotation.y=l.side*angle;
  }
  P.land*=Math.exp(-dt*11);
@@ -923,10 +987,21 @@ function pUpdate(dt){
    collide(P.pos,.35);footfall(room,inCorn(P.pos));
   }
  }
- if(P.hidden){P.sway=0;const w=P.hidden;
- const d=.51+.61*THREE.MathUtils.smoothstep(w.anim,.28,.74);
- $('slit').style.display=w.anim<.25?'block':'none';
- camera.position.set(w.pos.x-Math.sin(w.camYaw)*d,1.6,w.pos.z-Math.cos(w.camYaw)*d);P.yaw=clamp(P.yaw,w.camYaw-.5,w.camYaw+.5);P.pitch=clamp(P.pitch,-.3,.3);P.sprint=P.moving=false;return}
+ if(P.hidden){
+  P.sway=0;P.sprint=P.moving=false;
+  const w=P.hidden,t=1-w.anim/.92,steady=$('steady').checked||reduced.matches;
+  const enter=THREE.MathUtils.smoothstep(t,.21,.68);
+  const yaw=w.camYaw;
+  P.yaw=clamp(P.yaw,yaw-.52,yaw+.52);P.pitch=clamp(P.pitch,-.27,.27);
+  const breath=steady?0:.006*Math.sin(S.t*(2.1+P.fear*2));
+  camera.position.set(w.pos.x-Math.sin(yaw)*.105+Math.cos(yaw)*.203,1.608+breath,w.pos.z-Math.cos(yaw)*.105-Math.sin(yaw)*.203);
+  if(w.startEye&&enter<1){
+   camera.position.lerp(w.startEye,1-enter);
+   if(!steady)camera.position.y-=.137*Math.sin(enter*Math.PI);
+  }
+  $('slit').style.display=t>.88?'block':'none';
+  return;
+ }
  const fw=new THREE.Vector3(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),rt=new THREE.Vector3(Math.cos(P.yaw),0,-Math.sin(P.yaw)),dir=new THREE.Vector3();
  if(keys.KeyW||keys.ArrowUp)dir.add(fw);if(keys.KeyS||keys.ArrowDown)dir.sub(fw);if(keys.KeyD||keys.ArrowRight)dir.add(rt);if(keys.KeyA||keys.ArrowLeft)dir.sub(rt);
  if(joy.id!==null&&Math.hypot(joy.x,joy.y)>.15){dir.addScaledVector(fw,-joy.y).addScaledVector(rt,joy.x)}
@@ -950,10 +1025,18 @@ function pUpdate(dt){
  const steady=$('steady').checked||reduced.matches;
  const lateral=steady?0:Math.sin(P.bob)*P.sway*.63;
  const rise=steady?0:-Math.cos(2*P.bob)*P.sway+.004*Math.sin(S.t*2.1);
- camera.position.set(P.pos.x+rt.x*lateral,P.eye+rise+P.altitude-(steady?0:P.land*.095),P.pos.z+rt.z*lateral)
+ camera.position.set(P.pos.x+rt.x*lateral,P.eye+rise+P.altitude-(steady?0:P.land*.095),P.pos.z+rt.z*lateral);
+ if(P.exitWard&&P.pos.distanceTo(P.exitWard.front)>1.45)P.exitWard=null;
+ if(P.exitWard){
+  const w=P.exitWard,t=1-w.anim/.92;
+  const eye=new THREE.Vector3(w.pos.x-Math.sin(w.camYaw)*.105+Math.cos(w.camYaw)*.203,1.608,w.pos.z-Math.cos(w.camYaw)*.105-Math.sin(w.camYaw)*.203);
+  camera.position.lerp(eye,1-THREE.MathUtils.smoothstep(t,.15,.66));
+  if(!w.anim)P.exitWard=null;
+ }
 }
 // ---------- loop ----------
 const facing=new THREE.Vector3(),offset=new THREE.Vector3();
+const predator=createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,panAt});
 const clock=new THREE.Clock();let hb=0,crick=0,lastStamp="",grainTime=-1;
 const nctx=$('noise').getContext('2d'),nimg=nctx.createImageData(160,90);
 function dateStamp(){
@@ -995,7 +1078,8 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   $('prompt').textContent=P.hidden?'[E] '+tr('Salir'):focus?('[E] '+tr(focus.kind==='truck'?(cnt()===3?'Reparar y arrancar':'Revisar la camioneta'):focus.label)):'';
   if(!focus&&!P.hidden&&atGap(2.5))$('prompt').textContent=tr(P.crouch?'Pasa por debajo':'[C] Agáchate para pasar');
   const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z),danger=C.state==='hunt'?1:C.state==='wait'?0:clamp(1-pd/22,0,1);
-  hb-=dt;if(danger>.15&&hb<0){heart(.4+danger*.6);hb=1.1-danger*.65}
+  const stress=Math.max(P.fear,danger*.76);
+  hb-=dt;if(stress>.15&&hb<0){heart(.29+stress*.63);hb=1.13-stress*.61}
   crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden)fx('crickets',.056,{rate:rnd(.94,1.05),length:1.6})}
   if(danger>.3&&!P.hidden&&!$('steady').checked){camera.position.x+=rnd(-1,1)*.012*danger;camera.position.y+=rnd(-1,1)*.012*danger}
   $('stamfill').style.width=P.stam*100+'%';$('stam').style.opacity=P.stam<.99?1:0}
@@ -1013,7 +1097,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
     const sign=side==='L'?-1:1,wing=C['w'+side];
     wing.scale.setScalar(1);wing.rotation.set(0,0,sign*(.27-.2*lunge));
     C['fan'+side].rotation.z=sign*.12*Math.cos(S.deadT*3);
-    C['a'+side].rotation.set(-1.45-.39*lunge,0,sign*.12);
+    C['a'+side].rotation.set(-1.31-.32*lunge,0,-sign*.265);
     C['e'+side].rotation.set(-.41,0,0);
    }
    camera.position.set(P.pos.x,1.63+.045*lunge,P.pos.z);
@@ -1029,6 +1113,11 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  
  if(!P.dead){
   camera.rotation.set(P.pitch,P.yaw,0);
+  if(P.hidden?.anim&&P.hidden.startEye&&!$('steady').checked&&!reduced.matches){
+   const w=P.hidden,t=THREE.MathUtils.smoothstep(1-w.anim/.92,.3,.81);
+   camera.rotation.set(w.startPitch*(1-t)+P.pitch*t-.125*Math.sin(t*Math.PI),
+    lerpA(w.startYaw,P.yaw,t),.073*Math.sin(t*Math.PI));
+  }
   camera.updateMatrixWorld();
   hands.update(dt,$('steady').checked||reduced.matches);
  }

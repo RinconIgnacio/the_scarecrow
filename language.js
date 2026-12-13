@@ -2,6 +2,9 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  '¡En picado! Esquiva hacia un lado.':'Diving! Dodge sideways.',
+  'Puede oler el miedo. Agáchate y respira.':'It can smell your fear. Crouch and breathe.',
+  'No se pudo cargar el modelo 3D. Recarga la página.':'3D model failed to load. Reload this page.',
   '← CASA':'← FARMHOUSE','GRANERO →':'BARN →','← CAPILLA':'← CHAPEL',
   'Casa':'Farmhouse','Granero':'Barn','Capilla':'Chapel',
   'las llaves':'the keys','el bidón de gasolina':'the gas can','la correa del ventilador':'the fan belt',

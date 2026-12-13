@@ -8,7 +8,7 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
  const mat=color=>new THREE.MeshPhongMaterial({color,shininess:16});
  const rubber=mat(0x15171b),alloy=mat(0x414549),stitch=mat(0x766856);
  const fabric=farm.surface('sack',0x404952,3,2,.003);
- const skin=farm.surface('dirt',0xf9b48d,1,1,.001);
+
  const soft=new THREE.HemisphereLight(0xabc3d8,0x8a6350,.74);stage.add(soft);
  const key=new THREE.DirectionalLight(0xe9e0cf,.96);key.position.set(-1,2,-1);stage.add(key);
  const sphere=new THREE.SphereGeometry(1,16,12);
@@ -16,27 +16,39 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   const o=new THREE.Mesh(sphere,m);parent.add(o);o.position.set(x,y,z);o.scale.set(w,h,d);return o;
  }
  function hand(side){
-  const palm=group(stage),digits=[];
-  oval(palm,skin,0,.004,-.022,.044,.024,.063);
-  for(let j=0;j<4;j++){
-   const finger=group(palm),r=.0118-j*.00065,len=[.079,.087,.081,.064][j];
-   finger.position.set(side*(j-1.5)*.02,.006,-.061+.005*Math.abs(1-j));
-   finger.rotation.y=-side*(j-1.5)*.074;
-   oval(finger,skin,0,0,-len*.21,r,r,len*.33);
-   const tip=group(finger);tip.position.z=-len*.446;
-   oval(tip,skin,0,0,-len*.214,r*.93,r*.94,len*.324);
-   digits.push([finger,tip]);
+  const palm=group(stage),sleeve=group(stage);
+  // The cuff covers the arm cut. The cloth pleats at the wrist and opens toward the elbow.
+  const geo=new THREE.PlaneGeometry(1,1,32,28),pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   const theta=i%33*PI/16,u=Math.floor(i/33)/28;
+   const r=.043+.032*u+.004*sin(theta*5+.6*u)+.004*sin(26*u+2*sin(theta*2+u));
+   pos.setXYZ(i,r*cos(theta),r*.91*sin(theta),.033+.967*u);
   }
-  oval(palm,skin,-side*.042,0,-.035,.015,.018,.041).rotation.y=side*.7;
-  oval(palm,skin,-side*.065,-.002,-.063,.012,.014,.024).rotation.y=side*.32;
-  const sleeve=group(stage);
-  farm.rod(sleeve,fabric,[0,0,0],[0,0,1],.043,.082,22);
-  for(const [z,r,m] of [[.012,.048,rubber],[.046,.051,fabric],[.063,.053,stitch],[.172,.057,fabric],[.36,.065,fabric]]){
-   farm.rod(sleeve,m,[0,0,z],[0,0,z+.026],r,r+.002,24);
-  }
-  return {palm,sleeve,digits,side};
+  geo.computeVertexNormals();fabric.side=THREE.DoubleSide;
+  sleeve.add(new THREE.Mesh(geo,fabric));
+  farm.rod(sleeve,rubber,[0,0,.014],[0,0,.066],.041,.047,32);
+  farm.rod(sleeve,stitch,[0,0,.061],[0,0,.068],.048,.048,32);
+  return {palm,sleeve,side,digits:[]};
  }
  const left=hand(-1),right=hand(1);
+ const ready=new THREE.GLTFLoader().loadAsync('assets/hands.glb').then(({scene})=>{
+  for(const h of [left,right]){
+   const code=h.side<0?'L':'R',arm=scene.getObjectByName('Arm'+code);
+   arm.add(scene.getObjectByName('Hand'+code));
+   h.palm.add(arm);
+   arm.traverse(o=>{
+    if(!o.isMesh)return;
+    const nail=o.material.name==='Nails';
+    o.material=new THREE.MeshPhongMaterial({vertexColors:true,skinning:true,side:THREE.DoubleSide,
+     specular:nail?0x211818:0x0d0908,shininess:nail?31:12});
+    o.frustumCulled=false;
+   });
+   for(const name of ['f_index','f_middle','f_ring','f_pinky','thumb']){
+    const joints=[1,2,3].map(j=>arm.getObjectByName(code+'_'+name+'0'+j));
+    h.digits.push(joints);
+   }
+  }
+ });
  const cam=group(stage);
  function box(m,x,y,z,w,h,d){farm.cube(cam,m,x,y,z,w,h,d)}
  box(rubber,0,0,0,.125,.115,.208);
@@ -62,17 +74,33 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
  const tmp=new V(),axis=new V(0,0,1);
  let action=null,run=0,raise=1,air=0;
  function reset(){run=air=0;raise=1;action=null}
+ function hide(entering){action={ward:true,entering,t:0,duration:.92}}
  function touch(door){action={door,t:0,opening:door.open,duration:Math.abs(1/door.speed)}}
  function sample(name,t){
   const clip=tracks?.[name];if(!clip)return null;
   const f=clamp(t,0,1)*(clip.length-1),i=Math.floor(f);
   return clip[i].map((v,j)=>lerp(v,clip[Math.ceil(f)][j],f-i));
  }
- function arm(h,x,y,z,pitch,twist,curl){
+ function arm(h,x,y,z,pitch,twist,curl,brace,dt){
   const {side,palm,sleeve,digits}=h;
   palm.position.set(x,y,z);palm.rotation.set(pitch,-side*.22,twist,'YXZ');
-  for(const [finger,tip] of digits){finger.rotation.x=-.91*curl;tip.rotation.x=-1.31*curl}
-  const dir=tmp.set(side*.235,-.32,.045).sub(palm.position);
+  // Lead with the index finger, then wrap the remaining fingers and oppose the thumb.
+  const follow=1-Math.exp(-24*dt);
+  for(let j=0;j<digits.length;j++){
+   const [base,mid,tip]=digits[j];
+   const grip=clamp(curl*(.8+.071*j)-brace*(j===0?.23:0)+.035*sin(P.bob-.58*j),0,1);
+   if(j===4){
+    base.rotation.set(-.35*curl,-side*(.38*curl-.09),side*.47*curl);
+    mid.rotation.y=-side*.32*curl;tip.rotation.y=-side*.28*curl;
+    mid.rotation.x=-.39*curl;tip.rotation.x=-.52*curl;
+   }else{
+    base.rotation.x=lerp(base.rotation.x,-grip*1.17,follow);
+    base.rotation.y=side*(1.5-j)*(.09+.065*air)*(1-grip);
+    mid.rotation.x=lerp(mid.rotation.x,-grip*1.33,follow*.89);
+    tip.rotation.x=lerp(tip.rotation.x,-grip*.77,follow*.77);
+   }
+  }
+  const dir=tmp.set(side*.262,-.36,.067).sub(palm.position);
   sleeve.position.copy(palm.position);
   sleeve.scale.z=dir.length();sleeve.quaternion.setFromUnitVectors(axis,dir.normalize());
  }
@@ -89,9 +117,9 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   raise=clamp(raise+(P.raised?1:-1)*dt*2.08,0,1);
   const pickup=sample(P.raised?'raiseCam':'lowerCam',P.raised?raise:1-raise);
   const moving=raise>0&&raise<1;
-  const visible=!P.hidden&&(run>.04||air>.04||!!action||moving||!P.raised);
+  const visible=action?.ward||!P.hidden&&(run>.04||air>.04||!!action||moving||!P.raised);
   stage.visible=visible;
-  if(!still&&!P.hidden){
+  if(!still&&!P.hidden&&!action?.ward){
    const lean=step?step[0]*.002:sin(P.bob)*.018;
    camera.rotation.z+=lean*run+(transfer?transfer[0]*.001:-.034)*reach;
    camera.rotation.x+=run*(step?step[1]*.002:.012*cos(P.bob*2))-.046*P.land-.056*reach;
@@ -99,6 +127,19 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   if(!visible)return;
   lens.aspect=camera.aspect;lens.updateProjectionMatrix();
   const width=Math.min(1,lens.aspect*.9);
+  if(action?.ward){
+   cam.visible=false;
+   for(const h of [left,right]){
+    const s=h.side,phase=clamp(a+(s*.022),0,1);
+    const grasp=smooth(phase,0,.16)*(1-smooth(phase,.70,.98));
+    const open=smooth(phase,.13,.42)*(1-smooth(phase,.51,.85));
+    const retract=action.entering?open:1-open;
+    h.palm.visible=h.sleeve.visible=true;
+    arm(h,s*width*(.085+.191*retract),-.365+grasp*(.29-.037*retract),-.295-.17*grasp+.117*open,
+     .78+.31*open,-s*(.21+.65*open),.17+.46*grasp-.26*open,.49*grasp,dt);
+   }
+   return;
+  }
   for(const h of [left,right]){
    const s=h.side,idx=s===-1?3:8,beat=s*sin(P.bob);
    const hold=h===right&&raise<1;
@@ -109,7 +150,9 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
    const forward=step?clamp((24-step[idx+2])/44,0,1):.5+.5*beat;
    let x=(step?step[idx]*.005+s*.04:s*.19)*width;
    let y=-.4+run*(.085+.169*forward),z=-.225-.166*forward;
-   let pitch=.61,twist=-s*1.14,curl=.95;
+   const lag=sin(P.bob-.54)*s;
+   y+=run*.019*lag;z-=run*.029*lag;x+=run*.027*sin(P.bob+.35);
+   let pitch=.52+.24*forward+.12*lag,twist=-s*(1.13+.17*lag),curl=.63+.094*lag;
    if(air>0){
     x=lerp(x,width*(jump?jump[idx]*.005:s*.211),air);
     y=lerp(y,jump?-.068+jump[idx+1]*.0038:-.152,air);
@@ -121,22 +164,25 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
     const dist=.48+(transfer?clamp(-transfer[5]*.002,-.06,.08):0);
     const offset=dist*Math.tan(lens.fov*PI/360);
     const px=clamp(point.x,-.75,.75)*offset*lens.aspect;
-    x=lerp(x,px-.036+(transfer?transfer[3]*.002*(1-reach):0),reach);
-    y=lerp(y,clamp(point.y,-.68,.74)*offset-.036,reach);
+    x=lerp(x,px-.009+(transfer?transfer[3]*.002*(1-reach):0),reach);
+    y=lerp(y,clamp(point.y,-.68,.74)*offset-.069,reach);
     z=lerp(z,-dist,reach);
-    pitch=lerp(pitch,1.14,reach);twist=lerp(twist,-.17,reach);
-    curl=lerp(curl,transfer?clamp((17-transfer[7])*.06,.08,.55):.17,reach);
+    const clasp=smooth(a,.17,.35)*(1-smooth(a,.54,.76));
+    pitch=lerp(pitch,.78+.14*clasp,reach);
+    twist=lerp(twist,-.06+(action.opening?-1:1)*.2*clasp,reach);
+    x-=.009*sin(a*PI*2)*reach;y+=.009*sin(a*PI*2-.37)*reach;
+    curl=lerp(curl,transfer?clamp((17-transfer[7])*.06,.08,.38)+.26*clasp:.073+.45*clasp,reach);
    }
    if(hold){
     const progress=pickup?clamp((pickup[9]+79)/68,0,1):smooth(raise,0,1);
     x=width*(pickup ? .006*pickup[8] : .223-.078*progress);
-    y=-.319+.286*progress+.018*run*beat;
+    y=-.274+.245*progress+.018*run*beat+.008*sin(P.bob*.5);
     z=-.4+.153*progress;
-    pitch=.85;twist=-1.21;curl=.9;
-    cam.position.set(x-.074,y+.069,z-.044);
+    pitch=.65+.2*progress;twist=-1.27+.14*progress;curl=.78;
+    cam.position.set(x-.082,y+.074,z-.064);
     cam.rotation.set(.14+.12*progress,-.32*(1-progress),-.14+.156*progress);
    }
-   arm(h,x,y,z,pitch,twist,curl);
+   arm(h,x,y,z,pitch,twist,curl,push?reach:0,dt);
   }
   cam.visible=raise<1;
  }
@@ -145,5 +191,5 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   const auto=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();
   renderer.render(stage,lens);renderer.autoClear=auto;
  }
- return {reset,touch,update,render};
+ return {ready,reset,touch,hide,update,render};
 }
