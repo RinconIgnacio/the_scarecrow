@@ -120,9 +120,9 @@ const STORY={
    {dur:5.5,from:[-3.3,1.55,40.6],to:[-3,1.5,40.4],look:[-1.2,1.45,40.2],lookTo:[-1.2,1.4,40.1],cue:'freeze',line:'NICO: Lo grabé. Pausa... Mira. No hay nadie al volante.'}
   ],
   chapelSighting:[
-   {dur:6,from:[.8,1.3,-98],to:[.8,1.3,-86],look:[-8,1.4,-78],lookTo:[-8,1.4,-76],cue:'sighting',flash:2,line:'La capilla de los Ibarra. La camioneta negra está detrás.'},
-   {dur:5,from:[.6,1.35,-80],to:[.6,1.35,-78.6],look:[-7.4,2,-76],lookTo:[-7.4,2.1,-76],cue:'feed',line:'Algo alto, de abrigo y sombrero, mete un bulto en el desagüe.'},
-   {dur:4.5,from:[.6,1.35,-78.6],to:[.6,1.3,-77.8],look:[-7.4,2.2,-76],lookTo:[-7.4,2.3,-76],cue:'turn',line:'Se detiene. Gira la cabeza hacia nosotros.'},
+   {dur:6,from:[1.6,1.35,-84.5],to:[1.2,1.35,-79],look:[-12,6.5,-70],lookTo:[-11,5,-73],fov:52,cue:'sighting',flash:2,line:'La capilla de los Ibarra. La camioneta negra está detrás.'},
+   {dur:5,from:[1.2,1.9,-75.2],to:[1.1,1.9,-74.8],look:[-8.2,1.2,-76],lookTo:[-8,1.3,-76],fov:30,cue:'feed',line:'Algo alto, de abrigo y sombrero, mete un bulto en el desagüe.'},
+   {dur:4.5,from:[1.1,1.9,-74.8],to:[1,1.85,-74.6],look:[-7.6,1.9,-76],lookTo:[-7.4,2.2,-76],fov:22,cue:'turn',line:'Se detiene. Gira la cabeza hacia nosotros.'},
    {dur:3.5,from:[.8,1.3,-74],to:[.8,1.3,-60],look:[.6,1.2,-30],lookTo:[.6,1.2,-20],line:'NICO: Arranca, Lu. ¡Arranca!'}
   ],
   ditch:[

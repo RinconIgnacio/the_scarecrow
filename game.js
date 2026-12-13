@@ -691,7 +691,8 @@ const CUES={
  gone:{start(){story.rivalLights(true)},tick(dt,t){park(story.rival,-.4,camera.position.z+35+t*16,Math.PI)}},
  freeze:{start(){park(story.rival,-1.2,40.3,Math.PI);fx('camera',.25,{rate:.6})}},
  // The chapel: a tall figure feeds a bundle into the drain, then turns its head.
- sighting:{start(){park(story.rival,-13,-87.5,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);story.sack.visible=true;story.sack.position.set(-8,1.3,-76)}},
+ // The sighting shows only coat and hat: the wings stay folded until later.
+ sighting:{start(){park(story.rival,-13,-87.5,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);wings(0);story.sack.visible=true;story.sack.position.set(-8,1.3,-76)}},
  feed:{start(){story.sack.visible=true},tick(dt,t){const k=Math.min(1,t/4);story.sack.position.set(-8.1,1.3-k*2.8,-76);story.sack.visible=k<.95;C.tor.rotation.x=.107+.5*Math.sin(k*Math.PI)}},
  turn:{tick(dt,t){C.g.rotation.y=-Math.PI/2-THREE.MathUtils.smoothstep(t,.3,2.2)*2.9;C.head.rotation.x=-.035-.15*Math.min(1,t)}},
  // The ditch: it comes back and rams them.
