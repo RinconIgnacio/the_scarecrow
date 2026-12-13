@@ -139,7 +139,8 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  rod(lampPost,iron,[1.68,.28,0],[1.68,-.1,0],.038);
  mesh(lampPost,new THREE.ConeGeometry(.43,.3,14),iron,1.68,-.13,0);
  oval(lampPost,lamp,1.68,-.32,0,.17,.11,.17);
- halo(lampPost,1.68,-.38,0,3.8,0xffab51,.75);
+ halo(lampPost,1.68,-.38,0,6,0xffab51,.9);
+ weather.lampMist(-4.32,5.58,46);
  const sodium=new THREE.PointLight(0xff8e39,4.4,13,1.4);
  sodium.position.set(1.68,-.58,0);lampPost.add(sodium);
  // Crooked fence runs leave openings at the field paths.
@@ -437,6 +438,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   // Overhead lighting with a visible fitting and a pool of warm light.
   cube(scene,lamp,x,2.48,front+.34,.31,.13,.25);
   halo(scene,x,2.45,front+.54,3.8);
+  weather.lampMist(x,2.45,front+.54);
   const light=new THREE.PointLight(0xffac64,1.6,9,1.4);
   light.position.set(x,2.37,front+1);scene.add(light);
   if(!barn&&!chapel){

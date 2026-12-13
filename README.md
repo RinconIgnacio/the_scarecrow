@@ -40,9 +40,11 @@ Tomás hid **five tapes** around the farm: at the well, the silos, the empty pos
 | G | Throw a bottle |
 | Q | Raise / lower camera |
 | Z | Toggle 2× optical zoom and directional listening |
-| Esc | Pause |
+| Esc | Pause, check the map or resume |
 
 **On phones / tablets:** left joystick to move, swipe the screen to look, and on-screen buttons for **RUN**, **↑** (jump), **C** (crouch), **NV** (night vision) and **E** (use / hide). CAM toggles the camera and 2× toggles zoom. Best in landscape.
+
+Pause with Esc or tap Ⅱ to see the farm map. The arrow shows your position and heading. Circles mark outstanding tasks and ticks mark completed ones. Switch to Tomás’s tapes to read the recordings you found. The map and transcripts also work when on-screen objectives are disabled.
 
 Headphones recommended. Zoom in to listen for footsteps and wingbeats in front of you. A wall blocks amplification. The meter pulses with the sound and the battery counter shows remaining seconds at the current draw. Optical zoom still works when the battery runs out.
 
@@ -82,7 +84,7 @@ The current visual pass includes AI-generated artwork and a procedural enemy ada
 
 The title starts moving automatically, including when reduced camera motion is enabled. Use the control beside REC to pause it. In a new run each of the three front roof slopes gets one or two crows. Walking within 7 m or sprinting within 14 m of a perch triggers flight. These distances use the ground plane. The birds are ambient and do not affect enemy AI.
 
-The ♫ button starts or mutes menu music. A first click elsewhere in the menu also enables it, except when starting the game. The music slider is independent of master volume. The title fades in over 6 seconds and fades out over 1.4 seconds on Play.
+The speaker button starts or mutes menu music. A first click elsewhere in the menu also enables it, except when starting the game. The music slider is independent of master volume. The title fades in over 6 seconds and fades out over 1.4 seconds on Play.
 
 Sound effect licenses and credits are listed in assets/audio-credits.txt. The menu and pursuit use **Low Pressure Swells — Low Bass Continuation** (Take 2), created with [Suno](https://suno.com/) for this personal, non-commercial game. The recording in assets/audio/music/hunt.mp3 is included in the standalone build. It is not licensed for commercial use.
 

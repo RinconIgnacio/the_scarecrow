@@ -11,7 +11,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;font:17px/1.5 "Special Elite",Georgia,serif}
 #game canvas{display:block;width:100vw;height:100vh}
-#game canvas.nv{filter:grayscale(1) sepia(1) hue-rotate(50deg) saturate(3.2) brightness(1.5) contrast(1.15)}
+#game canvas.nv{filter:grayscale(1) sepia(.96) hue-rotate(88deg) saturate(1.65) brightness(1.31) contrast(1.1)}
 .hud{position:fixed;inset:0;pointer-events:none;font-family:VT323,monospace;color:#f4f4f4;text-shadow:0 0 4px #000}
 #noise{position:fixed;inset:0;width:100%;height:100%;opacity:.09;mix-blend-mode:screen;image-rendering:pixelated;pointer-events:none}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
@@ -69,26 +69,27 @@ html.touch #msg{top:46%;font-size:20px}
 html.touch #obj{font-size:18px}
 html.touch #stam{bottom:auto;top:66%}
 html.touch #cross{display:none}
-</style><link rel="stylesheet" href="style.css?v=14"></head><body>
+</style><link rel="stylesheet" href="style.css?v=15"></head><body>
 <div id="game"></div>
 <canvas id="noise" width="160" height="90"></canvas><div id="vig"></div><div id="slit"></div><div id="flash"></div>
 <div class="hud" id="hud" hidden>
  <div class="br tl"></div><div class="br tr"></div><div class="br bl"></div><div class="br brr"></div>
- <div id="rec"><b id="dot">●</b> REC</div>
+ <div id="rec"><b id="dot">●</b> REC <time id="counter">00:00:00</time></div>
  <div id="bat"><span id="nvtag">NV OFF</span> <span id="charge"></span> <span id="batbar"><i id="batfill"></i></span></div>
  <div id="obj"></div>
  <div id="pulse" hidden><svg viewBox="0 0 48 16" aria-hidden="true"><path d="M0 9h12l3-3 4 8 5-13 4 11 3-5 4 2h13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-en="PULSE">PULSO</span></div>
  <div id="ts"></div><div id="cross"></div><div id="stam"><i id="stamfill"></i></div>
- <div id="prompt"></div><div id="msg"></div>
+ <div id="finder"></div><div id="mic" hidden>MIC <i></i></div>
+ <div id="prompt"></div><div id="msg" role="status"></div>
 </div>
 <div id="sub" aria-live="polite"></div><div id="chapter" aria-hidden="true"></div>
-<button id="skip" type="button"><span data-en="Skip">Saltar</span> ▸</button>
+<button id="skip" type="button"><kbd data-en="Space">Espacio</kbd> <span data-en="Skip">Saltar</span> ▸</button>
 <div id="tc"><div id="joy"><div id="knob"></div></div>
  <button class="tb" id="tbE" aria-label="Usar">E</button><button class="tb" id="tbRun" aria-label="Correr">RUN</button>
  <button class="tb" id="tbC" aria-label="Agacharse">C</button><button class="tb" id="tbF" aria-label="Visión nocturna">NV</button>
  <button class="tb" id="tbJump" aria-label="Saltar">↑</button><button class="tb" id="tbP" aria-label="Pausa">II</button><button class="tb" id="tbG" aria-label="Lanzar">G</button></div>
 <div id="start">
- <video hidden id="coverVideo" aria-hidden="true" muted playsinline loop preload="none" poster="assets/cover.webp?v=14" src="assets/cover.mp4?v=14"></video>
+ <video hidden id="coverVideo" aria-hidden="true" muted playsinline loop preload="none" poster="assets/cover.webp?v=15" src="assets/cover.mp4?v=15"></video>
  <canvas hidden id="title-cover-motion" aria-hidden="true"></canvas>
  <div class="br tl"></div><div class="br tr"></div><div class="br bl"></div><div class="br brr"></div>
  <div class="readout top left"><span class="record">REC</span>
@@ -97,7 +98,7 @@ html.touch #cross{display:none}
    <span class="pauseCover" aria-hidden="true">00:00:00</span>
   </button>
  </div>
- <div class="readout top right"><button id="musicToggle" title="Música / Music" aria-label="Música / Music" aria-pressed="false">♫</button><span class="locale quick"><button data-lang="es" lang="es" aria-label="Español">ES</button><span>/</span><button data-lang="en" lang="en" aria-label="English">EN</button></span>SP <span class="battery"></span></div>
+ <div class="readout top right"><button id="musicToggle" title="Música / Music" aria-label="Música / Music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L13 4V20L7 15H3Z"/><path class="loud" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="quiet" d="M16 9L22 15M16 15L22 9"/></svg></button><span class="locale quick"><button data-lang="es" lang="es" aria-label="Español">ES</button><span>/</span><button data-lang="en" lang="en" aria-label="English">EN</button></span><span class="speed">SP</span> <span class="battery"></span></div>
  <main>
   <h1><span>THE</span> <strong>SCARECROW</strong></h1>
   <nav>
@@ -112,8 +113,8 @@ html.touch #cross{display:none}
 <dialog id="panel">
  <section id="controls">
   <h2 id="controlsTitle"><span data-en="Controls">Controles</span></h2>
-  <p><span data-en="A year ago your brother Tomás vanished filming the Ibarra farm. Now your truck has died on the same road. Find the keys in the farmhouse, the gas can in the barn and the fan belt in the chapel, then get back to the truck. Tomás hid five tapes around the farm. Find them to learn what happened.">Hace un año tu hermano Tomás desapareció grabando la granja Ibarra. Ahora tu camioneta murió en el mismo camino. Recupera las llaves en la casa, el bidón de gasolina en el granero y la correa en la capilla, y vuelve a la camioneta. Tomás escondió cinco cintas por la granja. Encuéntralas para saber qué pasó.</span></p>
-  <p class="mobile"><span data-en="Move with the joystick and swipe to look. Use RUN to sprint, C to crouch and E to interact. CAM raises or lowers the camera, NV toggles night vision and 2× zooms in.">Usa el joystick para moverte y desliza para mirar. Pulsa RUN para correr, C para agacharte y E para interactuar. CAM sube o baja la cámara, NV activa la visión nocturna y 2× activa el zoom.</span></p>
+  <p><span data-en="A year ago your brother Tomás vanished filming the Ibarra farm. Now your truck has died on the same road. Find the keys in the farmhouse and fuel in the barn. Use the cemetery key to unlock the fan belt in the chapel. Return to the truck. Tomás hid five tapes around the farm. Find them to learn what happened.">Hace un año tu hermano Tomás desapareció grabando la granja Ibarra. Ahora tu camioneta murió en el mismo camino. Busca las llaves en la casa y la gasolina en el granero. La llave del cementerio abre el candado de la capilla. Toma la correa y vuelve a la camioneta. Tomás escondió cinco cintas por la granja. Encuéntralas para saber qué pasó.</span></p>
+  <p class="mobile"><span data-en="Move with the joystick and swipe to look. Use RUN to sprint, C to crouch and E to interact. CAM raises or lowers the camera, NV toggles night vision and 2× zooms in. Tap ↑ to jump, G to throw a bottle and Ⅱ for the map.">Usa el joystick para moverte y desliza para mirar. Pulsa RUN para correr, C para agacharte y E para interactuar. CAM sube o baja la cámara, NV activa la visión nocturna y 2× activa el zoom. Pulsa ↑ para saltar, G para lanzar una botella y Ⅱ para ver el mapa.</span></p>
   <div class="keys">
    <span><b>WASD</b><span data-en="Move">Moverse</span></span>
    <span><b><span data-en="Mouse">Ratón</span></b><span data-en="Look">Mirar</span></span>
@@ -125,7 +126,7 @@ html.touch #cross{display:none}
    <span><b>F</b><span data-en="Night vision">Visión nocturna</span></span>
    <span><b>E</b><span data-en="Use / doors / hide">Usar / puertas / esconderse</span></span>
    <span><b>G</b><span data-en="Throw a bottle">Lanzar botella</span></span>
-   <span><b>Esc</b><span data-en="Pause">Pausa</span></span>
+   <span><b>Esc</b><span data-en="Pause and map">Pausa y mapa</span></span>
   </div>
   <p><span data-en="Dodge sideways when it dives. Crouch in corn or hide in a wardrobe to slow your pulse. Fear leaves a brief scent outdoors. Running and doors make noise. Zoom in to listen for footsteps and wingbeats ahead. The mic uses battery power. Record the markings with zoom and night vision to restore battery power.">Esquiva el picado hacia un lado. Agáchate en el maíz o entra en un armario para bajar el pulso. El miedo deja un rastro breve al aire libre. Correr y abrir puertas hace ruido. Usa el zoom para oír pasos y aleteos al frente. El micrófono consume batería. Graba las marcas con zoom y visión nocturna para recuperar batería.</span></p>
  </section>
@@ -164,31 +165,60 @@ html.touch #cross{display:none}
  </section>
  <form method="dialog"><button data-en="← Back">← Volver</button><button type="button" id="defaults" data-en="Reset this tab">Restablecer pestaña</button></form>
 </dialog>
-<div class="scr hide" id="pause"><div class="card"><h1><span data-en="PAUSED">PAUSA</span></h1><p class="sub"><span data-en="● TAPE PAUSED">● CINTA DETENIDA</span></p><div id="pauseObj"></div><div id="logWrap" hidden><p class="sub"><span data-en="TOMÁS’S TAPES">CINTAS DE TOMÁS</span></p><ol id="log"></ol></div><button id="resume"><span data-en="RESUME">CONTINUAR</span></button><button id="pauseHow"><span data-en="Controls">Controles</span></button><button id="pauseOptions"><span data-en="Settings">Ajustes</span></button></div></div>
+<div class="scr hide" id="pause">
+ <div class="pauseLayout">
+  <section>
+   <div class="pausedStamp"><span data-en="Ⅱ TAPE 07">Ⅱ CINTA 07</span><time id="pauseTime"></time></div>
+   <h1 data-en="Paused">Pausa</h1>
+   <div id="pauseChapter"></div>
+   <div id="pauseObj"></div>
+   <nav>
+    <button id="resume"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 2L21 12 4 22Z"/></svg><span data-en="Resume">Continuar</span></button>
+    <button id="pauseHow"><span data-en="Controls">Controles</span></button>
+    <button id="pauseOptions"><span data-en="Settings">Ajustes</span></button>
+   </nav>
+  </section>
+  <section class="notebook">
+   <div class="pages">
+    <button id="mapTab" aria-pressed="true" aria-controls="mapPage" data-en="Map">Mapa</button>
+    <button id="logTab" aria-pressed="false" aria-controls="logPage"><span data-en="Tomás’s tapes">Cintas de Tomás</span> <span id="tapeCount"></span></button>
+   </div>
+   <div id="mapPage">
+    <canvas id="fieldMap" width="1230" height="1062" role="img"></canvas>
+    <div class="legend"><span data-en="You">Tu posición</span><span data-en="To find">Pendiente</span><span data-en="Found">Encontrado</span></div>
+   </div>
+   <div id="logPage" hidden>
+    <p id="emptyTapes" data-en="Tomás hid five tapes on the farm. Look for the first one near the well.">Tomás escondió cinco cintas en la granja. Busca la primera junto al pozo.</p>
+    <div id="logWrap" hidden><ol id="log"></ol></div>
+   </div>
+  </section>
+ </div>
+</div>
 <div class="scr hide" id="over"><div class="card"><h1><span data-en="END OF TAPE">FIN DE LA CINTA</span></h1><p class="sub" id="overT"><span data-en="● SIGNAL LOST">● SEÑAL PERDIDA</span></p><p><span data-en="The tape ends in a blur of wings and teeth.">La grabación termina en un borrón de alas y dientes.</span></p><button id="retry"><span data-en="REWIND">REBOBINAR</span></button></div></div>
 <div class="scr hide" id="win"><div class="card"><h1><span data-en="YOU ESCAPED">ESCAPASTE</span></h1><p class="sub" id="winT"></p><p><span data-en="The engine sputters to life. Headlights sweep across the corn. In the rearview mirror, two amber dots linger on the road. Waiting.">El motor tose, prende, y los faros barren el maíz. En el retrovisor, dos puntos ámbar se quedan quietos en el camino. Esperando.</span></p><p id="winTruth" hidden><span data-en="You found all five of Tomás’s tapes. He never left the farm. Somewhere in the corn, his camera is still recording.">Encontraste las cinco cintas de Tomás. Él nunca se fue de la granja. En algún lugar del maíz, su cámara sigue grabando.</span></p><button id="again"><span data-en="PLAY AGAIN">JUGAR DE NUEVO</span></button></div></div>
 <!-- Bump ?v= on every release so returning browsers never mix cached and new files. -->
-<script src="cover.js?v=14"></script>
-<script src="title.js?v=14"></script>
+<script src="cover.js?v=15"></script>
+<script src="title.js?v=15"></script>
 <script src="assets/three.min.js"></script>
 <script src="assets/GLTFLoader.js"></script>
-<script src="weather.js?v=14"></script>
-<script src="valley.js?v=14"></script>
-<script src="silo.js?v=14"></script>
-<script src="orchard.js?v=14"></script>
-<script src="memorial.js?v=14"></script>
-<script src="farm.js?v=14"></script>
-<script src="grass.js?v=14"></script>
-<script src="props.js?v=14"></script>
-<script src="story.js?v=14"></script>
-<script src="language.js?v=14"></script>
-<script src="audio.js?v=14"></script>
-<script src="crows.js?v=14"></script>
-<script src="doors.js?v=14"></script>
-<script src="firstperson.js?v=14"></script>
-<script src="creature.js?v=14"></script>
-<script src="capture.js?v=14"></script>
-<script src="predator.js?v=14"></script>
-<script src="game.js?v=14"></script>
+<script src="weather.js?v=15"></script>
+<script src="valley.js?v=15"></script>
+<script src="silo.js?v=15"></script>
+<script src="orchard.js?v=15"></script>
+<script src="memorial.js?v=15"></script>
+<script src="farm.js?v=15"></script>
+<script src="grass.js?v=15"></script>
+<script src="props.js?v=15"></script>
+<script src="story.js?v=15"></script>
+<script src="language.js?v=15"></script>
+<script src="audio.js?v=15"></script>
+<script src="crows.js?v=15"></script>
+<script src="doors.js?v=15"></script>
+<script src="firstperson.js?v=15"></script>
+<script src="creature.js?v=15"></script>
+<script src="capture.js?v=15"></script>
+<script src="predator.js?v=15"></script>
+<script src="fieldmap.js?v=15"></script>
+<script src="game.js?v=15"></script>
 
 </body></html>

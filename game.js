@@ -365,14 +365,19 @@ function reset(first){
  C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);amb.intensity=P.nv?1.55:.63;amb.color.set(P.nv?0x95aebc:0x92b9d0);scene.fog.density=P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
+function timecode(seconds){
+ return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,Math.floor(seconds)%60].map(n=>String(n).padStart(2,'0')).join(':')
+}
 let objT=0;
 function updObj(){
  const before=$('obj').innerHTML,places={llaves:'Casa',gasolina:'Granero',candado:'Cementerio',correa:'Capilla'};
  const done=k=>k==='candado'?P.unlocked:P.got[k];
- $('obj').innerHTML=cnt()===3?tr('Vuelve a la camioneta'):Object.keys(places).map(k=>
-  `<div class="${done(k)?'ok':''}">${tr(places[k])} · ${tr(k==='candado'?'la llave del candado':NAMES[k])}</div>`).join('')
+ $('obj').innerHTML=(cnt()===3?tr('Vuelve a la camioneta'):Object.keys(places).map(k=>
+  `<div class="${done(k)?'ok':''}">${tr(places[k])} · ${tr(k==='candado'?'la llave del candado':NAMES[k])}</div>`).join(''))
   +`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`
   +(P.bottles?`<div class="tapes">${tr('Botellas')} ${P.bottles} · ${TOUCH?'G':'[G]'} ${tr('lanzar')}</div>`:'');
+ $('tbG').dataset.count=String(P.bottles);
+ $('tbG').disabled=!P.bottles;
  if($('obj').innerHTML!==before){$('obj').classList.add('on');objT=6}
 }
 let msgT=0,currentMessage;
@@ -395,28 +400,24 @@ for(const [x,z,clue] of [[-32,24.22,'La cinta anterior también empezó en esta 
  mesh.position.set(x,1.75,z);scene.add(mesh);
  marks.push({mesh,clue});
 }
-const finder=document.createElement('div');finder.id='finder';$('hud').append(finder);
-const viewStyle=document.createElement('style');
-viewStyle.textContent=`
- #finder{position:absolute;bottom:calc(90px + 2em);text-align:center;width:100%;font-size:clamp(13px,1.3vw,21px)}
- #hud.lowered>:is(.br,#rec,#bat,#ts,#obj,#cross,#finder){display:none}
- #hud.zoom #cross{border:1px solid #fff8;width:48px;height:48px;margin:-24px;background:none;border-radius:0}
- #tbCamera,#tbZoom{top:calc(16px + env(safe-area-inset-top));width:43px;height:43px;font-size:15px}
- #tbCamera{left:calc(50% - 73px)}#tbZoom{left:calc(50% + 30px)}
- html.touch #finder{bottom:auto;top:calc(62% + 2em);left:25%;width:50%}
- @media(max-width:550px){html.touch #finder{top:68%}html.touch #rec{top:75px}html.touch #ts{top:100px}html.touch #bat{top:74px}}
-`;
-document.head.append(viewStyle);
+const finder=$('finder');
 for(const [id,text,code] of [['tbCamera','CAM','KeyQ'],['tbZoom','2×','KeyZ']]){
  const button=document.createElement('button');button.id=id;button.className='tb';button.textContent=text;
  button.onclick=()=>act(code);$('tc').append(button);
 }
+function syncCameraLabels(){
+ $('tbCamera').setAttribute('aria-label',tr('Cámara'));
+ $('tbZoom').setAttribute('aria-label','Zoom 2×');
+ $('tbP').setAttribute('aria-label',tr('Pausa y mapa'));
+}
+syncCameraLabels();
 function cameraMode(raised,zoom){
  P.raised=raised;P.zoom=raised&&zoom;
  if(!P.zoom)micLevel=0;
  if(!raised)setNV(false);
  $('hud').classList.toggle('lowered',!P.raised);
  $('hud').classList.toggle('zoom',P.zoom);
+ $('mic').hidden=!(P.zoom&&P.bat);
  $('tbCamera').classList.toggle('act',P.raised);
  $('tbZoom').classList.toggle('act',P.zoom);
  $('noise').style.visibility=P.raised?'visible':'hidden';
@@ -440,10 +441,10 @@ function updateTape(dt){
  camera.updateProjectionMatrix();
  if(P.dead)return;
  const aim=camera.getWorldDirection(facing);
+ $('mic').hidden=!(P.zoom&&P.bat);
  let hint=P.zoom?'2×':'';
  if(P.zoom&&P.bat){
-  const bars=Math.ceil(micLevel*4);
-  hint+=' MIC ['+'|'.repeat(bars)+'.'.repeat(4-bars)+']';
+  $('mic').style.setProperty('--level',Math.ceil(Math.min(1,micLevel)*10)*10+'%');
   micLevel=Math.max(0,micLevel-dt*2.8);
  }
  for(const mark of marks){
@@ -457,7 +458,7 @@ function updateTape(dt){
   hint=tr(TOUCH?'Marca · NV + 2×':'Marca · F + Z para grabar');
   if(P.nv&&P.zoom){
    mark.time+=dt;
-   hint='● '+tr('GRABANDO')+'  '+Math.floor(mark.time/1.65*100)+'%';
+   hint='● '+tr('GRABANDO')+'  '+Math.min(100,Math.floor(mark.time/1.65*100))+'%';
    if(mark.time>=1.65){
     mark.done=true;P.recordings++;P.bat=Math.min(1,P.bat+.25);
     fx('camera',.23);msg(()=>tr(mark.clue)+'  ·  '+tr('Batería +25%'),5);
@@ -506,6 +507,9 @@ function act(code){if(!S.running||P.dead)return;
  if(code==='KeyG')throwBottle()}
 addEventListener('keydown',e=>{
  if(cut){if(!e.repeat&&['Space','Enter'].includes(e.code)){e.preventDefault();endCut()}return}
+ if(!e.repeat&&e.code==='Escape'&&!panel.open&&!$('pause').classList.contains('hide')){
+  e.preventDefault();begin('pause');return
+ }
  if(!S.running||P.dead||e.repeat)return;
  if(e.code==='Escape'){pauseGame();return}
  keys[e.code]=true;
@@ -519,7 +523,9 @@ function pauseGame(){
  if(cut){away=true;return}
  if(!S.running||P.dead||P.won)return;
  S.running=false;AC?.suspend();clearInput();$('tc').classList.remove('on');
- document.exitPointerLock?.();showLog();$('sub').classList.remove('on');subT=0;$('pause').classList.remove('hide');
+ document.exitPointerLock?.();
+ $('chapter').classList.remove('on');$('pause').classList.remove('hide');
+ showPage(false);showLog();$('resume').focus({preventScroll:true});
 }
 addEventListener('blur',pauseGame);
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
@@ -623,6 +629,7 @@ function chapter(i){
  card.innerHTML=`<small>${tr(number)}</small><b>${tr(title)}</b>`;
  card.classList.remove('on');void card.offsetWidth;card.classList.add('on')
 }
+$('chapter').onanimationend=()=>$('chapter').classList.remove('on');
 // Tail lights only glow once the engine catches.
 const tail=[-1,1].map(s=>farm.halo(farm.truck,s*.85,.9,2.62,1.3,0xff2a12,.85));
 function moveTruck(d){farm.truck.position.z-=d;head.position.z-=d;head.target.position.z-=d}
@@ -705,8 +712,21 @@ function afterFinale(){
  C.pos.copy(spot);C.last.copy(P.pos);C.tgt.copy(P.pos);
  resumePlay();chapter(3);msg('Vuelve a la camioneta',3)
 }
+function showPage(tapes){
+ $('logPage').hidden=!tapes;$('mapPage').hidden=tapes;
+ $('mapTab').setAttribute('aria-pressed',String(!tapes));
+ $('logTab').setAttribute('aria-pressed',String(tapes));
+}
+$('mapTab').onclick=()=>showPage(false);
+$('logTab').onclick=()=>showPage(true);
 function showLog(){
+ $('pauseTime').textContent=timecode(S.t);
+ $('pauseChapter').textContent=STORY.chapters[cnt()].map(tr).join(' · ');
  $('pauseObj').innerHTML=$('obj').innerHTML;
+ $('tapeCount').textContent=P.tapes.length+'/'+STORY.tapes.length;
+ $('emptyTapes').hidden=!!P.tapes.length;
+ $('fieldMap').setAttribute('aria-label',tr('Mapa de la granja'));
+ if(!$('pause').classList.contains('hide'))drawFieldMap($('fieldMap'),P,fields,paths,blds,tr);
  $('log').innerHTML=P.tapes.map(i=>`<li>${tr(STORY.tapes[i].line)}</li>`).join('');
  $('logWrap').hidden=!P.tapes.length
 }
@@ -1051,18 +1071,35 @@ document.addEventListener('localechange',()=>{
  if(subT>0)$('sub').textContent=currentSub();
  showLog();
  $('prompt').textContent=finder.textContent='';
+ syncCameraLabels();
 });
 reset(true);camera.position.set(.4,1.62,75);
 // Storm, lights and props keep moving during cutscenes too.
 function world(dt,T){
  crows.update(dt,cut||P.dead||P.won?null:P,S.t);
- if(objT>0&&(objT-=dt)<=0)$('obj').classList.remove('on');
+ if(S.running&&objT>0&&(objT-=dt)<=0)$('obj').classList.remove('on');
  const flash=farm.update(S.t+cineOffset+(cut?cut.clock:0),$('steady').checked||reduced.matches);
  moon.intensity=.79+flash*1.65;
  scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
- updateCrops();grass.update(S.t+cineOffset);props.update(S.t+cineOffset);cullScenery(P.nv?91:63);
+ updateCrops();grass.update(S.t+cineOffset);
+ const range=P.nv?91:63;
+ props.update(S.t+cineOffset,camera.position,range);cullScenery(range);
+ // Fog hides distant detail. Door physics and pickup state remain active at all distances.
+ for(const d of doors.entries){
+  const distance=d.pos.distanceTo(camera.position);
+  for(const {pivot,trim} of d.leaves){
+   pivot.visible=distance<range;
+   const detail=distance<(P.zoom?48:25);
+   if(pivot.userData.detail===detail)continue;
+   pivot.userData.detail=detail;
+   for(const piece of trim)piece.visible=detail;
+  }
+ }
+ for(const o of inter){
+  if(o.kind==='ward'||o.kind==='obj')o.mesh.visible=o.on&&o.pos.distanceToSquared(camera.position)<range*range;
+ }
  if(!cut)beam.intensity=P.dead?.12:P.hidden||!P.raised?0:P.nv?.52:.55;
- moon.position.set(camera.position.x+23,32,camera.position.z-69);moon.target.position.set(camera.position.x,0,camera.position.z);
+ moon.position.set(camera.position.x+13,26,camera.position.z-69);moon.target.position.set(camera.position.x,0,camera.position.z);
  candle.intensity=1+Math.sin(T*13)*.12+Math.random()*.15;lantern.intensity=.65+Math.sin(T*7)*.08+(Math.random()<.02?-.5:0);
  if(!cut)head.intensity=P.dead?.13:Math.random()<.015?.4:3; for(const o of inter)if(['bat','obj','tape','bottle','padkey'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
  if(subT>0){subT-=dt;if(subT<=0)$('sub').classList.remove('on')}
@@ -1131,7 +1168,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  $('dot').style.visibility=(T%1.2)<.7?'visible':'hidden';
  const stamp=Math.floor(S.t)+dstr;
  if(stamp!==lastStamp){
- lastStamp=stamp;
+ lastStamp=stamp;$('counter').textContent=timecode(S.t);
  const gt=(23*3600+47*60+S.t)%86400,hh=gt/3600|0,mm=(gt%3600)/60|0,ss=gt%60|0;$('ts').innerHTML=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}<br>${dstr}`;
  }
  $('batfill').style.width=P.bat*100+'%';$('batfill').style.background=P.bat<.2?'var(--rec)':'#fff';

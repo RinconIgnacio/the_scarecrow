@@ -5,6 +5,8 @@ const language=(()=>{
   '¡En picado! Esquiva hacia un lado.':'Diving! Dodge sideways.',
   'Puede oler el miedo. Agáchate y respira.':'It can smell your fear. Crouch and breathe.',
   'No se pudo cargar el modelo 3D. Recarga la página.':'3D model failed to load. Reload this page.',
+  'GRANJA IBARRA':'IBARRA FARM','RUTA 9':'ROUTE 9','Camioneta':'Truck',
+  'Mapa de la granja':'Farm map','Cámara':'Camera','Pausa y mapa':'Pause and map',
   '← CASA':'← FARMHOUSE','GRANERO →':'BARN →','← CAPILLA':'← CHAPEL',
   'Casa':'Farmhouse','Granero':'Barn','Capilla':'Chapel',
   'las llaves':'the keys','el bidón de gasolina':'the gas can','la correa del ventilador':'the fan belt',
