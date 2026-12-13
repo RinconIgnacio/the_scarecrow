@@ -161,7 +161,7 @@ spot('banca','Revisar las bancas',-16.2,.75,-70.5,'chapel');spot('pila','Revisar
 // Chapter 3: three places the fuse could be, then the doors and windows to board up.
 spot('caja','Revisar la caja de herramientas',44,1.2,-15,'house');spot('molino','Revisar la caja del molino',17.6,1,47.2,'house');spot('guantera','Revisar la guantera',.6,1.1,79.3,'house');
 const boards={};
-for(const [id,label,x,z,side] of [['puerta','Atrancar la puerta',-32,35.5,0],['oeste1','Tapar la ventana',-38.45,27.12,1],['oeste2','Tapar la ventana',-38.45,32.88,1],['este','Tapar la ventana',-25.55,30,1]]){
+for(const [id,label,x,z,side] of [['puerta','Atrancar la puerta',-32,35.5,0],['oeste1','Tapar la ventana',-38.45,27.12,1],['oeste2','Tapar la ventana',-38.45,32.88,1],['este','Tapar la ventana',-25.55,30,1],['este2','Tapar la ventana',-25.55,27.12,1],['este3','Tapar la ventana',-25.55,32.88,1]]){
  const g=new THREE.Group();g.position.set(x,0,z);g.visible=false;scene.add(g);boards[id]=g;
  for(const [y,r] of [[1.25,.12],[1.75,-.08],[2.2,.05]])farm.cube(g,M.wood2,0,y,0,side?.05:2.5,.17,side?1.6:.05).rotation[side?'x':'z']=r;
  spot(id,label,x+(side?(x<-32?.5:-.5):0),1.4,z+(side?0:-.5),'house');
@@ -171,7 +171,8 @@ for(const [id,label,note,x,y,z] of [['fotos','Mirar las fotos','Tomás, Nico y y
  ['cuarto','Mirar el cuarto de Tomás','Su cama hecha. Un mapa de la Ruta 9 con cinco cruces rojas. La última está en esta granja.',-37.5,1,25]])
  Object.assign(item('look',id,label,new THREE.Object3D(),x,y,z,{only:['house']}),{note});
 // Chapter 5: Nico's flashlight blinks from the corn.
-const blinker=farm.halo(scene,0,1.3,0,3.2,0xfff2c8,.95);blinker.visible=false;
+// It glows through the leaves (no depth test), the way a torch reads through tall corn at night.
+const blinker=farm.halo(scene,0,3.1,0,5,0xfff2c8,.9);blinker.material.depthTest=false;blinker.renderOrder=5;blinker.visible=false;
 // Hazard lights blink on the truck while Nico waits in it.
 const hazards=[-1,1].map(s=>farm.halo(farm.truck,s*.9,.95,2.66,1.1,0xffa020,.9));
 for(const o of allItems)pickupHalo(o);
@@ -1233,8 +1234,9 @@ function stepGoals(dt){
  if((sayT-=dt)<=0&&sayQ.length){subtitle(sayQ.shift(),4);sayT=4.3}
  const g=current();
  // Nico's flashlight: three quick blinks at the spot he is calling from, then dark.
- const b=goalT%2.4;blinker.visible=!!(g?.blink&&Z.farm&&!chapterOver)&&(b<.18||b>.4&&b<.58||b>.8&&b<.98);
- if(g?.blink)blinker.position.set(g.at[0],1.3,g.at[1]);
+ // He holds it up over the corn so she can see it.
+ const b=goalT%2.8;blinker.visible=!!(g?.blink&&Z.farm&&!chapterOver)&&(b<.3||b>.5&&b<.8||b>1&&b<1.3);
+ if(g?.blink)blinker.position.set(g.at[0],2.2,g.at[1]);
  // Nico keeps a step behind her while they move together.
  if(g?.nico&&Z.farm){const n=story.nico.position,dx=P.pos.x-n.x,dz=P.pos.z-n.z,d=Math.hypot(dx,dz);
   if(d>1.6){const k=(d-1.6)/d*Math.min(1,dt*3);n.x+=dx*k;n.z+=dz*k}story.nico.rotation.y=Math.atan2(dx,dz)}
@@ -1261,6 +1263,8 @@ function useGoal(id){
   return advance();
  }
  if(g.note)msg(g.note,4);if(Z.use?.(g.id))rebuildZoneNav();if(g.restore)Z.setPower?.(true);
+ // A spot no later goal needs stops offering itself (the opened gate, the pried grate).
+ if(!chap().goals.some(x=>x!==g&&!goalDone(x)&&x.kind==='use'&&(x.item||x.id)===id))o.on=false;
  return done(g.id);
 }
 function leave(o){
