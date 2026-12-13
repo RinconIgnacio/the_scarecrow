@@ -124,6 +124,13 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   for(const s2 of [-1,1])for(const r of [-.8,.8])cube(head,black,s2*.075,.04,-.2,.09,.014,.014).rotation.z=r;
   for(let k=-2;k<=2;k++)cube(head,black,k*.035,-.08,-.2,.012,.045,.012);cube(head,black,0,-.08,-.203,.16,.01,.01);
  }
+ // The chapel bell in the tower's front belfry (the louvres at y 9.7 to 11.2, face z -61.4): a dark
+ // opening and a bronze bell that swings side to side when it tolls.
+ cube(scene,black,-14,10.45,-61.24,1.5,1.55,.02);cube(scene,M.wood2,-14,11.15,-61.12,1.7,.12,.3);
+ const bell=new THREE.Group();bell.position.set(-14,11.08,-60.98);bell.scale.setScalar(1.2);scene.add(bell);
+ {const prof=[[.02,0],[.12,-.02],[.17,-.1],[.19,-.25],[.22,-.42],[.29,-.55],[.31,-.6],[.27,-.6],[.23,-.56]].map(([r,y])=>new THREE.Vector2(r,y));
+  const b=new THREE.Mesh(new THREE.LatheGeometry(prof,touch?12:20),new THREE.MeshPhongMaterial({color:0x8a6a38,specular:0xb09060,shininess:60,emissive:0x1c1206,side:THREE.DoubleSide}));bell.add(b);
+  rod(bell,M.dark,[0,-.05,0],[0,-.5,0],.015);const clap=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),M.dark);clap.position.y=-.52;bell.add(clap)}
  // Farmhouse: a wall phone by the kitchen door and the old CB radio on a shelf.
  const phone=new THREE.Group();cube(phone,black,0,0,0,.08,.3,.2);cube(phone,M.metal,.05,.06,0,.04,.06,.16);
  cube(scene,M.wood2,-37.8,.45,34.9,.8,.9,.5);cols.push({x0:-38.2,x1:-37.4,z0:34.65,z1:35.15,low:1,top:.9});
@@ -136,5 +143,5 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const feather=new THREE.Group();cube(feather,black,0,.01,0,.05,.012,.62).rotation.y=-.7;
  const tracks=new THREE.Object3D();
 
- return {drain,grate,rival,rivalLights,cruiser,siren,nico,torch,sack,dressed,phone,radio,fuse,cloth,feather,tracks};
+ return {bell,drain,grate,rival,rivalLights,cruiser,siren,nico,torch,sack,dressed,phone,radio,fuse,cloth,feather,tracks};
 }

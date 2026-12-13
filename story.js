@@ -165,7 +165,7 @@ const STORY={
    {dur:5,from:[1.4,1.5,-101],to:[1.2,1.5,-103],look:[-1,1.5,-110],lookTo:[-1,1.5,-110],cue:'cruiser',line:'REYES: Suban. En la comisaría me cuentan todo.'}
   ],
   taken:[
-   {dur:4.4,from:[-5,1.5,-50],to:[-6,1.6,-53],look:[-14,13,-62.6],lookTo:[-14,14.5,-62.6],cue:'toll',flash:1,line:'Prenden las luces. La campana de enfrente no para.'},
+   {dur:4.4,from:[-18,1.5,-51],to:[-17.3,1.55,-52.2],look:[-14,10.1,-61.2],lookTo:[-14,10.5,-61.2],fov:30,cue:'toll',flash:1,line:'Prenden las luces. La campana de enfrente no para.'},
    {dur:5,from:[-14,1.6,-65.6],to:[-14,1.62,-66.4],look:[-14,2.2,-69],lookTo:[-14,2,-68.4],cue:'breathe',line:'Está entre Nico y yo. Se inclina. Me respira.'},
    {dur:5,from:[-16.6,1.5,-66.8],to:[-16.4,1.5,-67.3],look:[-13,1.7,-69.8],lookTo:[-13,1.9,-70],cue:'choose',line:'Me deja. Respira a Nico. Abre las alas.'},
    {dur:6,from:[2,1.6,-65],to:[1.8,1.55,-65.6],look:[-14,11,-71],lookTo:[-14,30,-71],fov:30,flash:3.6,cue:'lift',line:'Se lo lleva por el techo, hacia la tormenta.'},

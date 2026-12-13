@@ -670,14 +670,14 @@ function cineReset(){
  dawn=false;for(const h of hazards)h.visible=false;
  for(const g of [story.rival,story.cruiser,story.nico,story.torch,story.sack,story.dressed])g.visible=false;
  story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
- cineLamp.intensity=0;C.g.rotation.x=C.g.rotation.z=0;
+ cineLamp.intensity=0;C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;
 }
 const CUES={
  sputter:{start(){for(let i=0;i<3;i++)fx('engine',.35,{length:.49,delay:.3+i*.6,rate:.76})},
   tick(dt,t){head.intensity=t>2.4?0:Math.random()<.35?.35:2.4}},
  flyby:{start(){Object.assign(C,{firstPass:true,state:'flyby',y:4.4,from:V3([32,0,57]),to:V3([-34,0,67])});C.pos.copy(C.from);C.g.visible=true},
   tick:dt=>cUpdate(dt)},
- bell:{start(){for(let i=0;i<3;i++)fx('bell',.36,{delay:i*1.4})}},
+ bell:{start(){for(let i=0;i<3;i++)fx('bell',.36,{delay:i*1.4})},tick(dt,t){story.bell.rotation.z=.6*Math.sin(t*2.25)*Math.min(1,t)}},
  stand:{start(){standAt(.4,46,Math.PI)}},
  ignite:{start(){truckSpeed=0;fx('start',.5);for(const h of tail)h.visible=true},tick(dt,t){head.intensity=t<1.3?(Math.random()<.5?.3:2.6):3}},
  drive:{tick(dt){truckSpeed+=dt*2.4;moveTruck(truckSpeed*dt)}},
@@ -715,7 +715,7 @@ const CUES={
  // Chapter 6: the sheriff's cruiser waits at the edge of town.
  cruiser:{start(){park(story.cruiser,-1.4,-110,Math.PI)},tick(dt,t){const on=t%.5<.25;story.siren[0].visible=on;story.siren[1].visible=!on}},
  // Chapter 7: the bell, the choice, the lift into the storm.
- toll:{start(){for(let i=0;i<3;i++)fx('toll',.42,{delay:i*1.5})}},
+ toll:{start(){for(let i=0;i<3;i++)fx('toll',.42,{delay:i*1.5})},tick:(dt,t)=>CUES.bell.tick(dt,t+1)},
  breathe:{start(){standAt(-14,-69,0);wings(0);park(story.nico,-12.2,-70.6,-.7);cineLamp.position.set(-14,2.7,-66.5);cineLamp.intensity=1.3;fx('bell',.2,{rate:.8})},
   tick(dt,t){const k=THREE.MathUtils.smoothstep(t,.4,3);C.tor.rotation.x=.107+.6*k;C.head.rotation.x=-.035-.3*k}},
  choose:{start(){CUES.breathe.start()},tick(dt,t){const k=THREE.MathUtils.smoothstep(t,0,1.8);C.g.rotation.y=2.3*k;C.tor.rotation.x=.107+.5*k;
