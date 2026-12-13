@@ -1,0 +1,80 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><base href="../">
+<title>Crypt preview</title>
+<style>
+ html,body{margin:0;height:100%;background:#000;overflow:hidden;font:13px monospace;color:#cfc}
+ canvas{display:block}
+ /* Same filter as the game's night vision (index.html #game canvas.nv). */
+ canvas.nv{filter:grayscale(1) sepia(.96) hue-rotate(88deg) saturate(1.65) brightness(1.31) contrast(1.1)}
+ #hud{position:fixed;left:8px;top:6px;pointer-events:none;text-shadow:0 0 3px #000}
+</style>
+<script>window.__errors=[];addEventListener('error',e=>__errors.push(String(e.message)));
+ const _err=console.error;console.error=(...a)=>{__errors.push(a.join(' '));_err(...a)};</script>
+</head><body><div id="hud">WASD move, drag look, Space/Shift up/down, N night vision, B camera light, L lamp</div>
+<script src="assets/three.min.js"></script>
+<script src="assets/GLTFLoader.js"></script>
+<script src="props.js"></script>
+<script src="crypt.js"></script>
+<script src="tests/crypt-check.js"></script>
+<script>
+// A minimal stand-in for game.js: the same renderer, ambient, camera light and helper signatures.
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x000000);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.045,320);camera.rotation.order='YXZ';scene.add(camera);
+const amb=new THREE.HemisphereLight(0x92b9d0,0x634a37,.63);scene.add(amb);
+const beam=new THREE.SpotLight(0xffefcf,0,19,.61,1,1.4);beam.position.set(.14,-.15,0);beam.target.position.set(0,-.16,-1);camera.add(beam,beam.target);
+function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep)}return t}
+// farm.js surface(), copied: scanned sets carry a normal map, the rest bump from their own image.
+const scanned=['boards','roof','soil','stone'];
+function surface(name,color,u=1,v=u,bump=.015,turn=0){
+ const scan=scanned.includes(name),load=file=>{const tex=new THREE.TextureLoader().load('assets/'+file+'.webp');
+  tex.wrapS=tex.wrapT=scan?THREE.RepeatWrapping:THREE.MirroredRepeatWrapping;tex.repeat.set(u,v);tex.rotation=turn;tex.anisotropy=4;return tex};
+ const tex=load(name);
+ if(!scan)return new THREE.MeshPhongMaterial({color,map:tex,bumpMap:tex,bumpScale:bump,shininess:9,specular:0x181818});
+ return new THREE.MeshPhongMaterial({color,map:tex,normalMap:load(name+'-n'),shininess:9,specular:0x181818});
+}
+const L=c=>new THREE.MeshLambertMaterial({color:c});
+const M={wood:surface('boards',0x967956),wood2:surface('boards',0x604735),stone:L(0x5c5a55),white:L(0x8a877d),rust:L(0x5a2e20),dark:L(0x111111),hay:L(0x8a7440),metal:L(0x3c3f42)};
+const loads=[];
+const props=buildProps({scene:new THREE.Scene(),cols:[]});
+const model=(file,done)=>loads.push(new Promise(ok=>props.model(file,m=>{done(m);ok()})));
+const touch=/touch/.test(location.hash);
+const zone=buildCrypt({scene,touch,canvasTex,surface,model,M,cube:null,rod:null,halo:null});
+zone.group.visible=true;
+// What the engine would add: item meshes, wardrobes and night-vision marks.
+for(const it of zone.items){it.mesh.position.set(it.x,it.y,it.z);scene.add(it.mesh)}
+for(const h of zone.hides){const w=new THREE.Mesh(new THREE.BoxGeometry(1.3,2.3,.8),M.wood2);w.position.set(h.x,1.15,h.z);w.rotation.y=h.yaw;scene.add(w)}
+for(const m of zone.marks){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.55,1.55),new THREE.MeshBasicMaterial({color:0xeee8d0,transparent:true,opacity:.35,wireframe:true}));p.position.set(m.x,m.y,m.z);p.rotation.y=m.yaw;scene.add(p)}
+scene.fog=new THREE.FogExp2(zone.fog.color,zone.fog.density);
+const view={x:zone.spawns.start.x,y:1.62,z:zone.spawns.start.z,yaw:zone.spawns.start.yaw,pitch:0};
+let nv=false,beamOn=false;
+function setMode({nv:n=nv,beam:b=beamOn,lamp}={}){
+ nv=n;beamOn=b;renderer.domElement.classList.toggle('nv',nv);
+ amb.color.set(nv?0x95aebc:zone.ambient.color);amb.intensity=nv?1.55:zone.ambient.intensity;
+ scene.fog.density=zone.fog.density*(nv?.45:1);beam.intensity=beamOn?(nv?.52:.55):0;
+ if(lamp)zone.use('lamp');
+}
+setMode();
+window.look=(x,y,z,yaw,pitch=0)=>Object.assign(view,{x,y,z,yaw,pitch});
+window.stats=()=>{
+ let tris=0,meshes=0;zone.group.updateMatrixWorld(true);
+ zone.group.traverse(o=>{if(!o.isMesh)return;meshes++;const g=o.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3;tris+=n*(o.isInstancedMesh?o.count:1)});
+ let lights=0;zone.group.traverse(o=>{if(o.isLight)lights++});
+ return {tris:Math.round(tris),meshes,lights,calls:renderer.info.render.calls}
+};
+window.ready=Promise.all(loads).then(()=>true);
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyN')setMode({nv:!nv});if(e.code==='KeyB')setMode({beam:!beamOn});if(e.code==='KeyL')setMode({lamp:true})});
+addEventListener('keyup',e=>keys[e.code]=false);
+let drag=false;addEventListener('mousedown',()=>drag=true);addEventListener('mouseup',()=>drag=false);
+addEventListener('mousemove',e=>{if(drag){view.yaw-=e.movementX*.004;view.pitch=Math.max(-1.4,Math.min(1.4,view.pitch-e.movementY*.004))}});
+const clock=new THREE.Clock();let t=0;
+window.frame=dt=>{
+ t+=dt;const s=dt*3,f=(keys.KeyW?1:0)-(keys.KeyS?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+ view.x+=(-Math.sin(view.yaw)*f+Math.cos(view.yaw)*r)*s;view.z+=(-Math.cos(view.yaw)*f-Math.sin(view.yaw)*r)*s;
+ if(keys.Space)view.y+=s;if(keys.ShiftLeft)view.y-=s;
+ camera.position.set(view.x,view.y,view.z);camera.rotation.set(view.pitch,view.yaw,0);
+ zone.update(dt,t,camera.position);renderer.render(scene,camera)
+};
+(function loop(){frame(Math.min(clock.getDelta(),.05));requestAnimationFrame(loop)})();
+</script></body></html>
