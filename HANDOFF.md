@@ -1,6 +1,6 @@
 # The Scarecrow · Continuidad de v17
 
-Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v16 está publicada en main y Pages (02e06d8). v17 se desarrolla en dev/recovery-20261213.
+Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v17 está publicada y verificada en main y Pages (b27b6af). Continúa en dev/recovery-20261213.
 
 ## Misterio al principio · v17
 

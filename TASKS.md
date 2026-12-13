@@ -97,3 +97,8 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 - icons.js define las siluetas SVG (mano, corredor, figura agachada, videocámara con luna, salto, pausa, botella, videocámara y lupa). index.html las estiliza y carga los nuevos scripts con ?v=17. El GLB conserva ?v=16 porque no cambió.
 - 242 controles por modalidad (nuevos: la intro solo muestra la sombra, la primera pasada cruza a menos de 4 m en planta y a más de 12 m de altura sin mostrarse, y la sombra se retira al terminar). title.py y launch.py pasan en local. route.py: 16 partidas por modalidad sin atascos. Revisadas capturas de la toma de la intro, la primera pasada preparada en el camino y los botones táctiles normales y activos.
 - Pendiente: decisión del usuario sobre publicar v17 en main. La sombra sobre el maíz queda bajo las plantas.
+
+## v17 · Publicación verificada · 13 de diciembre
+
+- El usuario aprobó publicar. main avanzó sin forzar a b27b6af, mismo SHA en local, rama de desarrollo y main. Pages sirvió ?v=17 a los ~30 s. Dieciséis archivos servidos (HTML, once scripts con icons.js y wingshadow.js, estilos, los tres GLB y creeper-lod.bin) coinciden byte a byte con origin/main. tests/title.py pasó los cuatro modos y tests/launch.py ambas modalidades contra la URL pública. Revisada la captura táctil servida con las siluetas.
+- Pendientes: probar en un teléfono físico y una partida humana completa. La sombra no se dibuja sobre las plantas de maíz.
