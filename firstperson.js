@@ -37,28 +37,33 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   return {palm,sleeve,digits,side};
  }
  const left=hand(-1),right=hand(1);
- const cam=group(stage);
- function box(m,x,y,z,w,h,d){farm.cube(cam,m,x,y,z,w,h,d)}
- box(rubber,0,0,0,.125,.115,.208);
- box(alloy,0,.051,-.028,.122,.021,.154);
- box(rubber,-.018,.06,.066,.073,.05,.092);
- for(const [z,w,r,m] of [[-.19,.113,.069,rubber],[-.224,.01,.07,alloy],[.095,.08,.044,rubber],[.135,.02,.05,alloy],[.146,.018,.049,rubber]]){
-  farm.rod(cam,m,[-.008,.018,z-w/2],[-.008,.018,z+w/2],r,r,32);
+ // The camcorder: the one in her hands, and (game.js) Tomás's, left in the grass by the post.
+ function camcorder(parent){
+  const cam=group(parent);
+  function box(m,x,y,z,w,h,d){farm.cube(cam,m,x,y,z,w,h,d)}
+  box(rubber,0,0,0,.125,.115,.208);
+  box(alloy,0,.051,-.028,.122,.021,.154);
+  box(rubber,-.018,.06,.066,.073,.05,.092);
+  for(const [z,w,r,m] of [[-.19,.113,.069,rubber],[-.224,.01,.07,alloy],[.095,.08,.044,rubber],[.135,.02,.05,alloy],[.146,.018,.049,rubber]]){
+   farm.rod(cam,m,[-.008,.018,z-w/2],[-.008,.018,z+w/2],r,r,32);
+  }
+  const red=new THREE.MeshBasicMaterial({color:0xff3921});
+  oval(cam,red,.046,.016,.106,.005,.005,.002);
+  box(alloy,.042,.068,0,.023,.013,.039);
+  box(rubber,-.15,0,.018,.182,.117,.019);
+  const lcd=canvasTex(256,144,g=>{
+   g.fillStyle='#0c1a1c';g.fillRect(0,0,256,144);
+   g.font='bold 16px monospace';g.fillStyle='#df4225';g.fillText('● REC',13,23);
+   g.fillStyle='#aacacb';g.fillText('SP   00:07',137,23);g.fillText('23:47',13,130);
+   g.strokeStyle='#849596';g.strokeRect(110,58,36,27);
+   for(let i=0;i<144;i+=3){g.fillStyle='rgba(153,191,201,.09)';g.fillRect(0,i,256,1)}
+  });
+  const screen=new THREE.Mesh(new THREE.PlaneGeometry(.164,.096),new THREE.MeshBasicMaterial({map:lcd}));
+  cam.add(screen);screen.position.set(-.15,0,.029);
+  for(let i=0;i<4;i++)box(i===1?red:alloy,.041,.042-i*.022,.105,.014,.009,.007);
+  return cam
  }
- const red=new THREE.MeshBasicMaterial({color:0xff3921});
- oval(cam,red,.046,.016,.106,.005,.005,.002);
- box(alloy,.042,.068,0,.023,.013,.039);
- box(rubber,-.15,0,.018,.182,.117,.019);
- const lcd=canvasTex(256,144,g=>{
-  g.fillStyle='#0c1a1c';g.fillRect(0,0,256,144);
-  g.font='bold 16px monospace';g.fillStyle='#df4225';g.fillText('● REC',13,23);
-  g.fillStyle='#aacacb';g.fillText('SP   00:07',137,23);g.fillText('23:47',13,130);
-  g.strokeStyle='#849596';g.strokeRect(110,58,36,27);
-  for(let i=0;i<144;i+=3){g.fillStyle='rgba(153,191,201,.09)';g.fillRect(0,i,256,1)}
- });
- const screen=new THREE.Mesh(new THREE.PlaneGeometry(.164,.096),new THREE.MeshBasicMaterial({map:lcd}));
- cam.add(screen);screen.position.set(-.15,0,.029);
- for(let i=0;i<4;i++)box(i===1?red:alloy,.041,.042-i*.022,.105,.014,.009,.007);
+ const cam=camcorder(stage);
  const tmp=new V(),axis=new V(0,0,1);
  let action=null,run=0,raise=1,air=0;
  function reset(){run=air=0;raise=1;action=null}
@@ -147,5 +152,5 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
  }
  // k scales the rig's own lights with the light where she stands (1 is the open farm at night).
  function light(k){k=THREE.MathUtils.clamp(k,.25,1.2);soft.intensity=.74*k;key.intensity=.96*k}
- return {reset,touch,update,render,light};
+ return {camcorder,reset,touch,update,render,light};
 }

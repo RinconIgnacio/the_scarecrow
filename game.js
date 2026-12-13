@@ -169,7 +169,7 @@ farm.rod(post,farm.wood,[0,0,0],[.04,3.4,0],.1,.075);farm.rod(post,farm.wood,[-1
 for(const s of [-1,1]){farm.rod(post,M.dark,[s*.9,2.56,0],[s*.86,1.98,.06],.02,.014);farm.rod(post,M.dark,[s*.12,1.1,0],[s*.16,.72,.07],.02,.014)}
 cols.push({x0:STORY.post.x-.22,x1:STORY.post.x+.22,z0:STORY.post.z-.22,z1:STORY.post.z+.22,low:1});
 const recLight=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xff2a1a}));
-recLight.position.set(-.55,.22,-.45);recLight.visible=false;post.add(recLight);
+recLight.position.set(-.55,.076,-.45);recLight.visible=false;post.add(recLight);
 farm.halo(recLight,0,0,0,.5,0xff2a1a,.9);
 // ---------- campaign pieces on the farm ----------
 const story=buildStoryProps({scene,farm,props,M,cols,touch:LOWGFX,canvasTex});post.add(story.dressed);
@@ -409,6 +409,8 @@ function clearInput(){
 doors=buildDoors({scene,farm,blds,P,C,fx,soundAt});
 const casaDoor=doors.entries.find(d=>!d.low&&Math.abs(d.x+32)<.1&&Math.abs(d.z-36)<.1);
 const hands=firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks:window.actorMotion});
+// Tomás's camcorder in the grass by the post, lens on the post; its REC lamp is recLight.
+const tape=hands.camcorder(post);tape.position.set(-.504,.06,-.344);tape.rotation.y=Math.PI;tape.visible=false;
 function reset(first){
  doors.reset();if(Z.farm)rebuildNav();hands.reset();
  P.airTime=P.altitude=P.vertical=P.land=0;
@@ -421,7 +423,7 @@ function reset(first){
  focus=null;clearHud();P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),pv:new THREE.Vector3(),pp:P.pos.clone(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
- C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
+ C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
 function timecode(seconds){
@@ -807,7 +809,7 @@ const CUES={
  ignite:{start(){truckSpeed=0;fx('start',.5);for(const h of tail)h.visible=true},tick(dt,t){head.intensity=t<1.3?(Math.random()<.5?.3:2.6):3}},
  drive:{tick(dt){truckSpeed+=dt*2.4;moveTruck(truckSpeed*dt)}},
  brake:{start(){fx('rev',.3,{rate:.8})},tick(dt){truckSpeed=Math.max(0,truckSpeed-dt*7);moveTruck(truckSpeed*dt)}},
- rec:{start(){story.dressed.visible=true;for(const o of inter)if(o.kind==='bat')o.mesh.visible=false},tick(dt,t){recLight.visible=t%1.2<.7}},
+ rec:{start(){story.dressed.visible=true;tape.visible=true;for(const o of inter)if(o.kind==='bat')o.mesh.visible=false},tick(dt,t){recLight.visible=t%1.2<.7}},
  // Prologue: the black truck rides the bumper, leans on the horn and passes.
  tailgate:{start(){story.rivalLights(true);fx('horn',.42,{delay:1.4});fx('horn',.42,{delay:3.1})},
   tick(dt,t){park(story.rival,.8,camera.position.z-17+Math.min(t,3)*1.2,Math.PI)}},
@@ -900,7 +902,7 @@ function tickCut(dt){
  if(cut.t>=shot.dur)nextShot()
 }
 function endCut(){
- const scene=cut;cut=null;cineOffset=0;recLight.visible=false;cineReset();enterZone(scene.zone);$('brightness').oninput();
+ const scene=cut;cut=null;cineOffset=0;recLight.visible=tape.visible=false;cineReset();enterZone(scene.zone);$('brightness').oninput();
  document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;
  scene.done()
 }

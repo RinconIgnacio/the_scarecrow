@@ -242,7 +242,7 @@ const STORY={
    {dur:5,from:[38,3,28],to:[44,2.9,33],look:[56.6,2.2,41.6],lookTo:[56.6,2,41.6],cue:'dawn',line:'Amanece sobre la granja Ibarra.'},
    {dur:5,from:[49,3,36.5],to:[51.8,2.3,38.6],look:[56.6,2,41.6],lookTo:[56.6,2.2,41.6],cue:'dawn',line:'El poste del maizal ya no está vacío.'},
    {dur:5,from:[54.4,1.9,39.6],to:[55,1.95,40.1],look:[56.6,2.2,41.6],lookTo:[56.6,2.3,41.6],cue:'dawn',line:'El espantapájaros nuevo lleva la chaqueta de Nico.'},
-   {dur:6,from:[54.6,.6,40.4],to:[55.1,.45,40.8],look:[55.9,.24,41.4],lookTo:[55.9,.22,41.4],cue:'rec',line:'En el pasto, a sus pies, la cámara sigue grabando.'}
+   {dur:6,from:[54.6,.6,40.4],to:[55.1,.45,40.8],look:[55.9,.12,41.4],lookTo:[55.9,.1,41.4],cue:'rec',line:'En el pasto, a sus pies, la cámara sigue grabando.'}
   ],
   // Only after all five of Tomás's tapes are found.
   truth:[
