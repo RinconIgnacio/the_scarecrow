@@ -1486,7 +1486,7 @@ function advance(){
  updObj();cpWant=true;
  const g=current();
  if(!g)return completeChapter();
- if(g!==started){started=g;goalT=0;onGoal(g)}
+ if(g!==started){started=g;goalT=0;const save=g.kind==='survive'&&tapeRun&&cpSafe();onGoal(g);updObj();if(save)cpTake()}   // a survive goal is saved as it starts; safety is judged before onGoal sets the creature on you
 }
 function done(id){if(P.done)P.done[id]=1;advance()}
 // A checkpoint: everything no goal can rebuild, by value. Never the creature's position. Pick-ups and hiding places
@@ -1503,10 +1503,11 @@ function cpSnap(){
 // Standing on floor: a free nav cell within CP_GROUND (the grid inflates walls by 0.46 m). Not walkableCell(): it only
 // returns cells the creature can reach, and the crypt cellar is sealed from it.
 function onFloor(p){const c=cellIndex(p.x,p.z),k=CP_GROUND*2;for(let j=-k;j<=k;j++)for(let i=-k;i<=k;i++)if(i*i+j*j<=k*k&&!walls[c+j*navSize+i])return true;return false}
-// Never save a trap: not mid-air, mid-hold, in a scene, in a survive goal, off walkable ground, or while it is onto you.
+// Never save a trap: not mid-air, mid-hold, in a scene, inside a survive goal (only at its very start), off walkable
+// ground, or while it is onto you.
 function cpSafe(){
  const g=current(),at=P.hidden?P.hidden.front:P.pos;
- return !P.dead&&!P.won&&!cut&&!chapterOver&&!P.airTime&&!P.altitude&&!P.busy&&!!g&&g.kind!=='survive'
+ return !P.dead&&!P.won&&!cut&&!chapterOver&&!P.airTime&&!P.altitude&&!P.busy&&!!g&&(g.kind!=='survive'||started===g&&goalT===0)
   &&onFloor(at)
   &&(C.state!=='hunt'&&C.state!=='search'&&C.aware<CP_AWARE||cpWaitT>CP_WAIT_MAX&&!sees(true)&&C.pos.distanceTo(P.pos)>CP_FAR);
 }
@@ -1538,7 +1539,7 @@ function cpRestore(cp,screen){
  if(c.goals[n].ids?.some(gotId))sayQ.length=0;    // a part-done collect does not repeat its opening line
  // The chapter's first checkpoint in a chapter that opens on a hunt (ch7, A13) replays that opening; the rest come back
  // the generic way.
- if(cp.opening&&c.creature==='hunt')wake('hunt');else setCreature(cp.cr);
+ if(cp.opening&&c.creature==='hunt')wake('hunt');else if(c.goals[n].kind!=='survive')setCreature(cp.cr);   // a survive goal's onGoal set the creature on it already
  cpWant=false;tapeRun.cp=cp;store('run',tapeRun);
 }
 function itemFor(id){return inter.find(o=>o.id===id)}
@@ -1571,7 +1572,7 @@ function onGoal(g){
  if(g.power!=null)Z.setPower?.(g.power);
  // Surviving means it is looking for you right now: from its side, SURV_OFF short of you, never straight onto you.
  if(g.siege)siegeStart();
- else if(g.kind==='survive'&&C.state!=='hunt'){wake('stalk');const d=C.pos.clone().sub(P.pos).setY(0),L=d.length();searchAt(L>SURV_OFF?P.pos.clone().addScaledVector(d,SURV_OFF/L):C.pos.clone(),g.seconds)}
+ else if(g.kind==='survive'&&C.state!=='hunt'){wake('stalk');if(C.state==='flyby')placeFair(true);const d=C.pos.clone().sub(P.pos).setY(0),L=d.length();searchAt(L>SURV_OFF?P.pos.clone().addScaledVector(d,SURV_OFF/L):C.pos.clone(),g.seconds)}
 }
 // Captions: one line at a time. pri 0 dialogue, 1 a tape transcript, 2 a callout to read now, 3 a siege break (cuts a callout off).
 // Higher pri goes first and cuts in; s is a fixed time, 0 = reading time from the text.

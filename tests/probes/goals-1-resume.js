@@ -1,8 +1,9 @@
 // T1 rules 5, 6, 7 and 10 (findings 1, F4, 19): checkpoints, Rewind, carry-over, against the built code.
-// A: every checkpoint written in a full campaign from Play restores the identical world, twice; none at a survive goal;
+// A: every checkpoint written in a full campaign from Play restores the identical world, twice; every survive goal gets
+// one at its start;
 //    the tape clock never runs back between chapters; the win reads filmed/7 and clears the saved run.
 // B: Rewind after a real death restores bottles, battery, hiding places and taken pick-ups by value; the creature is out.
-// D: no checkpoint while hunted, searched for, or in a survive goal; a death in ch2 `hide` rewinds to `lamp`.
+// D: no checkpoint while hunted, searched for, or later in a survive goal; a death in ch2 `hide` rewinds to its start.
 // E: ch6 -> ch7 carries bottles and battery; harvest -> wings carries battery and restocks the battery pick-up.
 // C: a reload (only localStorage survives): Continue is offered and resumes the same world.
 // G: Menú principal from pause shows the title with Continue ("CAPÍTULO … · title"); Continue returns to the goal.
@@ -130,7 +131,8 @@ try{
  for(const c of CAMPAIGN)log(`INFO ch${c.chapter} ${c.id}: ${c.goals.length} goals, ${(perChapter[c.id]||[]).length} checkpoints at [${(perChapter[c.id]||[]).join(', ')}]`);
  ok(total>0&&same===total&&!bad.length,'A. every checkpoint written in a full campaign restores the same world, twice, and the campaign completes',`${same}/${total} identical; ${bad.length?bad.slice(0,6).join(' || '):'no differences'}; chapters played: ${seen.join()}`);
  const survAt=taken.filter(t=>CAMPAIGN[chapterIndex(t.ch)].goals.find(g=>g.id===t.cp.g)?.kind==='survive');
- ok(!survAt.length,'A. no checkpoint is written at a survive goal',survAt.map(t=>t.ch+'/'+t.cp.g).join()||'none of '+taken.length);
+ {const want=CAMPAIGN.flatMap(c=>c.goals.filter(g=>g.kind==='survive').map(g=>c.id+'/'+g.id)),got=new Set(survAt.map(t=>t.ch+'/'+t.cp.g));
+  ok(want.every(k=>got.has(k)),'A. every survive goal is checkpointed at its start',want.filter(k=>!got.has(k)).join()||'all '+want.length)}
  ok(clockBack===0,'A. the tape clock never runs back between chapters',`${clockBack} backward jumps; tape clock at the win ${campaignT.toFixed(0)} s`);
  ok(MARK_TOTAL===7&&$('winT').textContent.includes(filmed.size+'/'+MARK_TOTAL)&&stored('run',null)===null,'A. the win reads filmed/7 and the saved run is cleared',$('winT').textContent+' ; saved run='+JSON.stringify(stored('run',null)));
  $('win').classList.add('hide');P.won=false;onTake=null;
@@ -174,10 +176,10 @@ try{
  ok(whileSearch===0,'D. no checkpoint while it is searching for you',`${whileSearch} written in 3 frames of search`);
  playUntil('lamp');calm();tick(2);const cL=tapeRun.cp.g;
  playGoal(current());calm();tick(2);                                // lamp -> 'hide' (survive 90 s)
- const gS=current().id;for(let n=0;n<300;n++){calm();tick()}
- ok(cL==='lamp'&&gS==='hide'&&tapeRun.cp.g==='lamp','D. no checkpoint during a survive goal',`checkpoint before the lamp '${cL}'; current '${gS}'; checkpoint after 10 s of it '${tapeRun.cp.g}'`);
+ const gS=current().id,cpS=tapeRun.cp;for(let n=0;n<300;n++){calm();tick()}
+ ok(cL==='lamp'&&gS==='hide'&&cpS.g==='hide'&&tapeRun.cp===cpS,'D. only the start of a survive goal is checkpointed',`checkpoint before the lamp '${cL}'; current '${gS}'; at its start '${cpS.g}'; after 10 s of it '${tapeRun.cp.g}'${tapeRun.cp===cpS?' (the same one)':' (a newer one)'}`);
  rewind();
- ok(current().id==='lamp'&&zones.crypt.lit===false&&P.got.bidon===1,'D. dying in the hide beat rewinds to just before it',`after Rewind: goal '${current().id}', lamp lit=${zones.crypt.lit}, fuel can held=${!!P.got.bidon}`);
+ ok(current().id==='hide'&&goalT<1&&zones.crypt.lit===true&&P.got.bidon===1,'D. dying in the hide beat rewinds to its start',`after Rewind: goal '${current().id}', clock ${goalT.toFixed(1)} s, lamp lit=${zones.crypt.lit}, fuel can held=${!!P.got.bidon}`);
  // ---------- E ----------
  newRun();startChapter(chapterIndex('station'));skipScenes();calm();
  useItem(inter.find(o=>o.kind==='bottle'));const sbat=P.bat;

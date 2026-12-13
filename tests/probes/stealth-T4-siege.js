@@ -227,10 +227,10 @@ try{
  {let ok=null;seedRandom(77);
   for(let tries=0;tries<3&&ok===null;tries++){siege(500+tries,()=>{if(ok!==null)return 'stop';if(C.state==='siege'&&C.mode==='hit'&&!C.knocks&&(C.attack==='oeste1'||C.attack==='oeste2')){const r=lure(V3([-24,0,30]));tick(1);ok={r,attack:C.attack,state:C.state};return 'stop'}},{})}
   check(ok&&ok.r&&ok.attack==='este'&&ok.state==='siege','bottle-pulls-it',ok?'lure '+ok.r+', attack '+ok.attack+', state '+ok.state:'no west visit seen')}
- // ---- row 13: Rewind goes back to the last checkpoint (at `board`), Restart chapter takes every board down ----
+ // ---- row 13: Rewind goes back to the siege's start (its checkpoint), Restart chapter takes every board down ----
  {const r=siege(601,()=>{},{});need(P.dead,'the idle siege kills (alive after '+CAP+' s)');$('retry').onclick();skipScenes();tick(1);
   const rw={g:current()?.id,got:IDS.filter(id=>P.got[id]),hp:IDS.map(id=>boards[id].hp).join('/'),locked:casaDoor.locked,entry:C.entry,state:C.state};
-  const rwOk=IDS.every(id=>boards[id].hp===(P.got[id]?boards[id].max:0))&&casaDoor.locked===!!P.got.puerta&&C.entry===null&&C.state!=='siege';
+  const rwOk=IDS.every(id=>boards[id].hp===(P.got[id]?boards[id].max:0))&&casaDoor.locked===!!P.got.puerta&&C.entry===null&&rw.g==='siege'&&C.state==='siege';
   cpRestore(tapeRun.start,'over');tick(1);
   check(rwOk&&IDS.every(id=>!boards[id].hp)&&!casaDoor.locked,'retry-clears-it',
    'Rewind after a siege death: goal '+rw.g+', boards held '+(rw.got.join(',')||'none')+', hp '+rw.hp+', locked '+rw.locked+', entry '+rw.entry+', state '+rw.state+
