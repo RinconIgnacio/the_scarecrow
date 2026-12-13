@@ -328,7 +328,14 @@ const language=(()=>{
   'los cigarros':'the cigarettes',
   'las llaves de Reyes':'Reyes’s keys',
   'la linterna de Reyes':'Reyes’s flashlight',
-  'CINTA 06 · PARTE {n}':'TAPE 06 · PART {n}'
+  'CINTA 06 · PARTE {n}':'TAPE 06 · PART {n}',
+  'Ya revisó este escondite. Si vuelve, lo abre.':'It already checked this one. If it comes back, it opens it.',
+  'Sacudió la puerta y siguió de largo. La próxima vez la abre.':'It shook the door and moved on. Next time it opens it.',
+  'Está justo afuera.':'It’s right outside.',
+  'Te vio entrar':'It saw you get in',
+  'Viene a revisar aquí':'It’s coming to check here',
+  'Está cerca':'It’s close',
+  'A salvo':'Safe'
  };
  const entries=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
  const aria=[...document.querySelectorAll('#tc [aria-label]')].map(el=>[el,el.getAttribute('aria-label')]);

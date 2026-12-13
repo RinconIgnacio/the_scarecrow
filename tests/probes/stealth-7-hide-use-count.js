@@ -90,6 +90,16 @@ try{
  start();hide(W());Object.assign(C,{state:'roam',y:0,fly:false,aware:0,wait:1e9,flyT:1e9});C.g.visible=true;C.pos.copy(W().front).add(V3([0,0,3.5]));C.tgt.copy(C.pos);C.yaw=0;tick(30);
  need(!P.dead&&P.hidden&&C.aware===0,'hidden and unseen with it 3.5 m away, back turned');press('KeyE');let tHunt=null;const tL2=wait(8,()=>{if(C.state==='hunt'&&tHunt==null)tHunt=S.t;return false});
  info('leave-with-it-3.5m-away-back-turned',(P.dead?'hunt, then dead '+f2(tL2)+'s after stepping out':'alive after 8 s, state '+C.state));
+
+ // ---- T3 rules 12-15: known places, the check, no stepping out into it ----
+ {start();Object.assign(C,{state:'search',search:60,y:0,fly:false,aware:0,wait:0});C.g.visible=true;C.pos.set(W().front.x,0,W().front.z+30);collide(C.pos,.45);C.tgt.copy(C.pos);
+  hide(W());check(W().used===1,'T3-entry-during-a-search-marks-it-known','used='+W().used);
+  let rattle=0,msgSeen='';creatureSearchesHere(W());const tA=wait(20,()=>{if(C.wait>0)rattle++;const m=shownMsg();if(m.includes('Sacudi'))msgSeen=m;return false});
+  check(!P.dead&&W().used===2&&msgSeen,'T3-first-check-is-survived',(P.dead?'dead':'alive')+', used='+W().used+', rattle '+f2(rattle*DT)+'s, message "'+msgSeen+'"');
+  creatureSearchesHere(W());const tB=wait(20);check(P.dead&&tB<=4.5,'T3-second-check-opens-it',P.dead?'dead after '+f2(tB)+'s':'alive');
+  start();hide(W());Object.assign(C,{state:'roam',y:0,fly:false,aware:0,wait:1e9,flyT:1e9});C.g.visible=true;C.pos.copy(W().front).add(V3([0,0,2]));collide(C.pos,.45);C.tgt.copy(C.pos);tick(1);
+  const g=C.pos.distanceTo(W().front);press('KeyE');check(P.hidden===W()&&shownMsg().includes('justo afuera'),'T3-no-stepping-out-into-it','gap '+f2(g)+' m, hidden '+!!P.hidden+', msg "'+shownMsg()+'"');
+  C.pos.copy(W().front).add(V3([0,0,6]));collide(C.pos,.45);tick(1);press('KeyE');check(!P.hidden,'T3-can-leave-when-it-is-farther','gap '+f2(C.pos.distanceTo(W().front))+' m')}
 }catch(e){lines.push('PROBE ERROR '+e.stack)}
 const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);
 }

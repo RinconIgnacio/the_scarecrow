@@ -404,7 +404,7 @@ function reset(first){
  clearInput();P.bob=P.step=P.sway=0;nextThunder=8.7;shelter=null;
  for(const mark of marks)mark.time=0;
  cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
- focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;for(const w of wards)w.used=0;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
+ focus=null;msgT=0;$('msg').style.opacity=0;P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),pv:new THREE.Vector3(),pp:P.pos.clone(),check:null,grace:0,hold:0,breakOff:false,lures:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
  C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
@@ -638,7 +638,7 @@ function pick(){
 }
 // The key in front of a prompt. Touch shows none: the on-screen button is the key.
 const keyTag=(k,hold)=>TOUCH?(hold?tr('Mantén')+' · ':''):'['+(hold?tr('Mantén')+' ':'')+k+'] ';
-function use(){if(P.hidden){const w=P.hidden;w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx('door',.23);return}
+function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C.y<1.2&&C.pos.distanceTo(w.front)<2.5)return msg('Está justo afuera.',1.5);w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx('door',.23);return}
  if(!focus?.on||P.busy)return;const o=focus;focus=null;
  if(o.kind==='door'){if(doors.toggle(o,P,P.sprint))hands.touch(o)}
  else if(o.kind==='bat'){const gain=Math.min(.4,1-P.bat);if(gain<.01){msg('La batería está llena.',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bat+=gain;fx('switch',.23);msg(()=>tr('Batería +{n}%').replace('{n}',Math.round(gain*100)),2)}
@@ -653,7 +653,8 @@ function use(){if(P.hidden){const w=P.hidden;w.anim=.74;C.sawHide=false;P.hidden
  else if(o.kind==='bottle'){if(P.bottles>=3){msg('No puedes cargar más botellas',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bottles++;updObj();fx('bottle',.23);if(P.bottles===1)msg('Lanza la botella con G para distraerlo',3.5)}
  else if(o.kind==='tape'){o.on=false;o.mesh.visible=false;P.tapes.push(o.id);saveTapes();updObj();fx('camera',.19,{rate:.74});
   speak(()=>tr('CINTA 06 · PARTE {n}').replace('{n}',o.id+1)+' — '+tr(STORY.tapes[o.id].line),1)}
- else if(o.kind==='ward'){o.anim=.74;P.airTime=P.altitude=P.vertical=0;P.hidden=o;o.used=(o.used||0)+1;if(o.used>1)msg('Ya te escondiste aquí. Lo va a recordar.',3);$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='none';fx('shut',.23);if(C.state==='hunt'&&sees(true))C.sawHide=true}
+ else if(o.kind==='ward'){const watched=sees(true)&&(C.state==='hunt'||C.aware>=.5);   // judged on the stance before getting in
+  o.anim=.74;P.airTime=P.altitude=P.vertical=0;P.hidden=o;if(o.used)msg(o.used>1?'Ya revisó este escondite. Si vuelve, lo abre.':'Ya te escondiste aquí. Lo va a recordar.',3);if(C.state==='search'||C.state==='hunt'||watched)o.used=Math.max(o.used||0,1);$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='none';fx('shut',.23);if(watched){C.sawHide=true;if(C.state!=='hunt'){searchAt(P.pos,10);C.check=o}}}
  else if(o.kind==='truck'){const miss=['llaves','gasolina','correa'].filter(k=>!P.got[k]);if(chap().harvest&&miss.length)msg(()=>tr('Faltan')+': '+miss.map(k=>tr(NAMES[k])).join(', '),3);else useGoal('truck')}}
 function engine(){fx('engine',.51)}
 function showWin(){document.exitPointerLock?.();
@@ -1019,7 +1020,10 @@ function cUpdate(dt){
   if(C.state==='roam'){C.flyT-=dt;if(C.flyT<0&&pd>30&&!C.fly&&canFly()){startFlyby();return}
    if(see){speed=0;goal=null;C.face=P.pos}else{if(C.wait>0){C.wait-=dt}else{goal=C.tgt;speed=2.3;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.5){C.tgt=roamPick();if(Math.random()<.35)C.wait=rnd(2,5)}}}}
   else if(C.state==='search'&&C.check){goal=C.check.front;speed=3.3;
-   if(!C.fly&&C.pos.distanceTo(goal)<1.3){if(P.hidden===C.check&&C.check.used>1)return die();C.check=null}}
+   if(!C.fly&&C.pos.distanceTo(goal)<1.3){const w=C.check;goal=null;C.face=w.pos;
+    if(P.hidden===w&&(w.used>1||C.sawHide))return die();                          // second check, or it watched you get in
+    if(!C.wait){C.wait=2.5;w.anim=.06;fx('door',.3,{rate:.62,pos:soundAt(w.pos)})}  // the door jolts about 19 degrees; the slit stays
+    else if((C.wait-=dt)<=0){C.wait=0;if(P.hidden===w){w.used=2;msg('Sacudió la puerta y siguió de largo. La próxima vez la abre.',4)}C.check=null}}}
   else if(C.state==='search'){goal=C.tgt;speed=3.3;C.search-=dt;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.3)C.tgt=searchPick();if(C.search<0){C.aware=0;C.state='roam';C.tgt=roamPick()}}
   else if(C.state==='hunt'){speed=5.1+.3*items;
    if(C.sawHide&&P.hidden){goal=P.hidden.front;if(C.y<1.2&&C.pos.distanceTo(goal)<1.3&&!blocked(C.pos.x,C.pos.z,goal.x,goal.z))return die()}
@@ -1148,7 +1152,7 @@ function pUpdate(dt){
  if(P.hidden){P.sway=0;const w=P.hidden;
  const d=.51+.61*THREE.MathUtils.smoothstep(w.anim,.28,.74);
  $('slit').style.display=w.anim<.25?'block':'none';
- camera.position.set(w.pos.x-Math.sin(w.camYaw)*d,1.6,w.pos.z-Math.cos(w.camYaw)*d);P.yaw=clamp(P.yaw,w.camYaw-.5,w.camYaw+.5);P.pitch=clamp(P.pitch,-.3,.3);P.sprint=P.moving=false;return}
+ camera.position.set(w.pos.x-Math.sin(w.camYaw)*d,1.6,w.pos.z-Math.cos(w.camYaw)*d);P.yaw=clamp(P.yaw,w.camYaw-.5,w.camYaw+.5);P.pitch=clamp(P.pitch,-.3,.3);P.pos.set(camera.position.x,0,camera.position.z);P.sprint=P.moving=false;return}
  const fw=new THREE.Vector3(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),rt=new THREE.Vector3(Math.cos(P.yaw),0,-Math.sin(P.yaw)),dir=new THREE.Vector3();
  if(keys.KeyW||keys.ArrowUp)dir.add(fw);if(keys.KeyS||keys.ArrowDown)dir.sub(fw);if(keys.KeyD||keys.ArrowRight)dir.add(rt);if(keys.KeyA||keys.ArrowLeft)dir.sub(rt);
  if(joy.id!==null&&Math.hypot(joy.x,joy.y)>.15){dir.addScaledVector(fw,-joy.y).addScaledVector(rt,joy.x)}
@@ -1441,7 +1445,7 @@ function startChapter(i,screen,retry){
 function applyChapter(){
  const c=chap();
  P.done={};P.busy=null;story.nico.userData.near=false;started=null;chapterOver=false;sayQ=[];sayNow=null;
- zones[c.zone].reset?.();enterZone(c.zone);
+ zones[c.zone].reset?.();enterZone(c.zone);for(const w of wards)w.used=0;
  inter.length=0;
  for(const o of allItems){
   const live=o.zone===c.zone&&!(o.kind==='tape'&&P.tapes.includes(o.id))&&(o.only?o.only.includes(c.id):
@@ -1525,14 +1529,15 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   if(!P.dead)drainCamera(dt);
   focus=pick();
   if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.walk){P.busy=null;msg('Lo dejaste a medias.',1.6)}else if((b.left-=dt)<=0)useGoal(b.id)}
+  const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);
   let p='';
-  if(P.hidden)p=keyTag('E')+tr('Salir');
+  if(P.hidden)p=keyTag('E')+tr('Salir')+' · '+tr(C.sawHide?'Te vio entrar':C.check===P.hidden?'Viene a revisar aquí':(C.state==='search'||C.state==='hunt')&&pd<18?'Está cerca':'A salvo');
   else if(P.busy){const k=Math.min(10,Math.round((1-P.busy.left/P.busy.hold)*10));p=labelOf(P.busy.o)+' '+'▮'.repeat(k)+'▯'.repeat(10-k)}
   else if(focus)p=keyTag('E',holdOf(focus))+labelOf(focus);
   else if(atGap(2.5))p=P.crouch?tr('Pasa por debajo'):keyTag('C')+tr('Agáchate para pasar');
   if($('prompt').textContent!==p)$('prompt').textContent=p;
   $('tbE').classList.toggle('act',!!P.busy);
-  const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z),danger=C.state==='hunt'?1:C.state==='wait'?0:Math.max(C.aware,clamp(1-pd/22,0,1));
+  const danger=C.state==='hunt'?1:C.state==='wait'?0:Math.max(C.aware,clamp(1-pd/22,0,1));
   const va=Math.round((C.state==='hunt'?1:C.aware)*20)/20;if(va!==vigA){vigA=va;$('vig').style.setProperty('--aware',va)}
   hb-=dt;if(danger>.15&&hb<0){heart(.4+danger*.6);hb=1.1-danger*.65}
   crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden)fx('crickets',.056,{rate:rnd(.94,1.05),length:1.6})}

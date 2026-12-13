@@ -85,7 +85,7 @@ try{
  const stand=batch('boarded, standing in the kitchen',{behave(){P.pos.set(-35.5,0,30.5);P.yaw=Math.PI;P.pitch=0}});
  const corner=batch('boarded, crouched in the far corner',{behave(){P.pos.set(-38.2,0,24.8);P.yaw=Math.PI;P.pitch=0;if(!P.crouch)press('KeyC');need(P.crouch,'crouched')}});
  const ward=batch('boarded, hidden in the wardrobe (first use)',{behave(){need(hideIn(wards[0]),'hid in the wardrobe')}});
- const peek=batch('boarded, hidden in the wardrobe after one calm look inside earlier',{before(){need(hideIn(wards[0]),'calm look inside');tick(30);press('KeyE');need(!P.hidden&&wards[0].used===1,'stepped out')},behave(){need(hideIn(wards[0])&&wards[0].used===2,'hid again')}});
+ const peek=batch('boarded, hidden in the wardrobe after one calm look inside earlier',{before(){need(hideIn(wards[0]),'calm look inside');tick(30);press('KeyE');need(!P.hidden&&!wards[0].used,'stepped out, a calm look leaves the place unknown (T3 rule 11)')},behave(){need(hideIn(wards[0]),'hid again')}});
  const bare=batch('NOT boarded, standing in the kitchen',{boards:false,behave(){P.pos.set(-35.5,0,30.5);P.yaw=Math.PI;P.pitch=0}});
  const all=[stand,corner,ward,peek];
  const sieges=all.length*RUNS,enteredN=all.reduce((n,b)=>n+b.entered.length,0),openedN=all.reduce((n,b)=>n+b.opened.length,0);

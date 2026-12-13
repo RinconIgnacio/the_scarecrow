@@ -104,7 +104,7 @@ function navTo(p,crR){const e=walkableCell(v3(p.x,p.z));return {ok:!!crR[e]&&!wa
 function hideTwiceCaught(w,from,secs=60){
  Object.assign(P,{hidden:null,dead:false,crouch:false,airTime:0,altitude:0});P.pos.copy(w.front);P.yaw=w.camYaw+Math.PI;P.pitch=0;calm();
  for(const want of [true,false,true]){P.yaw=w.camYaw+Math.PI;P.pitch=0;tick(2);press('KeyE');tick(1);if(!!P.hidden!==want)return {err:`E did not ${want?'enter':'leave'} the hide (focus ${focus&&focus.kind})`}}
- if(w.used<2)return {err:'used '+w.used};
+ w.used=2;   // T3 rule 11: calm entries no longer mark a place; a known place it checked once is opened on the next check
  Object.assign(C,{y:0,fly:false,approach:null,aware:0,lost:0,stuck:0,wait:0,flyT:1e9});C.pos.set(from.x,0,from.z);C.g.visible=true;
  searchAt(P.pos,secs+5);if(C.check!==w)return {err:'searchAt did not pick this hide'};
  let f=0,minD=1e9,flew=0;for(;f<secs*30&&!P.dead;f++){tick();minD=Math.min(minD,Math.hypot(C.pos.x-w.front.x,C.pos.z-w.front.z));if(C.fly)flew++}

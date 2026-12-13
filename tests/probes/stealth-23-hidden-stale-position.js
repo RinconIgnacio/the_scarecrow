@@ -58,7 +58,7 @@ try{
    const cam=camera.position.clone(),stale=flat(P.pos,o.pos),toCam=flat(P.pos,cam);worst=Math.max(worst,toCam);
    check(toCam<.6,'hidden-player-is-where-the-camera-is-'+zone+'-'+i,'E pressed '+f2(far.r)+' m from the hide; while hidden P.pos is '+f2(toCam)+' m from the camera ('+f2(stale)+' m from the hide centre, '+f2(flat(P.pos,o.front))+' m from its front spot)');
    // get found there by the real mechanic: step out, hide again (second use), a search begins
-   press('KeyE');need(!P.hidden,'out');if(i===0)check(flat(P.pos,o.front)<1e-6,'control-stepping-out-puts-the-player-at-the-front-spot-'+zone,f2(flat(P.pos,o.front))+' m from it');tick(5);need(aimFrom(o,far.p),'focus again');press('KeyE');need(P.hidden===o&&o.used===2,'hidden twice');tick(30);
+   press('KeyE');need(!P.hidden,'out');if(i===0)check(flat(P.pos,o.front)<1e-6,'control-stepping-out-puts-the-player-at-the-front-spot-'+zone,f2(flat(P.pos,o.front))+' m from it');tick(5);need(aimFrom(o,far.p),'focus again');o.used=2;press('KeyE');need(P.hidden===o&&o.used===2,'hidden twice');tick(30);
    const camIn=camera.position.clone();creatureSearchesHere(o);
    let f=0,cBefore=C.pos.clone();while(!P.dead&&f<600){cBefore.copy(C.pos);tick();f++}
    if(!P.dead){info('death-camera-'+zone+'-'+i,'not found within 20 s (creature state '+C.state+'), cannot measure');continue}
