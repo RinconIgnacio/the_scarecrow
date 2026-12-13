@@ -55,7 +55,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   const w=new THREE.Mesh(new THREE.PlaneGeometry(1,.36),paint);w.position.set(0,1.8,-1.22);w.rotation.set(.61,Math.PI,0);rival.add(w);
   for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.62,.36),paint);p.position.set(s*.76,1.82,-.72);p.rotation.order='ZYX';p.rotation.set(0,s*Math.PI/2,s*.3);rival.add(p)}}
 
- // Nico: a dark figure with a mustard jacket. No face, only a shape at found-footage distance.
+ // Nico: a young man in a mustard jacket and a ball cap.
  // Legs and head hang from pivots so the lift cue can carry him limp under the creature.
  // Mustard duck canvas: twill, double-stitched seams, faded wear and grime; shared by Nico and the post.
  const jacket=new THREE.MeshLambertMaterial({color:0x8c8070,side:THREE.DoubleSide,map:canvasTex(touch?128:256,touch?128:256,(g,w,h)=>{
@@ -67,10 +67,10 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   g.setLineDash([]);for(let i=0;i<6;i++){g.fillStyle='rgba(20,12,2,.7)';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*2,Math.random()*3,0,7);g.fill()}
  },2)}),denimDark=lambert(0x101318);
  // People: lathes and rounded limbs on the pivots the cues move (hips, shoulders, head), about 3k triangles each.
- // Faces stay in shadow, under a cap brim or a hat. `top` is 'cap' (Nico) or 'hat' (Reyes).
+ // Natural skin with a modelled face; the brim or hat and the scene's light put it in shadow. `top` is 'cap' (Nico) or 'hat' (Reyes).
  function figure(coat,trousers,top){
   const g=new THREE.Group(),upper=new THREE.Group();upper.position.y=.92;g.add(upper);
-  const skin=lambert(0x2e221c),hair=lambert(0x17110d),boot=lambert(0x241a12),shirt=lambert(0x222427),felt=lambert(top==='hat'?0x4a3e2c:0x2b303a);
+  const skin=lambert(top==='hat'?0x8a5e44:0x9c6c4e),hair=lambert(0x17110d),boot=lambert(0x241a12),shirt=lambert(0x222427),felt=lambert(top==='hat'?0x4a3e2c:0x4a1e1a),shade=lambert(0x2a1810);
   const ball=(p,m,x,y,z,sx,sy,sz,w=10,h=8)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,w,h),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o};
   const lathe=(p,m,pts,n)=>{const o=new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),n),m);p.add(o);return o};
   // Legs: thigh, knee and shin, a boot on a sole.
@@ -92,10 +92,15 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   const head=new THREE.Group();head.position.y=.68;upper.add(head);
   rod(head,skin,[0,0,0],[0,.11,.01],.048,.045,8);ball(head,skin,0,.205,.012,.098,.122,.11,16,12);
   for(const s of [-1,1])ball(head,skin,s*.098,.2,0,.018,.032,.014,6,4);
+  // Face read at 3-6 m: a brow ridge over shadowed sockets, a nose, cheekbones and a jaw that squares the chin.
+  ball(head,skin,0,.238,.098,.084,.02,.03,10,4);for(const s of [-1,1]){ball(head,shade,s*.036,.215,.1,.024,.013,.012,8,4);ball(head,skin,s*.052,.18,.088,.03,.022,.03,6,4)}
+  ball(head,skin,0,.19,.122,.016,.034,.024,6,4);ball(head,skin,0,.128,.062,.07,.05,.068,10,6);cube(head,shade,0,.148,.122,.04,.007,.006);
   ball(head,hair,0,.222,-.018,.104,.112,.106,14,10);for(const s of [-1,1])ball(head,hair,s*.082,.17,-.02,.03,.055,.05,6,4);
+  ball(head,hair,0,.15,-.07,.07,.05,.045,8,5);// the nape, under the cap's back
   if(top==='hat'){const brim=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.014,16),felt);brim.position.set(0,.3,.01);head.add(brim);
-   rod(head,felt,[0,.3,.01],[0,.4,.01],.1,.075,12)}
-  else{ball(head,felt,0,.27,.005,.112,.07,.118,14,7);ball(head,felt,0,.255,.105,.09,.012,.075,12,4)}
+   rod(head,felt,[0,.3,.01],[0,.4,.01],.1,.075,12);ball(head,hair,0,.162,.118,.034,.01,.012,8,4)}
+  else{ball(head,felt,0,.27,.005,.112,.07,.118,14,7);ball(head,felt,0,.255,.105,.09,.012,.075,12,4);// crown, then the brim
+   ball(head,felt,0,.338,.005,.014,.008,.014,6,3);ball(head,hair,0,.245,-.112,.028,.022,.01,8,4);cube(head,shade,0,.232,-.114,.06,.008,.008)}// button, the strap gap and its band
   g.visible=false;scene.add(g);return Object.assign(g,{upper,arms,legs,head})
  }
  const nico=figure(jacket,denimDark,'cap');
