@@ -9,7 +9,7 @@
 const lines=[];const log=t=>lines.push(t);
 const ok=(pass,name,val)=>lines.push((pass?'PASS ':'FAIL ')+name+' :: '+val);
 const realRaf=window.requestAnimationFrame,realRender=renderer.render,realDelta=clock.getDelta,realRandom=Math.random;
-const savedStore={};for(const k of ['chapter','tapes'])savedStore[k]=localStorage.getItem('the-scarecrow.'+k);
+const savedStore={};for(const k of ['chapter','tapes','run'])savedStore[k]=localStorage.getItem('the-scarecrow.'+k);
 let seed=20261212;Math.random=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/30;
 const tick=(n=1)=>{while(n--)frame()};
@@ -94,8 +94,8 @@ try{
  // it has to stay true once bottles and battery carry over).
  const began={bottles:P.bottles,bat:P.bat};stock();const held={bottles:P.bottles,bat:P.bat};
  rewind();
- ok(P.bottles===began.bottles&&Math.abs(P.bat-began.bat)<.02,'ch7 bell: Rewind restores the bottles and battery the chapter began with',
-  `began with ${began.bottles} bottles / ${Math.round(began.bat*100)}%, held ${held.bottles} / ${Math.round(held.bat*100)}% at death, after Rewind ${P.bottles} / ${Math.round(P.bat*100)}%`);
+ ok(P.bottles===tapeRun.cp.bottles&&Math.abs(P.bat-tapeRun.cp.bat)<.002,'ch7 bell: Rewind restores the bottles and battery held at the checkpoint',
+  `began with ${began.bottles} bottles / ${Math.round(began.bat*100)}%, checkpoint ${tapeRun.cp.bottles} / ${Math.round(tapeRun.cp.bat*100)}%, held ${held.bottles} / ${Math.round(held.bat*100)}% at death, after Rewind ${P.bottles} / ${Math.round(P.bat*100)}%`);
 }catch(e){log("PROBE ERROR "+e.stack)}
 finally{restore()}
 const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);

@@ -1,0 +1,179 @@
+// T1 rules 5, 6, 7 and 10 (findings 1, F4, 19): checkpoints, Rewind, carry-over, against the built code.
+// A: every checkpoint written in a full campaign from Play restores the identical world, twice; none at a survive goal;
+//    the tape clock never runs back between chapters; the win reads filmed/7 and clears the saved run.
+// B: Rewind after a real death restores bottles, battery, hiding places and taken pick-ups by value; the creature is out.
+// D: no checkpoint while hunted, searched for, or in a survive goal; a death in ch2 `hide` rewinds to `lamp`.
+// E: ch6 -> ch7 carries bottles and battery; harvest -> wings carries battery and restocks the battery pick-up.
+// (Parts C, G and H are the screens of T1 unit 4.)
+// Run: tests/probe.sh goals-1-resume   (add 1 for touch emulation). PASS/FAIL lines: a FAIL is the defect, still present.
+{
+// Shared harness (same stubs as tests/checks.js): frame() ticks at a fixed 1/30 s, nothing is drawn,
+// Math.random is seeded so every run is the same. Input goes through the game's own handlers.
+const lines=[];const log=t=>lines.push(t);
+const ok=(pass,name,val)=>lines.push((pass?'PASS ':'FAIL ')+name+' :: '+val);
+const realRaf=window.requestAnimationFrame,realRender=renderer.render,realDelta=clock.getDelta,realRandom=Math.random;
+const savedStore={};for(const k of ['chapter','tapes','run'])savedStore[k]=localStorage.getItem('the-scarecrow.'+k);
+let seed=20261212;Math.random=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/30;
+const tick=(n=1)=>{while(n--)frame()};
+const press=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code}));
+const skipScenes=()=>{for(let n=0;cut&&n<20;n++)press('Space')};
+const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
+// Stand next to an item, look at it, and press E through the real keydown handler (holds are waited out).
+function useItem(o,hold=true){
+ for(const r of [1.2,1.8,.7,2.4])for(let k=0;k<8;k++){
+  const a=k*Math.PI/4;P.hidden=null;P.pos.set(o.pos.x+Math.sin(a)*r,0,o.pos.z+Math.cos(a)*r);collide(P.pos,.35);
+  const d=Math.hypot(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.yaw=Math.atan2(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.pitch=Math.atan2(o.pos.y-1.62,d);
+  tick(2);if(focus===o){press('KeyE');if(P.busy&&hold){const t=P.busy.left;tick(Math.ceil(t*30)+4)}return true}
+ }
+ return false
+}
+// Finish the current goal the way a player would: walk onto the spot, press E at the item, or wait it out.
+function playGoal(g,quiet=true){
+ if(quiet)calm();
+ if(g.kind==='reach'){const t=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];P.pos.set(t.x,0,t.z);tick(2)}
+ else if(g.kind==='wait'||g.kind==='survive'){const c=g.hide&&!P.crouch;if(c)press('KeyC');for(let n=Math.ceil(g.seconds*30)+3;n-->0&&!P.dead;){if(quiet)calm();tick()}if(c&&P.crouch)press('KeyC')}
+ else if(g.kind==='collect'){for(const id of g.ids)if(!gotId(id)){if(quiet)calm();const o=inter.find(o=>id==='candado'?o.kind==='padkey':o.id===id);if(!o||!useItem(o))throw Error('cannot take '+id);skipScenes()}}
+ else{const o=inter.find(o=>g.kind==='exit'?o.kind==='exit'&&(!g.item||o.id===g.item):o.id===(g.item||g.id));if(!o||!useItem(o))throw Error('cannot use '+g.id)}
+ tick();
+}
+// Start a chapter from its beginning and play it until `goalId` is the current goal.
+// Goals from `wildFrom` on are played without parking the creature.
+function playTo(chapterId,goalId,wildFrom){
+ startChapter(chapterIndex(chapterId));skipScenes();let wild=false;
+ for(let n=0;n<40;n++){
+  const g=current();if(!g)throw Error(chapterId+' ended before '+goalId);
+  if(g.id===wildFrom)wild=true;
+  if(g.id===goalId)return g;
+  playGoal(g,!wild);skipScenes();
+  if(P.dead)throw Error('died on the way to '+goalId+' at '+g.id);
+ }
+ throw Error('never reached '+goalId);
+}
+// The creature catches the player (its real contact kill), the game-over screen comes up, the player clicks Rewind.
+function killPlayer(){
+ P.hidden=null;Object.assign(C,{state:'hunt',fly:false,y:0,lost:0,sawHide:false,aware:1,approach:null});C.g.visible=true;
+ for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,-.7]]){C.pos.set(P.pos.x+dx,0,P.pos.z+dz);if(!blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z,true))break}
+ C.last.copy(P.pos);for(let n=0;n<90&&!P.dead;n++)tick();
+ if(!P.dead)throw Error('creature did not kill in '+chap().id);
+ for(let n=0;n<400&&$('over').classList.contains('hide');n++)tick();
+ if($('over').classList.contains('hide'))throw Error('no game-over screen');
+}
+function rewind(){killPlayer();$('retry').click();tick(2)}
+const lang0=language.current;
+function setup(){
+ document.querySelector('[data-lang=es]').click();   // the probes read Spanish HUD text
+ $('start').classList.add('hide');$('hud').hidden=false;$('over').classList.add('hide');$('win').classList.add('hide');
+ S.started=S.running=true;
+}
+function restore(){
+ try{localStorage.removeItem('the-scarecrow.run')}catch(e){}
+ try{document.querySelector('[data-lang='+lang0+']').click()}catch(e){}
+ for(const k in savedStore)try{savedStore[k]==null?localStorage.removeItem('the-scarecrow.'+k):localStorage.setItem('the-scarecrow.'+k,savedStore[k])}catch(e){}
+ Math.random=realRandom;renderer.render=realRender;clock.getDelta=realDelta;window.requestAnimationFrame=realRaf;S.running=false;
+}
+try{
+ setup();
+ try{localStorage.removeItem('the-scarecrow.chapter');localStorage.removeItem('the-scarecrow.tapes');localStorage.removeItem('the-scarecrow.run')}catch(e){}
+ P.tapes=[];
+ let cpCount=0,onTake=null;
+ {const real=cpTake;cpTake=function(){real();cpCount++;onTake?.(tapeRun.cp)}}
+ {const real=afterIntro;afterIntro=function(){real();onTake?.(tapeRun.cp)}}
+ const key=o=>o.kind+':'+o.id;
+ const sig=()=>({ch:chap().id,goal:current()?.id,
+  done:Object.keys(P.done).sort().join(),got:Object.keys(P.got).sort().join(),unlocked:P.unlocked,padlock:padlock.visible,
+  itemsOff:inter.map((o,i)=>o.on||boards[o.id]?null:key(o)+'#'+i).filter(Boolean).join(),
+  // board spots' `on` is set every frame by boardStep, like the ward and obj meshes: left out
+  meshHidden:inter.map((o,i)=>o.mesh.visible||o.kind==='ward'||o.kind==='obj'?null:key(o)+'#'+i).filter(Boolean).join(),
+  boards:Object.keys(boards).filter(k=>boards[k].visible).map(k=>k+':'+boards[k].hp).join(),locked:casaDoor.locked,
+  gateNavWall:Z.id==='crypt'?walls[cellIndex(23.25,-54)]:null,
+  cols:cols.length,lamp:zones.crypt.lit,lights:zones.station.lights.filter(l=>l.userData.power&&l.intensity>0).length,
+  nico:story.nico.visible+'/'+story.nico.userData.near,objective:$('obj').textContent,
+  bottles:P.bottles,bat:Math.round(P.bat*1000),hides:wards.map(w=>w.used||0).join(''),filmed:[...filmed].sort().join(),marksDone:marks.map(m=>+m.done).join(''),
+  px:P.pos.x,pz:P.pos.z,t:Math.round(campaignT)});
+ const POS_TOL=.6;
+ const diffKeys=(a,b)=>Object.keys(a).filter(k=>k==='px'||k==='pz'?false:String(a[k])!==String(b[k])).concat(Math.hypot(a.px-b.px,a.pz-b.pz)>POS_TOL?['pos']:[]);
+ // ---------- A ----------
+ let sigAt=null;const taken=[];onTake=cp=>{sigAt=sig();taken.push({ch:chap().id,cp:JSON.parse(JSON.stringify(cp))})};
+ const perChapter={},bad=[];let same=0,total=0;
+ function verify(){
+  if(!sigAt)return;const a=sigAt;sigAt=null;
+  const cp=JSON.parse(JSON.stringify(tapeRun.cp));
+  cpRestore(cp);sigAt=null;
+  const b=sig(),d=diffKeys(a,b);total++;(perChapter[a.ch]=perChapter[a.ch]||[]).push(cp.g+(cp.got.length?'+'+cp.got.length:''));
+  if(d.length)bad.push(a.ch+'/'+cp.g+': '+d.map(k=>k==='pos'?'pos real=('+a.px.toFixed(2)+','+a.pz.toFixed(2)+') restored=('+b.px.toFixed(2)+','+b.pz.toFixed(2)+')':k+' real='+a[k]+' restored='+b[k]).join(' ; '));else same++;
+  cpRestore(cp);sigAt=null;const b2=sig(),d2=diffKeys(b,b2);if(d2.length)bad.push(a.ch+'/'+cp.g+' second restore: '+d2.join());
+ }
+ $('go').click();
+ const seen=[];let clockBack=0,lastT=0;
+ for(let step=0;step<400&&$('win').classList.contains('hide');step++){
+  skipScenes();if(!$('win').classList.contains('hide'))break;
+  const c=chap(),g=current();
+  if(!seen.includes(c.id)){seen.push(c.id);if(campaignT<lastT-1.5)clockBack++;tick();verify()}
+  lastT=Math.max(lastT,campaignT);
+  if(!g){tick();continue}
+  calm();
+  if(g.kind==='collect'){
+   const id=g.ids.find(i=>!gotId(i)),o=inter.find(o=>id==='candado'?o.kind==='padkey':o.id===id);
+   if(!o||!useItem(o))throw Error('cannot take '+id+' in '+c.id);skipScenes();calm();tick();
+  }else playGoal(g);
+  skipScenes();calm();tick();verify();
+ }
+ if($('win').classList.contains('hide'))throw Error('campaign did not reach the win screen; stopped in '+chap().id+' at '+current()?.id);
+ for(const c of CAMPAIGN)log(`INFO ch${c.chapter} ${c.id}: ${c.goals.length} goals, ${(perChapter[c.id]||[]).length} checkpoints at [${(perChapter[c.id]||[]).join(', ')}]`);
+ ok(total>0&&same===total&&!bad.length,'A. every checkpoint written in a full campaign restores the same world, twice, and the campaign completes',`${same}/${total} identical; ${bad.length?bad.slice(0,6).join(' || '):'no differences'}; chapters played: ${seen.join()}`);
+ const survAt=taken.filter(t=>CAMPAIGN[chapterIndex(t.ch)].goals.find(g=>g.id===t.cp.g)?.kind==='survive');
+ ok(!survAt.length,'A. no checkpoint is written at a survive goal',survAt.map(t=>t.ch+'/'+t.cp.g).join()||'none of '+taken.length);
+ ok(clockBack===0,'A. the tape clock never runs back between chapters',`${clockBack} backward jumps; tape clock at the win ${campaignT.toFixed(0)} s`);
+ ok(MARK_TOTAL===7&&$('winT').textContent.includes(filmed.size+'/'+MARK_TOTAL)&&stored('run',null)===null,'A. the win reads filmed/7 and the saved run is cleared',$('winT').textContent+' ; saved run='+JSON.stringify(stored('run',null)));
+ $('win').classList.add('hide');P.won=false;onTake=null;
+ // ---------- B ----------
+ newRun();startChapter(chapterIndex('station'));skipScenes();calm();
+ const bottles=inter.filter(o=>o.kind==='bottle'),bats=inter.filter(o=>o.kind==='bat');
+ if(bottles.length<3||!bats.length)throw Error('station has '+bottles.length+' bottles and '+bats.length+' batteries');
+ useItem(bottles[0]);useItem(bottles[1]);useItem(bats[0]);
+ calm();playGoal(current());calm();tick(2);                       // prisoner -> checkpoint at 'cigarros'
+ const cp1=JSON.parse(JSON.stringify(tapeRun.cp));
+ useItem(bottles[2]);press('KeyG');tick(60);calm();useItem(wards[1]);press('KeyE');wards[0].used=2;
+ press('KeyF');for(let n=0;n<300;n++){calm();tick()}press('KeyF');
+ const atDeath={bottles:P.bottles,bat:P.bat,hides:wards.map(w=>w.used||0).join('')};
+ rewind();
+ ok(current().id===cp1.g&&P.bottles===cp1.bottles&&Math.abs(P.bat-cp1.bat)<.002&&wards.map(w=>w.used||0).join('')===cp1.hides.join('')&&bottles[2].on&&!bottles[0].on&&!bottles[1].on&&!bats[0].on,
+  'B. Rewind after a real death restores bottles, battery, used hiding places and pick-ups to the checkpoint',
+  `checkpoint at '${cp1.g}': ${cp1.bottles} bottles / ${Math.round(cp1.bat*100)}% / hides ${cp1.hides.join('')}; at death ${atDeath.bottles} / ${Math.round(atDeath.bat*100)}% / ${atDeath.hides}; after Rewind ${P.bottles} / ${Math.round(P.bat*100)}% / ${wards.map(w=>w.used||0).join('')}, bottle 3 back=${bottles[2].on}, bottles 1-2 and the battery still gone=${!bottles[0].on&&!bottles[1].on&&!bats[0].on}`);
+ ok(C.state==='wait'&&!C.g.visible,'B. right after Rewind the creature is out of the world',`state=${C.state} visible=${C.g.visible} timer=${C.timer}`);
+ // ---------- D ----------
+ function step(){calm();const g=current();if(!g){tick();return}
+  if(g.kind==='collect'){const i=g.ids.find(i=>!gotId(i));useItem(inter.find(o=>i==='candado'?o.kind==='padkey':o.id===i))}else playGoal(g);skipScenes()}
+ const playUntil=id=>{for(let n=0;n<80&&current()&&current().id!==id;n++)step()};
+ const finishChapter=()=>{const c=chap();for(let n=0;n<80&&chap()===c&&!P.won;n++)step()};
+ newRun();startChapter(chapterIndex('drain'));skipScenes();playUntil('junction');
+ calm();tick(2);const n0=cpCount,g0=tapeRun.cp.g;
+ const hunt=()=>{Object.assign(C,{state:'hunt',aware:1,lost:0,fly:false,y:0,grace:0,hold:0});C.g.visible=true;C.pos.set(P.pos.x-9,0,P.pos.z);C.last.copy(P.pos)};
+ const jp=Z.points.junction;P.pos.set(jp.x,0,jp.z);let hunted=0;
+ for(let n=0;n<45&&!P.dead;n++){hunt();tick();hunted++}
+ const whileHunted=cpCount-n0,gH=current().id,deadH=P.dead;
+ calm();tick(2);
+ ok(!deadH&&gH==='key'&&whileHunted===0&&cpCount===n0+1&&tapeRun.cp.g==='key','D. a goal finished while hunted writes no checkpoint until the hunt is over',`goal became '${gH}' while hunted for ${hunted} frames (dead=${deadH}): ${whileHunted} written (checkpoint stayed at '${g0}'); 2 frames after the hunt: checkpoint at '${tapeRun.cp.g}'`);
+ Object.assign(C,{state:'search',search:20,aware:0});C.g.visible=true;C.pos.set(P.pos.x-9,0,P.pos.z);C.tgt.copy(P.pos);C.last.copy(P.pos);
+ const n1=cpCount;cpWant=true;tick(3);const whileSearch=cpCount-n1;calm();cpWant=false;
+ ok(whileSearch===0,'D. no checkpoint while it is searching for you',`${whileSearch} written in 3 frames of search`);
+ playUntil('lamp');calm();tick(2);const cL=tapeRun.cp.g;
+ playGoal(current());calm();tick(2);                                // lamp -> 'hide' (survive 90 s)
+ const gS=current().id;for(let n=0;n<300;n++){calm();tick()}
+ ok(cL==='lamp'&&gS==='hide'&&tapeRun.cp.g==='lamp','D. no checkpoint during a survive goal',`checkpoint before the lamp '${cL}'; current '${gS}'; checkpoint after 10 s of it '${tapeRun.cp.g}'`);
+ rewind();
+ ok(current().id==='lamp'&&zones.crypt.lit===false&&P.got.bidon===1,'D. dying in the hide beat rewinds to just before it',`after Rewind: goal '${current().id}', lamp lit=${zones.crypt.lit}, fuel can held=${!!P.got.bidon}`);
+ // ---------- E ----------
+ newRun();startChapter(chapterIndex('station'));skipScenes();calm();
+ useItem(inter.find(o=>o.kind==='bottle'));const sbat=P.bat;
+ finishChapter();tick(2);
+ ok(chap().id==='bell'&&P.bottles===1&&Math.abs(P.bat-sbat)<.02,'E. station -> bell carries the bottle and the battery',`chapter '${chap().id}', bottles ${P.bottles}, battery ${Math.round(sbat*100)}% -> ${Math.round(P.bat*100)}%`);
+ newRun();startChapter(chapterIndex('harvest'));skipScenes();calm();
+ const fb=inter.find(o=>o.kind==='bat');P.bat=.3;useItem(fb);const fi=allItems.indexOf(fb),batH=P.bat;
+ finishChapter();tick(2);
+ ok(chap().id==='wings'&&Math.abs(P.bat-batH)<.02&&allItems[fi].on,'E. harvest -> wings carries the battery and restocks the battery pick-up',`chapter '${chap().id}', battery ${Math.round(batH*100)}% -> ${Math.round(P.bat*100)}%, that battery on=${allItems[fi].on}`);
+}catch(e){log("PROBE ERROR "+e.stack)}
+finally{restore()}
+const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);
+}

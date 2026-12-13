@@ -612,7 +612,7 @@ function buildCrypt(ctx){
   surfaceAt(x,z){return puddles.some(([px,pz,w,d])=>((x-px)/w)**2+((z-pz)/d)**2<1)?'water':'stone'},
   // The engine calls this when a 'use' goal fires; the lamp lights the bulbs to the root shaft.
   // Returns true when the colliders changed, so the engine rebuilds the nav grid.
-  use(id){if(id==='lamp')light(true);if(id==='gate'){gateOpen=1;cols.splice(cols.indexOf(gateCol),1);return true}},
+  use(id){if(id==='lamp')light(true);if(id==='gate'){gateOpen=1;if(cols.includes(gateCol))cols.splice(cols.indexOf(gateCol),1);return true}},
   // A new attempt at the chapter: gate shut and locked, lamp dark.
   reset(){light(false);gateOpen=gateT=0;gate.rotation.y=0;gate.lock.visible=true;if(!cols.includes(gateCol))cols.push(gateCol)},
   get lit(){return lit},

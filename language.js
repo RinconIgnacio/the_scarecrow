@@ -408,7 +408,8 @@ const language=(()=>{
   'Sujetar las tablas':'Hold the boards',
   'Párate adentro, frente a la puerta.':'Stand inside, facing the door.',
   'Tapa lo que rompió':'Board up what it broke',
-  'Vuelve adentro':'Get back inside'
+  'Vuelve adentro':'Get back inside',
+  'La cinta vuelve a: «{goal}»':'The tape rewinds to: “{goal}”'
  };
  const entries=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
  const aria=[...document.querySelectorAll('#tc [aria-label]')].map(el=>[el,el.getAttribute('aria-label')]);

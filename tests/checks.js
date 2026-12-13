@@ -214,7 +214,7 @@ function runChecks(){
    for(let i=0;i<300&&!P.dead;i++)cUpdate(1/30);
    check(P.dead===caught&&(caught||!C.check),'hiding place used '+uses+' times')
   }
-  tick(76);check(C.g.parent===capture.stage&&$('over').classList.contains('hide'),'feeding shot');tick(125);check(!$('over').classList.contains('hide'),'death');$('over').classList.add('hide');reset(false);tick();check(C.g.parent===scene&&C.hat.visible,'restore creature after capture');check(!P.dead&&P.bat===.6&&!P.recordings&&inter.every(o=>o.on),'retry');
+  tick(76);check(C.g.parent===capture.stage&&$('over').classList.contains('hide'),'feeding shot');tick(125);check(!$('over').classList.contains('hide'),'death');$('over').classList.add('hide');reset(false);tick();check(C.g.parent===scene&&C.hat.visible,'restore creature after capture');check(!P.dead&&P.bat===.6&&inter.every(o=>o.on),'retry');
   P.pos.set(-32,0,24.5);P.yaw=0;C.pos.set(-32,0,25.55);$('steady').checked=true;
   die();tick(25);
   check(C.pos.z>P.pos.z&&$('hud').hidden,'unobstructed capture near wall');
@@ -233,7 +233,7 @@ function runChecks(){
    }
    return false
   }
-  try{localStorage.removeItem('the-scarecrow.chapter')}catch(e){}
+  try{localStorage.removeItem('the-scarecrow.chapter');localStorage.removeItem('the-scarecrow.run')}catch(e){}
   const warned=[],warn=console.warn;console.warn=(...a)=>{warned.push(a.join(' '));warn(...a)};
   P.tapes=[];startChapter(0,'start');check(cut?.name==='prologue','campaign opens on the prologue');
   const seen=[];
@@ -264,11 +264,11 @@ function runChecks(){
   $('win').classList.add('hide');P.tapes=STORY.tapes.map((t,i)=>i);CH=CAMPAIGN.length-1;finish();press('Space');
   check(cut?.name==='truth','truth after all tapes');press('Space');
   check(!cut&&!$('win').classList.contains('hide')&&!$('winTruth').hidden,'win');$('win').classList.add('hide');
-  // Rewind restarts the current chapter; a found tape stays found (T1 rule 7).
+  // Rewind returns to the last checkpoint and keeps the tape (T1 rules 5 and 7).
   P.tapes=[];startChapter(chapterIndex('house'));
   const barnTape=inter.find(o=>o.kind==='tape');calm();check(barnTape&&useItem(barnTape)&&P.tapes.length===1,'house tape');
   useItem(inter.find(o=>o.id==='phone'));check(goalDone(chap().goals[0]),'phone goal');
-  $('retry').onclick();check(chap().id==='house'&&!P.done.phone&&P.tapes.length===1&&S.running&&Z.id==='farm','rewind restarts the chapter');
+  tick(2);$('retry').onclick();check(chap().id==='house'&&current().id===tapeRun.cp.g&&P.done.phone&&P.tapes.length===1&&!barnTape.mesh.visible&&S.running&&Z.id==='farm','rewind returns to the checkpoint');
   // Held actions cancel when you turn away; a search counts its spots; boards go up and come down on retry.
   const finishUpTo=id=>{calm();for(const g of chap().goals){if(g.id===id)break;P.done[g.id]=1;for(const i of g.ids||[g.id])P.got[i]=1}advance();calm()};
   startChapter(chapterIndex('chapel'));skipScenes();finishUpTo('bar');check(current().id==='bar','search goal starts');
@@ -276,11 +276,11 @@ function runChecks(){
   P.yaw+=Math.PI;tick(3);check(!P.busy&&!P.got.banca,'turning away cancels a held action');
   check(useItem(pew)&&P.got.banca&&$('obj').textContent.includes('1/3'),'search counts its spots');
   startChapter(chapterIndex('house'));finishUpTo('board');useItem(inter.find(o=>o.id==='puerta'));check(boards.puerta.visible,'door boarded');
-  $('retry').onclick();check(!boards.puerta.visible&&!P.got.puerta,'boards come down on retry');check(!casaDoor.locked&&!boards.puerta.hp,'door unlocks on retry');
+  tick(2);$('retry').onclick();check(boards.puerta.visible&&P.got.puerta&&casaDoor.locked&&boards.puerta.hp===boards.puerta.max,'a board up before the checkpoint stays up and barred');cpRestore(tapeRun.start,'over');check(!boards.puerta.visible&&!P.got.puerta&&!casaDoor.locked&&!boards.puerta.hp,'restart chapter takes the boards down and unbars the door');
   // The crypt gate opens the creature's nav grid and closes again on a new attempt.
   startChapter(chapterIndex('drain'));finishUpTo('gate');const gateCell=cellIndex(23.25,-54);check(walls[gateCell],'gate shut');
   useItem(inter.find(o=>o.id==='gate'));check(!walls[gateCell]&&goalDone({id:'gate'}),'gate opens the tunnel');
-  $('retry').onclick();check(walls[gateCell],'gate shut again on retry');
+  tick(2);$('retry').onclick();check(!walls[gateCell],'gate stays open after a Rewind past it');cpRestore(tapeRun.start,'over');check(walls[gateCell],'gate shut on restart chapter');
   startChapter(chapterIndex('wings'));finishUpTo('blink1');tick(2);check(blinker.visible||blinker.position.x===62,'Nico signals from the corn');
   // Every zone builds for real (not the placeholder) and swaps colliders and the nav grid.
   for(const id of ['crypt','station']){

@@ -517,7 +517,7 @@ function updateTape(dt){
    mark.time+=dt;
    hint='● '+tr('GRABANDO')+'  '+Math.min(100,Math.floor(mark.time/1.65*100))+'%';
    if(mark.time>=1.65){
-    mark.done=true;filmed.add(Z.id+':'+marks.indexOf(mark));P.bat=Math.min(1,P.bat+.25);
+    mark.done=true;filmed.add(Z.id+':'+marks.indexOf(mark));cpWant=true;P.bat=Math.min(1,P.bat+.25);
     fx('camera',.23);msg(()=>(mark.clue?tr(mark.clue)+'  ·  ':'')+tr('Batería +25%'),5);
     hint=tr('Prueba')+' '+marks.filter(m=>m.done).length+'/'+marks.length;
    }
@@ -578,6 +578,7 @@ function pauseGame(){
  if(cut){away=true;return}
  P.busy=null;
  if(!S.running||P.dead||P.won)return;
+ if(tapeRun&&cpSafe())cpTake();
  S.running=false;AC?.suspend();clearInput();$('tc').classList.remove('on');
  document.exitPointerLock?.();
  $('chapter').classList.remove('on');$('pause').classList.remove('hide');
@@ -590,8 +591,7 @@ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElemen
 function begin(id){away=false;$(id).classList.add('hide');$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
 $('go').onclick=()=>{newRun();startChapter(0,'start')};
 $('resume').onclick=()=>begin('pause');
-// Rewind restarts the current chapter. Found tapes stay found.
-$('retry').onclick=()=>startChapter(CH,'over',true);$('again').onclick=()=>{newRun();startChapter(0,'win')};
+$('retry').onclick=()=>cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{newRun();startChapter(0,'win')};
 renderer.domElement.addEventListener('click',()=>{if(!TOUCH&&S.running&&!document.pointerLockElement)lock()});
 function setTouch(on){
  if(on===TOUCH)return;
@@ -671,7 +671,8 @@ function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C
 function engine(){fx('engine',.51)}
 function showWin(){document.exitPointerLock?.();
  const m=campaignT/60|0,s=campaignT%60|0;$('winT').textContent=`● ${tr('PRUEBAS')} ${filmed.size}/${MARK_TOTAL} · ${tr('CINTAS')} ${P.tapes.length}/${STORY.tapes.length} · ${m}:${String(s).padStart(2,'0')}`;
- $('winTruth').hidden=P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide')}
+ $('winTruth').hidden=P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide');
+ store('run',null);tapeRun=null;$('again').focus({preventScroll:true})}
 function die(){
  $('hud').hidden=true;$('tc').classList.remove('on');$('sub').classList.remove('on');subT=0;P.dead=true;weatherAudio();S.deadT=0;P.hidden=null;$('slit').style.display='none';stopThreat();setNV(false);
  fx('roar',.68);
@@ -1410,7 +1411,8 @@ function appear(mode){
 }
 // ---------- campaign runner ----------
 const ROMAN=['I','II','III','IV','V','VI','VII'];
-let CH=chapterIndex('harvest'),started=null,goalT=0,survShown='',campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0;
+let CH=chapterIndex('harvest'),started=null,goalT=0,survShown='',campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0,tapeRun=null,cpWant=false,cpWaitT=0;
+const CP_GRACE=8,CP_AWARE=.025,CP_WAIT_MAX=15,CP_FAR=20,CP_GROUND=1,RESTART_ARM=3000;
 const chap=()=>CAMPAIGN[CH];
 const gotId=id=>id==='candado'?P.unlocked:!!P.got[id];
 const goalDone=g=>!!P.done?.[g.id];
@@ -1424,12 +1426,58 @@ function finished(g){return g.kind==='collect'?g.ids.every(gotId):g.kind==='obj'
 function advance(){
  if(chapterOver||!P.done)return updObj();
  for(let g=current();g&&finished(g);g=current())P.done[g.id]=1;
- updObj();
+ updObj();cpWant=true;
  const g=current();
  if(!g)return completeChapter();
  if(g!==started){started=g;goalT=0;onGoal(g)}
 }
 function done(id){if(P.done)P.done[id]=1;advance()}
+// A checkpoint: everything no goal can rebuild, by value. Never the creature's position.
+function cpSnap(){
+ const at=P.hidden?P.hidden.front:P.pos,r=n=>Math.round(n*100)/100;
+ return {g:current()?.id??null,got:Object.keys(P.got),key:P.unlocked,pos:[r(at.x),r(at.z),r(P.yaw)],
+  bat:Math.round(P.bat*1000)/1000,bottles:P.bottles,
+  taken:allItems.flatMap((o,i)=>o.zone===Z.id&&!o.on&&(o.kind==='bat'||o.kind==='bottle')?[i]:[]),
+  hides:wards.map(w=>w.used||0),lures:C.lures,filmed:[...filmed],t:Math.round(campaignT),
+  cr:C.state==='wait'?(isFinite(C.timer)?Math.max(CP_GRACE,Math.round(C.timer)):null):'roam'};
+}
+// Standing on floor: a free nav cell within CP_GROUND (the grid inflates walls by 0.46 m). Not walkableCell(): it only
+// returns cells the creature can reach, and the crypt cellar is sealed from it.
+function onFloor(p){const c=cellIndex(p.x,p.z),k=CP_GROUND*2;for(let j=-k;j<=k;j++)for(let i=-k;i<=k;i++)if(i*i+j*j<=k*k&&!walls[c+j*navSize+i])return true;return false}
+// Never save a trap: not mid-air, mid-hold, in a scene, in a survive goal, off walkable ground, or while it is onto you.
+function cpSafe(){
+ const g=current(),at=P.hidden?P.hidden.front:P.pos;
+ return !P.dead&&!P.won&&!cut&&!chapterOver&&!P.airTime&&!P.altitude&&!P.busy&&!!g&&g.kind!=='survive'
+  &&onFloor(at)
+  &&(C.state!=='hunt'&&C.state!=='search'&&C.aware<CP_AWARE||cpWaitT>CP_WAIT_MAX&&!sees(true)&&C.pos.distanceTo(P.pos)>CP_FAR);
+}
+function cpTake(){cpWant=false;cpWaitT=0;tapeRun.cp=cpSnap();store('run',tapeRun)}
+// On resume the creature is off, keeps its wake timer, or waits CP_GRACE s and then enters the normal way.
+function setCreature(cr){wake(cr==null?'off':'wait');if(cr!=null)C.timer=cr==='roam'?CP_GRACE:cr}
+// Rewind, Restart chapter and Continue. One zone reset before any Z.use: crypt use('gate') splices a collider.
+function cpRestore(cp,screen){
+ const c=chap(),n=Math.max(0,c.goals.findIndex(g=>g.id===cp.g));
+ reset(true);applyChapter();
+ campaignT=cp.t;filmed.clear();for(const k of cp.filmed||[])filmed.add(k);syncMarks();
+ let nav=false;
+ for(const g of c.goals.slice(0,n)){
+  P.done[g.id]=1;if(g.power!=null)Z.setPower?.(g.power);
+  if(g.kind==='use'){if(Z.use?.(g.id))nav=true;if(g.restore)Z.setPower?.(true)}
+ }
+ for(const id of cp.got||[]){P.got[id]=1;const o=itemFor(id);if(!o)continue;o.on=false;if(o.kind==='use'){if(Z.use?.(id))nav=true}else o.mesh.visible=false}
+ if(cp.key){P.unlocked=true;padlock.visible=false;const k=inter.find(o=>o.kind==='padkey');if(k){k.on=false;k.mesh.visible=false}}
+ // Same rule as useGoal: a spot no later goal needs stops offering itself.
+ for(const g of c.goals.slice(0,n))if(g.kind==='use'){const id=g.item||g.id,o=itemFor(id);if(o&&!c.goals.some(x=>!goalDone(x)&&x.kind==='use'&&(x.item||x.id)===id))o.on=false}
+ if(nav)rebuildZoneNav();
+ P.bat=cp.bat;P.bottles=cp.bottles;
+ for(const i of cp.taken||[]){const o=allItems[i];if(o?.zone===Z.id&&(o.kind==='bat'||o.kind==='bottle')){o.on=false;o.mesh.visible=false}}
+ (cp.hides||[]).forEach((u,i)=>{if(wards[i])wards[i].used=u});C.lures=cp.lures||0;
+ place({x:cp.pos[0],z:cp.pos[1],yaw:cp.pos[2]});collide(P.pos,.35);
+ if(screen)begin(screen);
+ resumePlay();card(...chapterLabel());advance();   // advance() runs onGoal(current): its line, Nico, its items
+ if(c.goals[n].ids?.some(gotId))sayQ.length=0;    // a part-done collect does not repeat its opening line
+ setCreature(cp.cr);cpWant=false;tapeRun.cp=cp;store('run',tapeRun);
+}
 function itemFor(id){return inter.find(o=>o.id===id)}
 // Where goal g is done: its reach spot, or the live items a use/obj/exit goal or the untaken items a collect goal needs.
 function goalSpots(g){
@@ -1487,6 +1535,7 @@ function stepCaptions(dt){
 let tollT=0;
 function stepGoals(dt){
  campaignT+=dt;const g=current();if(!g?.siege||houseHolds())goalT+=dt;if(itemFor('puerta'))boardStep(dt,g);   // the siege clock runs only while the house holds
+ if(cpWant){cpWaitT+=dt;if(tapeRun&&cpSafe())cpTake()}
  stepCaptions(dt);
  // Nico's flashlight: three quick blinks at the spot he is calling from, then dark.
  // He holds it up over the corn so she can see it.
@@ -1574,15 +1623,15 @@ function finish(){
  play('epilogue',()=>P.tapes.length===STORY.tapes.length?play('truth',showWin):showWin())
 }
 // Play, Play again or a chapter picked from the menu starts a new run.
-function newRun(){campaignT=0;filmed.clear()}
-// Applies a chapter on top of reset(): zone, items, spawn, creature. Tapes carry over.
-function startChapter(i,screen,retry){
+function newRun(){campaignT=0;filmed.clear();P.bat=.6;P.bottles=0}
+// A chapter start carries the battery and bottles held now; newRun() sets the defaults first. Tapes carry over.
+function startChapter(i,screen){
+ const bat=P.bat,bottles=P.bottles;
  CH=i;const c=chap();
- reset(true);
+ reset(true);P.bat=bat;P.bottles=bottles;
  applyChapter();
  if(screen)begin(screen);
- const intro=!retry&&c.intro;
- if(intro)playAll([].concat(intro),afterIntro);else afterIntro();
+ if(c.intro)playAll([].concat(c.intro),afterIntro);else afterIntro();
 }
 function applyChapter(){
  const c=chap();
@@ -1621,6 +1670,7 @@ function afterIntro(){
  place(spawnPoint(c));wake(c.creature||'off');resumePlay();
  card(...chapterLabel());if(c.say)msg(c.say,4);
  advance();
+ tapeRun={v:1,ch:c.id,start:cpSnap()};tapeRun.cp=tapeRun.start;cpWant=false;store('run',tapeRun);   // always: a chapter always has a checkpoint
 }
 P.tapes=stored('tapes',[]);reset(true);applyChapter();camera.position.set(.4,1.62,75);
 // Storm, lights and props keep moving during cutscenes too.
@@ -1712,7 +1762,8 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
    capture.feed(S.deadT-1.85,camera,still,fx);
    $('flash').style.opacity=1-THREE.MathUtils.smoothstep(S.deadT,1.85,2.12)+THREE.MathUtils.smoothstep(S.deadT,6,6.55);
   }
-  if(S.deadT>6.55&&$('over').classList.contains('hide')){document.exitPointerLock&&document.exitPointerLock();const m=campaignT/60|0,s=campaignT%60|0;$('overT').textContent=`● ${tr('SEÑAL PERDIDA')} · ${m}:${String(s).padStart(2,'0')}`;$('over').classList.remove('hide')}}
+  if(S.deadT>6.55&&$('over').classList.contains('hide')){document.exitPointerLock&&document.exitPointerLock();const m=campaignT/60|0,s=campaignT%60|0;$('overT').textContent=`● ${tr('SEÑAL PERDIDA')} · ${m}:${String(s).padStart(2,'0')}`;$('over').classList.remove('hide');
+   $('overCp').textContent=tr('La cinta vuelve a: «{goal}»').replace('{goal}',tr(chap().goals.find(g=>g.id===tapeRun?.cp.g)?.text||''));$('retry').focus({preventScroll:true})}}
  
  if(!P.dead){
   camera.rotation.set(P.pitch,P.yaw,0);

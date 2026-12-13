@@ -29,7 +29,8 @@ try{
  const shownMsg=()=>$('msg').style.opacity==='1'?$('msg').textContent:'';
  const shownSub=()=>$('sub').classList.contains('on')?$('sub').textContent:'';
  // Start a chapter the way the game does (no title screen, so no audio context), scenes skipped with Space.
- function chapterStart(id){startChapter(chapterIndex(id));skipScenes();need(!cut&&S.running&&chap().id===id&&!P.dead,'chapter '+id+' running');C.timer=1e9}
+ // newRun(): battery and bottles carry over a chapter start (T1 rule 10), so each start is a fresh run
+ function chapterStart(id){newRun();startChapter(chapterIndex(id));skipScenes();need(!cut&&S.running&&chap().id===id&&!P.dead,'chapter '+id+' running');C.timer=1e9}
  // ===== Finding 5: detection has no warning =====
  // Tuning targets the assertions use (the plan can change them; today's values are far below):
  const WARN_MIN=1.0;      // s between the frame it first sees you and the hunt, at 10 m or more in the open
