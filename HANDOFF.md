@@ -4,6 +4,10 @@
 
 Lee [AGENTS.md](AGENTS.md) y la última entrada de [TASKS.md](TASKS.md) antes de editar. El trabajo de recuperación está en `dev/recovery-20261213`. GitHub Pages sirve la raíz de `main`. Conserva la granja Ibarra, las voces y subtítulos, los controles táctiles, las cintas, las marcas y los dos desenlaces. La amenaza debe sentirse aérea y evitable. Empezar cerca de la camioneta es seguro. En la introducción solo se ve una silueta contra el cielo.
 
+## Entrega estable verificada
+
+El 13 de diciembre de 2026 se publicó [980760a](https://github.com/RinconIgnacio/the_scarecrow/commit/980760ae222fe03966a5e6281df4d881a9112bcf) en main. GitHub Pages confirmó el mismo SHA con estado `built`. La página sin parámetros y las 16 descargas verificadas coincidieron con los archivos locales. Chromium pasó las cuatro pruebas de portada y el recorrido hasta el mapa con teclado y con controles táctiles emulados en la URL pública. El checkpoint de cierre en desarrollo solo registra la verificación. El juego de ambas ramas es idéntico.
+
 ## Actores y montaje
 
 - `assets/creeper.glb` deriva de `creeperoptimized.blend`. Incluye el PNG facial aprobado y la piel del cuerpo ajustada con color por vértice. Las dos superficies comparten 24 huesos en `creature.js`. El frente local apunta a +Z. Una unidad es un metro. Conserva la escala de 0,882 y los nombres de huesos. La copa del sombrero está por encima de los dos metros. El sombrero sigue la cabeza y el faldón tiene su propio pivote.

@@ -41,3 +41,10 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 - En Chromium la edición pública pasó 230 comprobaciones en escritorio y otras 230 con táctil emulado. tests/launch.py abrió el menú, descargó los actores, entró a la carretera y abrió el mapa sin errores en ambas modalidades. Las pruebas de portada, sintaxis, glTF y git diff --check pasaron.
 - .gitignore protege los formatos privados comunes. Se archivaron las exportaciones históricas fuera del directorio web y se comprobaron las sumas SHA-256 de los dos paquetes autónomos. El protocolo está en AGENTS.md.
 - Siguiente paso de publicación. Comparar la rama remota, avanzar main sin forzar, verificar el build y los recursos de Pages. Siguen sin medirse el rendimiento en hardware móvil y el equilibrio de una partida humana completa.
+
+## Publicación verificada · 13 de diciembre
+
+- Estable en main y Pages con 980760a. El historial incluye la recuperación 4e59c65 y la integración del trabajo remoto 11693cd. Se verificó cada push comparando el SHA remoto. HANDOFF.md y TASKS.md son los únicos archivos de este último checkpoint de desarrollo.
+- SHA-256 idéntico en el HTML de inicio, nueve scripts y estilos, tres actores, el silbido alternativo, la música y el vídeo de portada. La comprobación en Chromium se repitió fuera del entorno restringido por un error local de confianza del certificado. tests/title.py pasó en cuatro modos y tests/launch.py pasó en ambas modalidades desde Pages. Se revisaron capturas del menú, el primer tramo y el mapa.
+- En las copias autónomas pública y privada pasaron 230 comprobaciones por modalidad. El respaldo privado local conserva el historial completo de la edición estable, las fuentes originales, las exportaciones y las huellas de integridad. No se subió a GitHub.
+- Pendientes para una iteración posterior. Medir la fluidez en un teléfono físico, evaluar una partida humana completa y comprobar el contacto de los pies al transferir las animaciones a otro motor. No hay errores de publicación abiertos.
