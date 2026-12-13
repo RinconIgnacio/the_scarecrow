@@ -2,6 +2,8 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  'GRANJA IBARRA':'IBARRA FARM','RUTA 9':'ROUTE 9','Camioneta':'Truck',
+  'Mapa de la granja':'Farm map','Cámara':'Camera','Pausa y mapa':'Pause and map',
   '← CASA':'← FARMHOUSE','GRANERO →':'BARN →','← CAPILLA':'← CHAPEL',
   'Casa':'Farmhouse','Granero':'Barn','Capilla':'Chapel',
   'las llaves':'the keys','el bidón de gasolina':'the gas can','la correa del ventilador':'the fan belt',

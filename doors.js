@@ -32,7 +32,7 @@ function buildDoors({scene,farm,blds,P,C,fx,panAt}){
      farm.rod(pivot,brass,[s*handle,h*.44,.076*side],[s*handle,h*.44,.165*side],.032,.026);
      farm.rod(pivot,brass,[s*handle,h*.44,.165*side],[s*(handle-.142),h*.44,.165*side],.026,.019);
     }
-    d.leaves.push({s,pivot});
+    d.leaves.push({s,pivot,trim:pivot.children.slice(1)});
    }
    entries.push(d);
   }

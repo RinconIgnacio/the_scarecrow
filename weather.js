@@ -14,7 +14,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
   uniform sampler2D clouds,grain;
   uniform float stormTime,flash;
   vec3 stormColor(vec3 v){
-   vec3 lightDir=normalize(vec3(.31,.34,-1.));
+   vec3 lightDir=normalize(vec3(.185,.365,-1.));
    float d=distance(v,lightDir);
    float angle=atan(v.x,-v.z)-.30;
    float lon=atan(sin(angle),cos(angle));
@@ -23,10 +23,18 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
    uv.x=mix(uv.x,.24+.21*sin(lon),back);
    float veil=texture2D(grain,v.xz*.04+vec2(stormTime*.0006,0.)).r;
    vec3 deck=texture2D(clouds,uv+vec2(.026*sin(.045*stormTime),.012*veil)).rgb;
-   float horizon=smoothstep(0.,.16,v.y);
+   float horizon=smoothstep(-.02,.1,v.y);
    vec3 color=deck*vec3(.61,.66,.72)+vec3(.009,.016,.025);
    float lunar=1.-smoothstep(.023,.025,d);
-   color+=vec3(.79,.89,.97)*(.25*exp(-d*14.)+lunar*(.83+.21*veil));
+   float maria=texture2D(grain,v.xy*.53).r*.65+texture2D(grain,v.xy*1.9).g*.35;
+   float halo=.28*exp(-d*12.)+.22*exp(-d*37.);
+   color=mix(color+vec3(.72,.86,1.)*halo,vec3(.8,.89,.98)*(.72+.35*maria),lunar);
+   // Layered ridges fade into the same fog as the fields below.
+   float line=.066+.022*sin(11.*angle)+.016*sin(5.*angle)+.006*sin(31.*angle);
+   float pines=texture2D(grain,vec2(angle/6.283185*18.,.3)).r;
+   float ridge=smoothstep(line-.008,line+.004,v.y-.012*pines);
+   color+=vec3(.26,.108,.04)*exp(-abs(v.y-.095)*19.)*(.53+.47*sin(angle+1.9));
+   color=mix(vec3(.073,.104,.136),color,ridge);
    color+=flash*(.18+deck)*vec3(.6,.78,1.);
    return mix(vec3(.125,.18,.21)+flash*.11,color,horizon);
   }`;
@@ -60,7 +68,10 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
    vec3 reflected=reflect(view,normalize(vec3(.037*ripple.x,1.,.044*ripple.y)));
    float fresnel=.14+.78*pow(1.-abs(view.y),3.);
    outgoingLight*=.77+.29*variation.y-.31*water;
-   outgoingLight+=stormColor(reflected)*fresnel*(.075+.97*water);
+   outgoingLight+=stormColor(reflected)*fresnel*(.095+1.14*water);
+   vec3 toLamp=vec3(-4.32,5.58,46.)-lane;
+   float glint=pow(max(dot(reflected,normalize(toLamp)),0.),46.);
+   outgoingLight+=vec3(1.,.49,.15)*glint*(.11+water)*min(1.,122./dot(toLamp,toLamp));
    diffuseColor.a=1.-smoothstep(2.45,3.46,abs(st.x)+.32*grit+.35*variation.x);
   `)
  };
@@ -132,6 +143,70 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
   }
   scene.add(patch);patches.push(patch)
  }
+ // A band of wind-blown mist hugs the road. One draw for all the wisps.
+ const layers=touch?16:31;
+ const mist=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({
+  uniforms,transparent:true,depthWrite:false,
+  vertexShader:`varying vec2 st;varying vec3 world;
+   void main(){
+    st=uv;
+    world=instanceMatrix[3].xyz;
+    vec2 lateral=normalize(vec2(viewMatrix[0].x,viewMatrix[2].x));
+    world.xz+=position.x*lateral*instanceMatrix[0].x;
+    world.y+=position.y*instanceMatrix[1].y;
+    gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+   }`,
+  fragmentShader:`uniform sampler2D grain;uniform float stormTime,flash;
+   varying vec2 st;varying vec3 world;
+   void main(){
+    float d=distance(cameraPosition,world);
+    vec2 field=vec2(world.x+world.z*.7-stormTime*.7,world.y*3.);
+    float n=texture2D(grain,field*.00092).r;
+    n+=.48*texture2D(grain,field*.0036+stormTime*.001).g;
+    n+=.17*texture2D(grain,field*.011).b;
+    float edge=1.-smoothstep(.0,.5,length(st-.5));
+    float fog=edge*smoothstep(6.,15.,d)*(1.-smoothstep(31.,58.,d));
+    fog*=smoothstep(.05,.74,world.y)*smoothstep(.28,1.36,n);
+    gl_FragColor=vec4(vec3(.38,.49,.56)+flash*.28,fog*.32);
+   }`
+ }),layers);
+ for(let i=0;i<layers;i++){
+  pose.rotation.set(0,0,0);
+  pose.position.set(rnd(-6,6),.9,-109+i*218/layers);
+  pose.scale.set(rnd(22,36),rnd(2.5,4.8),1);
+  pose.updateMatrix();mist.setMatrixAt(i,pose.matrix)
+ }
+ mist.frustumCulled=false;mist.renderOrder=2;scene.add(mist);
+ // Visible scattering below a lamp. Its vertical axis stays fixed as the player turns.
+ const haze=new THREE.ShaderMaterial({
+  uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`varying vec2 st;varying float fade;
+   void main(){
+    st=uv;vec3 centre=modelMatrix[3].xyz;
+    vec2 right=normalize(vec2(viewMatrix[0].x,viewMatrix[2].x));
+    vec3 world=centre;
+    world.xz+=right*position.x*length(modelMatrix[0].xyz);
+    world.y+=position.y*length(modelMatrix[1].xyz);
+    float d=distance(centre.xz,cameraPosition.xz);
+    fade=smoothstep(.25,1.4,d)*(1.-smoothstep(16.,56.,d));
+    gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+   }`,
+  fragmentShader:`uniform sampler2D grain;uniform float stormTime;
+   varying vec2 st;varying float fade;
+   void main(){
+    float h=1.-st.y;
+    float radius=abs(st.x-.5)/(.042+.47*h);
+    float air=texture2D(grain,st*.044-vec2(stormTime*.005,0.)).r;
+    float scatter=(1.-smoothstep(.0,1.,radius))*exp(-h*2.9);
+    gl_FragColor=vec4(1.,.58,.23,fade*scatter*(.28+.13*air)*smoothstep(0.,.14,st.y));
+   }`
+ });
+ const plane=new THREE.PlaneGeometry(1,1);
+ function lampMist(x,y,z){
+  const spill=mesh(scene,plane,haze,x,y*.5,z);
+  spill.scale.set(y*1.35,y,1);spill.castShadow=spill.receiveShadow=false;
+  spill.renderOrder=3
+ }
  function update(t,steady){
   sky.position.copy(camera.position);time.value=t;
   for(const patch of patches){
@@ -143,5 +218,5 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
   flash.value=steady?0:Math.exp(-age*4)*Math.min(1,age*20);
   return flash.value
  }
- return {time,sky,ground,road,update,shelter}
+ return {time,sky,ground,road,update,shelter,lampMist}
 }
