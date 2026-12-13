@@ -389,7 +389,7 @@ function aimSensitivity(){return $('sensitivity').value*(P.zoom?.5:1)}
 function lookDirection(){return $('invert').checked?-1:1}
 const keys={};let mouseDown=false;
 function clearInput(){
- mouseDown=tRun=P.sprint=P.moving=false;
+ mouseDown=tRun=P.sprint=P.moving=P.walk=false;
  joy.id=look.id=null;joy.x=joy.y=0;
  $('knob').style.transform='';$('tbRun').classList.remove('act');
 }
@@ -1139,6 +1139,7 @@ function pUpdate(dt){
  P.land*=Math.exp(-dt*11);
  if(P.airTime){
   P.airTime+=dt;P.altitude+=P.vertical*dt-10*dt*dt;P.vertical-=20*dt;
+  const head=ceiling(P.pos.x,P.pos.z)-P.eye-.15;if(P.altitude>head){P.altitude=Math.max(0,head);P.vertical=Math.min(P.vertical,0)}   // heads stop short of lintels and ceilings
   if(P.altitude<=0){
    P.altitude=P.vertical=P.airTime=0;P.land=1;P.step=0;
    collide(P.pos,.35);footfall(room,inCorn(P.pos));
@@ -1151,15 +1152,16 @@ function pUpdate(dt){
  const fw=new THREE.Vector3(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),rt=new THREE.Vector3(Math.cos(P.yaw),0,-Math.sin(P.yaw)),dir=new THREE.Vector3();
  if(keys.KeyW||keys.ArrowUp)dir.add(fw);if(keys.KeyS||keys.ArrowDown)dir.sub(fw);if(keys.KeyD||keys.ArrowRight)dir.add(rt);if(keys.KeyA||keys.ArrowLeft)dir.sub(rt);
  if(joy.id!==null&&Math.hypot(joy.x,joy.y)>.15){dir.addScaledVector(fw,-joy.y).addScaledVector(rt,joy.x)}
- P.moving=dir.lengthSq()>0;const corn=inCorn(P.pos);
- P.sprint=P.moving&&(keys.ShiftLeft||keys.ShiftRight||tRun)&&!P.tired&&!P.crouch;
- if(P.sprint){P.stam-=dt/6;if(P.stam<=0){P.stam=0;P.tired=true}}else{P.stam=Math.min(1,P.stam+dt/9);if(P.stam>.3)P.tired=false}
- const sp=(P.crouch?1.6:P.sprint?6.4:3.2)*(corn?.85:1);
+ const go=dir.lengthSq()>0,corn=inCorn(P.pos);if(go)dir.normalize();
+ const ahead=go?dir.dot(fw):0;                         // 1 straight ahead, 0 sideways, -1 straight back
+ const run=go&&ahead>.5&&(keys.ShiftLeft||keys.ShiftRight||tRun)&&!P.tired&&!P.crouch;
+ const sp=(P.crouch?1.6:run?6.4:3.2)*(corn?.85:1)*(1-.2*Math.max(0,-ahead));
  let travel=0;
- if(P.moving){
-  const x=P.pos.x,z=P.pos.z;
-  dir.normalize();P.pos.addScaledVector(dir,sp*dt);collide(P.pos,.35);
-  travel=Math.min(sp*dt,Math.hypot(P.pos.x-x,P.pos.z-z));
+ if(go){const x=P.pos.x,z=P.pos.z;P.pos.addScaledVector(dir,sp*dt);collide(P.pos,.35);travel=Math.min(sp*dt,Math.hypot(P.pos.x-x,P.pos.z-z))}
+ // walk = move input (a hold cancels on it); moving and sprint = ground really covered, so pushing a wall is neither
+ P.walk=go;P.moving=travel>sp*dt*.5;P.sprint=run&&P.moving;
+ if(P.sprint){P.stam-=dt/6;if(P.stam<=0){P.stam=0;P.tired=true}}else{P.stam=Math.min(1,P.stam+dt/9);if(P.stam>.3)P.tired=false}
+ if(go){
   const stride=P.sprint?1.9:P.crouch?1.05:1.5;
   if(!P.airTime){P.bob+=travel*Math.PI/stride;P.step+=travel/stride}
   if(P.step>=1){P.step-=1;footfall(room,corn)}
@@ -1522,7 +1524,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
   focus=pick();
-  if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.moving){P.busy=null;msg('Lo dejaste a medias.',1.6)}else if((b.left-=dt)<=0)useGoal(b.id)}
+  if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.walk){P.busy=null;msg('Lo dejaste a medias.',1.6)}else if((b.left-=dt)<=0)useGoal(b.id)}
   let p='';
   if(P.hidden)p=keyTag('E')+tr('Salir');
   else if(P.busy){const k=Math.min(10,Math.round((1-P.busy.left/P.busy.hold)*10));p=labelOf(P.busy.o)+' '+'▮'.repeat(k)+'▯'.repeat(10-k)}
