@@ -460,6 +460,13 @@ function buildStation(ctx){
   item('obj','plug','Tomar la bujía',g,5.65,1.345,-14.5)}
  {const g=new THREE.Group();cube(g,dark,0,0,0,.18,.12,.08);rod(g,glow(0x8a1a12),[.09,.03,.05],[.16,.03,.14],.012);
   item('use','generator','Arrancar el generador',g,-.25,.62,-34.52)}
+ {const g=new THREE.Group();cube(g,glow(0x9a1c16),0,.025,0,.09,.05,.055);cube(g,glow(0xe8e2d4),0,.052,0,.09,.004,.055);g.rotation.y=.6;
+  item('obj','cigarros','Tomar los cigarros',g,9.6,.05,-9.2)}
+ {const g=new THREE.Group();rod(g,dark,[0,.03,-.12],[0,.03,.1],.03);halo(g,0,.03,.12,.9,0xfff2c8,.9);g.rotation.y=2.2;
+  item('obj','linterna','Recoger la linterna de Reyes',g,6.2,.03,-16.2)}
+ {const g=new THREE.Group(),brass=glow(0xb08a3a);const r=new THREE.Mesh(new THREE.TorusGeometry(.05,.008,5,14),brass);r.rotation.x=pi/2;g.add(r);
+  for(let i=0;i<3;i++)cube(g,brass,.03+i*.02,0,.06+i*.012,.016,.006,.09).rotation.y=i*.5-.4;
+  item('obj','llavero','Tomar las llaves',g,-9.6,.78,-10.6)}
  for(const [x,y,z] of [[-3.3,.76,-13.3],[3.3,.47,-23.4],[2.6,.98,-34.6]]){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.18,10),glow(0x2b5f2b));c.position.y=.09;g.add(c);
   const t=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.03,8),glow(0xc08a40));t.position.y=.19;g.add(t);item('bat','b','Tomar batería',g,x,y,z)}
  const bottleGlass=new THREE.MeshLambertMaterial({color:0x2f5a34,emissive:0x2f5a34,emissiveIntensity:.15,transparent:true,opacity:.86});
@@ -514,7 +521,7 @@ function buildStation(ctx){
   ambient:{color:0x6f8494,intensity:.3},
   spawns:{arrival:{x:-15.5,z:-2.4,yaw:-1.12},office:{x:-4,z:-9.4,yaw:0},interview:{x:-.4,z:-18.6,yaw:0}},
   points:{bell:{x:TX,z:6.6,r:4},interview:{x:-.9,z:-20.2,r:2.6},generator:{x:0,z:-33.3,r:1.7},
-   cells:{x:-6,z:-18.4,r:2},office:{x:-4.5,z:-9.5,r:3},records:{x:8,z:-12.8,r:2.5}},
+   cells:{x:-6,z:-18.4,r:2},office:{x:-4.5,z:-9.5,r:3},records:{x:8,z:-12.8,r:2.5},passage:{x:14,z:-12,r:2.5},west:{x:-30,z:1,r:3}},
   items,hides,marks,
   creature:{spawn:{x:-11.5,z:-33.5},flight:false},
   roofs,

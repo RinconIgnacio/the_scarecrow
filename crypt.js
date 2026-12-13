@@ -479,13 +479,18 @@ function buildCrypt(ctx){
  for(const [x,y,z,ry,rz] of [[11.4,1.2,-46,.4,.9],[11,2.3,-46.8,-.3,-.5],[12.3,.4,-45.6,1.2,.2]])box(oldwood,x,y,z,2.4,.18,.2,ry,0,rz);
  block(10,12.6,-47.5,-45);
  place('crypt_skull',12.7,.06,-46.7,2.3).rotation.set(.5,2.3,.35,'YXZ');
- // North: an iron gate, chained and padlocked.
- for(let x=22.12;x<24.45;x+=.13)seg(rusty,[x,0,-54],[x,2.75,-54],.016);
- for(const y of [.25,1.4,2.7])box(rusty,23.25,y,-54,2.5,.05,.04);
+ // North: an iron gate, chained and padlocked. Its leaf swings open once the key turns up (use('gate')).
+ const gate=new THREE.Group();gate.position.set(22.12,0,-54);group.add(gate);
+ {const bars=[],links=[],nonIdx=g=>g.index?g.toNonIndexed():g;
+  for(let x=0;x<2.33;x+=.13)bars.push(nonIdx(new THREE.CylinderGeometry(.016,.016,2.75,5,1,true)).translate(x,1.375,0));
+  for(const y of [.25,1.4,2.7])bars.push(nonIdx(new THREE.BoxGeometry(2.5,.05,.04)).translate(1.13,y,0));
+  gate.add(new THREE.Mesh(merge(bars),rusty));
+  for(let i=0;i<9;i++)links.push(nonIdx(new THREE.TorusGeometry(.035,.009,4,8)).applyMatrix4(at(1.13+(i-4)*.05,1.38+Math.abs(i-4)*.025,.03,i%2?pi/2:0)));
+  links.push(nonIdx(new THREE.BoxGeometry(.1,.12,.05)).translate(1.13,1.22,.07));
+  gate.add(gate.lock=new THREE.Mesh(merge(links),iron))}
  for(const x of [22.05,24.45])box(rusty,x,1.45,-54,.09,2.9,.09);
- for(let i=0;i<9;i++){const l=new THREE.TorusGeometry(.035,.009,4,8);put(l,iron,at(23.25+(i-4)*.05,1.38+Math.abs(i-4)*.025,-53.97,i%2?pi/2:0))}
- box(new THREE.MeshLambertMaterial({color:0x7a6030,emissive:0x2a1a08}),23.25,1.22,-53.93,.1,.12,.05);
- block(22,24.5,-54.12,-53.88);
+ const gateCol={x0:22,x1:24.5,z0:-54.12,z1:-53.88};cols.push(gateCol);
+ let gateOpen=0,gateT=0;
  candle(26.9,0,-50.2,.07,true);
  place('barrel',26.9,0,-42.7,1.3);block(26.6,27.2,-43,-42.4,true);
 
@@ -556,6 +561,9 @@ function buildCrypt(ctx){
  function bottle(){const g=new THREE.Group();
   const a=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.2,8),bottleGlass);a.position.y=.1;g.add(a);
   const b=new THREE.Mesh(new THREE.CylinderGeometry(.016,.045,.09,8),bottleGlass);b.position.y=.245;g.add(b);g.rotation.z=pi/2;return g}
+ function fuelCan(){const g=new THREE.Group(),red=glow(0x8a1a12);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(.36,.46,.2),red);b.position.y=.23;g.add(b);
+  const h=new THREE.Mesh(new THREE.BoxGeometry(.24,.05,.05),iron);h.position.y=.5;g.add(h);g.rotation.y=.5;return g}
  const items=[
   {kind:'tape',id:1,label:'Escuchar la cinta',x:27.15,y:.05,z:-21.55,mesh:tape(1)},
   {kind:'tape',id:2,label:'Escuchar la cinta',x:25.6,y:.05,z:-29.05,mesh:tape(2)},
@@ -565,6 +573,11 @@ function buildCrypt(ctx){
   {kind:'bat',id:'b',label:'Tomar batería',x:13.3,y:.08,z:-46.9,mesh:battery()},
   {kind:'bottle',id:'botella',label:'Tomar botella',x:1.8,y:.05,z:-20.4,mesh:bottle()},
   {kind:'bottle',id:'botella',label:'Tomar botella',x:23.6,y:.05,z:-38,mesh:bottle()},
+  {kind:'obj',id:'bidon',label:'Tomar el bidón',x:23.25,y:0,z:-60.6,mesh:fuelCan()},
+  {kind:'use',id:'gate',label:'Abrir el candado',x:23.25,y:1.25,z:-53.6,mesh:new THREE.Object3D()},
+  {kind:'use',id:'muneco1',label:'Revisar el espantapájaros',x:18.6,y:1.3,z:-18.6,mesh:new THREE.Object3D()},
+  {kind:'use',id:'muneco2',label:'Revisar el espantapájaros',x:27.4,y:1.3,z:-27.8,mesh:new THREE.Object3D()},
+  {kind:'use',id:'muneco3',label:'Revisar el espantapájaros',x:21.1,y:1.3,z:-29.4,mesh:new THREE.Object3D()},
   {kind:'use',id:'lamp',label:'Arrancar el generador',x:46.4,y:.95,z:-50.25,mesh:cord},
   {kind:'exit',id:'shaft',label:'Trepar por las raíces',x:44,y:1.2,z:-24.5,mesh:new THREE.Object3D()},
   {kind:'exit',id:'upstairs',label:'Subir a la casa',x:61.2,y:.9,z:-21.7,mesh:new THREE.Object3D()}
@@ -593,9 +606,13 @@ function buildCrypt(ctx){
   marks:[{x:22.02,y:1.75,z:-36,yaw:pi/2},{x:20.6,y:1.75,z:-50.48,yaw:0}],
   ceilingAt,
   // The engine calls this when a 'use' goal fires; the lamp lights the bulbs to the root shaft.
-  use(id){if(id==='lamp')light(true)},
+  // Returns true when the colliders changed, so the engine rebuilds the nav grid.
+  use(id){if(id==='lamp')light(true);if(id==='gate'){gateOpen=1;cols.splice(cols.indexOf(gateCol),1);return true}},
+  // A new attempt at the chapter: gate shut and locked, lamp dark.
+  reset(){light(false);gateOpen=gateT=0;gate.rotation.y=0;gate.lock.visible=true;if(!cols.includes(gateCol))cols.push(gateCol)},
   get lit(){return lit},
   update(dt,t){
+   if(gateOpen&&gateT<1){gateT=Math.min(1,gateT+dt*.6);gate.rotation.y=1.75*THREE.MathUtils.smoothstep(gateT,0,1);gate.lock.visible=false}
    for(const s of sacks){
     s.pivot.rotation.z=s.amp*Math.sin(t*s.f+s.ph);s.pivot.rotation.x=s.amp*.7*Math.sin(t*s.f*.83+s.ph*2);
     if(s.twist)s.pivot.rotation.y+=dt*.25*Math.sin(t*.3)

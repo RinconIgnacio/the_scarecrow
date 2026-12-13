@@ -161,6 +161,7 @@ function runChecks(){
   tick(35);if(!$('steady').checked&&!reduced.matches)check(moon.intensity>1.2,'lightning on cue');
   tick(115);check(cut?.i===1&&C.g.visible&&Math.abs(C.pos.z-46)<.01,'creature on the road');
   tick(150);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search','finale hands back control');C.state='wait';C.timer=500;
+  aim(.4,77.5,truck);check(S.running&&!cut,'truck waits until it leaves the road');done('lie');
   aim(.4,77.5,truck);check(!S.running&&cut?.name==='ending','ending');
   tick(200);check(farm.truck.position.z<79,'truck drives away');
   // The campaign goes on: the truck stops without Nico and Chapter 5 begins.
@@ -221,11 +222,11 @@ function runChecks(){
   $('steady').checked=false;$('over').classList.add('hide');$('win').classList.add('hide');
   const skipScenes=()=>{for(let n=0;cut&&n<20;n++)press('Space')};
   const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
-  function useItem(o){
+  function useItem(o,hold=true){
    for(const r of [1.2,1.8,.7,2.4])for(let k=0;k<8;k++){
     const a=k*Math.PI/4;P.hidden=null;P.pos.set(o.pos.x+Math.sin(a)*r,0,o.pos.z+Math.cos(a)*r);collide(P.pos,.35);
     const d=Math.hypot(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.yaw=Math.atan2(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.pitch=Math.atan2(o.pos.y-1.62,d);
-    tick(2);if(focus===o){button('E');return true}
+    tick(2);if(focus===o){button('E');if(P.busy&&hold){const t=P.busy.left;tick(Math.ceil(t*30)+4)}return true}
    }
    return false
   }
@@ -263,12 +264,25 @@ function runChecks(){
   const barnTape=inter.find(o=>o.kind==='tape');calm();check(barnTape&&useItem(barnTape)&&P.tapes.length===1,'house tape');
   useItem(inter.find(o=>o.id==='phone'));check(goalDone(chap().goals[0]),'phone goal');
   $('retry').onclick();check(chap().id==='house'&&!P.done.phone&&!P.tapes.length&&S.running&&Z.id==='farm','rewind restarts the chapter');
+  // Held actions cancel when you turn away; a search counts its spots; boards go up and come down on retry.
+  const finishUpTo=id=>{calm();for(const g of chap().goals){if(g.id===id)break;P.done[g.id]=1;for(const i of g.ids||[g.id])P.got[i]=1}advance();calm()};
+  startChapter(chapterIndex('chapel'));skipScenes();finishUpTo('bar');check(current().id==='bar','search goal starts');
+  const pew=inter.find(o=>o.id==='banca');check(useItem(pew,false)&&P.busy?.o===pew,'held action starts');
+  P.yaw+=Math.PI;tick(3);check(!P.busy&&!P.got.banca,'turning away cancels a held action');
+  check(useItem(pew)&&P.got.banca&&$('obj').textContent.includes('1/3'),'search counts its spots');
+  startChapter(chapterIndex('house'));finishUpTo('board');useItem(inter.find(o=>o.id==='puerta'));check(boards.puerta.visible,'door boarded');
+  $('retry').onclick();check(!boards.puerta.visible&&!P.got.puerta,'boards come down on retry');
+  // The crypt gate opens the creature's nav grid and closes again on a new attempt.
+  startChapter(chapterIndex('drain'));finishUpTo('gate');const gateCell=cellIndex(23.25,-54);check(walls[gateCell],'gate shut');
+  useItem(inter.find(o=>o.id==='gate'));check(!walls[gateCell]&&goalDone({id:'gate'}),'gate opens the tunnel');
+  $('retry').onclick();check(walls[gateCell],'gate shut again on retry');
+  startChapter(chapterIndex('wings'));finishUpTo('blink1');tick(2);check(blinker.visible||blinker.position.x===62,'Nico signals from the corn');
   // Every zone builds for real (not the placeholder) and swaps colliders and the nav grid.
   for(const id of ['crypt','station']){
    enterZone(id);check(cols.length===zones[id].cols.length&&!farmRoot.visible&&zones[id].group.visible&&zones[id].roam.length>2&&!zones[id].placeholder,'zone '+id);
   }
   enterZone('farm');check(farmRoot.visible&&cols.length===zones.farm.cols.length,'back to the farm');
-  const words=[...CAMPAIGN.flatMap(c=>[c.title,c.say,...c.goals.flatMap(g=>[g.text,g.say,g.note,g.early,g.label,...Object.values(g.items||{}).flat()])]),...allItems.map(o=>o.label)].flat().filter(Boolean);
+  const words=[...CAMPAIGN.flatMap(c=>[c.title,c.say,...c.goals.flatMap(g=>[g.text,g.say,g.note,g.early,g.label,g.miss,...Object.values(g.items||{}).flat()])]),...allItems.map(o=>o.label),...allItems.map(o=>o.note)].flat().filter(Boolean);
   document.querySelector('[data-lang=en]').click();const untranslated=words.filter(l=>tr(l)===l);document.querySelector('[data-lang=es]').click();
   check(!untranslated.length,'campaign translated '+untranslated.slice(0,3).join(' | '));
   return (TOUCH?'Touch':'Desktop')+' passed '+checks.length+' checks';

@@ -21,12 +21,18 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
 
  // Tyre ruts from behind the chapel across the road and into the east corn.
  const mud=new THREE.MeshBasicMaterial({color:0x080604,transparent:true,opacity:.55,depthWrite:false});
- for(const s of [-.85,.85]){
-  const a=new THREE.Vector2(-12,-87.5+s),b=new THREE.Vector2(14,-93+s),len=a.distanceTo(b);
-  const rut=new THREE.Mesh(new THREE.PlaneGeometry(len,.32),mud);
+ const route=[[-12,-87.5],[14,-93],[38,-90],[56,-96],[70,-97.5]];
+ for(let i=1;i<route.length;i++)for(const s of [-.85,.85]){
+  const a=new THREE.Vector2(route[i-1][0],route[i-1][1]+s),b=new THREE.Vector2(route[i][0],route[i][1]+s),len=a.distanceTo(b);
+  const rut=new THREE.Mesh(new THREE.PlaneGeometry(len+.4,.32),mud);
   rut.rotation.set(-Math.PI/2,0,-Math.atan2(b.y-a.y,b.x-a.x));rut.position.set((a.x+b.x)/2,.03,(a.y+b.y)/2);rut.renderOrder=1;scene.add(rut);
  }
-
+ // Where the ruts stop: a burst sack spilling straw, and a wristwatch on top.
+ const dropped=new THREE.Group();
+ {const s=new THREE.Mesh(new THREE.SphereGeometry(.4,9,6),M.hay);s.scale.set(1.3,.42,.9);s.position.set(-.5,.16,.3);dropped.add(s);
+  for(let i=0;i<9;i++)cube(dropped,M.hay,-.9+i*.18,.02,.6-((i*7)%5)*.18,.04,.02,.32).rotation.y=i*.7;
+  const strap=new THREE.Mesh(new THREE.TorusGeometry(.045,.008,4,12),black);strap.rotation.x=Math.PI/2;strap.position.y=.03;dropped.add(strap);
+  const face=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.01,12),glow(0xb9b2a0));face.position.y=.04;dropped.add(face)}
  // Vehicles stay hidden until a cutscene places them. The tow truck stands in for the black truck:
  // swap `blacktruck.glb` for a better model without touching any cue.
  function vehicle(file,tint){
@@ -136,12 +142,10 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  cube(scene,M.wood2,-37.8,.45,34.9,.8,.9,.5);cols.push({x0:-38.2,x1:-37.4,z0:34.65,z1:35.15,low:1,top:.9});
  const radio=new THREE.Group();cube(radio,M.metal,0,.11,0,.46,.22,.3);cube(radio,glow(0xc98a2a),.12,.13,.152,.12,.05,.01);
  rod(radio,M.metal,[-.18,.22,-.1],[-.2,.75,-.12],.008);
- // Barn: a glass fuse on the metal toolbox.
- const fuse=new THREE.Group();rod(fuse,glow(0x9fb0a8),[-.05,.03,0],[.05,.03,0],.02);for(const x of [-.06,.06])rod(fuse,M.metal,[x-.012,.03,0],[x+.012,.03,0],.024);
  // Chapel yard evidence: a scrap of sacking, a long black feather and a mark on the ruts.
  const cloth=new THREE.Group();cube(cloth,M.hay,0,.01,0,.42,.02,.3).rotation.y=.5;
  const feather=new THREE.Group();cube(feather,black,0,.01,0,.05,.012,.62).rotation.y=-.7;
  const tracks=new THREE.Object3D();
 
- return {bell,drain,grate,rival,rivalLights,cruiser,siren,nico,torch,sack,dressed,phone,radio,fuse,cloth,feather,tracks};
+ return {bell,drain,grate,rival,rivalLights,cruiser,siren,nico,torch,sack,dressed,phone,radio,dropped,cloth,feather,tracks};
 }

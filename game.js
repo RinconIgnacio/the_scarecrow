@@ -154,7 +154,24 @@ item('obj','pluma','Tomar la pluma',story.feather,-16.4,.04,-61.4,{only:['chapel
 item('use','drain','Revisar el desagüe',new THREE.Object3D(),-8.3,.35,-76,{only:['chapel']});
 item('use','phone','Usar el teléfono',story.phone,-38.75,1.45,28.4,{only:['house']});
 item('use','radio','Usar la radio',story.radio,-37.8,.9,34.9,{only:['house']});
-item('obj','fuse','Tomar el fusible',story.fuse,44,1.5,-15,{only:['house']});
+// Chapter 1: the ruts end in the east corn at a dropped sack; the chapel hides a bar for the grate.
+item('obj','reloj','Tomar el reloj',story.dropped,70.6,.05,-97.4,{only:['chapel']});
+const spot=(id,label,x,y,z,c)=>item('use',id,label,new THREE.Object3D(),x,y,z,{only:[c]});
+spot('banca','Revisar las bancas',-16.2,.75,-70.5,'chapel');spot('pila','Revisar la pila bautismal',-10.4,.9,-65.4,'chapel');spot('sacristia','Revisar la sacristía',-17.4,1,-79.2,'chapel');
+// Chapter 3: three places the fuse could be, then the doors and windows to board up.
+spot('caja','Revisar la caja de herramientas',44,1.2,-15,'house');spot('molino','Revisar la caja del molino',17.6,1,47.2,'house');spot('guantera','Revisar la guantera',.6,1.1,79.3,'house');
+const boards={};
+for(const [id,label,x,z,side] of [['puerta','Atrancar la puerta',-32,35.5,0],['oeste1','Tapar la ventana',-38.45,27.12,1],['oeste2','Tapar la ventana',-38.45,32.88,1],['este','Tapar la ventana',-25.55,30,1]]){
+ const g=new THREE.Group();g.position.set(x,0,z);g.visible=false;scene.add(g);boards[id]=g;
+ for(const [y,r] of [[1.25,.12],[1.75,-.08],[2.2,.05]])farm.cube(g,M.wood2,0,y,0,side?.05:2.5,.17,side?1.6:.05).rotation[side?'x':'z']=r;
+ spot(id,label,x+(side?(x<-32?.5:-.5):0),1.4,z+(side?0:-.5),'house');
+}
+// Optional story in the house: the photo wall and Tomás's room.
+for(const [id,label,note,x,y,z] of [['fotos','Mirar las fotos','Tomás, Nico y yo en la feria del 2014. Alguien recortó a Tomás de todas las demás.',-25.5,1.6,26.5],
+ ['cuarto','Mirar el cuarto de Tomás','Su cama hecha. Un mapa de la Ruta 9 con cinco cruces rojas. La última está en esta granja.',-37.5,1,25]])
+ Object.assign(item('look',id,label,new THREE.Object3D(),x,y,z,{only:['house']}),{note});
+// Chapter 5: Nico's flashlight blinks from the corn.
+const blinker=farm.halo(scene,0,1.3,0,3.2,0xfff2c8,.95);blinker.visible=false;
 // Hazard lights blink on the truck while Nico waits in it.
 const hazards=[-1,1].map(s=>farm.halo(farm.truck,s*.9,.95,2.66,1.1,0xffa020,.9));
 for(const o of allItems)pickupHalo(o);
@@ -376,7 +393,7 @@ function timecode(seconds){
 let objT=0;
 function updObj(){
  const before=$('obj').innerHTML,c=chap(),line=(ok,text)=>`<div class="${ok?'ok':''}">${text}</div>`;
- $('obj').innerHTML=(c.any?c.goals:[current()].filter(Boolean)).map(g=>g.kind==='collect'?
+ $('obj').innerHTML=(c.any?c.goals:[current()].filter(Boolean)).map(g=>g.kind==='collect'&&!g.items?line(false,tr(g.text)+` ${g.ids.filter(gotId).length}/${g.ids.length}`):g.kind==='collect'?
   g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(g.text))).join('')
   +`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`
   +(P.bottles?`<div class="tapes">${tr('Botellas')} ${P.bottles} · ${TOUCH?'G':'[G]'} ${tr('lanzar')}</div>`:'');
@@ -564,7 +581,7 @@ if(TOUCH){const J=$('joy'),K=$('knob'),R=58;
 // ---------- interaction ----------
 let focus=null;
 function use(){if(P.hidden){const w=P.hidden;w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx('door',.23);return}
- if(!focus?.on)return;const o=focus;focus=null;
+ if(!focus?.on||P.busy)return;const o=focus;focus=null;
  if(o.kind==='door'){if(doors.toggle(o,P,P.sprint))hands.touch(o)}
  else if(o.kind==='bat'){o.on=false;o.mesh.visible=false;P.bat=Math.min(1,P.bat+.4);fx('switch',.23);msg('Batería +40%',2)}
  else if(o.kind==='obj'&&o.id==='correa'&&!P.unlocked){msg('La correa está encadenada al altar. El candado necesita una llave.',3.5);fx('lock',.32)}
@@ -573,6 +590,7 @@ function use(){if(P.hidden){const w=P.hidden;w.anim=.74;C.sawHide=false;P.hidden
   if(n<3)chapter(n);else play('finale',afterFinale)}
  else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;fx('swish',.23);advance()}
  else if(o.kind==='use')useGoal(o.id);
+ else if(o.kind==='look'){fx('swish',.15);msg(o.note,5)}
  else if(o.kind==='exit')leave(o);
  else if(o.kind==='bottle'){if(P.bottles>=3){msg('No puedes cargar más botellas',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bottles++;updObj();fx('bottle',.23);if(P.bottles===1)msg('Lanza la botella con G para distraerlo',3.5)}
  else if(o.kind==='tape'){o.on=false;o.mesh.visible=false;P.tapes.push(o.id);saveTapes();updObj();fx('camera',.19,{rate:.74});
@@ -778,7 +796,7 @@ function afterFinale(){
  if(spot.distanceTo(P.pos)<18)spot.set(clamp(P.pos.x+(P.pos.x>0?-26:26),-105,105),0,P.pos.z);
  Object.assign(C,{state:'search',search:14,aware:.5,y:0,fly:false,approach:null});
  C.pos.copy(spot);C.last.copy(P.pos);C.tgt.copy(P.pos);
- resumePlay();chapter(3);msg('Vuelve a la camioneta',3)
+ resumePlay();chapter(3);msg(current()?.text||'Vuelve a la camioneta',3)
 }
 function showPage(tapes){
  $('logPage').hidden=!tapes;$('mapPage').hidden=tapes;
@@ -1101,6 +1119,7 @@ scene.add(farmRoot);
 const CAMPAIGN=STORY.campaign,chapterIndex=id=>CAMPAIGN.findIndex(c=>c.id===id);
 const goalsFor=zone=>CAMPAIGN.filter(c=>c.zone===zone).flatMap(c=>c.goals);
 const zones={farm:{id:'farm',farm:true,group:farmRoot,cols:[...cols],wards:[...wards],marks:[...marks]}};
+Object.assign(zones.farm,{use(id){if(boards[id])boards[id].visible=true},reset(){for(const b of Object.values(boards))b.visible=false}});
 const zoneCtx={scene,touch:TOUCH,canvasTex,surface:farm.surface,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
 // A hiding place the zone built itself keeps its mesh; otherwise it gets a wardrobe.
 function hideSpot(h,z){
@@ -1147,6 +1166,7 @@ function enterZone(id){
  setNV(P.nv);
 }
 const canFly=()=>Z.farm;
+function rebuildZoneNav(){cols.length=0;cols.push(...Z.cols);rebuildNav(Z.farm?null:Z.bounds)}
 function spawnPoint(c){
  if(typeof c.spawn==='object')return c.spawn;
  return Z.spawns[c.spawn]||Z.points[c.spawn]||Object.values(Z.spawns)[0];
@@ -1200,28 +1220,48 @@ function onGoal(g){
  skipping=!resolvable(g);
  if(skipping)console.warn('campaign: no way to finish goal '+g.id+' in zone '+Z.id+'; skipping it');
  if(g.say)speak(g.say);
+ story.nico.visible=!!g.nico&&Z.farm;if(g.nico&&!story.nico.userData.near){park(story.nico,P.pos.x+.9,P.pos.z+.6,1.2);story.nico.upper.rotation.x=.6}story.nico.userData.near=!!g.nico;
  if(g.creature)wake(g.creature);
  if(g.power!=null)Z.setPower?.(g.power);
  // Surviving means it is looking for you right now.
  if(g.kind==='survive'&&C.state!=='hunt'){if(C.state==='wait')appear('roam');searchAt(P.pos,g.seconds)}
 }
 function speak(lines){sayQ.push(...[].concat(lines));if(sayT>.6)sayT=.6}
+let tollT=0;
 function stepGoals(dt){
  campaignT+=dt;goalT+=dt;
  if((sayT-=dt)<=0&&sayQ.length){subtitle(sayQ.shift(),4);sayT=4.3}
- const g=current();if(!g||chapterOver)return;
+ const g=current();
+ // Nico's flashlight: three quick blinks at the spot he is calling from, then dark.
+ const b=goalT%2.4;blinker.visible=!!(g?.blink&&Z.farm&&!chapterOver)&&(b<.18||b>.4&&b<.58||b>.8&&b<.98);
+ if(g?.blink)blinker.position.set(g.at[0],1.3,g.at[1]);
+ // Nico keeps a step behind her while they move together.
+ if(g?.nico&&Z.farm){const n=story.nico.position,dx=P.pos.x-n.x,dz=P.pos.z-n.z,d=Math.hypot(dx,dz);
+  if(d>1.6){const k=(d-1.6)/d*Math.min(1,dt*3);n.x+=dx*k;n.z+=dz*k}story.nico.rotation.y=Math.atan2(dx,dz)}
+ // Chapter 7: the church bell tolls on its own the whole time.
+ if(chap().toll&&!chapterOver){Z.bell&&(Z.bell.rotation.z=.45*Math.sin(campaignT*1.5));if((tollT-=dt)<=0){tollT=4.2;fx('toll',.2)}}if(!g||chapterOver)return;
  if(skipping){if(goalT>1)done(g.id);return}
  if(g.kind==='reach'){const p=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<(g.r||p.r||2))done(g.id)}
  else if((g.kind==='wait'||g.kind==='survive')&&goalT>=g.seconds)done(g.id);
 }
+// E at a use item finishes the current use goal or one spot of a collect goal. `hold` makes it a timed
+// action: stay facing the spot until it is done (frame() counts it down), walking off cancels it.
 function useGoal(id){
- const g=current();
- if(g?.kind==='use'&&(g.item||g.id)===id){
-  fx('swish',.2);if(g.note)msg(g.note,4);Z.use?.(g.id);if(g.restore)Z.setPower?.(true);
-  return done(g.id);
+ const g=current(),o=itemFor(id),spot=g?.kind==='collect'&&g.ids.includes(id)&&!P.got[id];
+ if(!spot&&!(g?.kind==='use'&&(g.item||g.id)===id)){
+  const later=chap().goals.find(x=>(x.kind==='use'&&(x.item||x.id)===id||x.ids?.includes(id))&&!goalDone(x));
+  return msg(later?.early||'Todavía no.',2.5);
  }
- const later=chap().goals.find(x=>x.kind==='use'&&(x.item||x.id)===id&&!goalDone(x));
- msg(later?.early||'Todavía no.',2.5);
+ if(g.hold&&P.busy?.o!==o){P.busy={o,id,left:g.hold,hold:g.hold};fx('swish',.12);return}
+ P.busy=null;fx('swish',.2);
+ if(spot){
+  P.got[id]=1;o.on=false;Z.use?.(id);
+  const left=g.ids.filter(i=>!P.got[i]).length;
+  msg(left?g.miss||'Nada aquí.':g.note||g.text,left?2.5:4.5);
+  return advance();
+ }
+ if(g.note)msg(g.note,4);if(Z.use?.(g.id))rebuildZoneNav();if(g.restore)Z.setPower?.(true);
+ return done(g.id);
 }
 function leave(o){
  const g=current();
@@ -1251,8 +1291,8 @@ function startChapter(i,screen,retry){
 }
 function applyChapter(){
  const c=chap();
- P.done={};started=null;chapterOver=false;sayQ=[];sayT=0;
- enterZone(c.zone);
+ P.done={};P.busy=null;story.nico.userData.near=false;started=null;chapterOver=false;sayQ=[];sayT=0;
+ zones[c.zone].reset?.();enterZone(c.zone);
  inter.length=0;
  for(const o of allItems){
   const live=o.zone===c.zone&&!(o.kind==='tape'&&P.tapes.includes(o.id))&&(o.only?o.only.includes(c.id):
@@ -1335,7 +1375,9 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   if(!P.dead)drainCamera(dt);
   focus=null;if(!P.hidden){let best=2.8;camera.getWorldDirection(facing);for(const o of inter){if(!o.on)continue;const v=offset.subVectors(o.pos,camera.position),d=v.length();if(d<best&&!blocked(P.pos.x,P.pos.z,o.pos.x,o.pos.z)&&(d<1||v.normalize().dot(facing)>.72)){best=d;focus=o}}}
   if(!P.hidden&&!focus)focus=doors.focus();
+  if(P.busy){if(focus!==P.busy.o||P.hidden){P.busy=null;msg('Lo dejaste a medias.',1.6)}else if((P.busy.left-=dt)<=0)useGoal(P.busy.id)}
   $('prompt').textContent=P.hidden?'[E] '+tr('Salir'):focus?('[E] '+tr(focus.kind==='truck'?(!chap().harvest?'Subir a la camioneta':parts()===3?'Reparar y arrancar':'Revisar la camioneta'):focus.label)):'';
+  if(P.busy){const k=1-P.busy.left/P.busy.hold;$('prompt').textContent=tr(P.busy.o.label)+' '+'▮'.repeat(Math.round(k*10))+'▯'.repeat(10-Math.round(k*10))}
   if(!focus&&!P.hidden&&atGap(2.5))$('prompt').textContent=tr(P.crouch?'Pasa por debajo':'[C] Agáchate para pasar');
   const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z),danger=C.state==='hunt'?1:C.state==='wait'?0:clamp(1-pd/22,0,1);
   hb-=dt;if(danger>.15&&hb<0){heart(.4+danger*.6);hb=1.1-danger*.65}
