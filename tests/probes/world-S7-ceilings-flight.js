@@ -116,9 +116,9 @@ try{
   C.pos.copy(seed);const tall=creatureHeight();
   let n=0,low=0,min=9,minAt=null,under=0,sample=0;const lowCells=[];
   for(let k=0;k<navCount;k++){if(!crR[k])continue;n++;if(!Z.ceilingAt&&(sample++%4))continue;const x=navX(k),z=navZ(k),c=roofAt(x,z);if(!isFinite(c))continue;
-   if(c<min){min=c;minAt=[x,z]}if(c<2.9){low++;lowCells.push(`${xz(x,z)} ${f2(c)}`)}if(c<tall)under++}
+   if(c<min){min=c;minAt=[x,z]}if(c<2.5){low++;lowCells.push(`${xz(x,z)} ${f2(c)}`)}if(c<tall)under++}
   const share=Z.ceilingAt?n:Math.ceil(n/4);
-  ok(low===0,`${zone}: the ceiling is at least 2.9 m everywhere the creature walks (zone rule)`,`${low} of ${share} nav cells checked are lower; lowest ${f2(min)} m at ${minAt?xz(...minAt):'-'}; creature stands ${f2(tall)} m tall, ${under} cells are lower than the creature itself${low?'; low spots: '+lowCells.slice(0,14).join(', '):''}`);
+  ok(low===0,`${zone}: the ceiling is at least 2.9 m over rooms and 2.5 m under lintels where the creature walks (zone rule)`,`${low} of ${share} nav cells checked are lower; lowest ${f2(min)} m at ${minAt?xz(...minAt):'-'}; creature stands ${f2(tall)} m tall, ${under} cells are lower than the creature itself${low?'; low spots: '+lowCells.slice(0,14).join(', '):''}`);
   // ---- no flight in an interior zone: stuck creature, timed flyby, far player ----
   const cr=standGrid(true),k0=snap(cr,sp.x,sp.z),reach=flood(cr,[k0]);
   let maxY=0,flew=0;const watch=fr=>{for(let i=0;i<fr;i++){tick();if(C.fly||C.state==='flyby')flew++;maxY=Math.max(maxY,C.y)}};

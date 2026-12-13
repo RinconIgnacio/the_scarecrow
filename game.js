@@ -33,11 +33,27 @@ M.white=farm.surface('boards',0xfff6db,3,1);M.rust=farm.surface('boards',0xb8584
 M.stone=farm.surface('boards',0x999b94,3,1);M.hay=farm.surface('straw',0xfddb83);
 
 function box(w,h,d,mat,x,y,z,col=1,low=0,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);if(col)cols.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,low,top:y+h/2});return m}
+// The four spots just outside box c on the line through p, nearest first.
+const sides=(c,p,r)=>[[c.x0-r,p.z],[c.x1+r,p.z],[p.x,c.z0-r],[p.x,c.z1+r]].sort((a,b)=>Math.abs(a[0]-p.x)+Math.abs(a[1]-p.z)-Math.abs(b[0]-p.x)-Math.abs(b[1]-p.z));
+// True when a body of radius r at (x,z) touches no wall (crawl gaps do not count for a crouched player).
+const wallFree=(x,z,r,p)=>!cols.some(o=>!o.low&&!(o.gap&&p===P.pos&&P.crouch)&&(x-clamp(x,o.x0,o.x1))**2+(z-clamp(z,o.z0,o.z1))**2<r*r-1e-4);
 function collide(p,r){
  if(Z.farm)doors?.collide(p,r);
  for(const c of cols){
- if(c.low&&p===P.pos&&c.top!=null&&P.altitude>=c.top)continue;
- if(c.gap&&p===P.pos&&P.crouch)continue;const nx=clamp(p.x,c.x0,c.x1),nz=clamp(p.z,c.z0,c.z1),dx=p.x-nx,dz=p.z-nz,d2=dx*dx+dz*dz;if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2);p.x+=dx/d*(r-d);p.z+=dz/d*(r-d)}else{const l=p.x-c.x0,rr=c.x1-p.x,t=p.z-c.z0,b=c.z1-p.z,m=Math.min(l,rr,t,b);if(m===l)p.x=c.x0-r;else if(m===rr)p.x=c.x1+r;else if(m===t)p.z=c.z0-r;else p.z=c.z1+r}}}p.x=clamp(p.x,-118,118);p.z=clamp(p.z,-118,118)}
+  if(c.low&&p===P.pos&&c.top!=null&&P.altitude>=c.top)continue;
+  if(c.gap&&p===P.pos&&P.crouch)continue;
+  const nx=clamp(p.x,c.x0,c.x1),nz=clamp(p.z,c.z0,c.z1),dx=p.x-nx,dz=p.z-nz,d2=dx*dx+dz*dz;
+  if(d2>=r*r)continue;
+  let e;
+  if(d2>1e-6){const d=Math.sqrt(d2);e=[p.x+dx/d*(r-d),p.z+dz/d*(r-d)]}else e=sides(c,p,r)[0];
+  // Furniture never pushes the body against or into a wall: it takes the box's nearest side clear of walls, or none.
+  if(c.low&&!wallFree(e[0],e[1],r,p)){e=sides(c,p,r).find(q=>wallFree(q[0],q[1],r,p));if(!e)continue}
+  p.x=e[0];p.z=e[1]
+ }
+ p.x=clamp(p.x,-118,118);p.z=clamp(p.z,-118,118)
+}
+// The lowest ceiling, roof or lintel over (x,z) in this zone; Infinity in the open.
+const ceiling=(x,z)=>Z.ceilingAt?.(x,z)??Infinity;
 // Sight clears low furniture. Contact cannot cross it.
 function blocked(ax,az,bx,bz,includeLow=false){
  if(Z.farm&&doors?.blocks(ax,az,bx,bz))return true;
@@ -66,6 +82,9 @@ function building(name,cx,cz,w,d,h,mat,rise){const t=.3,door=2.2,sw=(w-door)/2;
 
  const b={name,cx,cz,w,d,h,rise,dIn:new THREE.Vector3(cx,0,cz+d/2-1.4),dOut:new THREE.Vector3(cx,0,cz+d/2+1.8)};farm.decorateBuilding(b,h,rise);blds.push(b);return b}
 const bAt=p=>!Z.farm?null:blds.find(b=>Math.abs(p.x-b.cx)<b.w/2&&Math.abs(p.z-b.cz)<b.d/2)||null;
+// The lowest thing over (x,z) on the farm: a front door lintel (2.6 m), else a building's ceiling; Infinity outside.
+function farmCeiling(x,z){for(const b of blds){const dx=Math.abs(x-b.cx),dz=z-b.cz;
+ if(dx<1.2&&Math.abs(dz-b.d/2)<.25)return 2.6;if(dx<b.w/2+.15&&Math.abs(dz)<b.d/2+.15)return b.h}return Infinity}
 building('casa',-32,30,14,12,3.2,M.white,3.5);
 building('granero',36,-12,18,14,5,M.rust,6);
 building('capilla',-14,-72,10,18,5,M.stone,6.5);
@@ -623,7 +642,8 @@ function throwBottle(){
  if(!P.bottles||P.hidden)return;
  P.bottles--;updObj();
  const dir=camera.getWorldDirection(new THREE.Vector3()),mesh=bottleMesh();
- mesh.position.copy(camera.position).addScaledVector(dir,.4);scene.add(mesh);
+ // It leaves from the eye, so its first frame is swept like the rest and a wall at arm's length stops it.
+ mesh.position.copy(camera.position);scene.add(mesh);
  thrown.push({mesh,v:dir.multiplyScalar(14).add(new THREE.Vector3(0,3.2,0))});
  fx('swish',.23)
 }
@@ -632,16 +652,27 @@ function lure(at){
  C.lures++;const wise=C.lures>2;if(wise)msg('Ya no cae con las botellas. Viene hacia donde la lanzaste.',3.5);
  searchAt(wise?P.pos:at,10);C.aware=Math.min(C.aware,.6);return true
 }
+// What a bottle cannot pass at (x,y,z), coming from a: the ground, the map edge, a ceiling or roof from its underside up,
+// a wall up to its top (a wall without `top` is full height), a farm door leaf.
+const bottleStops=(a,x,y,z)=>y<=.05||Math.abs(x)>=118||Math.abs(z)>=118||y>=ceiling(x,z)
+ ||cols.some(c=>!c.low&&y<(c.top??Infinity)&&x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1)
+ ||!!(Z.farm&&y<2.6&&doors.blocks(a.x,a.z,x,z));
+// Moves a bottle to `to` in steps of at most 0.05 m (half the thinnest wall). True when something stopped it: the bottle
+// is left on that surface and b.at is the last clear point in front of it.
+function fly(b,to){const p=b.mesh.position,n=Math.ceil(p.distanceTo(to)/.05)||1,a=p.clone(),s=to.clone().sub(p).divideScalar(n),q=new THREE.Vector3(),m=new THREE.Vector3();
+ for(let i=0;i<n;i++){q.copy(a).add(s);
+  if(bottleStops(a,q.x,q.y,q.z)){for(let k=0;k<4;k++){m.copy(a).add(q).multiplyScalar(.5);if(bottleStops(a,m.x,m.y,m.z))q.copy(m);else a.copy(m)}
+   p.copy(q);b.at=a;return true}
+  a.copy(q)}
+ p.copy(to);return false}
+function smash(b){scene.remove(b.mesh);thrown.splice(thrown.indexOf(b),1);
+ // The creature looks half a metre back along the throw from the break: the thrower's side of a wall or door.
+ const s=Math.hypot(b.v.x,b.v.z)||1,at=new THREE.Vector3(b.at.x-b.v.x/s*.5,0,b.at.z-b.v.z/s*.5),far=clamp(P.pos.distanceTo(at)/40,0,1);
+ fx('glass',.54*(1-far*.7));lure(at)}
 function updateThrows(dt){
  for(let i=thrown.length-1;i>=0;i--){
-  const b=thrown[i],p=b.mesh.position;
-  b.v.y-=9.8*dt;p.addScaledVector(b.v,dt);b.mesh.rotation.x+=dt*11;b.mesh.rotation.z+=dt*7;
-  const wall=p.y<3&&cols.some(c=>!c.low&&p.x>c.x0&&p.x<c.x1&&p.z>c.z0&&p.z<c.z1);
-  if(p.y>.05&&!wall&&Math.abs(p.x)<118&&Math.abs(p.z)<118)continue;
-  scene.remove(b.mesh);thrown.splice(i,1);
-  const at=new THREE.Vector3(p.x,0,p.z),far=clamp(P.pos.distanceTo(at)/40,0,1);
-  fx('glass',.54*(1-far*.7));
-  lure(at)
+  const b=thrown[i];b.v.y-=9.8*dt;b.mesh.rotation.x+=dt*11;b.mesh.rotation.z+=dt*7;
+  if(fly(b,b.mesh.position.clone().addScaledVector(b.v,dt)))smash(b)
  }
 }
 // ---------- cutscenes ----------
@@ -1120,7 +1151,7 @@ for(const o of [...scene.children])if(![camera,C.g,amb,cineLamp].includes(o))far
 scene.add(farmRoot);
 const CAMPAIGN=STORY.campaign,chapterIndex=id=>CAMPAIGN.findIndex(c=>c.id===id);
 const goalsFor=zone=>CAMPAIGN.filter(c=>c.zone===zone).flatMap(c=>c.goals);
-const zones={farm:{id:'farm',farm:true,group:farmRoot,cols:[...cols],wards:[...wards],marks:[...marks]}};
+const zones={farm:{id:'farm',farm:true,group:farmRoot,cols:[...cols],wards:[...wards],marks:[...marks],ceilingAt:farmCeiling}};
 Object.assign(zones.farm,{use(id){if(boards[id])boards[id].visible=true},reset(){for(const b of Object.values(boards))b.visible=false}});
 const zoneCtx={scene,touch:TOUCH,canvasTex,surface:farm.surface,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
 // A hiding place the zone built itself keeps its mesh; otherwise it gets a wardrobe.

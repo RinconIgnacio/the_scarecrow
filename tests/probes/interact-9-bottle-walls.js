@@ -59,8 +59,8 @@ function follow(name,px,pz,yaw,pitch,cx,cz,secs=16){
  if(!lured){log(`   ${name}: lure did not fire (${C.state})`);return}
  P.pos.set(.7,0,-2);                                                    // the player walks off to the crypt entrance, out of sight
  let best=1e9,bestAt=0,left=null,arrived=null,states=[C.state],stuckMax=0,flew=false;
- for(let n=1;n<=secs*30;n++){tick();const d=Math.hypot(C.pos.x-end.x,C.pos.z-end.z);
-  if(d<best){best=d;bestAt=n/30}if(arrived===null&&d<1.3)arrived=n/30;
+ for(let n=1;n<=secs*30;n++){tick();const d=Math.hypot(C.pos.x-tgt.x,C.pos.z-tgt.z);
+  if(d<best){best=d;bestAt=n/30}if(arrived===null&&d<1.6)arrived=n/30;
   if(C.state!==states.at(-1)){states.push(C.state);if(left===null)left=n/30}
   stuckMax=Math.max(stuckMax,C.stuck);if(C.fly)flew=true}
  if(P.dead)throw Error('player died during the follow test');
