@@ -726,8 +726,9 @@ function fly(b,to){const p=b.mesh.position,n=Math.ceil(p.distanceTo(to)/.05)||1,
   a.copy(q)}
  p.copy(to);return false}
 function smash(b){scene.remove(b.mesh);thrown.splice(thrown.indexOf(b),1);
- // The creature looks half a metre back along the throw from the break: the thrower's side of a wall or door.
- const s=Math.hypot(b.v.x,b.v.z)||1,at=new THREE.Vector3(b.at.x-b.v.x/s*.5,0,b.at.z-b.v.z/s*.5),far=clamp(P.pos.distanceTo(at)/40,0,1);
+ // The creature looks half a metre back along the throw from the break: the thrower's side of a wall or door,
+ // and from over the edge fence, at the fence.
+ const s=Math.hypot(b.v.x,b.v.z)||1,at=new THREE.Vector3(clamp(b.at.x-b.v.x/s*.5,-EDGE,EDGE),0,clamp(b.at.z-b.v.z/s*.5,-EDGE,EDGE)),far=clamp(P.pos.distanceTo(at)/40,0,1);
  fx('glass',.54*(1-far*.7));lure(at)}
 function updateThrows(dt){
  for(let i=thrown.length-1;i>=0;i--){
@@ -915,7 +916,7 @@ function showLog(){
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
-const TORCH=4,EDGE=117,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,LEAVE_FAR=20,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
+const TORCH=4,EDGE=105,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,LEAVE_FAR=20,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
@@ -1028,7 +1029,7 @@ function predict(){const p=C.last.clone().addScaledVector(C.pv,1.6);p.x=clamp(p.
 // A search point near where it last knew you were, on a cell it can walk to.
 function searchPick(){for(let i=0;i<8;i++){const v=V3([clamp(C.last.x+rnd(-7,7),-EDGE,EDGE),0,clamp(C.last.z+rnd(-7,7),-EDGE,EDGE)]);if(reached[cellIndex(v.x,v.z)]&&!(bAt(v)&&!bAt(C.last))&&!(C.entry&&!bAt(v)))return v}return C.last.clone()}
 function roamPick(){if(!Z.farm){const r=Z.roam||[];return (r[Math.random()*r.length|0]||C.pos).clone()}if(Math.random()<.4){const v=guardPick();if(v)return v}const rad=clamp(40-parts()*8,16,40);for(let i=0;i<10;i++){const a=rnd(0,6.28),d=rnd(rad*.6,rad),v=new THREE.Vector3(clamp(P.pos.x+Math.cos(a)*d,-EDGE,EDGE),0,clamp(P.pos.z+Math.sin(a)*d,-EDGE,EDGE));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return new THREE.Vector3(0,0,0)}
-function startFlyby(){C.firstPass=false;const a=rnd(0,6.28),dx=Math.cos(a),dz=Math.sin(a);C.from=new THREE.Vector3(P.pos.x-dx*85,0,P.pos.z-dz*85);C.to=new THREE.Vector3(clamp(P.pos.x+dx*70,-110,110),0,clamp(P.pos.z+dz*70,-110,110));C.pos.copy(C.from);C.y=20;C.state='flyby';C.g.visible=true;}
+function startFlyby(){C.firstPass=false;const a=rnd(0,6.28),dx=Math.cos(a),dz=Math.sin(a);C.from=new THREE.Vector3(P.pos.x-dx*85,0,P.pos.z-dz*85);C.to=new THREE.Vector3(clamp(P.pos.x+dx*70,-EDGE,EDGE),0,clamp(P.pos.z+dz*70,-EDGE,EDGE));C.pos.copy(C.from);C.y=20;C.state='flyby';C.g.visible=true;}
 // ---------- siege (Chapter 3) ----------
 // It works round the barred house one opening at a time, and comes in only where a board gives way.
 const inHouse=p=>bAt(p)?.name==='casa';

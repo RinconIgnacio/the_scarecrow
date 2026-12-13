@@ -141,7 +141,7 @@ function startsAround(x,z,crR){const out=[];
    const dx=cx-x,dz=cz-z,d=Math.hypot(dx,dz);if(d<6||d>9||(dx*sx+dz*sz)/d<.7)continue;if(d<bd){bd=d;best={x:cx,z:cz}}}
   if(best)out.push(best)}
  return out}
-// NEW-3: the farm's outer ring. The player can walk to +-118 m but the creature's predicted position is clamped to +-105 m (predict()),
+// NEW-3: the farm's outer ring. Fixed by the edge fence (the player stops at +-105 m). Before it the player could walk to +-118 m but the creature's predicted position is clamped to +-105 m (predict()),
 // so when a tree trunk breaks its line of sight for one frame it turns back toward the clamp line, sees the player again, turns again... and freezes.
 // Real frame() hunts, creature left alone after being told where the player is (natural mode). Tree positions are random per page load, so the probe samples the ring.
 try{loadChapter('harvest');chapterOver=true;const sp=spawnPoint(chap());
@@ -155,8 +155,8 @@ try{loadChapter('harvest');chapterOver=true;const sp=spawnPoint(chap());
    if(!r.dead){safe.push(`${xz(x,z)} closest ${f2(r.minD)} m, in sight ${Math.round(100*r.saw/r.frames)}% of frames, ended ${xz(...r.end)} still '${r.state}', moved ${f2(r.drift)} m in the last 10 s, nav floods ${f2(r.floods/r.frames)}/frame`);if(r.state==='hunt'&&r.drift<.5)frozen.push(k)}}
   ok(!safe.length,`farm: a player standing ${a}-${Math.floor(b)} m out is caught by a creature that starts 9 m away knowing where they are`,
    `${n} spots hunted 40 s each, ${safe.length} survived, ${frozen.length} with the creature frozen in 'hunt'${safe.length?': '+safe.slice(0,5).join('; '):''}`)}
- // predict() itself: last known position of a player at the edge
- Object.assign(P,{hidden:null,dead:false});P.pos.set(40,0,117);C.last.copy(P.pos);C.pv.set(0,0,0);predict();
+ // predict() itself: last known position of a player at the edge (the farthest a player stands, world-S4)
+ Object.assign(P,{hidden:null,dead:false});P.pos.set(40,0,105);C.last.copy(P.pos);C.pv.set(0,0,0);predict();
  ok(C.last.distanceTo(P.pos)<.01,'farm: predict() keeps the last known position of a standing player where the player is',`player ${xz(P.pos.x,P.pos.z)}, predicted ${xz(C.last.x,C.last.z)} (${f2(C.last.distanceTo(P.pos))} m off)`);
  calm();
 }catch(e){log('ERROR '+e.stack)}
