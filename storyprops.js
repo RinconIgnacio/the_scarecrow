@@ -66,25 +66,41 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   g.strokeStyle='rgba(50,32,6,.55)';g.setLineDash([3,3]);for(const x of [w*.25,w*.27,w*.75,w*.77]){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
   g.setLineDash([]);for(let i=0;i<6;i++){g.fillStyle='rgba(20,12,2,.7)';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*2,Math.random()*3,0,7);g.fill()}
  },2)}),denimDark=lambert(0x101318);
- function figure(jacket,denimDark){
+ // People: lathes and rounded limbs on the pivots the cues move (hips, shoulders, head), about 3k triangles each.
+ // Faces stay in shadow, under a cap brim or a hat. `top` is 'cap' (Nico) or 'hat' (Reyes).
+ function figure(coat,trousers,top){
   const g=new THREE.Group(),upper=new THREE.Group();upper.position.y=.92;g.add(upper);
+  const skin=lambert(0x2e221c),hair=lambert(0x17110d),boot=lambert(0x241a12),shirt=lambert(0x222427),felt=lambert(top==='hat'?0x4a3e2c:0x2b303a);
+  const ball=(p,m,x,y,z,sx,sy,sz,w=10,h=8)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,w,h),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o};
+  const lathe=(p,m,pts,n)=>{const o=new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),n),m);p.add(o);return o};
+  // Legs: thigh, knee and shin, a boot on a sole.
   const legs=[-1,1].map(s=>{const l=new THREE.Group();l.position.set(s*.1,.94,0);g.add(l);
-   rod(l,denimDark,[0,0,0],[s*.02,-.48,.03],.08,.065);rod(l,denimDark,[s*.02,-.48,.03],[s*.03,-.9,0],.062,.05);cube(l,black,s*.03,-.92,.06,.1,.07,.25);return l});
-  // Jacket: tapered body, collar and a hem that hangs open below the belt.
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.2,.64,10),jacket);body.scale.z=.62;body.position.y=.32;upper.add(body);
-  const collar=new THREE.Mesh(new THREE.TorusGeometry(.1,.035,5,10),jacket);collar.rotation.x=Math.PI/2;collar.position.y=.64;upper.add(collar);
-  const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.25,.58,0);upper.add(a);rod(a,jacket,[0,0,0],[s*.05,-.56,.04],.065,.05);
-   const hand=new THREE.Mesh(new THREE.SphereGeometry(.045,6,4),black);hand.position.set(s*.055,-.6,.04);a.add(hand);return a});
+   rod(l,trousers,[0,.02,0],[s*.015,-.46,.02],.088,.068,10);ball(l,trousers,s*.015,-.46,.02,.068,.075,.072,8,6);
+   rod(l,trousers,[s*.015,-.46,.02],[s*.025,-.82,0],.066,.06,10);
+   ball(l,boot,s*.025,-.865,.04,.066,.065,.145,10,6);cube(l,black,s*.025,-.925,.045,.125,.03,.3);return l});
+  // Jacket: a lathe body flattened front to back, open over a dark shirt, with pockets, collar and a hood fold.
+  const body=lathe(upper,coat,[[.2,-.1],[.205,-.02],[.185,.12],[.2,.3],[.225,.45],[.215,.56],[.15,.64],[.075,.69]],14);body.scale.z=.64;
+  cube(upper,shirt,0,.33,.128,.07,.56,.02);for(const s of [-1,1]){cube(upper,coat,s*.05,.3,.133,.025,.62,.02);cube(upper,coat,s*.12,.04,.125,.1,.11,.025)}
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(.095,.035,5,12),coat);collar.rotation.x=Math.PI/2;collar.position.y=.65;upper.add(collar);
+  ball(upper,shirt,0,.63,-.1,.12,.07,.075,10,6);
+  // Arms: shoulder, sleeve, elbow, forearm, cuff and a hand with its thumb.
+  const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.25,.58,0);upper.add(a);
+   ball(a,coat,0,0,0,.066,.07,.066,10,8);rod(a,coat,[0,0,0],[s*.03,-.29,.02],.07,.062,10);ball(a,coat,s*.03,-.29,.02,.062,.065,.062,8,6);
+   rod(a,coat,[s*.03,-.29,.02],[s*.05,-.53,.04],.06,.055,10);rod(a,coat,[s*.05,-.53,.04],[s*.052,-.56,.042],.06,.06,10);
+   ball(a,skin,s*.055,-.62,.045,.038,.062,.026,8,6);ball(a,skin,s*.035,-.6,.068,.014,.032,.014,6,4).rotation.z=-s*.4;return a});
+  // Head: neck, skull, ears and hair, then the cap or the hat.
   const head=new THREE.Group();head.position.y=.68;upper.add(head);
-  rod(head,black,[0,0,0],[0,.1,.01],.05);const skull=new THREE.Mesh(new THREE.SphereGeometry(.115,10,8),black);skull.position.set(0,.2,.01);skull.scale.set(.9,1.05,1);head.add(skull);
+  rod(head,skin,[0,0,0],[0,.11,.01],.048,.045,8);ball(head,skin,0,.205,.012,.098,.122,.11,16,12);
+  for(const s of [-1,1])ball(head,skin,s*.098,.2,0,.018,.032,.014,6,4);
+  ball(head,hair,0,.222,-.018,.104,.112,.106,14,10);for(const s of [-1,1])ball(head,hair,s*.082,.17,-.02,.03,.055,.05,6,4);
+  if(top==='hat'){const brim=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.014,16),felt);brim.position.set(0,.3,.01);head.add(brim);
+   rod(head,felt,[0,.3,.01],[0,.4,.01],.1,.075,12)}
+  else{ball(head,felt,0,.27,.005,.112,.07,.118,14,7);ball(head,felt,0,.255,.105,.09,.012,.075,12,4)}
   g.visible=false;scene.add(g);return Object.assign(g,{upper,arms,legs,head})
  }
- const nico=figure(jacket,denimDark);
+ const nico=figure(jacket,denimDark,'cap');
  // Deputy Reyes, for the chapter 6 intro: khaki uniform shirt, dark trousers, a campaign hat.
- const reyes=figure(lambert(0x6e6248),lambert(0x1c1d1f));
- {const hat=new THREE.Group();hat.position.set(0,.31,.01);reyes.head.add(hat);const felt=lambert(0x4a3e2c);
-  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.015,14),felt);hat.add(brim);
-  const crown=new THREE.Mesh(new THREE.CylinderGeometry(.075,.11,.11,10),felt);crown.position.y=.06;hat.add(crown)}
+ const reyes=figure(lambert(0x6e6248),lambert(0x1c1d1f),'hat');
  // His flashlight, dropped down the drain in the fall scene.
  const torch=new THREE.Group();torch.visible=false;scene.add(torch);
  rod(torch,M.metal,[0,0,-.1],[0,0,.1],.025);halo(torch,0,0,.11,.5,0xfff2c8,.9);
