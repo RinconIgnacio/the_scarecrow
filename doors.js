@@ -110,6 +110,7 @@ function buildDoors({scene,farm,blds,P,C,fx,panAt}){
  function focus(){
   for(const d of entries){
    if(d.speed||d.low&&!P.crouch)continue;
+   if(d.open&&Math.abs(P.pos.z-d.z)<.41&&Math.abs(P.pos.x-d.x)<d.w+.24)continue; // update() would reopen it
    const x=d.x-P.pos.x,z=d.z-P.pos.z,dist=Math.hypot(x,z);
    if(dist>2.17)continue;
    if(dist<1.03||-x*Math.sin(P.yaw)-z*Math.cos(P.yaw)>.58*dist)return d;

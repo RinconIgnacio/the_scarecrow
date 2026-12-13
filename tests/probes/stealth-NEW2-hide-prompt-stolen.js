@@ -50,7 +50,7 @@ try{
    const atFront=aimAt(o,o.front),s=survey(o);calmC();
    const label='ch'+c.chapter+'-'+c.id+'-hide'+i+'('+o.pos.x.toFixed(0)+','+o.pos.z.toFixed(0)+')';
    check(atFront===o,'E-at-the-front-spot-hides-'+label,atFront===o?'prompt is the hiding place':'prompt goes to '+nameOf(atFront));
-   check(s.ok>=.9*s.n,'looking-at-the-hide-selects-it-'+label,s.ok+' of '+s.n+' floor spots in reach select the hide'+(s.thieves?'; the rest select: '+s.thieves:''));
+   check(s.ok>=s.n,'looking-at-the-hide-selects-it-'+label,s.ok+' of '+s.n+' floor spots in reach select the hide'+(s.thieves?'; the rest select: '+s.thieves:''));
   }
  }
  // 2. Chapter 3's house wardrobe at the moment it matters: the siege (all boards up), battery already taken
@@ -60,7 +60,7 @@ try{
   advance();calmC();need(current().id==='siege','siege goal');
   const atFront=aimAt(o,o.front),s=survey(o);
   check(atFront===o,'E-at-the-front-spot-hides-during-the-siege',atFront===o?'prompt is the hiding place':'prompt goes to '+nameOf(atFront));
-  check(s.ok>=.9*s.n,'looking-at-the-hide-selects-it-during-the-siege',s.ok+' of '+s.n+' floor spots in reach select the hide'+(s.thieves?'; the rest select: '+s.thieves:''));
+  check(s.ok>=s.n,'looking-at-the-hide-selects-it-during-the-siege',s.ok+' of '+s.n+' floor spots in reach select the hide'+(s.thieves?'; the rest select: '+s.thieves:''));
   // stepping out drops the player on the front spot; turning round and pressing E again
   let hid=false;for(const p of floor(o))if(aimAt(o,p)===o){press('KeyE');hid=P.hidden===o;break}need(hid,'hid from a working spot');tick(30);press('KeyE');need(!P.hidden,'stepped out');
   const back=aimAt(o,P.pos.clone());info('after-stepping-out','the game leaves the player at the front spot; turning to the wardrobe from there the prompt is '+nameOf(back))}

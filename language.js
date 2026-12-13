@@ -307,7 +307,16 @@ const language=(()=>{
   'Subir a la casa':'Go upstairs',
   'Revisar la caja de fusibles':'Check the fuse box',
   'Tomar el bidón de combustible':'Take the fuel can',
-  'Tomar la bujía':'Take the spark plug'
+  'Tomar la bujía':'Take the spark plug',
+  'Mantén':'Hold',
+  'Agáchate para pasar':'Crouch to crawl through',
+  'Hacer palanca en la reja':'Pry the grate',
+  'Mostrarle el desagüe a Nico':'Show Nico the drain',
+  'Primero ve por Nico.':'Go get Nico first.',
+  'Encender la lámpara':'Light the lamp',
+  'Pedir ayuda por la radio':'Call for help on the radio',
+  'Darle los cigarros':'Give him the cigarettes',
+  'Darle las llaves':'Give him the keys'
  };
  const entries=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
  const aria=[...document.querySelectorAll('#tc [aria-label]')].map(el=>[el,el.getAttribute('aria-label')]);

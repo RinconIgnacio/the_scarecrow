@@ -93,6 +93,8 @@ try{
    if(!walk||(w.end==='done')>(walk.end==='done')||((w.end==='done')===(walk.end==='done')&&w.path>walk.path))walk=w;
   }
   if(walk.end==='done')walkDone++;
+  {s=setup(chapter,goal,id);E.down();move.start('D');const hw=run(s,s.hold*1.5+1);move.stop('D');E.up();
+   T(hw.end==='cancel'&&hw.path<.4,`${tag}: walking with E held cancels within 0.4 m`,show(hw))}
   log(`${tag} hold ${s.hold} s: tap+release -> ${show(tap)} | E held -> ${show(held)} | tap then strafe ${walk.dir}, tracking -> ${show(walk)}`);
   T(started&&tap.end!=='done',`${tag}: releasing E stops the action`,`tap ${show(tap)}; busy after the tap=${started}`);
   T(held.end==='done'&&Math.abs(held.t-s.hold)<.2,`${tag}: holding E for the hold time completes it`,show(held));

@@ -42,6 +42,7 @@ try{
   log(`sanity: single-frame view matches two ticks in ${same}/${n} samples`);if(same!==n)throw Error('view shortcut differs from the game loop')}
 
  // ================= Part A: each item on its own =================
+ const doorsFocus=doors.focus;doors.focus=()=>null;   // alone means no door either
  log('PART A. One row per interactable. reach = furthest horizontal distance with a prompt when aimed straight at it;');
  log('  level = distances where the prompt shows with the camera level (pitch 0) facing it; near = at the closest standable');
  log('  distance, the least look-down that gives a prompt; bubble = distance inside which it prompts whatever you look at; yaw = half-width of the prompt cone at 1 m.');
@@ -51,6 +52,7 @@ try{
   const todo=inter.filter(o=>!done.has(keyOf(o)));
   for(const o of todo){
    const others=inter.filter(x=>x!==o&&x.on);for(const x of others)x.on=false;
+   const wasOn=o.on;o.on=true;   // measured alone, as if its goal were current (items wait for their goal, T1 change 9)
    const res={};
    for(const st of ['stand','crouch']){
     crouch(st==='crouch');
@@ -75,7 +77,7 @@ try{
      if(any)r.standable.push(h);
     }
    }
-   for(const x of others)x.on=true;
+   for(const x of others)x.on=true;o.on=wasOn;
    const row=r=>{
     if(r.reach===null)return 'NO PROMPT from any sampled spot'+(r.blockedDirs?` (${r.blockedDirs}/${r.dirs} spots blocked by a wall)`:'');
     const lv=r.level.length?`${f(r.level[0])}–${f(r.level.at(-1))} m`:'never';
@@ -96,6 +98,7 @@ try{
  }
  log(`PART A SUMMARY: ${done.size} interactables measured; floor pickups (y < 0.2 m) failing the 1 m level-look test: ${floorFail}/${floorN}`);
 
+ doors.focus=doorsFocus;
  // ================= Part B: pairs =================
  log('PART B. Pairs that can be eligible in the same pose (all items live as at chapter start). "between" = looking midway');
  log('  between the two; "at X" = crosshair exactly on X. A steal is counted only when X really was eligible: with the winner switched off the game picks X.');

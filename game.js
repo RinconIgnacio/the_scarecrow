@@ -547,6 +547,7 @@ function lock(){try{const r=renderer.domElement.requestPointerLock();if(r&&r.cat
 function pauseGame(){
  // Losing focus mid-scene pauses as soon as the scene hands back control.
  if(cut){away=true;return}
+ P.busy=null;
  if(!S.running||P.dead||P.won)return;
  S.running=false;AC?.suspend();clearInput();$('tc').classList.remove('on');
  document.exitPointerLock?.();
@@ -576,12 +577,38 @@ if(TOUCH){const J=$('joy'),K=$('knob'),R=58;
  addEventListener('touchend',end);addEventListener('touchcancel',end);
  renderer.domElement.addEventListener('touchstart',e=>{const t=e.changedTouches[0];if(look.id===null){look.id=t.identifier;look.x=t.clientX;look.y=t.clientY}e.preventDefault()},{passive:false});
  const tap=(id,fn)=>$(id).addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn()},{passive:false});
- tap('tbE',()=>act('KeyE'));tap('tbG',()=>act('KeyG'));tap('tbF',()=>{act('KeyF');$('tbF').classList.toggle('act',P.nv)});tap('tbC',()=>{act('KeyC');$('tbC').classList.toggle('act',P.crouch)});
+ tap('tbE',()=>{keys.KeyE=true;act('KeyE')});for(const ev of ['touchend','touchcancel'])$('tbE').addEventListener(ev,()=>{keys.KeyE=false});tap('tbG',()=>act('KeyG'));tap('tbF',()=>{act('KeyF');$('tbF').classList.toggle('act',P.nv)});tap('tbC',()=>{act('KeyC');$('tbC').classList.toggle('act',P.crouch)});
  tap('tbP',pauseGame);tap('tbJump',()=>act('Space'));
  $('tbRun').addEventListener('touchstart',e=>{e.preventDefault();tRun=true;$('tbRun').classList.add('act')},{passive:false});
  const stopRun=e=>{tRun=false;$('tbRun').classList.remove('act')};$('tbRun').addEventListener('touchend',stopRun);$('tbRun').addEventListener('touchcancel',stopRun)}
 // ---------- interaction ----------
 let focus=null;
+// E acts on what is nearest the crosshair by angle (T5 rules 1-6).
+const REACH=2.8,CONE=Math.acos(.72),FEET=.5,HIDE_FIRST=10;
+// Radians between the crosshair and o, or -1 when o is out of reach, behind a wall or not in front.
+function aimOff(o){
+ const dx=o.pos.x-P.pos.x,dz=o.pos.z-P.pos.z,h=Math.hypot(dx,dz),d=offset.subVectors(o.pos,camera.position).length();
+ if(d>=REACH||blocked(P.pos.x,P.pos.z,o.pos.x,o.pos.z))return -1;
+ const a=Math.acos(clamp(offset.dot(facing)/d,-1,1));
+ // A low item ahead counts at any pitch: measured flat, like doors.focus().
+ return a<=CONE||h<FEET||-dx*Math.sin(P.yaw)-dz*Math.cos(P.yaw)>=Math.cos(CONE)*h?a:-1;
+}
+function pick(){
+ if(P.hidden)return null;
+ camera.getWorldDirection(facing);
+ if(P.busy&&aimOff(P.busy.o)>=0)return P.busy.o;
+ let best=null,bs=Infinity,bd=Infinity;
+ const offer=(o,s,d)=>{if(s<bs-1e-6||s<bs+1e-6&&d<bd){best=o;bs=s;bd=d}};
+ for(const o of inter){if(!o.on)continue;const a=aimOff(o);
+  if(a>=0)offer(o,o.kind==='ward'&&C.state==='hunt'?a-HIDE_FIRST:a,offset.subVectors(o.pos,camera.position).length())}
+ const d=Z.farm&&doors.focus();
+ if(d){const e=camera.position,t=(d.z-e.z)/facing.z,x=e.x+facing.x*t,y=e.y+facing.y*t,dist=offset.subVectors(d.pos,e).length();
+  // The doorway under the crosshair wins outright.
+  if(t>0&&Math.abs(x-d.x)<=d.w&&y>=0&&y<=d.h)offer(d,0,t);else offer(d,Math.acos(clamp(offset.dot(facing)/dist,-1,1)),dist)}
+ return best;
+}
+// The key in front of a prompt. Touch shows none: the on-screen button is the key.
+const keyTag=(k,hold)=>TOUCH?(hold?tr('Mantén')+' · ':''):'['+(hold?tr('Mantén')+' ':'')+k+'] ';
 function use(){if(P.hidden){const w=P.hidden;w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx('door',.23);return}
  if(!focus?.on||P.busy)return;const o=focus;focus=null;
  if(o.kind==='door'){if(doors.toggle(o,P,P.sprint))hands.touch(o)}
@@ -1217,6 +1244,8 @@ function advance(){
 }
 function done(id){if(P.done)P.done[id]=1;advance()}
 function itemFor(id){return inter.find(o=>o.id===id)}
+const holdOf=o=>o.kind==='use'&&goalAt(o.id)===current()?current().hold||0:0;
+const labelOf=o=>tr(o.kind==='truck'?(!chap().harvest?'Subir a la camioneta':parts()===3?'Reparar y arrancar':'Revisar la camioneta'):o.kind==='use'&&goalAt(o.id)?.label||o.label);
 // The goal this item or spot serves next: the first unfinished goal that takes it.
 function goalAt(id){return chap().goals.find(g=>!goalDone(g)&&(g.kind==='collect'?g.ids.includes(id)&&!P.got[id]:g.kind==='obj'?g.id===id:g.kind==='use'&&(g.item||g.id)===id))}
 function resolvable(g){
@@ -1259,11 +1288,9 @@ function stepGoals(dt){
 // E at a use item finishes the current use goal or one spot of a collect goal. `hold` makes it a timed
 // action: stay facing the spot until it is done (frame() counts it down), walking off cancels it.
 function useGoal(id){
- const g=current(),o=itemFor(id),spot=g?.kind==='collect'&&g.ids.includes(id)&&!P.got[id];
- if(!spot&&!(g?.kind==='use'&&(g.item||g.id)===id)){
-  const later=chap().goals.find(x=>(x.kind==='use'&&(x.item||x.id)===id||x.ids?.includes(id))&&!goalDone(x));
-  return msg(later?.early||'Todavía no.',2.5);
- }
+ const g=goalAt(id),o=itemFor(id);
+ if(!g||g!==current())return msg(g?.early||'Todavía no.',2.5);
+ const spot=g.kind==='collect';
  if(g.hold&&P.busy?.o!==o){P.busy={o,id,left:g.hold,hold:g.hold};fx('swish',.12);return}
  P.busy=null;fx('swish',.2);
  if(spot){
@@ -1389,12 +1416,15 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);cUpdate(dt);if(P.dead)return;updateThrows(dt);stepGoals(dt);
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
-  focus=null;if(!P.hidden){let best=2.8;camera.getWorldDirection(facing);for(const o of inter){if(!o.on)continue;const v=offset.subVectors(o.pos,camera.position),d=v.length();if(d<best&&!blocked(P.pos.x,P.pos.z,o.pos.x,o.pos.z)&&(d<1||v.normalize().dot(facing)>.72)){best=d;focus=o}}}
-  if(!P.hidden&&!focus)focus=doors.focus();
-  if(P.busy){if(focus!==P.busy.o||P.hidden){P.busy=null;msg('Lo dejaste a medias.',1.6)}else if((P.busy.left-=dt)<=0)useGoal(P.busy.id)}
-  $('prompt').textContent=P.hidden?'[E] '+tr('Salir'):focus?('[E] '+tr(focus.kind==='truck'?(!chap().harvest?'Subir a la camioneta':parts()===3?'Reparar y arrancar':'Revisar la camioneta'):focus.label)):'';
-  if(P.busy){const k=1-P.busy.left/P.busy.hold;$('prompt').textContent=tr(P.busy.o.label)+' '+'▮'.repeat(Math.round(k*10))+'▯'.repeat(10-Math.round(k*10))}
-  if(!focus&&!P.hidden&&atGap(2.5))$('prompt').textContent=tr(P.crouch?'Pasa por debajo':'[C] Agáchate para pasar');
+  focus=pick();
+  if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.moving){P.busy=null;msg('Lo dejaste a medias.',1.6)}else if((b.left-=dt)<=0)useGoal(b.id)}
+  let p='';
+  if(P.hidden)p=keyTag('E')+tr('Salir');
+  else if(P.busy){const k=Math.min(10,Math.round((1-P.busy.left/P.busy.hold)*10));p=labelOf(P.busy.o)+' '+'▮'.repeat(k)+'▯'.repeat(10-k)}
+  else if(focus)p=keyTag('E',holdOf(focus))+labelOf(focus);
+  else if(atGap(2.5))p=P.crouch?tr('Pasa por debajo'):keyTag('C')+tr('Agáchate para pasar');
+  if($('prompt').textContent!==p)$('prompt').textContent=p;
+  $('tbE').classList.toggle('act',!!P.busy);
   const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z),danger=C.state==='hunt'?1:C.state==='wait'?0:clamp(1-pd/22,0,1);
   hb-=dt;if(danger>.15&&hb<0){heart(.4+danger*.6);hb=1.1-danger*.65}
   crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden)fx('crickets',.056,{rate:rnd(.94,1.05),length:1.6})}
