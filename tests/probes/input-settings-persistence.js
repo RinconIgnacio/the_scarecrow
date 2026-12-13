@@ -33,7 +33,7 @@ if(!phase){
   log(`origin ${location.origin}; defaults were ${JSON.stringify(defaults)}; set before the reload: ${JSON.stringify(WANT)} + language en`);
   for(const [id,v] of Object.entries(WANT)){const el=$(id),got=el.type==='checkbox'?el.checked:el.value;
    T(got===v,`after reload: ${id} keeps its value`,`${got} (default ${defaults[id]}, stored "${localStorage.getItem(K+id)}")`)}
-  T(language.current==='en'&&document.documentElement.lang==='en'&&$('go').textContent.trim()==='Play','after reload: language is still English',`language.current=${language.current} <html lang=${document.documentElement.lang}> Play button="${$('go').textContent.trim()}"`);
+  T(language.current==='en'&&document.documentElement.lang==='en'&&$('go').querySelector('span').textContent.trim()==='Play','after reload: language is still English',`language.current=${language.current} <html lang=${document.documentElement.lang}> Play button="${$('go').querySelector('span').textContent.trim()}"`);
   // effects, measured in play
   P.tapes=[];startChapter(chapterIndex('harvest'),'start');skipScenes();calm();tick(2);
   const out=id=>$(id).nextElementSibling.value;

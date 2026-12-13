@@ -44,8 +44,8 @@ function runChecks(){
    check(count===flushed.length,'one call per takeoff');
   }
   $('start').classList.add('hide');$('tc').classList.add('on');$('hud').hidden=false;
-  document.querySelector('[data-lang=en]').click();check($('go').textContent.trim()==='Play','English');
-  document.querySelector('[data-lang=es]').click();check($('go').textContent.trim()==='Jugar','Spanish');
+  document.querySelector('[data-lang=en]').click();check($('go').querySelector('span').textContent.trim()==='Play','English');
+  document.querySelector('[data-lang=es]').click();check($('go').querySelector('span').textContent.trim()==='Jugar','Spanish');
   S.started=S.running=true;reset(true);C.timer=500;
   const calls=[],realSound=sound;
   try{

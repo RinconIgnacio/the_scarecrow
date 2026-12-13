@@ -10,6 +10,7 @@
 //    stale save shows no Continue; a missing goal resumes at goal 1; the boot path and a blur on the title write nothing.
 // I: a v1 or damaged save offers no Continue and throws nothing; a bad stored tape list loads as its valid tapes.
 // J: chapter 7's first checkpoint (Rewind, Restart, Continue) replays its opening; a later one does not.
+// K: an armed Restart disarms when the pause closes; with a run saved, Play and a chapter pick take a second press.
 // Run: tests/probe.sh goals-1-resume   (add 1 for touch emulation). PASS/FAIL lines: a FAIL is the defect, still present.
 {
 // Shared harness (same stubs as tests/checks.js): frame() ticks at a fixed 1/30 s, nothing is drawn,
@@ -252,6 +253,20 @@ try{
   calm();C.hold=0;tick(2);cpTake();rewind();const later=C.state==='wait'&&!C.g.visible;
   ok(fresh&&rw&&rs&&ct&&later,'J. chapter 7: Rewind, Restart and Continue to its first checkpoint replay the opening (it stands at its spawn and roars, then searches); a later checkpoint brings it back the usual way',
    `fresh start ${fresh}; Rewind ${rw} (state ${rwState}); Restart ${rs}; Continue ${ct}; later checkpoint: state ${C.state}, visible ${C.g.visible}`)}
+ // ---------- K: a second press before the saved run is erased; an armed restart disarms when the pause closes ----------
+ {calm();tick(2);pauseGame();const r=document.querySelector('#pause .restart'),[rl,ra]=r.children;
+  r.click();const armedR=!ra.hidden;$('resume').click();const disR=ra.hidden&&!rl.hidden&&S.running;
+  ok(armedR&&disR,'K. Reiniciar capítulo armed on the pause screen disarms as soon as the pause closes',`armed ${armedR}; after Reanudar its label is back ${disR}`);
+  pauseGame();toTitle();const run0=localStorage.getItem('the-scarecrow.run'),go=$('go'),[gl,ga]=go.querySelectorAll(':scope>span');
+  go.click();const goArmed=!ga.hidden&&gl.hidden&&!$('start').classList.contains('hide')&&localStorage.getItem('the-scarecrow.run')===run0;const es=ga.textContent;
+  document.querySelector('[data-lang=en]').click();const en=ga.textContent;document.querySelector('[data-lang=es]').click();
+  $('chapters').click();const cb=[...$('chapterList').querySelectorAll('button')].find(b=>!b.disabled),[cl,ca]=cb.querySelectorAll(':scope>span');
+  cb.click();const cbArmed=!ca.hidden&&cl.hidden&&chapterMenu.open&&localStorage.getItem('the-scarecrow.run')===run0;
+  cb.click();skipScenes();const cbStarted=!chapterMenu.open&&S.running;
+  pauseGame();toTitle();go.click();go.click();skipScenes();const goStarted=CH===0&&S.running;
+  ok(goArmed&&cbArmed&&cbStarted&&goStarted&&es==='Pulsa otra vez: borra la partida'&&en==='Press again: your saved run is erased',
+   'K. with a run saved, Jugar and a chapter from Capítulos take a second press; the first only shows the warning, in ES and EN',
+   `Jugar first press: armed, title still up, run kept ${goArmed} ("${es}" / "${en}"); chapter first press: armed, menu open, run kept ${cbArmed}; second press started it ${cbStarted}; Jugar twice started chapter 1 ${goStarted}`)}
 }catch(e){log("PROBE ERROR "+e.stack)}
 finally{restore()}
 const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);

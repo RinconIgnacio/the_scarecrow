@@ -113,6 +113,7 @@ const language=(()=>{
   'El cuarto del generador. Lleno el tanque.':'The generator room. I fill the tank.',
   'El generador está seco. Necesita combustible.':'The generator is dry. It needs fuel.',
   'Escóndete hasta que se aleje':'Hide until it moves away',
+  'Pulsa otra vez: borra la partida':'Press again: your saved run is erased',
   'Está entre las raíces y yo. No corras. Nos oye correr.':'It’s between me and the roots. Don’t run. It hears us run.',
   'LUCÍA: Entra. Cierra la puerta.':'LUCÍA: Get in. Shut the door.',
   'NICO: Papá tenía una radio de onda corta. En la repisa del fondo.':'NICO: Dad had a shortwave radio. On the back shelf.',

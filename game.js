@@ -589,8 +589,8 @@ addEventListener('blur',pauseGame);
 // The page gets no keyup while it has no focus, so held keys are forgotten here and only here.
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
-function begin(id){away=false;$(id).classList.add('hide');$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
-$('go').onclick=()=>{newRun();startChapter(0,'start')};
+function begin(id){away=false;$(id).classList.add('hide');disarmAll();$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
+$('go').onclick=()=>{if(savedRun()&&!secondPress($('go')))return;newRun();startChapter(0,'start')};
 $('resume').onclick=()=>begin('pause');
 $('retry').onclick=()=>cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{newRun();startChapter(0,'win')};
 renderer.domElement.addEventListener('click',()=>{if(!TOUCH&&S.running&&!document.pointerLockElement)lock()});
@@ -1697,9 +1697,9 @@ function showChapters(){$('chapters').hidden=!(stored('chapter',0)>0)}
 $('chapters').onclick=()=>{
  const furthest=stored('chapter',0);
  $('chapterList').replaceChildren(...CAMPAIGN.map((c,i)=>{
-  const li=document.createElement('li'),b=document.createElement('button');
-  b.textContent=tr('CAPÍTULO '+ROMAN[c.chapter-1])+' · '+tr(c.title);b.disabled=i>furthest;
-  b.onclick=()=>{chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start')};
+  const li=document.createElement('li'),b=document.createElement('button'),label=document.createElement('span'),arm=document.createElement('span');
+  label.textContent=tr('CAPÍTULO '+ROMAN[c.chapter-1])+' · '+tr(c.title);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
+  b.onclick=()=>{if(savedRun()&&!secondPress(b))return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start')};
   li.append(b);return li}));
  chapterMenu.showModal();
 };
@@ -1713,7 +1713,7 @@ function showContinue(){const r=savedRun(),c=r&&CAMPAIGN[chapterIndex(r.ch)];$('
 $('continue').onclick=()=>{const r=savedRun();if(!r)return;tapeRun=r;CH=chapterIndex(r.ch);cpRestore(r.cp,'start')};
 // Menú principal: the run stays at its last checkpoint; Continuar picks it up.
 function toTitle(){
- for(const id of ['pause','over','win'])$(id).classList.add('hide');
+ for(const id of ['pause','over','win'])$(id).classList.add('hide');disarmAll();
  S.running=S.started=false;stopThreat();AC?.suspend();clearInput();
  sayQ=[];sayNow=null;subT=0;$('sub').classList.remove('on');   // no caption left over the title
  $('hud').hidden=true;$('tc').classList.remove('on');document.exitPointerLock?.();
@@ -1723,12 +1723,14 @@ function toTitle(){
 function focusTitle(){const c=$('continue');(c&&!c.hidden?c:$('go')).focus({preventScroll:true})}
 for(const b of document.querySelectorAll('.toTitle'))b.onclick=toTitle;
 for(const b of document.querySelectorAll('.pickChapter'))b.onclick=$('chapters').onclick;
-// Restart throws away the chapter's progress, so it takes a second press within RESTART_ARM ms.
-for(const b of document.querySelectorAll('.restart'))b.onclick=()=>{
- const [label,arm]=b.children,armed=!arm.hidden;clearTimeout(b.disarm);label.hidden=!armed;arm.hidden=armed;
- if(!armed){b.disarm=setTimeout(()=>{label.hidden=false;arm.hidden=true},RESTART_ARM);return}
- cpRestore(tapeRun.start,b.closest('.scr').id);
-};
+// Restart throws away the chapter's progress, and Play or a chapter pick the saved run, so each takes a second press
+// within RESTART_ARM ms: the first swaps the button's label (its first span) for its warning (its second span).
+function disarm(b){clearTimeout(b.disarm);const [label,arm]=b.querySelectorAll(':scope>span');label.hidden=false;arm.hidden=true}
+function disarmAll(){for(const b of document.querySelectorAll('.restart,#go,#chapterList button'))disarm(b)}
+function secondPress(b){
+ const [label,arm]=b.querySelectorAll(':scope>span'),armed=!arm.hidden;disarm(b);if(armed)return true;
+ label.hidden=true;arm.hidden=false;b.disarm=setTimeout(()=>disarm(b),RESTART_ARM);return false}
+for(const b of document.querySelectorAll('.restart'))b.onclick=()=>{if(secondPress(b))cpRestore(tapeRun.start,b.closest('.scr').id)};
 showContinue();focusTitle();
 function playAll(names,done){const [first,...rest]=names;play(first,rest.length?()=>playAll(rest,done):done)}
 function afterIntro(){

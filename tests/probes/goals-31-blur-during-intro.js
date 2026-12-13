@@ -85,7 +85,7 @@ try{
  // Chapter 1 intro: prologue, chapelSighting, ditch. Blur one second into each scene in turn.
  const intro=[].concat(CAMPAIGN[0].intro);
  for(const [k,name] of intro.entries()){
-  $('go').click();
+  if(savedRun())$('go').click();$('go').click();   // with a run saved, Play takes a second press
   for(let n=0;n<4000&&cut?.name!==name;n++)tick();
   if(cut?.name!==name)throw Error('never reached scene '+name);
   tick(30);blur();
@@ -101,7 +101,7 @@ try{
  {const g=playTo('chapel','look');playGoal(g);if(cut?.name!=='fall')throw Error('fall outro did not start, cut='+cut?.name);
   tick(30);blur();report(`ch1 outro 'fall', no intro after it: paused when play resumes`,'fall')}
  // The player's own Skip presses do not help: pressing Space through the remaining scenes also drops the pause.
- $('go').click();tick(30);blur();skipScenes();
+ if(savedRun())$('go').click();$('go').click();tick(30);blur();skipScenes();
  ok(paused(),'ch1 intro, focus lost in scene 1 then every scene skipped with Space: paused when the intro ends',`paused=${paused()} S.running=${S.running}`);
  if(paused())unpause();
 }catch(e){log("PROBE ERROR "+e.stack)}

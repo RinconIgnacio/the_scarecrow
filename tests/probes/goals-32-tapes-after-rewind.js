@@ -16,6 +16,8 @@ window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/
 const tick=(n=1)=>{while(n--)frame()};
 const press=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code}));
 const skipScenes=()=>{for(let n=0;cut&&n<20;n++)press('Space')};
+// A chapter from the menu: with a run saved it takes a second press.
+const pick=id=>{const b=[...$('chapterList').querySelectorAll('button')][chapterIndex(id)];if(savedRun())b.click();b.click()};
 const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
 // Stand next to an item, look at it, and press E through the real keydown handler (holds are waited out).
 function useItem(o,hold=true){
@@ -86,14 +88,14 @@ try{
  // The pause log reads the run, the chapter menu reads the save.
  press('Escape');const logCount=$('tapeCount').textContent;press('Escape');tick();
  store('chapter',chapterIndex('house'));showChapters();$('chapters').onclick();
- [...$('chapterList').querySelectorAll('button')][chapterIndex('house')].click();skipScenes();
+ pick('house');skipScenes();
  ok(logCount===P.tapes.length+'/'+STORY.tapes.length,'ch3: the pause log before leaving and the chapter menu afterwards show the same tape count',
   `pause log after the Rewind showed ${logCount}; starting the same chapter from the chapter menu gives ${P.tapes.length}/${STORY.tapes.length} (run [${held()}])`);
  if(chapterMenu.open)chapterMenu.close();
  // --- B: the fifth tape, found in Chapter 5 and lost to a death, never picked up again
- store('tapes',[0,1,2,3]);P.tapes=stored('tapes',[]);   // as the boot line loads it (T1 change 5)
+ store('tapes',[0,1,2,3]);loadTapes();   // as the boot line loads it (T1 change 5)
  store('chapter',chapterIndex('wings'));showChapters();$('chapters').onclick();
- [...$('chapterList').querySelectorAll('button')][chapterIndex('wings')].click();skipScenes();calm();if(chapterMenu.open)chapterMenu.close();
+ pick('wings');skipScenes();calm();if(chapterMenu.open)chapterMenu.close();
  const b0=held();
  const fifth=inter.find(o=>o.kind==='tape');if(!fifth||!useItem(fifth))throw Error('no tape to take in wings');
  const b1={held:held(),saved:saved()};
@@ -112,10 +114,10 @@ try{
   `menu start with run [${b0}]; fifth tape taken: run [${b1.held}] save [${b1.saved}]; after death + Rewind: run [${b2.held}] save [${b2.saved}]; ending scenes: ${scenes.slice(-3).join(' > ')}; truth ending played=${truth}; save holds ${stored('tapes',[]).length}/5; win screen "${$('winT').textContent}", truth line hidden=${$('winTruth').hidden}`);
  $('win').classList.add('hide');
  // Straight afterwards the chapter menu hands all five back.
- $('chapters').onclick();[...$('chapterList').querySelectorAll('button')][chapterIndex('bell')].click();skipScenes();if(chapterMenu.open)chapterMenu.close();
+ $('chapters').onclick();pick('bell');skipScenes();if(chapterMenu.open)chapterMenu.close();
  log(`INFO chapter menu right after that ending starts Chapter 7 with ${P.tapes.length}/5 tapes (from the save)`);
  // --- C (design note): Play starts a run with no tapes but never clears the save
- $('go').click();skipScenes();
+ if(savedRun())$('go').click();$('go').click();skipScenes();
  log(`INFO "Play" starts a new run with run [${held()}] while the save still holds [${saved()}]`);
 }catch(e){log("PROBE ERROR "+e.stack)}
 finally{restore()}
