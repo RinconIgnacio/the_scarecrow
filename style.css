@@ -9,6 +9,8 @@ body,.hud,.sub,#msg,.keys{font-family:Mono,monospace}
 #start:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0001 2px 3px)}
 #noise{z-index:2;opacity:.065;image-rendering:auto}
 #vig{background:radial-gradient(ellipse,transparent 40%,#000a)}
+#vig{box-shadow:inset 0 0 calc(var(--aware,0)*22vmin) rgb(140 10 10/calc(var(--aware,0)*.75))}
+.cine #vig{box-shadow:none}
 .br{border-width:2px;border-color:#e5e7d999;width:clamp(20px,3.6vmin,50px);height:clamp(20px,3.6vmin,50px)}
 .tl,.tr{top:var(--pad)}.bl,.brr{bottom:var(--pad)}.tl,.bl{left:var(--pad)}.tr,.brr{right:var(--pad)}
 .readout{display:flex;align-items:center;gap:1em;position:absolute;color:#e4e4d9db;letter-spacing:.065em;font-size:clamp(14px,1.45vw,23px);text-shadow:0 1px 6px #000}

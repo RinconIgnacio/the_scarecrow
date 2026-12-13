@@ -99,7 +99,9 @@ try{
  // --- assertions: warning time and a cue of its own, in the open ---
  const cueReport=[];
  for(const d of DIST){
-  scene({where:'open',d});const seen=watch(8);
+  scene({where:'open',d});const n0=heardLog.length,t0=S.t;const seen=watch(8);   // watch() needs first===1: it sees you on the first tick
+  {const r=heardLog.slice(n0).find(e=>e.cue==='fx:roar');
+   check(r&&r.t-t0<=2*DT+1e-9,'growl-within-2-frames-of-first-sight-open-'+d+'m',r?'fx:roar '+'on frame '+Math.round((r.t-t0)/DT):'no fx:roar')}
   need(seen.hunt>0&&seen.first===1&&seen.atHunt.msg===tr('¡CORRE!')&&seen.atHunt.music,'the hunt started with ¡CORRE! and the hunt score at '+d+' m');
   scene({where:'open',d,off:Math.PI});const control=watch(seen.hunt/30);   // same scene, it faces away: no sight
   need(!control.first&&!control.hunt&&control.maxAware===0,'control at '+d+' m has no sight');
@@ -119,16 +121,20 @@ try{
   check(corn.T>=.9*open.T,'corn-edge-of-sight-fills-as-slowly-as-open-edge','corn 10.5 m of 11 m: '+f2(corn.T)+'s ; open 32.5 m of 34 m: '+f2(open.T)+'s')}
  // --- decay after a glimpse ---
  function glimpse(frames){
-  scene({where:'open',d:20});tick(frames);const a=C.aware;need(C.state==='roam'&&a>0&&a<1,'glimpse left suspicion below the hunt threshold');
+  scene({where:'open',d:20});for(let n=0;C.aware<frames&&n<600;n++)tick();const a=C.aware;need(C.state==='roam'&&a>0&&a<1,'glimpse left suspicion below the hunt threshold');
   C.yaw+=Math.PI;                               // it looks away; the player has not moved
   let f=0;while(C.aware>0&&f<3000){tick();f++;need(C.state==='roam','still roaming during decay')}
   return {a,T:f*DT}
  }
- {const g=glimpse(12),h=glimpse(6);
+ {const g=glimpse(.45),h=glimpse(.2);
   check(g.T<=DECAY_MAX,'glimpse-decays-to-zero(<= '+DECAY_MAX+'s)','suspicion '+f2(g.a)+' -> 0 in '+f2(g.T)+'s');
   info('half-glimpse-decay','suspicion '+f2(h.a)+' -> 0 in '+f2(h.T)+'s (rate '+f2(h.a/h.T)+'/s)');
   // two short glimpses 2 s apart
   scene({where:'open',d:20});tick(7);const a1=C.aware;C.yaw+=Math.PI;tick(60);const a2=C.aware;C.yaw-=Math.PI;const r=watch(8);
+  // rule 7: past half-way, losing sight sends it to search where it last saw you
+  {scene({where:'open',d:20});for(let n=0;C.aware<.6&&n<600;n++)tick();need(C.state==='roam'&&C.aware>=.6,'filled to 0.6');
+   C.yaw+=Math.PI;let f=0;while(f<2&&C.state!=='search'){tick();f++}
+   check(C.state==='search'&&C.tgt.distanceTo(P.pos)<1,'rule-7-past-half-way-it-searches-where-it-saw-you','state '+C.state+' after '+f+' frame(s), target '+f2(C.tgt.distanceTo(P.pos))+' m from the player')}
   info('two-glimpses','0.23s glimpse -> '+f2(a1)+', after 2 s unseen '+f2(a2)+', second glimpse reaches hunt in '+f2(r.T)+'s')}
  // --- how far the two proximity cues reach (they fire whether or not it has seen you) ---
  function reach(cue){let lo=2,hi=40;for(let i=0;i<12;i++){const mid=(lo+hi)/2;scene({where:'open',d:mid,off:Math.PI});const r=watch(3);need(!r.first,'unseen');if(r.cues.has(cue))lo=mid;else hi=mid}return lo}

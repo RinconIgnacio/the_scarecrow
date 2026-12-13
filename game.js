@@ -1006,7 +1006,11 @@ function cUpdate(dt){
  if(see&&dt)C.pv.lerp(V3([(P.pos.x-C.pp.x)/dt,0,(P.pos.z-C.pp.z)/dt]).clampLength(0,7),Math.min(1,dt*4));C.pp.copy(P.pos);
  if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?4.4:15;C.fly=true;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){C.state='roam';C.tgt=roamPick();C.flyT=rnd(70,110)}}
  else{
-  if(C.state!=='hunt'){if(see){C.aware+=dt*(1.4+2.5*(1-pd/34));}else C.aware=Math.max(0,C.aware-dt*.15);
+  if(C.state!=='hunt'){
+   if(see){if(!C.aware)fx('roar',.12,{rate:.5,length:.9,pos:soundAt(C.pos,C.y+1.2)});   // it noticed you
+    C.last.copy(P.pos);if(C.state==='search')C.tgt.copy(P.pos);
+    C.aware=Math.min(C.fly||C.y>1.2?.9:1,C.aware+dt/(.6+5.4*see))}                 // 0.6 s point blank .. 6 s at the edge
+   else{if(C.aware>=.5&&C.state==='roam')searchAt(C.last,10);C.aware=Math.max(0,C.aware-dt*.3)}
    if(C.grace>0){C.grace-=dt;C.aware=Math.min(C.aware,GRACE_AWARE)}
    if(C.aware>=1){C.state='hunt';C.last.copy(P.pos);C.lost=0;C.aware=1;msg('¡CORRE!',1.5)}}
   const noise=P.hidden||!P.moving||P.crouch?0:P.sprint?24:7;
@@ -1075,7 +1079,7 @@ function animateCreature(dt,moved,air,see,pd){
  const blend=1-Math.exp(-10*dt),sw=Math.sin(C.phase);
  C.stride+=((air||!dt?0:clamp(moved/(dt*2.2),0,1))-C.stride)*blend;
  C.lift+=((air?1:0)-C.lift)*blend;
- C.alert+=((C.state==='hunt'?1:0)-C.alert)*blend;
+ C.alert+=((C.state==='hunt'?1:.6*C.aware)-C.alert)*blend;
  const {lift,alert,stride}=C,step=Math.cos(C.phase-.42)*stride;
  const breath=Math.sin(S.t*3.4);
  const stance=.357-.062*alert;
@@ -1171,7 +1175,7 @@ function pUpdate(dt){
 }
 // ---------- loop ----------
 const facing=new THREE.Vector3(),offset=new THREE.Vector3();
-const clock=new THREE.Clock();let hb=0,crick=0,lastStamp="",grainTime=-1;
+const clock=new THREE.Clock();let hb=0,vigA=0,crick=0,lastStamp="",grainTime=-1;
 const nctx=$('noise').getContext('2d'),nimg=nctx.createImageData(160,90);
 function dateStamp(){
  const now=new Date();
@@ -1526,7 +1530,8 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   else if(atGap(2.5))p=P.crouch?tr('Pasa por debajo'):keyTag('C')+tr('Agáchate para pasar');
   if($('prompt').textContent!==p)$('prompt').textContent=p;
   $('tbE').classList.toggle('act',!!P.busy);
-  const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z),danger=C.state==='hunt'?1:C.state==='wait'?0:clamp(1-pd/22,0,1);
+  const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z),danger=C.state==='hunt'?1:C.state==='wait'?0:Math.max(C.aware,clamp(1-pd/22,0,1));
+  const va=Math.round((C.state==='hunt'?1:C.aware)*20)/20;if(va!==vigA){vigA=va;$('vig').style.setProperty('--aware',va)}
   hb-=dt;if(danger>.15&&hb<0){heart(.4+danger*.6);hb=1.1-danger*.65}
   crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden)fx('crickets',.056,{rate:rnd(.94,1.05),length:1.6})}
   if(danger>.3&&!P.hidden&&!$('steady').checked){camera.position.x+=rnd(-1,1)*.012*danger;camera.position.y+=rnd(-1,1)*.012*danger}

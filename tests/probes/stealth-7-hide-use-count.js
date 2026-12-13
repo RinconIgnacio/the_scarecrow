@@ -75,7 +75,7 @@ try{
   C.yaw=Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z);need(sees(),'it sees the player before the hide');}
  start();watcher('hunt',1);press('KeyE');need(P.hidden===W(),'hidden');const sawHunt=C.sawHide,tH=wait(20);
  info('hide-while-hunted-and-watched','sawHide='+sawHunt+'; '+(P.dead?'killed in the wardrobe after '+f2(tH)+'s':'alive after 20 s'));
- start();watcher('roam',.85);tick(1);need(C.state==='roam'&&C.aware>.9&&C.aware<1,'one frame short of the hunt, suspicion '+f2(C.aware));
+ start();watcher('roam',.95);tick(1);need(C.state==='roam'&&C.aware>.9&&C.aware<1,'one frame short of the hunt, suspicion '+f2(C.aware));
  const awareAtHide=C.aware;press('KeyE');need(P.hidden===W(),'hidden');
  let noticed=C.sawHide;const tR=wait(20,()=>{noticed=noticed||C.sawHide||C.state==='hunt'||C.check===W();return false});
  info('hide-while-it-watches-but-has-not-started-the-chase','suspicion '+f2(awareAtHide)+' at 8.4 m, looking straight at the player when the door shut: '+(noticed||P.dead?'it reacted':'it never came (state '+C.state+', suspicion back to '+f2(C.aware)+', alive after 20 s)')+'  [asserted in stealth-NEW3-hide-in-plain-view.js]');

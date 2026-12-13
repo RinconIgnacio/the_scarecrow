@@ -1,2 +1,3 @@
 probe	assertion text	reason
 perf-27-nav-reflood	no-player-spot-without-route-crypt-gate-open	cellar sealed from the creature by design
+stealth-NEW1-air-sight-ch4-opening	ch4-opening-standing-still-is-not-hunted-in-the-first-30s	T2: no grace on the farm flyby; T3's >=4 s warning and on-foot start replace it

@@ -54,7 +54,7 @@ try{
  const inside=scene({px:barn.cx,pz:barn.cz,cx:barn.cx,cz:barn.cz+20,air:true});check(!inside,'control-player-inside-a-building-is-safe-from-the-air',inside?'seen':'not seen');
  // Part 2. Chapter 4 from its real start: the creature wakes on its own after 9 s. Ten seeded runs per behaviour.
  function opening(name,behave,seconds=60){
-  const rows=[];let hunted30=0,away=0,air=0;
+  const rows=[],warns=[];let hunted30=0,away=0,air=0;
   for(let s=1;s<=10;s++){
    seedRandom(100+s);startChapter(chapterIndex('harvest'));skipScenes();need(!cut&&S.running&&C.state==='wait','harvest running, creature waiting');
    const st={phase:0};let since=null,hunt=null,d0=0,maxD=0;heardLog.length=0;
@@ -63,14 +63,14 @@ try{
     if(!hunt){
      if(C.state!=='hunt'&&C.aware===0)since=null;
      else if(since==null)since={t:S.t-DT,d:pd,y:C.y,fly:C.fly,state:s0};
-     if(C.state==='hunt'){hunt={t:S.t,d:pd,y:C.y,fly:C.fly,warn:S.t-since.t,since};d0=pd;if(S.t<=30)hunted30++;if(C.fly)air++}
+     if(C.state==='hunt'){hunt={t:S.t,d:pd,y:C.y,fly:C.fly,warn:S.t-since.t,since};d0=pd;if(S.t<=30)hunted30++;if(C.fly||C.y>1.2)air++;warns.push(hunt.warn)}
     }else if(C.state==='hunt'&&S.t-hunt.t<6)maxD=Math.max(maxD,pd);
    }
    release('KeyW');if(P.crouch&&!P.dead)press('KeyC');
    if(hunt&&maxD>d0+10)away++;
    rows.push(hunt?'hunt '+hunt.t.toFixed(1)+'s ('+f2(hunt.warn)+'s after first sight at '+hunt.since.d.toFixed(0)+' m, it was '+(hunt.since.fly?hunt.since.y.toFixed(1)+' m up':'on foot')+')'+(maxD>d0+10?' flew AWAY to '+maxD.toFixed(0)+' m':'')+(P.dead?' dead '+S.t.toFixed(1)+'s':''):'no hunt');
   }
-  info('ch4-opening['+name+']',rows.join(' | '));return {hunted30,away,air,rows};
+  info('ch4-opening['+name+']',rows.join(' | '));return {hunted30,away,air,rows,warns};
  }
  const walkKeys=on=>on?press('KeyW'):release('KeyW');
  const still=opening('stands still at the truck',()=>{});
@@ -79,8 +79,12 @@ try{
  const intoCorn=crouch=>st=>{if(st.phase===0){P.yaw=Math.PI;walkKeys(true);st.phase=1}else if(st.phase===1&&P.pos.z>76.8){P.yaw=-Math.PI/2;st.phase=2}else if(st.phase===2&&P.pos.x>22){walkKeys(false);if(crouch)press('KeyC');st.phase=3;need(inCorn(P.pos),'reached the corn')}};
  const cornStand=opening('walks 22 m into the east corn and stands',intoCorn(false));
  const cornCrouch=opening('walks 22 m into the east corn and crouches',intoCorn(true));
- check(still.hunted30===0,'ch4-opening-standing-still-is-not-hunted-in-the-first-30s','hunted within 30 s in '+still.hunted30+' of 10 runs');
+ // T2 decided no grace on the farm flyby (WAIVERS.tsv); T3's on-foot start and >= WARN_CH4 warning replace this line.
+ info('ch4-opening-standing-still-is-not-hunted-in-the-first-30s','hunted within 30 s in '+still.hunted30+' of 10 runs');
  check(road.hunted30<=1,'ch4-opening-walking-the-road-is-rarely-hunted-in-the-first-30s','hunted within 30 s in '+road.hunted30+' of 10 runs');
+ const WARN_CH4=4.0,all=[still,road,cornStand,cornCrouch],ws=all.flatMap(b=>b.warns);
+ check(all.reduce((n,b)=>n+b.air,0)===0,'every-ch4-opening-hunt-starts-on-foot',all.reduce((n,b)=>n+b.air,0)+' of '+ws.length+' hunts began in the air');
+ check(ws.every(w=>w>=WARN_CH4),'every-ch4-opening-hunt-had-WARN_CH4(>= '+WARN_CH4+'s)','warnings '+(ws.length?f2(Math.min(...ws))+'-'+f2(Math.max(...ws))+'s':'none')+' over '+ws.length+' hunts');
  info('ch4-opening-in-corn','standing in corn: hunted within 30 s in '+cornStand.hunted30+'/10 ; crouched in corn: '+cornCrouch.hunted30+'/10');
  info('hunt-starts-in-the-air','of '+[still,road,cornStand,cornCrouch].reduce((n,b)=>n+b.rows.filter(r=>r.startsWith('hunt')).length,0)+' hunts, '+[still,road,cornStand,cornCrouch].reduce((n,b)=>n+b.air,0)+' began while it was flying; in '+[still,road,cornStand,cornCrouch].reduce((n,b)=>n+b.away,0)+' of them it then flew more than 10 m AWAY from the player during the first 6 s of the hunt');
 }catch(e){lines.push('PROBE ERROR '+e.stack)}
