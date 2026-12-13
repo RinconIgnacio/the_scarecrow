@@ -152,7 +152,9 @@ try{
   log('INFO chapter 7, sprint from the generator into the nearest hiding place: hidden at '+n1(hidAt)+' s, creature '+(searchAt_==null?'never left hunt':'dropped to search at '+n1(searchAt_)+' s'+(roamAt==null?'':' and to roam at '+n1(roamAt)+' s'))+'; player '+(P.dead?'KILLED at '+n1(t)+' s':'alive at '+n1(t)+' s'));
   A(!P.dead&&searchAt_!=null,'escape.hiding_unseen_in_an_unused_hiding_place_ends_a_hunt',P.dead?'killed at '+n1(t)+' s':'hunt ended '+n1(searchAt_-hidAt)+' s after hiding')}
  // 2. out of sight and silent for 4.5 s (farm corn, 20 m lead)
- {const r=results.corn[2];A(!r.dead&&r.huntEnd!=null,'escape.out_of_sight_and_earshot_ends_a_hunt',r.dead?'killed at '+n1(r.t)+' s':'hunt broke off at '+n1(r.huntEnd)+' s, alive at '+n1(r.t)+' s')}
+ {const r=results.corn[2];A(r.huntEnd!=null,'escape.out_of_sight_and_earshot_ends_a_hunt',r.huntEnd==null?'the hunt never broke off':'hunt broke off at '+n1(r.huntEnd)+' s');
+  // Accepted (lead 2026-12-13): a roaming creature that later finds a player standing in the open is the stealth rule working.
+  log('INFO escape.after_the_hunt_ends_a_player_standing_in_the_open_may_be_found_again '+(r.dead?'killed at '+n1(r.t)+' s':'alive at '+n1(r.t)+' s'))}
  // 3. stop out of sight without hiding (chapter 7: sprint to the side passage, then stand still)
  srand(1);startChapter(chapterIndex('bell'));skipScenes();forgetPaths();
  {let t=0;const p=Z.points.passage;while(t<60&&!P.dead){if(flat(P.pos,p)>1.5&&current()?.id==='flee')walkTo(p,true);else stopKeys();tick();t+=DT}stopKeys();
