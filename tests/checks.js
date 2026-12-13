@@ -108,6 +108,8 @@ function runChecks(){
   check($('fieldMap').getAttribute('aria-label')==='Farm map'&&$('pauseChapter').textContent.includes('THE FARM'),'map in English');
   document.querySelector('[data-lang=es]').click();
   check($('pauseChapter').textContent.includes('LA GRANJA'),'map in Spanish');
+  // Held keys survive a pause (T7 rule 2); letting go on the pause screen stops her.
+  if(!TOUCH)for(const code of ['KeyW','ShiftLeft'])window.dispatchEvent(new KeyboardEvent('keyup',{code}));
   press('Escape');tick();check(S.running&&$('pause').classList.contains('hide')&&!P.moving,'resume');
   button('Q');check(!P.raised,'lower');button('F');button('Z');tick(30);
   check(P.raised&&P.nv&&P.zoom&&camera.fov<50,'NV zoom');

@@ -4,11 +4,13 @@ const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a), clamp
 const tr=language.translate;
 if(typeof THREE==='undefined'){$('note').textContent=tr('No se pudo cargar el motor 3D.');throw 0}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+// Picture quality follows the device; the controls follow the pointer the player last used (setTouch).
+const LOWGFX=matchMedia('(pointer:coarse)').matches;
+let TOUCH=LOWGFX;
 if(TOUCH)document.documentElement.classList.add('touch');
 // ---------- render ----------
-const renderer=new THREE.WebGLRenderer({antialias:!TOUCH});
-renderer.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1:1.35));renderer.setSize(innerWidth,innerHeight);
+const renderer=new THREE.WebGLRenderer({antialias:!LOWGFX});
+renderer.setPixelRatio(Math.min(devicePixelRatio,LOWGFX?1:1.35));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('game').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x19292e);scene.fog=new THREE.FogExp2(0x19292e,.032);
@@ -16,7 +18,7 @@ const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.045,320);cam
 const amb=new THREE.HemisphereLight(0x92b9d0,0x634a37,.63);
 const moon=new THREE.DirectionalLight(0xa2d7f0,.83);
 moon.shadow.bias=-.00032;moon.shadow.normalBias=.027;
-moon.castShadow=true;moon.shadow.mapSize.set(TOUCH?768:1536,TOUCH?768:1536);Object.assign(moon.shadow.camera,{left:-27,right:27,top:27,bottom:-27,near:1,far:160});
+moon.castShadow=true;moon.shadow.mapSize.set(LOWGFX?768:1536,LOWGFX?768:1536);Object.assign(moon.shadow.camera,{left:-27,right:27,top:27,bottom:-27,near:1,far:160});
 scene.add(amb,moon,moon.target);
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
 const L=c=>new THREE.MeshLambertMaterial({color:c});
@@ -26,7 +28,7 @@ function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.widt
 // ---------- colliders ----------
 // `cols` always holds the live zone's colliders; enterZone swaps them.
 const cols=[];let doors,Z={id:'farm',farm:true};
-const farm=buildFarm(scene,camera,cols,rnd,canvasTex,TOUCH),{head,beam}=farm;
+const farm=buildFarm(scene,camera,cols,rnd,canvasTex,LOWGFX),{head,beam}=farm;
 const props=buildProps({scene,cols});
 M.wood=farm.wood;M.wood2=farm.surface('boards',0x604735);
 M.white=farm.surface('boards',0xfff6db,3,1);M.rust=farm.surface('boards',0xb85841,4,1);
@@ -114,7 +116,7 @@ box(.2,.3,.2,new THREE.MeshBasicMaterial({color:0xffb060}),36,3.45,-12,0,0,false
 for(const x of [-14.5,-13.6,-13.2])box(.06,.25,.06,new THREE.MeshBasicMaterial({color:0xffe0a0}),x,1.13,-79.6,0,0,false);
 const cullScenery=farm.batchScenery();
 const crows=createCrows(scene,blds,flushCrow);
-const grass=buildGrass({scene,camera,touch:TOUCH,rnd,bare:(x,z)=>Math.abs(x)<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
+const grass=buildGrass({scene,camera,touch:LOWGFX,rnd,bare:(x,z)=>Math.abs(x)<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
  blds.some(b=>Math.abs(x-b.cx)<b.w/2+.4&&Math.abs(z-b.cz)<b.d/2+.4)||cols.some(c=>x>c.x0-.15&&x<c.x1+.15&&z>c.z0-.15&&z<c.z1+.15)});
 // ---------- interactables ----------
 // Each interactable belongs to one zone; `only` limits a farm item to some chapters.
@@ -166,7 +168,7 @@ const recLight=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshB
 recLight.position.set(-.55,.22,-.45);recLight.visible=false;post.add(recLight);
 farm.halo(recLight,0,0,0,.5,0xff2a1a,.9);
 // ---------- campaign pieces on the farm ----------
-const story=buildStoryProps({scene,farm,props,M,cols,touch:TOUCH,canvasTex});post.add(story.dressed);
+const story=buildStoryProps({scene,farm,props,M,cols,touch:LOWGFX,canvasTex});post.add(story.dressed);
 item('obj','huellas','Grabar las huellas',story.tracks,-9.5,.1,-88.2,{only:['chapel']});
 item('obj','tela','Tomar el jirón de costal',story.cloth,-22.4,.04,-77.2,{only:['chapel']});
 item('obj','pluma','Tomar la pluma',story.feather,-16.4,.04,-61.4,{only:['chapel']});
@@ -343,7 +345,7 @@ $('brightness').oninput=()=>document.body.style.setProperty('--light',$('brightn
 $('grain').onchange=()=>$('noise').hidden=!$('grain').checked;
 $('shadows').onchange=()=>renderer.shadowMap.enabled=$('shadows').checked;
 $('resolution').onchange=()=>{
- renderer.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1:1.35)*$('resolution').value/100);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,LOWGFX?1:1.35)*$('resolution').value/100);
 };
 $('showObjectives').onchange=()=>$('obj').hidden=!$('showObjectives').checked;
 $('reticle').onchange=()=>$('cross').hidden=!$('reticle').checked;
@@ -386,7 +388,6 @@ function aimSensitivity(){return $('sensitivity').value*(P.zoom?.5:1)}
 function lookDirection(){return $('invert').checked?-1:1}
 const keys={};let mouseDown=false;
 function clearInput(){
- for(const k in keys)keys[k]=false;
  mouseDown=tRun=P.sprint=P.moving=false;
  joy.id=look.id=null;joy.x=joy.y=0;
  $('knob').style.transform='';$('tbRun').classList.remove('act');
@@ -544,20 +545,20 @@ function act(code){if(!S.running||P.dead)return;
  if(code==='KeyQ'){cameraMode(!P.raised,false);fx('swish',.23)}
  if(code==='KeyZ'){cameraMode(true,!P.zoom);fx('camera',.23)}
  if(code==='KeyF'){cameraMode(true,P.zoom);if(P.bat<=0)msg('Sin batería');else{setNV(!P.nv);fx('switch',.23)}}
- if(code==='KeyC'||code==='ControlLeft'){
+ if(code==='KeyC'){
   if(P.airTime||(P.crouch&&atGap(.55)))return;
   P.crouch=!P.crouch;
  }
  if(code==='KeyE')use();
  if(code==='KeyG')throwBottle()}
 addEventListener('keydown',e=>{
+ keys[e.code]=true;
  if(cut){if(!e.repeat&&['Space','Enter'].includes(e.code)){e.preventDefault();endCut()}return}
- if(!e.repeat&&e.code==='Escape'&&!panel.open&&!$('pause').classList.contains('hide')){
+ if(!e.repeat&&e.code==='Escape'&&!panel.open&&!chapterMenu.open&&!$('pause').classList.contains('hide')){
   e.preventDefault();begin('pause');return
  }
  if(!S.running||P.dead||e.repeat)return;
  if(e.code==='Escape'){pauseGame();return}
- keys[e.code]=true;
  act(e.code);if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('mousedown',()=>mouseDown=true);addEventListener('mouseup',()=>mouseDown=false);
@@ -573,6 +574,8 @@ function pauseGame(){
  showPage(false);showLog();$('resume').focus({preventScroll:true});
 }
 addEventListener('blur',pauseGame);
+// The page gets no keyup while it has no focus, so held keys are forgotten here and only here.
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
 function begin(id){$(id).classList.add('hide');$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
 $('go').onclick=()=>{P.tapes=[];startChapter(0,'start')};
@@ -580,16 +583,24 @@ $('resume').onclick=()=>begin('pause');
 // Rewind restarts the current chapter with the tapes held when it began.
 $('retry').onclick=()=>startChapter(CH,'over',true);$('again').onclick=()=>{P.tapes=[];startChapter(0,'win')};
 renderer.domElement.addEventListener('click',()=>{if(!TOUCH&&S.running&&!document.pointerLockElement)lock()});
+function setTouch(on){
+ if(on===TOUCH)return;
+ TOUCH=on;document.documentElement.classList.toggle('touch',on);
+ // lockOK=false first: losing the lock on purpose must not pause the game.
+ if(S.running&&!P.dead){$('tc').classList.toggle('on',on);S.lockOK=false;if(on)document.exitPointerLock?.();else lock()}
+ updObj();
+}
+addEventListener('pointerdown',e=>setTouch(e.pointerType!=='mouse'),{capture:true,passive:true});
 // ---------- touch controls ----------
 const joy={id:null,x:0,y:0,cx:0,cy:0},look={id:null,x:0,y:0};let tRun=false;
-if(TOUCH){const J=$('joy'),K=$('knob'),R=58;
+if('ontouchstart' in window||navigator.maxTouchPoints>0){const J=$('joy'),K=$('knob'),R=58;
  const setK=()=>K.style.transform=`translate(${joy.x*R}px,${joy.y*R}px)`;
  J.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0],b=J.getBoundingClientRect();joy.id=t.identifier;joy.cx=b.left+b.width/2;joy.cy=b.top+b.height/2;joy.x=joy.y=0},{passive:false});
  addEventListener('touchmove',e=>{for(const t of e.changedTouches){
   if(t.identifier===joy.id){let dx=(t.clientX-joy.cx)/R,dy=(t.clientY-joy.cy)/R;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;setK()}
   else if(t.identifier===look.id&&S.running&&!P.dead){P.yaw-=(t.clientX-look.x)*.000055*aimSensitivity();P.pitch=clamp(P.pitch-(t.clientY-look.y)*lookDirection()*.000055*aimSensitivity(),-1.4,1.4);look.x=t.clientX;look.y=t.clientY}}
   if(!(e.target.closest&&e.target.closest('.scr,dialog')))e.preventDefault()},{passive:false});
- for(const ev of ['gesturestart','gesturechange','gestureend','contextmenu','selectstart','dragstart'])addEventListener(ev,e=>e.preventDefault(),{passive:false});
+ for(const ev of ['gesturestart','gesturechange','gestureend','contextmenu','selectstart','dragstart'])addEventListener(ev,e=>{if(TOUCH)e.preventDefault()},{passive:false});
  let lastT=0;addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<350&&!(e.target.closest&&e.target.closest('button,dialog')))e.preventDefault();lastT=n},{passive:false});
  const end=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0;setK()}if(t.identifier===look.id)look.id=null}};
  addEventListener('touchend',end);addEventListener('touchcancel',end);
@@ -1153,7 +1164,7 @@ const CAMPAIGN=STORY.campaign,chapterIndex=id=>CAMPAIGN.findIndex(c=>c.id===id);
 const goalsFor=zone=>CAMPAIGN.filter(c=>c.zone===zone).flatMap(c=>c.goals);
 const zones={farm:{id:'farm',farm:true,group:farmRoot,cols:[...cols],wards:[...wards],marks:[...marks],ceilingAt:farmCeiling}};
 Object.assign(zones.farm,{use(id){if(boards[id])boards[id].visible=true},reset(){for(const b of Object.values(boards))b.visible=false}});
-const zoneCtx={scene,touch:TOUCH,canvasTex,surface:farm.surface,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
+const zoneCtx={scene,touch:LOWGFX,canvasTex,surface:farm.surface,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
 // A hiding place the zone built itself keeps its mesh; otherwise it gets a wardrobe.
 function hideSpot(h,z){
  if(!h.mesh)return wardrobe(h.x,h.z,h.yaw,z);

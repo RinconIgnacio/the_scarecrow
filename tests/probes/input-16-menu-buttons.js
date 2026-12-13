@@ -114,7 +114,7 @@ try{
  T(bad.length===0,'every control can be reached by a tap at its centre (or by scrolling its screen)',bad.length?bad.map(([s,r])=>s+' #'+(r.el.id||name(r.el))+' '+r.reach).join('; '):allReach.length+' controls checked');
  if(TOUCH){const btn=allReach.filter(([s,r])=>r.el.tagName==='BUTTON'),tiny=btn.filter(([s,r])=>Math.min(r.w,r.h)<24),under44=btn.filter(([s,r])=>Math.min(r.w,r.h)<44);
   T(tiny.length===0,'touch: every button is at least 24 px on its short side (WCAG 2.2 AA)',tiny.length?tiny.map(([s,r])=>s+' #'+(r.el.id||name(r.el))+' '+Math.round(r.w)+'x'+Math.round(r.h)).join('; '):btn.length+' buttons');
-  log(`   info: ${under44.length} of ${btn.length} buttons are under 44 px on their short side: ${under44.map(([s,r])=>(r.el.id||name(r.el))+' '+Math.round(r.w)+'x'+Math.round(r.h)).join(', ')}`)}
+  const MIN_TAP=44;T(under44.length===0,'touch: every button is at least MIN_TAP px',`${under44.length} of ${btn.length} buttons are under ${MIN_TAP} px on their short side: ${under44.map(([s,r])=>(r.el.id||name(r.el))+' '+Math.round(r.w)+'x'+Math.round(r.h)).join(', ')}`)}
 }catch(e){log('THROW '+e.stack)}
 finally{try{for(const k of Object.keys(localStorage))if(k.startsWith('the-scarecrow.')&&!(k in savedStore))localStorage.removeItem(k);for(const k in savedStore)localStorage.setItem(k,savedStore[k])}catch(e){}
  renderer.render=_render;clock.getDelta=_delta;window.requestAnimationFrame=_raf;S.running=false}
