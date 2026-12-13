@@ -100,15 +100,24 @@ function runChecks(){
    const r=$('joy').getBoundingClientRect();touch($('joy'),'touchstart');touch($('joy'),'touchmove',1,r.left+r.width/2,r.top);touch($('tbRun'),'touchstart',2)
   }else{press('KeyW');press('ShiftLeft')}
   tick(8);check(P.sprint&&P.pos.z<74,'sprint');if(TOUCH)touch($('tbP'),'touchstart');else press('Escape');
-  const prev=S.t;tick(3);check(!S.running&&S.t===prev,'pause');$('pause').classList.add('hide');S.running=true;tick();check(!P.moving,'resume');
+  const prev=S.t;tick(3);check(!S.running&&S.t===prev,'pause');
+  check(!$('mapPage').hidden&&$('logPage').hidden&&$('pauseTime').textContent===timecode(S.t),'pause map and frozen tape counter');
+  $('logTab').click();check(!$('logPage').hidden&&!$('emptyTapes').hidden,'empty log');
+  $('mapTab').click();check($('mapTab').getAttribute('aria-pressed')==='true','back to map');
+  document.querySelector('[data-lang=en]').click();
+  check($('fieldMap').getAttribute('aria-label')==='Farm map'&&$('pauseChapter').textContent.includes('THE FARM'),'map in English');
+  document.querySelector('[data-lang=es]').click();
+  check($('pauseChapter').textContent.includes('LA GRANJA'),'map in Spanish');
+  press('Escape');tick();check(S.running&&$('pause').classList.contains('hide')&&!P.moving,'resume');
   button('Q');check(!P.raised,'lower');button('F');button('Z');tick(30);
   check(P.raised&&P.nv&&P.zoom&&camera.fov<50,'NV zoom');
+  check(!$('mic').hidden&&$('finder').textContent==='2×','zoom metering');
   check(Math.abs(P.bat-(.6-1/82-1/328))<.0001,'power draw');
   C.y=0;C.pos.set(P.pos.x,0,P.pos.z+10);creatureSound(.1,170,.1);
   check(micLevel===0,'ignore sound behind camera');
   C.pos.z=P.pos.z-10;creatureSound(.1,170,.1);
   check(micLevel>0,'amplify sound in frame');
-  P.bat=.0001;tick();check(!P.bat&&!P.nv&&P.zoom,'depletion');button('Z');
+  P.bat=.0001;tick();check(!P.bat&&!P.nv&&P.zoom&&$('mic').hidden,'depletion');button('Z');
   aim(35,-2,inter.find(o=>o.kind==='bat'&&o.pos.x===35));check(P.bat===.4,'battery');button('E');check(P.bat===.4,'single use');
   button('Z');button('F');
   for(const mark of marks){
@@ -126,9 +135,11 @@ function runChecks(){
   const bottles=inter.filter(o=>o.kind==='bottle');
   for(const o of bottles){const p=new THREE.Vector3(o.pos.x,0,o.pos.z);collide(p,.35);check(p.x===o.pos.x&&p.z===o.pos.z&&!walls[cellIndex(p.x,p.z)],'bottle at '+p.x+' reachable')}
   aim(bottles[0].pos.x,bottles[0].pos.z+1.2,bottles[0]);check(P.bottles===1&&!bottles[0].mesh.visible,'take bottle');
+  check(!$('tbG').disabled&&$('tbG').dataset.count==='1','bottle counter');
   Object.assign(C,{state:'roam',y:0,fly:false,aware:0,wait:9});C.g.visible=true;C.pos.set(P.pos.x-50,0,P.pos.z);C.tgt.copy(C.pos);
   P.yaw=0;P.pitch=.15;tick();button('G');check(P.bottles===0&&thrown.length===1,'throw');
   tick(45);check(!thrown.length&&C.state==='search'&&C.tgt.z<P.pos.z-8,'bottle lures the creature');
+  check($('tbG').disabled,'no spare bottle');
   button('G');check(!thrown.length,'no bottle to throw');C.state='wait';C.timer=500;C.g.visible=false;
   P.bottles=1;updObj();check($('obj').classList.contains('on'),'objectives show on change');tick(200);check(!$('obj').classList.contains('on'),'objectives leave the view');P.bottles=0;updObj();
   const truck=inter.find(o=>o.kind==='truck');
@@ -138,6 +149,7 @@ function runChecks(){
   }
   check($('obj').textContent.includes(STORY.tapes.length+'/'+STORY.tapes.length),'tape count');
   showLog();check($('log').children.length===STORY.tapes.length&&!$('logWrap').hidden,'tape log');
+  check($('tapeCount').textContent==='5/5'&&$('emptyTapes').hidden,'complete transcript index');
   const belt=inter.find(o=>o.id==='correa'),padKey=inter.find(o=>o.kind==='padkey');
   aim(belt.pos.x,belt.pos.z+1.5,belt);check(!P.got.correa&&belt.on&&padlock.visible,'belt padlocked');
   aim(padKey.pos.x,padKey.pos.z+1.2,padKey);check(P.unlocked&&!padlock.visible&&$('obj').querySelectorAll('.ok').length===1,'padlock key');

@@ -1,7 +1,7 @@
 // Photo-scanned CC0 props from Poly Haven, packed as GLB. Colliders are added at
 // build time so the nav grid and grass see them; meshes stream in once loaded.
 function buildProps({scene,cols}){
- const loader=new THREE.GLTFLoader(),cache={};
+ const loader=new THREE.GLTFLoader(),cache={},groups=[];
  function model(file,done){
   cache[file]=cache[file]||new Promise(ok=>loader.load('assets/'+file+'.glb',gltf=>{
    // Match the scene's Phong lighting; PBR materials glow without an environment map.
@@ -15,7 +15,7 @@ function buildProps({scene,cols}){
  function put(file,x,z,{yaw=0,y=0,tilt=0,size=0}={}){
   const g=new THREE.Group();g.position.set(x,y,z);g.rotation.set(tilt,yaw,0,'YXZ');scene.add(g);
   if(size)cols.push({x0:x-size,x1:x+size,z0:z-size,z1:z+size,low:1,top:file==='tyre'?.56:undefined});
-  model(file,m=>g.add(m));return g
+  groups.push(g);model(file,m=>g.add(m));return g
  }
  // Oil drums along the barn's east wall and beside the farmhouse.
  for(const [x,z,yaw] of [[45.8,-8.2,0],[45.85,-8.78,1.2],[46.35,-8.45,2.4],[-24.4,26.4,.5],[-24.45,27,2]])put('barrel',x,z,{yaw,size:.26});
@@ -29,5 +29,8 @@ function buildProps({scene,cols}){
  put('stump',-44.8,76.6,{y:.12,yaw:1,size:.6});put('lantern',-46.6,78.9,{yaw:.5});
  // The porch rocking chair moves on its own.
  const rocker=put('rocker',-34.9,36.9,{yaw:.35,size:.4});
- return {model,update(t){rocker.rotation.x=.07*Math.sin(t*1.4)*Math.max(0,Math.sin(t*.21))}}
+ return {model,update(t,eye,range){
+  for(const g of groups)g.visible=g.position.distanceToSquared(eye)<range*range;
+  rocker.rotation.x=.07*Math.sin(t*1.4)*Math.max(0,Math.sin(t*.21))
+ }}
 }

@@ -5,6 +5,13 @@
  const canvas=document.getElementById('title-cover-motion');
  const toggle=document.getElementById('coverToggle');
  let wanted=true,active=false,fallback=false,frame=0,last=0,watch=0;
+ const stamp=toggle.querySelector('.pauseCover');
+ let seconds=0;
+ setInterval(()=>{
+  if(!active)return;
+  seconds=(seconds+1)%86400;
+  stamp.textContent=new Date(seconds*1000).toISOString().slice(11,19);
+ },1000);
  let draw,art;
  function label(){
   const en=document.documentElement.lang==='en';
