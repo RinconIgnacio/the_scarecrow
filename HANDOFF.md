@@ -1,6 +1,6 @@
 # The Scarecrow · Continuidad de v18
 
-Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v17 está publicada y verificada en main y Pages (b27b6af). v18 se desarrolla en dev/recovery-20261213.
+Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v18 está publicada y verificada en main y Pages (0f0c9fe). Continúa en dev/recovery-20261213.
 
 ## Susto de alas en el camino · v18
 
