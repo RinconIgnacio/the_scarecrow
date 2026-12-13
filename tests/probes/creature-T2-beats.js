@@ -1,6 +1,7 @@
 // T2 unit D (chapter 7) and the survive beats of units B and C, played by bots on real key input over 8 seeds.
 // Each seed waits a seeded 0 to 1.5 s before it moves, so the seeds differ.
-// ch7: the roar hold, the three chase legs (a band behind you), the break-off into `street` once it is off screen.
+// ch7: the roar hold, the three chase legs (a band behind you), the break-off into `street` once it is off screen;
+// it searches where it lands, so a careful (crouched) walk back makes it and a careless one may be caught.
 // ch6 `noise` and ch2 `hide`: the survive search starts SURV_OFF short of you; hiding in time survives.
 // Every placement (hooks on placeFair and appear) is checked: unseen when placed, no hunt and awareness at most
 // GRACE_AWARE while its grace runs.
@@ -144,6 +145,8 @@ try{
   crouchBack:()=>{if(!P.crouch)press('KeyC');if(flat(P.pos,Z.points.office)>1.5)walkTo(Z.points.office,false);else stopKeys()},
   awayBack:()=>{if(C.state==='hunt'){if(P.crouch)press('KeyC');P.yaw=Math.atan2(C.pos.x-P.pos.x,C.pos.z-P.pos.z);P.pitch=0;hold('KeyW',true);hold('ShiftLeft',!P.tired)}else streets.crouchBack()},
   hide:()=>goHide(),
+  sprintBack:()=>{if(P.crouch)press('KeyC');if(flat(P.pos,Z.points.office)>1.5)walkTo(Z.points.office,!P.tired);else stopKeys()},
+  walkBack:()=>{if(P.crouch)press('KeyC');if(flat(P.pos,Z.points.office)>1.5)walkTo(Z.points.office,false);else stopKeys()},
   idle:()=>stopKeys()};
  function ch7(seed,leg,street,cap=240){
   clearHides();srand(seed);const delay=Math.random()*1.5;startChapter(chapterIndex('bell'));skipScenes();hideFor=null;hideChoice=null;forgetPaths();
@@ -171,6 +174,8 @@ try{
    // after a break-off: it is not hunting and is at least SPAWN_MIN of walking away, measured on the frame after
    return r});breakRuns.push(...rs);show(name,rs);
   A(rate(rs)>=need,'ch7.'+leg+'_legs.'+street+'.finishes(>= '+need+'/8)',rate(rs)+' of 8')}
+ // Careless players may be caught (lead's decision): no bar, shown for the record.
+ for(const [street,name] of [['sprintBack','sprint legs, then sprint back to `office` in the open'],['walkBack','sprint legs, then walk back upright and wait at `office`']])show(name,SEEDS.map(s=>ch7(s,'sprint',street)));
  {const rs=SEEDS.map(s=>ch7(s,'idle','idle',60));show('idle',rs);
   A(rs.every(r=>r.dead),'ch7.an_idle_player_is_caught(0/8 alive)',rs.filter(r=>!r.dead).length+' of 8 alive');
   A(rs.every(r=>!r.dead||r.t>=8),'ch7.an_idle_player_is_not_caught_before_8s','deaths at '+rs.filter(r=>r.dead).map(r=>n1(r.t)).join(', ')+' s')}

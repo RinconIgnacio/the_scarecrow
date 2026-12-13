@@ -1449,7 +1449,7 @@ function stepGoals(dt){
   if(!g.siege){const s=survBar(g);if(s!==survShown){survShown=s;updObj()}}}
  // Last, so the frame that reaches `west` breaks off while it is still behind you.
  if(C.breakOff&&C.state!=='hunt')C.breakOff=false;
- if(C.breakOff&&!cut&&!inView(C.pos)){C.breakOff=false;const at=P.pos.clone();C.state='roam';placeFair(true);searchAt(at,current().seconds);C.aware=0}
+ if(C.breakOff&&!cut&&!inView(C.pos)){C.breakOff=false;C.state='roam';placeFair(true);searchAt(C.pos,current().seconds);C.aware=0}   // it lost you: it searches where it lands, far from the way back
 }
 // Why a survive goal's clock is stopped ('' = it runs), and the objective's bar for it.
 const survWhy=g=>C.state==='hunt'?'Te persigue':C.aware?'Te vio':g.hide&&!P.hidden&&!P.crouch?'Escóndete o agáchate':'';
