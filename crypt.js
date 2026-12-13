@@ -277,7 +277,8 @@ function buildCrypt(ctx){
  const ripples=[];
  for(let i=0;i<4;i++){const r=halo(group,rnd(-.6,.6),.02,rnd(-.6,.6),.3,0x7f98a6,0);r.material.rotation=0;ripples.push(r)}
  // Puddles on the low spots of the floor.
- for(const [x,z,w,d] of [[0,0,1.5,1.2],[-.3,-7.5,.9,2.2],[.2,-13,.7,.9],[-4,-21,1.2,.8],[11,-22.2,1.6,.7],[23,-26,1.4,1],[23.3,-36,.8,1.8],[23,-46,1.6,1.3],[34,-46.2,2,.7],[43.6,-34,.7,1.4],[45.2,-23,1.5,1.2]]){
+ const puddles=[[0,0,1.5,1.2],[-.3,-7.5,.9,2.2],[.2,-13,.7,.9],[-4,-21,1.2,.8],[11,-22.2,1.6,.7],[23,-26,1.4,1],[23.3,-36,.8,1.8],[23,-46,1.6,1.3],[34,-46.2,2,.7],[43.6,-34,.7,1.4],[45.2,-23,1.5,1.2]];
+ for(const [x,z,w,d] of puddles){
   const p=new THREE.Mesh(unit.disc,puddle);p.rotation.x=-pi/2;p.scale.set(w,d,1);p.position.set(x,.014,z);group.add(p)
  }
 
@@ -608,6 +609,7 @@ function buildCrypt(ctx){
   creature:{spawn:{x:14,z:-46.25},flight:false},
   marks:[{x:22.02,y:1.75,z:-36,yaw:pi/2},{x:20.6,y:1.75,z:-50.48,yaw:0}],
   ceilingAt,
+  surfaceAt(x,z){return puddles.some(([px,pz,w,d])=>((x-px)/w)**2+((z-pz)/d)**2<1)?'water':'stone'},
   // The engine calls this when a 'use' goal fires; the lamp lights the bulbs to the root shaft.
   // Returns true when the colliders changed, so the engine rebuilds the nav grid.
   use(id){if(id==='lamp')light(true);if(id==='gate'){gateOpen=1;cols.splice(cols.indexOf(gateCol),1);return true}},

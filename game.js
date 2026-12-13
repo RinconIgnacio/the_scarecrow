@@ -1087,11 +1087,17 @@ function animateCreature(dt,moved,air,see,pd){
  C.g.position.set(C.pos.x,C.y,C.pos.z);C.g.rotation.y=C.yaw}
 function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*Math.min(1,t)}
 // ---------- player ----------
+// Surface -> [sample family, level, rate]. Zones name their own surfaces; the farm's are worked out here.
+// No new audio files: stone is the gravel set slowed, straw the grass set, asphalt a thin wet slap of the water set.
+const STEPS={gravel:['gravel',1,1],grass:['grass',1,1],wood:['wood',1,1],water:['water',1,1],
+ stone:['gravel',.8,.8],straw:['grass',.85,.9],asphalt:['water',.45,1.15]};
 function footfall(room,corn){
- const strength=P.crouch?.052:P.sprint?.21:.13;
- const rut=Math.abs(Math.abs(P.pos.x)-1.15)<.47;
- const surface=room?(room.name==='capilla'?'boots':'wood'):corn?'grass':rut?'water':'gravel';
- fx(surface+Math.floor(Math.random()*3),strength*2.25,{rate:rnd(.91,1.07)});
+ const x=P.pos.x,z=P.pos.z,road=Math.abs(x)<2.4,
+  name=!Z.farm?Z.surfaceAt?.(x,z)||(room?'stone':'gravel')
+   :room?(room.name==='capilla'?'straw':'wood'):corn?'grass':road&&Math.abs(Math.abs(x)-1.15)<.47?'water'
+   :road||paths.some(p=>dSeg(x,z,...p)<.9)?'gravel':'grass';
+ const [sample,level,rate]=STEPS[name]||STEPS.gravel,strength=P.crouch?.052:P.sprint?.21:.13;
+ fx(sample+Math.floor(Math.random()*3),strength*2.25*level,{rate:rate*rnd(.91,1.07)});
 }
 function pUpdate(dt){
  const room=Z.farm?bAt(P.pos):Z.interior||Z.roofs?.some(r=>P.pos.x>r.x0&&P.pos.x<r.x1&&P.pos.z>r.z0&&P.pos.z<r.z1)?{name:'capilla'}:null;weatherAudio(room);

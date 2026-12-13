@@ -43,6 +43,7 @@ The builder returns:
  creature:{spawn:{x,z}, flight:false},
  marks:[{x,y,z,yaw}],               // optional night-vision wall marks
  ceilingAt(x,z){},                  // optional: height of the lowest ceiling, roof or lintel over (x,z); Infinity in the open
+ surfaceAt(x,z){},                  // optional: footstep surface name: gravel grass wood water stone straw asphalt
  update(dt,t,eye){}                 // optional: flicker, drips, swinging sacks
 }
 ```

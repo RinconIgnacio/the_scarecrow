@@ -312,7 +312,8 @@ function buildStation(ctx){
  for(let x=-60;x<60;x+=6)B(matte(0x8a8264),x,x+3,0,.004,-.07,.07);
  // Puddles, and one merged overlay of rain rings over all of them (`size` is each puddle's radius in metres).
  const ringPos=[],ringUV=[],ringSize=[],disc=new THREE.CircleGeometry(1,touch?10:16).toNonIndexed();
- for(const [x,z,sx,sz] of [[-13,-4.3,2.2,.9],[2,4.2,3,1],[18,-4.1,2.6,.8],[-27,4.4,1.8,.7],[9,.5,1.4,1.1],[-6,-1.2,1.1,.7],[26,1.8,2,.9],[-14.5,-30,2.4,1.6],[9,-33,1.8,1.2]]){
+ const puddles=[[-13,-4.3,2.2,.9],[2,4.2,3,1],[18,-4.1,2.6,.8],[-27,4.4,1.8,.7],[9,.5,1.4,1.1],[-6,-1.2,1.1,.7],[26,1.8,2,.9],[-14.5,-30,2.4,1.6],[9,-33,1.8,1.2]];
+ for(const [x,z,sx,sz] of puddles){
   const p=new THREE.Mesh(new THREE.CircleGeometry(1,touch?10:16),puddle);p.rotation.x=-pi/2;p.scale.set(sx,sz,1);p.position.set(x,z<-20?.012:.006,z);p.receiveShadow=true;group.add(p);
   const a=disc.attributes;for(let i=0;i<a.position.count;i++){ringPos.push(x+a.position.getX(i)*sx,(z<-20?.012:.006)+.004,z-a.position.getY(i)*sz);ringUV.push(a.uv.getX(i),a.uv.getY(i));ringSize.push(sx,sz)}}
  const rainTime={value:0};
@@ -532,6 +533,7 @@ function buildStation(ctx){
   items,hides,marks,
   creature:{spawn:{x:-11.5,z:-33.5},flight:false},
   roofs,ceilingAt,
+  surfaceAt(x,z){return roofs.some(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1)?'wood':puddles.some(([px,pz,w,d])=>((x-px)/w)**2+((z-pz)/d)**2<1)?'water':'asphalt'},
   bell,prisoner,cruiser:car,setPower,lights,
   update(dt,t){
    rainTime.value=t;
