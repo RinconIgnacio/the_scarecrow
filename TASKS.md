@@ -66,3 +66,9 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 - game.js y tests/checks.js corrigen un conflicto detectado en dos recorridos táctiles. Comprobado visualmente el cambio entre «Tomar batería» y «Reparar y arrancar» al girar la cámara. Los dos intentos antes bloqueados llegaron a la victoria tras el ajuste.
 - 236 controles por modalidad. En 48 recorridos automáticos con movimiento, colisión, puertas, búsqueda y captura activos hubo cinco huidas con teclado y dos con entradas táctiles. Las rutas son fijas y no reaccionan a las persecuciones, por lo que el resultado no estima la tasa de éxito de una persona.
 - Falta dejar el recorrido reproducible en el proyecto, facilitar la medición en dispositivos físicos y validar la candidata en Pages.
+
+## v16 · Rendimiento en el dispositivo
+
+- game.js mide tiempo real por fotograma. index.html y style.css muestran el promedio en los ajustes de imagen durante la pausa. README.md describe la medición. No hay cambios automáticos de calidad.
+- 239 controles por modalidad. tests/checks.js comprueba pausa, ventana de diez segundos y reinicio al cambiar la resolución. Revisados 390 × 844, 812 × 413 y 1140 × 740 con tiempos simulados. Ningún dato simulado debe citarse como FPS de hardware real.
+- Falta conservar la prueba de recorrido, verificar los paquetes y publicar la entrega. Continúa pendiente una prueba en teléfono físico.

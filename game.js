@@ -279,9 +279,38 @@ const heart=v=>fx('heart',.42*v,{length:.82});
 // ---------- state ----------
 const P={pos:new THREE.Vector3(),yaw:0,pitch:0,eye:1.62,crouch:false,stam:1,tired:false,bat:.6,nv:false,hidden:null,got:{},dead:false,won:false,bob:0,step:0};
 const S={running:false,started:false,t:0,lockOK:false,deadT:0};
+// Use real intervals before clamping simulation time. Only keep the last
+// ten seconds of active play in memory. No graphics data leaves this page.
+const timing=(()=>{
+ const samples=new Float64Array(4096);
+ let first=0,count=0,total=0,active=false;
+ function clear(){
+  first=count=total=0;active=false;
+  $('performanceSample').hidden=true;
+ }
+ function record(seconds,playing){
+  const continuous=playing&&active;
+  active=playing;
+  if(!continuous||seconds<=0)return;
+  while(count&&(total+seconds>10||count===samples.length)){
+   total-=samples[first];first=(first+1)%samples.length;count--;
+  }
+  samples[(first+count)%samples.length]=seconds;total+=seconds;count++;
+ }
+ function show(){
+  $('performanceSample').hidden=total<1;
+  if(total<1)return;
+  const canvas=renderer.domElement;
+  $('performanceDuration').textContent=Math.round(total)+' s';
+  $('performanceRate').textContent=(count/total).toFixed(1)+' FPS · '+canvas.width+' × '+canvas.height;
+ }
+ return {clear,record,show};
+})();
+addEventListener('resize',timing.clear);
+for(const id of ['shadows','resolution','grain','fov'])$(id).addEventListener('change',timing.clear);
 const panel=$('panel');
 function showPanel(controls){
- if(!controls)pages[0].click();
+ if(!controls){timing.show();pages[0].click()}
  $('controls').hidden=!controls;$('settings').hidden=controls;panel.setAttribute('aria-labelledby',controls?'controlsTitle':'settingsTitle');
  panel.showModal();panel.scrollTop=0;
 }
@@ -357,6 +386,7 @@ assetsReady.then(()=>{modelState='ready';showModelState()},error=>{
  modelState='failed';showModelState();
 });
 function reset(first){
+ timing.clear();
  doors.reset();hands.reset();C.silhouette(false);predator.reset();
  P.airTime=P.altitude=P.vertical=P.land=0;
  P.exitWard=null;
@@ -1173,7 +1203,10 @@ function world(dt,T){
  if(!cut)head.intensity=P.dead?.13:Math.random()<.015?.4:3; for(const o of inter)if(['bat','obj','tape','bottle','padkey'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
  if(subT>0){subT-=dt;if(subT<=0)$('sub').classList.remove('on')}
 }
-function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
+function frame(){
+ requestAnimationFrame(frame);
+ const elapsed=clock.getDelta(),dt=Math.min(elapsed,.05),T=clock.elapsedTime;
+ timing.record(elapsed,S.running&&!cut&&!P.dead&&!P.won&&!document.hidden);
  if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
  if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);cUpdate(dt);if(P.dead)return;updateThrows(dt);

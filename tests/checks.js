@@ -22,6 +22,15 @@ function runChecks(){
   tick(3);check(focus===o,'focus '+o.kind+' '+o.id+' actual '+focus?.id);button('E')
  }
  try{
+  timing.clear();
+  for(let i=0;i<130;i++)timing.record(1/10,true);
+  timing.record(20,false);timing.record(4,true);timing.show();
+  check($('performanceRate').textContent.startsWith('10.0 FPS'),'real frame intervals exclude pause and resume');
+  for(let i=0;i<620;i++)timing.record(1/60,true);
+  timing.show();
+  check($('performanceRate').textContent.startsWith('60.0 FPS')&&$('performanceDuration').textContent==='10 s','rolling performance window');
+  $('resolution').dispatchEvent(new Event('change'));
+  check($('performanceSample').hidden,'settings invalidate the previous timing');
   // Exercise the real flock independently of the player's random starting view.
   const roof=new THREE.Group(),flushed=[];
   const birds=createCrows(roof,blds,p=>flushed.push(p.clone()));

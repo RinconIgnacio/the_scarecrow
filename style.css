@@ -108,6 +108,9 @@ button:focus-visible{outline-width:1px;outline-offset:1px}
 .tabs [aria-pressed=true]{color:var(--ink)}
 .tabs [aria-pressed=true]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--rec)}
 .sheet{min-height:270px}
+#performanceSample:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3em 1em;margin-top:.65em;font:15px Mono,monospace;color:#cfc8ba}
+#performanceRate{color:var(--ink)}
+@media(max-width:520px),(max-height:540px){#performanceSample:not([hidden]){font-size:13px}}
 .sheet label,.language{min-height:56px;margin:0;border-bottom:1px solid #fff1}
 .sheet label:has(input[type=checkbox]){grid-template-columns:1fr auto;cursor:pointer}
 .sheet label:has(input[type=checkbox]) input{grid-column:2}
