@@ -3,6 +3,18 @@
 const language=(()=>{
  const english={
   // Campaign round 2: the longer chapters.
+  'Recoge la linterna de Nico':'Pick up Nico’s flashlight',
+  'Su linterna cayó conmigo. Todavía alumbra.':'His flashlight fell with me. It still works.',
+  'Lleva a Nico al pajar del granero':'Take Nico to the barn loft',
+  'NICO: No me quedo solo en la camioneta. Ni loco.':'NICO: I’m not staying alone in the truck. No way.',
+  'LUCÍA: El pajar tiene escalera y una sola puerta. Ahí te quedas.':'LUCÍA: The loft has a ladder and one door. You stay there.',
+  'Tose y se apaga. Lo oyó.':'It coughs and dies. It heard that.',
+  'Escóndete: viene a ver qué fue ese ruido':'Hide: it’s coming to see what that noise was',
+  'Pasos en el callejón. Se detiene junto al generador.':'Steps in the alley. It stops by the generator.',
+  'Huele el combustible. Huele mis manos.':'It smells the fuel. It smells my hands.',
+  'Vuelve y arranca el generador':'Go back and start the generator',
+  'Se fue hacia la calle. Otra vez. Ahora.':'It went toward the street. Again. Now.',
+  'Recoger la linterna':'Pick up the flashlight',
   'NICO (radio): Cuando éramos chicos, Tomás decía que la capilla tenía un sótano. Nunca le creí.':'NICO (radio): When we were kids, Tomás said the chapel had a cellar. I never believed him.',
   'Sigue las huellas de la camioneta hacia el maíz':'Follow the truck’s ruts into the corn',
   'La camioneta ya no está. Las huellas cruzan el camino y se meten al maíz.':'The truck is gone. Its ruts cross the road and run into the corn.',

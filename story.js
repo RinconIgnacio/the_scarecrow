@@ -43,8 +43,10 @@ const STORY={
    outro:'fall',next:'drain'},
   {id:'drain',chapter:2,title:'EL DESAGÜE',zone:'crypt',spawn:'start',creature:'wait',wake:600,
    goals:[
+    {id:'torch',kind:'obj',text:'Recoge la linterna de Nico',
+     say:['NICO (desde arriba): ¡Lu! ¿Me oyes? ¡No veo nada!','Su linterna cayó conmigo. Todavía alumbra.']},
     {id:'larder',kind:'reach',point:'larder',text:'Sigue el túnel bajo el patio',
-     say:['NICO (desde arriba): ¡Lu! ¿Me oyes? ¡No veo nada!','LUCÍA: Estoy bien. Creo. El túnel sigue hacia el norte.']},
+     say:'LUCÍA: Estoy bien. Creo. El túnel sigue hacia el norte.'},
     {id:'effigies',kind:'reach',point:'effigies',text:'Cruza la despensa hacia el este',
      say:['Ganchos, costales, ropa de décadas. Alguien guarda todo esto.','NICO (desde arriba): Te oigo por las rejillas. Sigue hablando.']},
     {id:'jacket',kind:'obj',text:'Revisa los espantapájaros cosidos',
@@ -87,6 +89,8 @@ const STORY={
   {id:'harvest',chapter:4,title:'LA COSECHA',zone:'farm',spawn:{x:.4,z:75,yaw:0},intro:'intro',creature:'wait',wake:9,harvest:true,
    say:'Sin correa no arranca. Busca las llaves, la gasolina y la correa.',
    goals:[
+    {id:'loft',kind:'reach',at:[31,-9.5],r:3.2,nico:true,text:'Lleva a Nico al pajar del granero',
+     say:['NICO: No me quedo solo en la camioneta. Ni loco.','LUCÍA: El pajar tiene escalera y una sola puerta. Ahí te quedas.']},
     {id:'parts',kind:'collect',ids:['llaves','gasolina','candado','correa'],text:'Repara la camioneta',
      items:{llaves:['Casa','las llaves'],gasolina:['Granero','el bidón de gasolina'],candado:['Cementerio','la llave del candado'],correa:['Capilla','la correa del ventilador']}},
     {id:'lie',kind:'survive',seconds:45,text:'Escóndete hasta que deje el camino',
@@ -135,7 +139,10 @@ const STORY={
     {id:'breaker',kind:'use',text:'Revisa la caja de fusibles',note:'Los fusibles están bien. Cortaron la línea afuera.'},
     {id:'parts',kind:'collect',ids:['fuel','plug'],text:'Busca combustible y una bujía',
      items:{fuel:['Callejón','el bidón de combustible'],plug:['Archivo','la bujía']},say:'El generador del callejón. Le falta combustible y una bujía.'},
-    {id:'generator',kind:'use',hold:3,text:'Arranca el generador',restore:true}
+    {id:'pull',kind:'use',item:'generator',hold:2,text:'Arranca el generador',note:'Tose y se apaga. Lo oyó.'},
+    {id:'noise',kind:'survive',seconds:45,text:'Escóndete: viene a ver qué fue ese ruido',creature:'stalk',
+     say:['Pasos en el callejón. Se detiene junto al generador.','Huele el combustible. Huele mis manos.']},
+    {id:'generator',kind:'use',hold:3,text:'Vuelve y arranca el generador',restore:true,say:'Se fue hacia la calle. Otra vez. Ahora.'}
    ],
    next:'bell'},
   {id:'bell',chapter:7,title:'LA CAMPANA',zone:'station',spawn:'generator',creature:'hunt',toll:true,

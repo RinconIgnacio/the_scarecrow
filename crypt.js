@@ -561,6 +561,8 @@ function buildCrypt(ctx){
  function bottle(){const g=new THREE.Group();
   const a=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.2,8),bottleGlass);a.position.y=.1;g.add(a);
   const b=new THREE.Mesh(new THREE.CylinderGeometry(.016,.045,.09,8),bottleGlass);b.position.y=.245;g.add(b);g.rotation.z=pi/2;return g}
+ function torchMesh(){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.22,8),M.metal);b.rotation.x=pi/2;g.add(b);
+  halo(g,0,0,.12,.7,0xfff2c8,.9);g.rotation.y=2.4;return g}
  function fuelCan(){const g=new THREE.Group(),red=glow(0x8a1a12);
   const b=new THREE.Mesh(new THREE.BoxGeometry(.36,.46,.2),red);b.position.y=.23;g.add(b);
   const h=new THREE.Mesh(new THREE.BoxGeometry(.24,.05,.05),iron);h.position.y=.5;g.add(h);g.rotation.y=.5;return g}
@@ -573,6 +575,7 @@ function buildCrypt(ctx){
   {kind:'bat',id:'b',label:'Tomar batería',x:13.3,y:.08,z:-46.9,mesh:battery()},
   {kind:'bottle',id:'botella',label:'Tomar botella',x:1.8,y:.05,z:-20.4,mesh:bottle()},
   {kind:'bottle',id:'botella',label:'Tomar botella',x:23.6,y:.05,z:-38,mesh:bottle()},
+  {kind:'obj',id:'torch',label:'Recoger la linterna',x:.7,y:.04,z:-.9,mesh:torchMesh()},
   {kind:'obj',id:'bidon',label:'Tomar el bidón',x:23.25,y:0,z:-60.6,mesh:fuelCan()},
   {kind:'use',id:'gate',label:'Abrir el candado',x:23.25,y:1.25,z:-53.6,mesh:new THREE.Object3D()},
   {kind:'use',id:'muneco1',label:'Revisar el espantapájaros',x:18.6,y:1.3,z:-18.6,mesh:new THREE.Object3D()},
