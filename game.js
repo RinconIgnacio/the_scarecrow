@@ -929,7 +929,7 @@ function showLog(){
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
-const TORCH=4,EDGE=105,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,LEAVE_FAR=20,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
+const TORCH=4,EDGE=105,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,LEAVE_FAR=20,GONE_FAR=24,LAND_MIN=30,LAND_GRACE=8,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
@@ -1042,6 +1042,10 @@ function predict(){const p=C.last.clone().addScaledVector(C.pv,1.6);p.x=clamp(p.
 // A search point near where it last knew you were, on a cell it can walk to.
 function searchPick(){for(let i=0;i<8;i++){const v=V3([clamp(C.last.x+rnd(-7,7),-EDGE,EDGE),0,clamp(C.last.z+rnd(-7,7),-EDGE,EDGE)]);if(reached[cellIndex(v.x,v.z)]&&!(bAt(v)&&!bAt(C.last))&&!(C.entry&&!bAt(v)))return v}return C.last.clone()}
 function roamPick(){if(!Z.farm){const r=Z.roam||[];return (r[Math.random()*r.length|0]||C.pos).clone()}if(Math.random()<.4){const v=guardPick();if(v)return v}const rad=clamp(40-parts()*8,16,40);for(let i=0;i<10;i++){const a=rnd(0,6.28),d=rnd(rad*.6,rad),v=new THREE.Vector3(clamp(P.pos.x+Math.cos(a)*d,-EDGE,EDGE),0,clamp(P.pos.z+Math.sin(a)*d,-EDGE,EDGE));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return new THREE.Vector3(0,0,0)}
+// A farm point 45 m from you on its own side (on from you through it), one it can walk to and outside every building.
+function awayPick(){const a0=Math.atan2(C.pos.z-P.pos.z,C.pos.x-P.pos.x);
+ for(let i=0;i<16;i++){const a=a0+(i%2?1:-1)*Math.ceil(i/2)*.4,v=V3([clamp(P.pos.x+Math.cos(a)*45,-EDGE,EDGE),0,clamp(P.pos.z+Math.sin(a)*45,-EDGE,EDGE)]);if(reached[cellIndex(v.x,v.z)]&&!bAt(v)&&v.distanceTo(P.pos)>=GONE_FAR)return v}
+ return roamPick()}
 function startFlyby(){C.firstPass=false;const a=rnd(0,6.28),dx=Math.cos(a),dz=Math.sin(a);C.from=new THREE.Vector3(P.pos.x-dx*85,0,P.pos.z-dz*85);C.to=new THREE.Vector3(clamp(P.pos.x+dx*70,-EDGE,EDGE),0,clamp(P.pos.z+dz*70,-EDGE,EDGE));C.pos.copy(C.from);C.y=20;C.state='flyby';C.g.visible=true;}
 // ---------- siege (Chapter 3) ----------
 // It works round the barred house one opening at a time, and comes in only where a board gives way.
@@ -1096,7 +1100,7 @@ function cUpdate(dt){
  if(C.hold>0){if(C.hold>=OPEN_HOLD)fx('roar',.35,{pos:soundAt(C.pos,C.y+1.2)});C.hold-=dt;sound?.hunt(false);animateCreature(dt,0,false,false,pd);return}   // the grace waits out the hold
  const see=!(C.state==='siege'&&inHouse(P.pos))&&sees();   // sees() last, so `see` keeps its distance (0.6 s to notice point blank); T4 rule 17: working the boards it hunts only a player outside, never one seen through a broken opening
  if(see&&dt)C.pv.lerp(V3([(P.pos.x-C.pp.x)/dt,0,(P.pos.z-C.pp.z)/dt]).clampLength(0,7),Math.min(1,dt*4));C.pp.copy(P.pos);
- if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?4.4:15;C.fly=true;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){C.state='roam';C.tgt=roamPick();C.flyT=rnd(70,110)}}
+ if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?4.4:15;C.fly=true;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){C.state='roam';C.tgt=awayPick();C.flyT=rnd(70,110)}}   // it lands on ahead, never back over you
  else{
   if(C.state!=='hunt'){
    if(see){if(!C.aware)fx('roar',.12,{rate:.5,length:.9,pos:soundAt(C.pos,C.y+1.2)});   // it noticed you
@@ -1131,9 +1135,10 @@ function cUpdate(dt){
     if(building)C.approach=building.dOut.clone().add(new THREE.Vector3(0,0,5));
    }
    if(C.approach)goal=C.approach;
-   const landing=(!goal||C.pos.distanceTo(goal)<5)&&flightHeight(null,0)===0;
+   let landing=(!goal||C.pos.distanceTo(goal)<5)&&flightHeight(null,0)===0;
+   const at=goal||C.pos;if(landing&&C.state!=='hunt'&&!current()?.siege&&Math.hypot(at.x-P.pos.x,at.z-P.pos.z)<LAND_MIN){C.tgt=awayPick();goal=C.tgt;landing=false}   // only a hunt lands next to you; a search walks back in
    goalY=landing?0:8;
-   if(landing&&C.y<.6){C.fly=false;C.stuck=0;C.approach=null}
+   if(landing&&C.y<.6){C.fly=false;C.stuck=0;C.approach=null;if(C.state!=='hunt'){C.grace=Math.max(C.grace,LAND_GRACE);C.aware=Math.min(C.aware,GRACE_AWARE)}}
   }
  }
  if(C.fly){
@@ -1437,7 +1442,7 @@ function placeFair(force){const need=leadWalk();
 // inView is for vanishing (off screen is enough: you cannot see it leave behind your back); unseen is for appearing.
 const inView=v=>{if(unseen(v))return false;const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1,half=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect);return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(half)};
 // A survive goal's search gives up: it walks off to the roam point most on its own side, away from you.
-function sendAway(){if(C.state==='hunt'||C.state==='wait'||!C.g.visible)return;const far=Z.farm?null:(Z.roam||[]).reduce((a,p)=>{const s=p.distanceTo(P.pos)-p.distanceTo(C.pos);return !a||s>a.s?{p,s}:a},null)?.p;
+function sendAway(){if(C.state==='hunt'||C.state==='wait'||!C.g.visible)return;const far=Z.farm?awayPick():(Z.roam||[]).reduce((a,p)=>{const s=p.distanceTo(P.pos)-p.distanceTo(C.pos);return !a||s>a.s?{p,s}:a},null)?.p;
  Object.assign(C,{state:'roam',aware:0,check:null,wait:0,grace:GRACE});C.tgt=far?far.clone():roamPick()}
 // ---------- creature modes ----------
 function wake(mode){
