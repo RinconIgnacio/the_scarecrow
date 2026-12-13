@@ -929,7 +929,7 @@ function showLog(){
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
-const TORCH=4,EDGE=105,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,GONE_FAR=24,AWAY_T=30,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
+const TORCH=4,EDGE=105,GATE_EASE=4,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,GONE_FAR=24,AWAY_T=30,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
@@ -1265,6 +1265,8 @@ function pUpdate(dt){
  if(keys.KeyW||keys.ArrowUp)dir.add(fw);if(keys.KeyS||keys.ArrowDown)dir.sub(fw);if(keys.KeyD||keys.ArrowRight)dir.add(rt);if(keys.KeyA||keys.ArrowLeft)dir.sub(rt);
  if(joy.id!==null&&Math.hypot(joy.x,joy.y)>.15){dir.addScaledVector(fw,-joy.y).addScaledVector(rt,joy.x)}
  const go=dir.lengthSq()>0,corn=inCorn(P.pos);if(go)dir.normalize();
+ // The road gateways out of the farm: she slows to a stop over the last GATE_EASE m before the fence line and says why.
+ if(Z.farm&&Math.abs(P.pos.x)<6){const out=Math.abs(P.pos.z)-(EDGE-GATE_EASE);if(out>0&&dir.z*Math.sign(P.pos.z)>0){dir.z*=Math.max(0,1-out/GATE_EASE);if(out>GATE_EASE/2&&S.t>gateMsgT){msg('No me voy sin Nico.',2.5);gateMsgT=S.t+8}}}
  const ahead=go?dir.dot(fw):0;                         // 1 straight ahead, 0 sideways, -1 straight back
  const run=go&&ahead>.5&&(keys.ShiftLeft||keys.ShiftRight||tRun)&&!P.tired&&!P.crouch;
  const sp=(P.crouch?1.6:run?6.4:3.2)*(corn?.85:1)*(1-.2*Math.max(0,-ahead));
@@ -1467,7 +1469,7 @@ function appear(mode){
 }
 // ---------- campaign runner ----------
 const ROMAN=['I','II','III','IV','V','VI','VII'];
-let CH=chapterIndex('harvest'),started=null,goalT=0,survShown='',campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0,tapeRun=null,cpWant=false,cpWaitT=0;
+let CH=chapterIndex('harvest'),started=null,goalT=0,survShown='',campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0,tapeRun=null,cpWant=false,cpWaitT=0,gateMsgT=0;
 const CP_GRACE=8,CP_AWARE=.025,CP_WAIT_MAX=15,CP_FAR=20,CP_GROUND=1,RESTART_ARM=3000;
 const chap=()=>CAMPAIGN[CH];
 const gotId=id=>id==='candado'?P.unlocked:!!P.got[id];

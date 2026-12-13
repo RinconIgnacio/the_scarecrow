@@ -411,7 +411,7 @@ const language=(()=>{
   'Tapa lo que rompió':'Board up what it broke',
   'Vuelve adentro':'Get back inside',
   'La cinta vuelve a: «{goal}»':'The tape rewinds to: “{goal}”',
-  'Sigue rondando':'Still prowling','Aguantó. Se fue a otra.':'It held. It went for another.'
+  'Sigue rondando':'Still prowling','Aguantó. Se fue a otra.':'It held. It went for another.','No me voy sin Nico.':'Not leaving without Nico.'
  };
  const entries=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
  const aria=[...document.querySelectorAll('#tc [aria-label]')].map(el=>[el,el.getAttribute('aria-label')]);
