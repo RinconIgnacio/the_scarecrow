@@ -57,7 +57,7 @@ try{
   if(crouch)press('KeyC');if(!raised)press('KeyQ');if(nv)press('KeyF');
   const cx=where==='corn'?p.x-d:p.x,cz=where==='corn'?p.z:p.z-d;
   Object.assign(C,{state:'roam',y:0,fly:false,aware:0,wait:1e9,flyT:1e9});C.g.visible=true;
-  C.pos.set(cx,0,cz);C.tgt.copy(C.pos);C.yaw=Math.atan2(p.x-cx,p.z-cz)+off;C.pp.copy(P.pos);
+  C.pos.set(cx,0,cz);C.tgt.copy(C.pos);C.yaw=Math.atan2(p.x-cx,p.z-cz)+off;
   const a=P.pos.clone(),b=C.pos.clone();collide(a,.35);collide(b,.45);
   need(a.distanceTo(P.pos)<1e-6&&b.distanceTo(C.pos)<1e-6,'player or creature placed inside a collider');
   need(inCorn(P.pos)===(where==='corn'),'corn state '+where);

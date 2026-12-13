@@ -2,13 +2,13 @@
 // within seconds, because it picks search points it cannot walk to.
 //   tests/probe.sh perf-NEW-1-search-gives-up
 // Inside a zone's bounds every cell that is not a collider counts as free, including the ground outside the
-// rooms. game.js:943 picks the next search point as C.last +/- 7 m with no reachability check, and predict()
-// (game.js:923) only rejects wall cells. An unreachable point makes nav() fail (finding 27), the creature walks
+// rooms. game.js:943 picks the next search point as C.last +/- 7 m with no reachability check.
+// (A hunt that loses you once also predicted where you ran; it now goes to where it last saw you.) An unreachable point makes nav() fail (finding 27), the creature walks
 // into a wall, and after 1.3 s the stuck handler (game.js:977) zeroes C.search: the search is over.
 // A "survive" goal asks for a search as long as the goal: onGoal() calls searchAt(P.pos,g.seconds) (game.js:1228).
 // Every PASS/FAIL line states what the game SHOULD do. Game logic only, dt 1/30 s, Math.random seeded.
-// Everything goes through the game's own code: advance()/onGoal() start the beat, frame() runs it, cUpdate() and
-// predict() make the picks. The probe only decides whether a picked point can be walked to (a flood of the walls grid).
+// Everything goes through the game's own code: advance()/onGoal() start the beat, frame() runs it, cUpdate()
+// makes the picks. The probe only decides whether a picked point can be walked to (a flood of the walls grid).
 {
 const lines=[];const log=t=>lines.push(t);
 try{
@@ -70,13 +70,13 @@ try{
 
  // ---- 2. how often are the picks unreachable? 4000 samples per zone through the real code:
  // the searching creature is stood on its search point and the real cUpdate() picks the next one (game.js:943);
- // the real predict() moves the last-known position. The player is hidden in a wardrobe, silent and unseen.
+ // the player is hidden in a wardrobe, silent and unseen.
  function sample(label,spot){
   hideNearest();
   flood(Z.farm?V3([.4,0,60]):V3([Z.creature.spawn.x,0,Z.creature.spawn.z]));
   const cells=[];for(let n=0;n<navCount;n++)if(reach[n])cells.push(n);
   const N=4000;seed(7);
-  let wander=0,wanderN=0,wanderSpot=0,spotN=0,predRun=0,predWalk=0;
+  let wander=0,wanderN=0,wanderSpot=0,spotN=0;
   const realPick=(at,last)=>{
    Object.assign(C,{state:'search',check:null,search:1e9,aware:0,stuck:0,fly:false,y:0,approach:null,wait:0});
    C.pos.copy(at);C.last.copy(last);const t=C.tgt=at.clone();
@@ -86,17 +86,12 @@ try{
    const from=cellPoint(cells[Math.random()*cells.length|0]);
    let p=realPick(from,from);if(p){wanderN++;if(!canWalkTo(p))wander++}
    if(spot){p=realPick(from,spot);if(p){spotN++;if(!canWalkTo(p))wanderSpot++}}
-   for(const [speed,run] of [[6.4,true],[3.2,false]]){
-    const a=Math.random()*6.283;C.last.copy(from);C.pv.set(Math.cos(a)*speed,0,Math.sin(a)*speed);
-    predict();
-    if(!C.last.equals(from)&&!canWalkTo(C.last))run?predRun++:predWalk++}
   }
   Object.assign(C,{state:'wait',timer:1e9});
   const pc=(n,d)=>d?f(100*n/d):'n/a';
-  log(`[2] ${label}: next search point unreachable in ${pc(wander,wanderN)}% of ${wanderN} real picks made from anywhere the creature can stand`+(spot?`, ${pc(wanderSpot,spotN)}% of ${spotN} around the beat's own spot`:'')+`; predict() moved the last-known position to a place the creature cannot walk to in ${f(100*predRun/N)}% of sprinting cases and ${f(100*predWalk/N)}% of walking cases`);
+  log(`[2] ${label}: next search point unreachable in ${pc(wander,wanderN)}% of ${wanderN} real picks made from anywhere the creature can stand`+(spot?`, ${pc(wanderSpot,spotN)}% of ${spotN} around the beat's own spot`:'')+'');
   check(wanderN>=N*.9&&!P.dead,`setup-real-picks-sampled-${label}`,`${wanderN} of ${N} calls to cUpdate() picked a new search point, player dead ${P.dead}`);
-  check(wander===0,`search-points-are-reachable-${label}`,`${pc(wander,wanderN)}% of ${wanderN} picks unreachable`);
-  check(predRun+predWalk===0,`predicted-position-is-reachable-${label}`,`${f(100*predRun/N)}% sprinting, ${f(100*predWalk/N)}% walking`)}
+  check(wander===0,`search-points-are-reachable-${label}`,`${pc(wander,wanderN)}% of ${wanderN} picks unreachable`)}
  chapter('drain');Z.use('gate');rebuildZoneNav();sample('crypt',V3([Z.points.lamp.x,0,Z.points.lamp.z]));
  chapter('station');sample('station',V3([Z.points.generator.x,0,Z.points.generator.z]));
  chapter('harvest');sample('farm',null);

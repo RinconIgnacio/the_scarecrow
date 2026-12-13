@@ -45,7 +45,7 @@ try{
  function creatureSearchesHere(o){Object.assign(C,{state:'hunt',lost:4.6,fly:false,y:0,sawHide:false,aware:1,wait:0});C.g.visible=true;
   C.last.copy(o.front);const f=o.front.clone().sub(V3([o.pos.x,0,o.pos.z])).normalize();
   for(const d of [6,5,4,3]){C.pos.copy(o.front).addScaledVector(f,d);const b=C.pos.clone();collide(b,.45);if(b.distanceTo(C.pos)<1e-6&&!blocked(C.pos.x,C.pos.z,o.front.x,o.front.z,true))break}
-  C.yaw=Math.atan2(-f.x,-f.z);C.pp.copy(P.pos)}
+  C.yaw=Math.atan2(-f.x,-f.z);}
  let worst=0,worstJump=0;
  for(const [zone,chapter] of [['farm','house'],['crypt','drain'],['station','station']]){
   seedRandom(5);chapterStart(chapter);need(Z.id===zone,'zone '+zone);

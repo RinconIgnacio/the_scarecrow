@@ -124,7 +124,7 @@ function hunt(px,pz,from,secs,opt={}){
  if(Z.farm){doors.reset();if(opt.crouch){for(let i=0;i<40;i++){P.pos.set(px,0,pz);collide(P.pos,PR);doors.update(dt)}P.pos.set(px,0,pz);collide(P.pos,PR)}}
  const moved=Math.hypot(P.pos.x-px,P.pos.z-pz);
  Object.assign(C,{state:'hunt',y:0,fly:false,approach:null,aware:1,lost:0,stuck:0,sawHide:false,check:null,wait:0,flyT:1e9,search:0,yaw:Math.atan2(px-from.x,pz-from.z)});
- C.pos.set(from.x,0,from.z);C.last.copy(P.pos);C.tgt.copy(P.pos);C.pp.copy(P.pos);C.pv.set(0,0,0);C.g.visible=true;
+ C.pos.set(from.x,0,from.z);C.last.copy(P.pos);C.tgt.copy(P.pos);C.g.visible=true;
  let minD=1e9,saw=0,flew=0,f0=floods,frames=0,ms=0,worst=0,gaveUp=0,still=0;const mark=C.pos.clone();
  for(;frames<secs/dt&&!P.dead;frames++){
   if(opt.mode!=='natural'){if(C.state==='roam'||C.state==='wait'){C.state='hunt';C.aware=1}if(C.state==='hunt'){C.last.copy(P.pos);C.lost=0}}

@@ -153,7 +153,7 @@ try{for(const id of ['harvest','drain','station']){
   log(`   margin to the bounds: west ${f2(ex[0]-B.x0)} m, east ${f2(B.x1-ex[1])} m, north ${f2(ex[2]-B.z0)} m, south ${f2(B.z1-ex[3])} m`)}
  else{
   ok(clampLine===0,`${zone}: something solid stops the player before the invisible clamp at +-118 m`,`${clampLine} quarter-metre cells on the clamp line (${(clampLine*STEP).toFixed(0)} m of edge), all four sides: x ${f2(ex[0])}..${f2(ex[1])} z ${f2(ex[2])}..${f2(ex[3])}`);
-  ok(ring===0,`${zone}: the player cannot stand beyond +-105 m, where the creature's search, roam and prediction points stop`,`${(ring*STEP*STEP).toFixed(0)} m2 of walkable ground lies beyond +-105 m`)}
+  ok(ring===0,`${zone}: the player cannot stand beyond +-105 m, where the creature's search and roam points stop`,`${(ring*STEP*STEP).toFixed(0)} m2 of walkable ground lies beyond +-105 m`)}
 }}catch(e){log('ERROR '+e.stack)}
 done_();
 }

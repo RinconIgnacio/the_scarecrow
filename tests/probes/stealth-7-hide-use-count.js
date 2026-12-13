@@ -46,7 +46,7 @@ try{
  // The game's own test (tests/checks.js "hiding place used N times") brings the creature like this:
  // it has just lost a chase 6 m from the wardrobe and starts a search there.
  function creatureSearchesHere(o){Object.assign(C,{state:'hunt',lost:4.6,fly:false,y:0,sawHide:false,aware:1,wait:0});C.g.visible=true;
-  C.last.copy(o.front);C.pos.copy(o.front).add(V3([0,0,6]));collide(C.pos,.45);C.yaw=Math.PI;C.pp.copy(P.pos)}
+  C.last.copy(o.front);C.pos.copy(o.front).add(V3([0,0,6]));collide(C.pos,.45);C.yaw=Math.PI;}
  function wait(seconds,stop){let f=0;while(f<seconds*30&&!P.dead&&!(stop&&stop())){tick();f++}return f*DT}
  const start=()=>{seedRandom(11);chapterStart('house');need(Z.farm&&calmNow()&&W().used===0,'house chapter, creature off, wardrobe unused')};
 
@@ -71,7 +71,7 @@ try{
  // It stands 8 m away inside the house, facing the player, clear line. `aware` is its suspicion (hunt at 1).
  function watcher(state,aware){const o=W();need(face(o),'wardrobe in focus');
   Object.assign(C,{state,y:0,fly:false,aware,wait:1e9,flyT:1e9,lost:0,sawHide:false});C.g.visible=true;
-  C.pos.set(P.pos.x-8,0,P.pos.z+2.5);const b=C.pos.clone();collide(b,.45);need(b.distanceTo(C.pos)<1e-6,'creature spot free');C.tgt.copy(C.pos);C.last.copy(P.pos);C.pp.copy(P.pos);
+  C.pos.set(P.pos.x-8,0,P.pos.z+2.5);const b=C.pos.clone();collide(b,.45);need(b.distanceTo(C.pos)<1e-6,'creature spot free');C.tgt.copy(C.pos);C.last.copy(P.pos);
   C.yaw=Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z);need(sees(),'it sees the player before the hide');}
  start();watcher('hunt',1);press('KeyE');need(P.hidden===W(),'hidden');const sawHunt=C.sawHide,tH=wait(20);
  info('hide-while-hunted-and-watched','sawHide='+sawHunt+'; '+(P.dead?'killed in the wardrobe after '+f2(tH)+'s':'alive after 20 s'));

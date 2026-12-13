@@ -36,7 +36,7 @@ try{
   seedRandom(7);chapterStart('harvest');tick(450);
   P.pos.set(px,0,pz);P.yaw=0;P.pitch=0;if(crouch)press('KeyC');
   Object.assign(C,{state:'roam',y:air?8:0,fly:air,aware:0,wait:1e9,flyT:1e9});C.g.visible=true;
-  C.pos.set(cx,0,cz);C.tgt.copy(C.pos);C.yaw=yaw??Math.atan2(px-cx,pz-cz);C.pp.copy(P.pos);
+  C.pos.set(cx,0,cz);C.tgt.copy(C.pos);C.yaw=yaw??Math.atan2(px-cx,pz-cz);
   const a=P.pos.clone();collide(a,.35);need(a.distanceTo(P.pos)<1e-6,'player spot free');
   tick();return C.aware>0}
  const radius=(o,air)=>{let lo=0,hi=60;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(scene({...o,cx:o.px-(o.corn?m:0),cz:o.pz-(o.corn?0:m),air}))lo=m;else hi=m}return lo};

@@ -48,7 +48,7 @@ try{
  function look(s,crouch){
   P.pos.copy(s.p);P.yaw=0;P.pitch=0;P.hidden=null;if(P.crouch!==crouch)press('KeyC');need(P.crouch===crouch,'crouch state');need(P.raised,'camera raised');
   Object.assign(C,{state:'roam',y:0,fly:false,aware:0,wait:1e9,flyT:1e9,timer:1e9});C.g.visible=true;
-  C.pos.copy(s.q);C.tgt.copy(s.q);C.yaw=Math.atan2(s.p.x-s.q.x,s.p.z-s.q.z);C.pp.copy(P.pos);
+  C.pos.copy(s.q);C.tgt.copy(s.q);C.yaw=Math.atan2(s.p.x-s.q.x,s.p.z-s.q.z);
   let f=0,seen=false;while(f<60&&C.state!=='hunt'){tick();f++;if(C.aware>0)seen=true}
   need(!P.dead,'player alive');
   const r={seen,T:C.state==='hunt'?f*DT:null,D:s.D};Object.assign(C,{state:'roam',aware:0,wait:1e9});tick();return r;

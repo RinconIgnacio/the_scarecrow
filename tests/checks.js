@@ -201,9 +201,9 @@ function runChecks(){
   for(const c of grass.cells)for(let i=0;i<c.full;i++){c.m.getMatrixAt(i,m4);const x=m4.elements[12],z=m4.elements[14];blades++;
    if(Math.abs(x)<2.4||blds.some(b=>Math.abs(x-b.cx)<b.w/2&&Math.abs(z-b.cz)<b.d/2))stray++}
   check(blades>50000&&!stray,'grass stays off the road and floors '+blades);
-  // The creature predicts, remembers hiding places, guards parts and learns the bottle trick.
+  // The creature goes where it last saw you, remembers hiding places, guards parts and learns the bottle trick.
   reset(true);P.pos.set(90,0,-100);Object.assign(C,{state:'hunt',fly:false,y:0,lost:0,sawHide:false});C.g.visible=true;
-  C.pos.set(0,0,-60);C.last.set(0,0,40);C.pv.set(0,0,3);cUpdate(1/30);check(Math.abs(C.last.z-44.8)<.01&&C.last.x===0,'creature predicts where you ran');
+  C.pos.set(0,0,-60);C.last.set(0,0,40);cUpdate(1/30);check(C.last.z===40&&C.last.x===0,'creature goes where it last saw you');
   let guarded=0;for(let i=0;i<200;i++){const v=roamPick();if(inter.some(o=>o.kind==='obj'&&o.on&&Math.hypot(v.x-o.pos.x,v.z-o.pos.z)<17.5))guarded++}
   check(guarded>50,'creature guards missing parts '+guarded);
   reset(true);Object.assign(C,{state:'roam',fly:false,y:0,lures:2});C.g.visible=true;C.pos.set(0,0,20);P.pos.set(0,0,60);

@@ -42,7 +42,7 @@ try{
  function watched(state,aware,dx,dz){
   seedRandom(11);chapterStart('house');need(face(W()),'wardrobe in focus');
   Object.assign(C,{state,y:0,fly:false,aware,wait:1e9,flyT:1e9,lost:0,sawHide:false,search:30});C.g.visible=true;
-  C.pos.set(P.pos.x+dx,0,P.pos.z+dz);const b=C.pos.clone();collide(b,.45);need(b.distanceTo(C.pos)<1e-6,'creature spot free');C.tgt.copy(C.pos);C.last.copy(P.pos);C.pp.copy(P.pos);
+  C.pos.set(P.pos.x+dx,0,P.pos.z+dz);const b=C.pos.clone();collide(b,.45);need(b.distanceTo(C.pos)<1e-6,'creature spot free');C.tgt.copy(C.pos);C.last.copy(P.pos);
   C.yaw=Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z);need(sees(),'it sees the player before the hide');
   if(state!=='hunt'){tick(1);need(C.state===state&&C.aware>aware&&C.aware<1,'suspicion rising and one frame short of the hunt: '+f2(C.aware))}
   const d=Math.hypot(dx,dz),a=C.aware;press('KeyE');need(P.hidden===W(),'hidden');

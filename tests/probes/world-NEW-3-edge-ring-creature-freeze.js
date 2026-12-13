@@ -1,4 +1,4 @@
-// world NEW-3: beyond +-105 m on the farm the hunting creature freezes when a tree breaks its sight line (predict() clamp)
+// world NEW-3: beyond +-105 m on the farm the hunting creature freezes when a tree breaks its sight line
 // Run: tests/probe.sh world-NEW-3-edge-ring-creature-freeze   (prints one PASS/FAIL line per assertion; an ERROR line means the probe itself broke)
 {
 // ===== world sweep library (shared by the world-* probes; each probe file carries its own copy) =====
@@ -124,7 +124,7 @@ function hunt(px,pz,from,secs,opt={}){
  if(Z.farm){doors.reset();if(opt.crouch){for(let i=0;i<40;i++){P.pos.set(px,0,pz);collide(P.pos,PR);doors.update(dt)}P.pos.set(px,0,pz);collide(P.pos,PR)}}
  const moved=Math.hypot(P.pos.x-px,P.pos.z-pz);
  Object.assign(C,{state:'hunt',y:0,fly:false,approach:null,aware:1,lost:0,stuck:0,sawHide:false,check:null,wait:0,flyT:1e9,search:0,yaw:Math.atan2(px-from.x,pz-from.z)});
- C.pos.set(from.x,0,from.z);C.last.copy(P.pos);C.tgt.copy(P.pos);C.pp.copy(P.pos);C.pv.set(0,0,0);C.g.visible=true;
+ C.pos.set(from.x,0,from.z);C.last.copy(P.pos);C.tgt.copy(P.pos);C.g.visible=true;
  let minD=1e9,saw=0,flew=0,f0=floods,frames=0,ms=0,worst=0,gaveUp=0,still=0;const mark=C.pos.clone();
  for(;frames<secs/dt&&!P.dead;frames++){
   if(opt.mode!=='natural'){if(C.state==='roam'||C.state==='wait'){C.state='hunt';C.aware=1}if(C.state==='hunt'){C.last.copy(P.pos);C.lost=0}}
@@ -155,9 +155,6 @@ try{loadChapter('harvest');chapterOver=true;const sp=spawnPoint(chap());
    if(!r.dead){safe.push(`${xz(x,z)} closest ${f2(r.minD)} m, in sight ${Math.round(100*r.saw/r.frames)}% of frames, ended ${xz(...r.end)} still '${r.state}', moved ${f2(r.drift)} m in the last 10 s, nav floods ${f2(r.floods/r.frames)}/frame`);if(r.state==='hunt'&&r.drift<.5)frozen.push(k)}}
   ok(!safe.length,`farm: a player standing ${a}-${Math.floor(b)} m out is caught by a creature that starts 9 m away knowing where they are`,
    `${n} spots hunted 40 s each, ${safe.length} survived, ${frozen.length} with the creature frozen in 'hunt'${safe.length?': '+safe.slice(0,5).join('; '):''}`)}
- // predict() itself: last known position of a player at the edge (the farthest a player stands, world-S4)
- Object.assign(P,{hidden:null,dead:false});P.pos.set(40,0,105);C.last.copy(P.pos);C.pv.set(0,0,0);predict();
- ok(C.last.distanceTo(P.pos)<.01,'farm: predict() keeps the last known position of a standing player where the player is',`player ${xz(P.pos.x,P.pos.z)}, predicted ${xz(C.last.x,C.last.z)} (${f2(C.last.distanceTo(P.pos))} m off)`);
  calm();
 }catch(e){log('ERROR '+e.stack)}
 done_();

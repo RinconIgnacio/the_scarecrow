@@ -158,7 +158,7 @@ try{
    const x=X(n),z=Zc(n);P.pos.set(x,0,z);P.hidden=null;P.dead=false;P.crouch=false;P.moving=true;P.sprint=false;
    const wc=walkableCell(P.pos),start=startCell(wc,reach,x,z);if(start<0){noStart++;continue}
    const from=cellPoint(start);
-   Object.assign(C,{state:'hunt',y:0,fly:false,lost:0,aware:1,stuck:0,sawHide:false,check:null,approach:null});C.g.visible=true;C.pos.copy(from);C.last.copy(P.pos);C.pp.copy(P.pos);C.yaw=Math.atan2(x-from.x,z-from.z);
+   Object.assign(C,{state:'hunt',y:0,fly:false,lost:0,aware:1,stuck:0,sawHide:false,check:null,approach:null});C.g.visible=true;C.pos.copy(from);C.last.copy(P.pos);C.yaw=Math.atan2(x-from.x,z-from.z);
    let fired=0,prev=0;
    for(let i=0;i<SWEEP_SECS*30&&!P.dead;i++){cUpdate(DT);if(C.state==='hunt'&&prev>1.2&&C.stuck===0)fired++;prev=C.stuck}
    if(!P.dead){const c=cellPoint(wc);pins.push({x,z,fired,state:C.state,gap:flat(C.pos,P.pos),cell:c,cellWall:blocked(x,z,c.x,c.z),wall:blocked(x,z,C.pos.x,C.pos.z),low:blocked(x,z,C.pos.x,C.pos.z,true)})}
