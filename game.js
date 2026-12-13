@@ -726,7 +726,8 @@ const CUES={
   tick(dt,t){C.y=7+t*t*.75;C.pos.x=-14-Math.max(0,t-3)**2*.9;C.phase+=dt*7;animateCreature(dt,0,true,false,20);C.g.updateMatrixWorld(true);
    const n=story.nico,grip=C.clawL.getWorldPosition(offset).add(C.clawR.getWorldPosition(gripR)).multiplyScalar(.5);
    // Arms up in its claws, body hanging below its talons so he reads against the sky.
-   n.position.set(grip.x,grip.y-2.02,grip.z-.3);offset.subVectors(camera.position,n.position).setY(0).setLength(.3);n.position.add(offset);// clear of its coat from the lensn.rotation.set(.1*Math.sin(t*2.1),0,.08*Math.sin(t*1.7));
+   n.position.set(grip.x,grip.y-2.02,grip.z-.3);offset.subVectors(camera.position,n.position).setY(0).setLength(.3);n.position.add(offset);// clear of its coat from the lens
+   n.rotation.set(.1*Math.sin(t*2.1),0,.08*Math.sin(t*1.7));
    n.legs.forEach((l,k)=>l.rotation.set(.3*Math.sin(t*3.1+k*1.9)-.12,0,(k?.05:-.05)));
    n.arms.forEach((a,k)=>a.rotation.set(.1,0,(k?1:-1)*(Math.PI-.28)));
    // Hold the creature in frame as it climbs: the operator chases it with the lens.
