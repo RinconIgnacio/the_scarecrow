@@ -938,5 +938,5 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    }
   };
  }
- return {batchScenery,head,beam,creature,crops,decorateBuilding,surface,update,halo,cube,rod,wood,trim,brass,truck};
+ return {dawn:weather.dawn,batchScenery,head,beam,creature,crops,decorateBuilding,surface,update,halo,cube,rod,wood,trim,brass,truck};
 }

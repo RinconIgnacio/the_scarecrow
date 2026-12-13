@@ -1789,6 +1789,7 @@ function world(dt,T){
  crows.update(dt,cut||P.dead||P.won?null:P,S.t);
  const flash=farm.update(S.t+cineOffset+(cut?cut.clock:0),$('steady').checked||reduced.matches);
  moon.intensity=.79+flash*1.65;
+ farm.dawn.value=+dawn;
  if(dawn){scene.fog.color.setRGB(.36,.33,.32);moon.intensity=1.25}
  else scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
  updateCrops();grass.update(S.t+cineOffset);
