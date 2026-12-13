@@ -168,8 +168,8 @@ const STORY={
    {dur:4.4,from:[-18,1.5,-51],to:[-17.3,1.55,-52.2],look:[-14,10.1,-61.2],lookTo:[-14,10.5,-61.2],fov:30,cue:'toll',flash:1,line:'Prenden las luces. La campana de enfrente no para.'},
    {dur:5,from:[-14,1.6,-65.6],to:[-14,1.62,-66.4],look:[-14,2.2,-69],lookTo:[-14,2,-68.4],cue:'breathe',line:'Está entre Nico y yo. Se inclina. Me respira.'},
    {dur:5,from:[-16.6,1.5,-66.8],to:[-16.4,1.5,-67.3],look:[-13,1.7,-69.8],lookTo:[-13,1.9,-70],cue:'choose',line:'Me deja. Respira a Nico. Abre las alas.'},
-   {dur:6,from:[2,1.6,-65],to:[1.8,1.55,-65.6],look:[-14,11,-71],lookTo:[-14,30,-71],fov:30,flash:3.6,cue:'lift',line:'Se lo lleva por el techo, hacia la tormenta.'},
-   {dur:6,from:[1.8,1.55,-65.6],to:[1.6,1.5,-66],look:[-14,34,-71],lookTo:[-14,90,-71],fov:30,cue:'dies',line:'Grabo el cielo hasta que se acaba la batería.'}
+   {dur:6,from:[2,1.6,-65],to:[1.8,1.55,-65.6],look:[-14,11,-71],lookTo:[-14,30,-71],fov:20,flash:3.6,cue:'lift',line:'Se lo lleva por el techo, hacia la tormenta.'},
+   {dur:6,from:[1.8,1.55,-65.6],to:[1.6,1.5,-66],look:[-14,34,-71],lookTo:[-14,90,-71],fov:22,cue:'dies',line:'Grabo el cielo hasta que se acaba la batería.'}
   ],
   epilogue:[
    {dur:5,from:[38,2.2,28],to:[44,2,33],look:[56.6,2.2,41.6],lookTo:[56.6,2,41.6],cue:'dawn',line:'Amanece sobre la granja Ibarra.'},
