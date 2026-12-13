@@ -2,3 +2,19 @@ The-Scarecrow.html
 playtest.html
 /assets/audio/music/*
 !/assets/audio/music/hunt.mp3
+
+# Store source material and private builds outside the public web root.
+/attachments/
+/private*/
+/privado*/
+/privado*.html
+/private*.html
+/retarget*.js
+/attached-whistle*
+/*.mp3
+/*.zip
+*.rar
+*.psa
+*.psk
+*.blend
+*.blend[0-9]*

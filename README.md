@@ -68,6 +68,8 @@ Run `python -m http.server 3000` in this folder and open http://localhost:3000/.
 
 From the repository root, `python tests/playtest.py` generates a separate `playtest.html`. Open it in a desktop browser and reload with touch emulation enabled to exercise both input paths. The checks use scripted positions and time steps with drawing disabled. The checks include safe landings beside all three roofs and lightning with reduced motion. Verify the actual artwork, frame rate and sound separately in the game.
 
+With the game served locally on port 3000, run `python tests/launch.py` to load the actual character assets, start the game and open the pause map with both input modes. Pass the Pages URL as the first argument to test a deployment. Requires Playwright and Chromium.
+
 ## How it was built
 Designed and iterated with AI-assisted development (Claude). I directed the game design, mechanics and atmosphere, then tested, debugged and tuned the AI behavior, difficulty and controls.
 

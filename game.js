@@ -729,12 +729,12 @@ function afterIntro(){
  Object.assign(C,{state:'wait',timer:4,y:30,fly:false,lift:0,phase:0,twitch:0});C.pos.set(-90,0,20);C.g.visible=false;
  resumePlay();chapter(0);msg('La camioneta no arranca. Sigue el camino hasta la casa.',4)
 }
-// The bell wakes it on the road between the farm and the truck. It starts searching from there.
+// The bell sends it to intercept the return route, regardless of which
+// repair part the player picked up last. Skipping the shot must do the same.
 function afterFinale(){
- const spot=V3([.4,0,46]);
- if(spot.distanceTo(P.pos)<18)spot.set(clamp(P.pos.x+(P.pos.x>0?-26:26),-105,105),0,P.pos.z);
- Object.assign(C,{state:'search',search:14,aware:.5,y:0,fly:false,approach:null});
- C.pos.copy(spot);C.last.copy(P.pos);C.tgt.copy(P.pos);
+ standAt(.4,46,Math.PI);
+ C.contact=C.sawHide=false;C.pv.setScalar(0);C.aware=.5;
+ searchAt(V3([.4,0,23]),14,'bell');
  resumePlay();chapter(3);msg('Vuelve a la camioneta',3)
 }
 function showPage(tapes){

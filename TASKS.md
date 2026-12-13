@@ -34,3 +34,10 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 - En el respaldo se guardaron el GLB animado y el archivo Blender con 24 huesos, siete acciones y tres texturas empaquetadas. Los tres GLB web y la exportación animada pasan el validador sin errores ni avisos. El apoyo de las patas durante la carrera requiere revisión antes de migrar a otro motor.
 - Las dos ediciones autónomas pasaron 228 comprobaciones cada una en escritorio y táctil. El navegador administrado bloquea file://, así que se cargaron en memoria mediante Playwright sin servir la privada. La portada local pasó los cuatro modos y la prueba de entrada con Jugar.
 - Pendiente revisar el punto de búsqueda tras la campana, probar Pages y medir en un teléfono físico.
+
+## Candidata v15 · 13 de diciembre
+
+- game.js fija la patrulla de la campana en la carretera. tests/checks.js verifica la transición normal y la omitida. Se comprobaron visualmente la campana, el regreso al interior y la persecución una vez que el jugador sale a la vista.
+- En Chromium la edición pública pasó 230 comprobaciones en escritorio y otras 230 con táctil emulado. tests/launch.py abrió el menú, descargó los actores, entró a la carretera y abrió el mapa sin errores en ambas modalidades. Las pruebas de portada, sintaxis, glTF y git diff --check pasaron.
+- .gitignore protege los formatos privados comunes. Se archivaron las exportaciones históricas fuera del directorio web y se comprobaron las sumas SHA-256 de los dos paquetes autónomos. El protocolo está en AGENTS.md.
+- Siguiente paso de publicación. Comparar la rama remota, avanzar main sin forzar, verificar el build y los recursos de Pages. Siguen sin medirse el rendimiento en hardware móvil y el equilibrio de una partida humana completa.

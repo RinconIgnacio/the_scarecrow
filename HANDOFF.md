@@ -13,7 +13,9 @@ Lee [AGENTS.md](AGENTS.md) y la última entrada de [TASKS.md](TASKS.md) antes de
 
 ## Verificación reproducible
 
-Desde la raíz, ejecuta `python -m http.server 3000 --bind 127.0.0.1` y `python tests/title.py` con Playwright y Chromium. Genera una prueba separada con `python tests/playtest.py` y comprueba la página en escritorio y con emulación táctil. Espera 228 controles por modalidad. Esas pruebas omiten el dibujo. Comprueba aparte la portada sin interacción, la silueta, el ataque en campo abierto, la vista por las rendijas, las puertas, la captura y el reinicio. Para una copia autónoma utiliza `python bundle.py`. Excluye todos los HTML generados del commit. Al publicar sube la versión de caché de index.html y verifica el SHA remoto y el despliegue real.
+Desde la raíz, ejecuta `python -m http.server 3000 --bind 127.0.0.1` y `python tests/title.py` con Playwright y Chromium. Genera una prueba separada con `python tests/playtest.py` y comprueba la página en escritorio y con emulación táctil. Espera 230 controles por modalidad. Esas pruebas omiten el dibujo. Comprueba aparte la portada sin interacción, la silueta, el ataque en campo abierto, la vista por las rendijas, las puertas, la captura y el reinicio. Para una copia autónoma utiliza `python bundle.py`. Excluye todos los HTML generados del commit. Al publicar sube la versión de caché de index.html y verifica el SHA remoto y el despliegue real.
+
+Ejecuta también `python tests/launch.py` con el servidor activo. Para verificar Pages usa `python tests/launch.py https://rinconignacio.github.io/the_scarecrow/`. La opción `--images` admite una carpeta de evidencias. Esta prueba usa la interfaz final, espera los tres GLB, salta la introducción, abre el mapa y comprueba los errores de carga.
 
 ## Recuperación del 13 de diciembre de 2026
 
@@ -42,6 +44,10 @@ En game.js el Creeper puede buscar un armario cercano al último avistamiento, i
 El encuadre retrocede al levantar el brazo para conservar el sombrero y las puntas de las alas. Se probaron fotogramas en vertical y horizontal y se midieron los vértices en 47 instantes del plano de espaldas. El GLB animado privado se reimportó en Blender con sus materiales. Para la migración posterior vuelve a comprobar el apoyo de los pies en la carrera y las alas junto a puertas.
 
 ---
+
+## Campana y salida · v15
+
+La última pieza activa la campana. El depredador ocupa el punto de la carretera que se ve en la cinemática y avanza de Z 46 a Z 23 buscando durante 14 s. Recibe la misma pista `bell` al saltar la escena. No conoce la habitación donde el jugador recogió la última pieza. Se probaron las dos transiciones en tests/checks.js. La lista de exclusión de .gitignore incluye originales y paquetes privados para que otro clon también los omita. Mantén el respaldo fuera del árbol web incluso si Git los ignora.
 
 ## Archivo histórico hasta v14
 

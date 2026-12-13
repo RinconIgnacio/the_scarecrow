@@ -160,7 +160,11 @@ function runChecks(){
   check(cut?.name==='finale'&&!S.running&&$('hud').hidden&&document.body.classList.contains('cine'),'finale starts');
   tick(35);if(!$('steady').checked&&!reduced.matches)check(moon.intensity>1.2,'lightning on cue');
   tick(115);check(cut?.i===1&&C.g.visible&&Math.abs(C.pos.z-46)<.01,'creature on the road');
-  tick(150);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search','finale hands back control');C.state='wait';C.timer=500;
+  tick(150);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search','finale hands back control');
+  check(C.clue==='bell'&&C.last.z===23&&C.last.distanceTo(P.pos)>10,'bell guards the road without revealing the last pickup');
+  play('finale',afterFinale);C.g.visible=false;press('Space');
+  check(C.g.visible&&C.pos.z===46&&C.last.z===23&&!C.check,'skipping the bell preserves the same patrol');
+  C.state='wait';C.timer=500;
   aim(.4,77.5,truck);check(P.won&&!S.running&&cut?.name==='ending','ending');
   tick(200);check(farm.truck.position.z<79,'truck drives away');
   press('Space');check(cut?.name==='truth','truth after all tapes');
