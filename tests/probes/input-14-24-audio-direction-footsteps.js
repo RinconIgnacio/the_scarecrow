@@ -14,7 +14,7 @@ const finish=()=>{renderer.render=_render;clock.getDelta=_delta;window.requestAn
  const tick=(n=1)=>{while(n--)frame()};
  const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true,cancelable:true}));
  const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('keydown','Space')};
- const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+ const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
  const go=id=>{P.tapes=[];startChapter(chapterIndex(id),'start');skipScenes();calm();tick(2)};
  const f=(n,d=2)=>Number(n).toFixed(d);
  go('harvest');

@@ -12,7 +12,7 @@ try{
  const tick=(n=1)=>{while(n--)frame()};
  const press=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true,cancelable:true}));
  const skipScenes=()=>{for(let n=0;cut&&n<20;n++)press('Space')};
- const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+ const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
  if(language.current!=='es')document.querySelector('[data-lang=es]').click();
  // Record the 2D calls on the map canvas; the real calls still run, so the bitmap is the real map.
  const canvas=$('fieldMap'),ctx=canvas.getContext('2d'),proto=CanvasRenderingContext2D.prototype;

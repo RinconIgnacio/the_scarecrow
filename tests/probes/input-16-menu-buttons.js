@@ -13,7 +13,7 @@ try{
  const tick=(n=1)=>{while(n--)frame()};
  const key=(code)=>window.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true,cancelable:true}));
  const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('Space')};
- const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+ const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
  if(language.current!=='es')document.querySelector('[data-lang=es]').click();
  const shown=id=>!$(id).classList.contains('hide');
  const snap=()=>({title:shown('start'),pause:shown('pause'),over:shown('over'),win:shown('win'),

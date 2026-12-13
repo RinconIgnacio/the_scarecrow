@@ -224,7 +224,7 @@ function runChecks(){
   // scripted position or an E press at the real item, and check the next chapter begins.
   $('steady').checked=false;$('over').classList.add('hide');$('win').classList.add('hide');
   const skipScenes=()=>{for(let n=0;cut&&n<20;n++)press('Space')};
-  const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+  const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
   function useItem(o,hold=true){
    for(const r of [1.2,1.8,.7,2.4])for(let k=0;k<8;k++){
     const a=k*Math.PI/4;P.hidden=null;P.pos.set(o.pos.x+Math.sin(a)*r,0,o.pos.z+Math.cos(a)*r);collide(P.pos,.35);
@@ -244,7 +244,9 @@ function runChecks(){
    if(!g){tick();continue}
    calm();
    if(g.kind==='reach'){const t=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];P.pos.set(t.x,0,t.z);tick(2)}
-   else if(g.kind==='wait'||g.kind==='survive')tick(Math.ceil(g.seconds*30)+3);
+   else if(g.kind==='wait')tick(Math.ceil(g.seconds*30)+3);
+   // a survive goal fills only while it is not onto you, and a hide goal only hidden or crouched: crouch, creature held off
+   else if(g.kind==='survive'){const c=g.hide&&!P.crouch;if(c)press('KeyC');for(let n=Math.ceil(g.seconds*30)+3;n--&&current()===g;){calm();tick()}if(c&&P.crouch)press('KeyC')}
    else if(g.kind==='collect'){
     for(const id of g.ids)if(!gotId(id)){const o=inter.find(o=>id==='candado'?o.kind==='padkey':o.id===id);check(o&&useItem(o),c.id+' takes '+id);if(!cut)calm()}
    }else{

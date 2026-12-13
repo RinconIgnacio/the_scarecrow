@@ -11,7 +11,7 @@ try{
  const tick=(n=1)=>{while(n--)frame()};
  const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true,cancelable:true}));
  const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('keydown','Space')};
- const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+ const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
  const btn=(pressed=false)=>({pressed,touched:pressed,value:pressed?1:0});
  const pad={id:'Probe pad (STANDARD GAMEPAD)',index:0,connected:true,mapping:'standard',timestamp:1,axes:[0,0,0,0],buttons:Array.from({length:17},()=>btn())};
  let polls=0;

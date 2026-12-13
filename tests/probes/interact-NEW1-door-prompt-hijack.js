@@ -11,7 +11,7 @@ window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/
 const tick=(n=1)=>{while(n--)frame()};
 const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}));
 const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('keydown','Space')};
-const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
 const finishUpTo=id=>{calm();for(const g of chap().goals){if(g.id===id)break;P.done[g.id]=1;for(const i of g.ids||[g.id])P.got[i]=1}advance();calm()};
 const f=(n,d=2)=>Number(n).toFixed(d);
 const prompt=()=>$('prompt').textContent,note=()=>$('msg').textContent;

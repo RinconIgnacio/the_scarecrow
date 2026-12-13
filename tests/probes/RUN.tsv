@@ -27,3 +27,5 @@ perf-27-zone-switch	desktop			1
 perf-baseline-frame	desktop			1
 interact-T5-prompt-rules	desktop
 interact-T5-prompt-rules	touch
+stealth-T3-light	desktop
+stealth-T3-light	touch

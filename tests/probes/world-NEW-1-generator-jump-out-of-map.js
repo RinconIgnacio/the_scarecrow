@@ -10,7 +10,7 @@ const tick=(n=1)=>{while(n--)frame()};
 const press=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code}));
 const release=code=>window.dispatchEvent(new KeyboardEvent('keyup',{code}));
 const skipScenes=()=>{for(let n=0;cut&&n<30;n++)press('Space')};
-const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,y:0});C.g.visible=false};
+const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,y:0,aware:0});C.g.visible=false};
 // Start a chapter the way the game does (title screen -> chapter, intro skipped), then quiet the creature.
 function loadChapter(id){
  $('start').classList.add('hide');$('over').classList.add('hide');$('win').classList.add('hide');

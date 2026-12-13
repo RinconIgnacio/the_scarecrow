@@ -13,7 +13,8 @@ const STORY={
  ],
  // One entry per playable chapter (ZONES.md). Goals run in order unless `any`.
  // kind: reach (at or zone point), use (E at an item, `item` defaults to the id), obj (pick one up),
- // collect (several ids), exit (any exit item of the zone), wait and survive (seconds).
+ // collect (several ids), exit (any exit item of the zone), wait (seconds),
+ // survive (seconds, hide: also needs hidden or crouched).
  // `say` is radio or dialogue shown when the goal starts; `note` shows when a use goal is done;
  // `early` shows when its item is used too soon; `creature` changes the creature's mode.
  campaign:[
@@ -61,7 +62,7 @@ const STORY={
      say:'Al fondo, un bidón. El generador del este lo va a necesitar.'},
     {id:'lamp',kind:'use',hold:2,label:'Encender la lámpara',text:'Enciende la lámpara del generador',early:'El generador está seco. Necesita combustible.',
      say:'El cuarto del generador. Lleno el tanque.'},
-    {id:'hide',kind:'survive',seconds:90,creature:'stalk',text:'Escóndete hasta que se aleje',
+    {id:'hide',kind:'survive',seconds:90,hide:true,creature:'stalk',text:'Escóndete hasta que se aleje',
      say:['Pasos en el túnel. Ya volvió a casa.','Está entre las raíces y yo. No corras. Nos oye correr.']},
     {id:'shaft',kind:'exit',item:'shaft',spawn:'cellar',text:'Trepa por el pozo de raíces',
      say:'La luz llega hasta las raíces. Hay un pozo hacia arriba.'},
@@ -93,7 +94,7 @@ const STORY={
      say:['NICO: No me quedo solo en la camioneta. Ni loco.','LUCÍA: El pajar tiene escalera y una sola puerta. Ahí te quedas.']},
     {id:'parts',kind:'collect',ids:['llaves','gasolina','candado','correa'],text:'Repara la camioneta',
      items:{llaves:['Casa','las llaves'],gasolina:['Granero','el bidón de gasolina'],candado:['Cementerio','la llave del candado'],correa:['Capilla','la correa del ventilador']}},
-    {id:'lie',kind:'survive',seconds:45,text:'Escóndete hasta que deje el camino',
+    {id:'lie',kind:'survive',seconds:45,hide:true,text:'Escóndete hasta que deje el camino',
      say:['Sabe lo que vine a llevarme. Se queda en el camino, entre la camioneta y yo.','Agachada en el maíz. Cuento sus pasos.']},
     {id:'truck',kind:'use',text:'Vuelve a la camioneta',early:'Todavía no. Sigue en el camino.'}
    ],
@@ -108,7 +109,7 @@ const STORY={
      say:['NICO (radio): Me moví. Pasó por encima. Mira al sur.','Tres destellos. Luego nada.']},
     {id:'find',kind:'reach',at:[-62,52],r:3.5,blink:true,text:'Encuentra a Nico',
      say:['NICO (radio): Estoy cerca del camino viejo. No hagas ruido.','Cuando vuela, el maíz se aplasta en círculos.']},
-    {id:'hide',kind:'survive',seconds:70,nico:true,text:'Quédense agachados hasta que se aleje',
+    {id:'hide',kind:'survive',seconds:70,hide:true,nico:true,text:'Quédense agachados hasta que se aleje',
      say:['NICO: Aquí. Agáchate. Está dando vueltas.','NICO: Quieta. No corras.']},
     {id:'camp',kind:'reach',at:[-46.5,75.5],r:4,nico:true,text:'Vuelve al camino por el campamento viejo',
      say:'NICO: Por aquí acampaba Tomás. Antes de la Ruta 9.'},
@@ -140,7 +141,7 @@ const STORY={
     {id:'parts',kind:'collect',ids:['fuel','plug'],text:'Busca combustible y una bujía',
      items:{fuel:['Callejón','el bidón de combustible'],plug:['Archivo','la bujía']},say:'El generador del callejón. Le falta combustible y una bujía.'},
     {id:'pull',kind:'use',item:'generator',hold:2,text:'Arranca el generador',note:'Tose y se apaga. Lo oyó.'},
-    {id:'noise',kind:'survive',seconds:45,text:'Escóndete: viene a ver qué fue ese ruido',creature:'stalk',
+    {id:'noise',kind:'survive',seconds:45,hide:true,text:'Escóndete: viene a ver qué fue ese ruido',creature:'stalk',
      say:['Pasos en el callejón. Se detiene junto al generador.','Huele el combustible. Huele mis manos.']},
     {id:'generator',kind:'use',hold:3,text:'Vuelve y arranca el generador',restore:true,say:'Se fue hacia la calle. Otra vez. Ahora.'}
    ],

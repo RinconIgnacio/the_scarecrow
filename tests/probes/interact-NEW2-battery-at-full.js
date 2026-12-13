@@ -10,7 +10,7 @@ window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/
 const tick=(n=1)=>{while(n--)frame()};
 const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}));
 const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('keydown','Space')};
-const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
 const pct=v=>Math.round(v*100)+'%';
 function aimAt(o){ for(const r of [1.2,1.8,.7,2.4])for(let k=0;k<8;k++){ const a=k*Math.PI/4;P.hidden=null;P.pos.set(o.pos.x+Math.sin(a)*r,0,o.pos.z+Math.cos(a)*r);collide(P.pos,.35);
   const d=Math.hypot(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.yaw=Math.atan2(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.pitch=Math.atan2(o.pos.y-1.62,d);tick(2);if(focus===o)return true } return false }

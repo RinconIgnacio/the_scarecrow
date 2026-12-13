@@ -21,7 +21,7 @@ const finish_=()=>{try{document.querySelector('[data-lang='+lang0+']').click();f
  const tick=(n=1)=>{while(n--)frame()};
  const key=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true,cancelable:true}));
  const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('Space')};
- const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+ const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
  const setLang=l=>document.querySelector('#settings [data-lang='+l+']').click();
  const NEUTRAL=/^(THE|SCARECROW|THE SCARECROW|REC|SP|ES|EN|\/|E|C|G|Q|Z|F|RUN|NV|II|CAM|2×|↑|N|WASD|Shift|Esc|␣|Zoom|General|MIC|NV OFF|NV ON|Español|English|C \/ Ctrl|Low Pressure Swells — Low Bass Continuation ·|ZZoom|● REC \/ 07|[\d\s:%°×./·●▸▮▯—-]*)$/;
  const vis=el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return c.display!=='none'&&c.visibility!=='hidden'&&r.width>0&&r.height>0};

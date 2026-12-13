@@ -17,7 +17,7 @@ try{
  const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true,cancelable:true}));
  const touch=(el,type,id,x,y)=>{const t=new Touch({identifier:id,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent(type,{changedTouches:[t],bubbles:true,cancelable:true}))};
  const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('keydown','Space')};
- const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+ const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
  const coarse=matchMedia('(pointer:coarse)').matches,fine=matchMedia('(pointer:fine)').matches,touchEvents='ontouchstart' in window;
  const env=coarse?'phone (pointer:coarse)':touchEvents?'touchscreen laptop (pointer:fine + touch events)':'desktop (pointer:fine, no touch)';
  log(`environment: ${env} | pointer:coarse=${coarse} pointer:fine=${fine} 'ontouchstart' in window=${touchEvents} maxTouchPoints=${navigator.maxTouchPoints} hover=${matchMedia('(hover:hover)').matches}`);

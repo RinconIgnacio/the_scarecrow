@@ -16,7 +16,7 @@ window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/
 const tick=(n=1)=>{while(n--)frame()};
 const press=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code}));
 const skipScenes=()=>{for(let n=0;cut&&n<20;n++)press('Space')};
-const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
 // Stand next to an item, look at it, and press E through the real keydown handler (holds are waited out).
 function useItem(o,hold=true){
  for(const r of [1.2,1.8,.7,2.4])for(let k=0;k<8;k++){
@@ -30,7 +30,7 @@ function useItem(o,hold=true){
 function playGoal(g,quiet=true){
  if(quiet)calm();
  if(g.kind==='reach'){const t=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];P.pos.set(t.x,0,t.z);tick(2)}
- else if(g.kind==='wait'||g.kind==='survive'){for(let n=Math.ceil(g.seconds*30)+3;n-->0&&!P.dead;){if(quiet)calm();tick()}}
+ else if(g.kind==='wait'||g.kind==='survive'){const c=g.hide&&!P.crouch;if(c)press('KeyC');for(let n=Math.ceil(g.seconds*30)+3;n-->0&&!P.dead;){if(quiet)calm();tick()}if(c&&P.crouch)press('KeyC')}
  else if(g.kind==='collect'){for(const id of g.ids)if(!gotId(id)){if(quiet)calm();const o=inter.find(o=>id==='candado'?o.kind==='padkey':o.id===id);if(!o||!useItem(o))throw Error('cannot take '+id);skipScenes()}}
  else{const o=inter.find(o=>g.kind==='exit'?o.kind==='exit'&&(!g.item||o.id===g.item):o.id===(g.item||g.id));if(!o||!useItem(o))throw Error('cannot use '+g.id)}
  tick();

@@ -13,7 +13,7 @@ const tick=(n=1)=>{while(n--)frame()};
 const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}));
 const touch=(el,type,id=1,x=10,y=10)=>{const t=new Touch({identifier:id,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent(type,{changedTouches:[t],bubbles:true,cancelable:true}))};
 const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('keydown','Space')};
-const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
 const finishUpTo=id=>{calm();for(const g of chap().goals){if(g.id===id)break;P.done[g.id]=1;for(const i of g.ids||[g.id])P.got[i]=1}advance();calm()};
 // ---- inputs, through the game's own listeners ----
 const E={down(){TOUCH?touch($('tbE'),'touchstart',9):key('keydown','KeyE')},up(){TOUCH?touch($('tbE'),'touchend',9):key('keyup','KeyE')}};

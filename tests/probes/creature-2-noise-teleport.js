@@ -22,7 +22,7 @@ const DT=1/30,tick=(n=1)=>{while(n--)frame()};
 const press=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code}));
 const release=code=>window.dispatchEvent(new KeyboardEvent('keyup',{code}));
 const skipScenes=()=>{for(let n=0;cut&&n<20;n++)press('Space')};
-const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
 let rngState=1;const srand=s=>{rngState=s>>>0};
 Math.random=()=>{rngState=(rngState+0x6D2B79F5)>>>0;let t=rngState;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
 $('start').classList.add('hide');$('hud').hidden=false;S.started=S.running=true;
@@ -40,7 +40,7 @@ const idItem=id=>inter.find(o=>id==='candado'?o.kind==='padkey':o.id===id);
 // Finish one goal the way a player would have to (real E presses, real goal checks), with the creature held asleep.
 function doGoal(g){
  if(g.kind==='reach'){const t=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];P.pos.set(t.x,0,t.z);tick(2)}
- else if(g.kind==='wait'||g.kind==='survive'){for(let n=Math.ceil(g.seconds*30)+3;n--&&current()===g;){calm();tick()}}
+ else if(g.kind==='wait'||g.kind==='survive'){const c=g.hide&&!P.crouch;if(c)press('KeyC');for(let n=Math.ceil(g.seconds*30)+3;n--&&current()===g;){calm();tick()}if(c&&P.crouch)press('KeyC')}
  else if(g.kind==='collect'){for(const id of g.ids)if(!gotId(id)){const o=idItem(id);if(!o||!useItem(o))throw Error('setup: cannot take '+id);skipScenes();calm()}}
  else{const o=goalItem(g);if(!o||!useItem(o))throw Error('setup: cannot use '+g.id)}
 }

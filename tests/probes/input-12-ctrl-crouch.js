@@ -13,7 +13,7 @@ try{
  const tick=(n=1)=>{while(n--)frame()};
  const key=(type,code,o={})=>{const e=new KeyboardEvent(type,Object.assign({code,bubbles:true,cancelable:true},o));window.dispatchEvent(e);return e};
  const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('keydown','Space')};
- const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+ const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
  let fullscreen=0,kbLock=0;
  const rf=Element.prototype.requestFullscreen;Element.prototype.requestFullscreen=function(...a){fullscreen++;return rf.apply(this,a)};
  if(navigator.keyboard?.lock){const kl=navigator.keyboard.lock.bind(navigator.keyboard);navigator.keyboard.lock=(...a)=>{kbLock++;return kl(...a)}}

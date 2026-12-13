@@ -417,7 +417,7 @@ let objT=0;
 function updObj(){
  const before=$('obj').innerHTML,c=chap(),line=(ok,text)=>`<div class="${ok?'ok':''}">${text}</div>`;
  $('obj').innerHTML=(c.any?c.goals:[current()].filter(Boolean)).map(g=>g.kind==='collect'&&!g.items?line(false,tr(g.text)+` ${g.ids.filter(gotId).length}/${g.ids.length}`):g.kind==='collect'?
-  g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(g.text))).join('')
+  g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(g.text)+(g.siege?'':g.kind==='survive'&&g===started?survBar(g):''))).join('')
   +`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`
   +(P.bottles?`<div class="tapes">${tr('Botellas')} ${P.bottles} · ${TOUCH?'G':'[G]'} ${tr('lanzar')}</div>`:'');
  $('tbG').dataset.count=String(P.bottles);
@@ -646,7 +646,8 @@ function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C
  else if(o.kind==='padkey'){o.on=false;o.mesh.visible=false;P.unlocked=true;padlock.visible=false;advance();fx('keys',.23);msg('Una llave oxidada sobre una tumba sin nombre. Abre el candado de la capilla.',4)}
  else if(o.kind==='obj'&&chap().harvest){o.on=false;o.mesh.visible=false;P.got[o.id]=1;advance();fx(o.id==='llaves'?'keys':'swish',.23);const n=parts();msg(n<3?()=>tr('Tienes {item}. Algo se movió allá afuera.').replace('{item}',tr(NAMES[o.id])):'Ya tienes todo. Vuelve a la camioneta.',3.5);alarm();
   if(n<3)chapter(n);else play('finale',afterFinale)}
- else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;fx('swish',.23);const name=NAMES[o.id]||chap().goals.find(g=>g.ids?.includes(o.id))?.items?.[o.id]?.[1],got=()=>name?tr('Tienes {item}.').replace('{item}',tr(name)):tr('Lo tienes.');msg(got,2.5);advance()}
+ else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;fx('swish',.23);const name=NAMES[o.id]||chap().goals.find(g=>g.ids?.includes(o.id))?.items?.[o.id]?.[1],lamp=o.id==='torch'||o.id==='linterna',got=()=>name?tr('Tienes {item}.').replace('{item}',tr(name)):tr('Lo tienes.');
+  msg(lamp?()=>got()+'  ·  '+tr('La luz te deja ver, y le deja verte. {key} baja la cámara y la apaga.').replace('{key}',TOUCH?'CAM':'[Q]'):got,lamp?5:2.5);advance()}
  else if(o.kind==='use')useGoal(o.id);
  else if(o.kind==='look'){fx('swish',.15);msg(o.note,5)}
  else if(o.kind==='exit')leave(o);
@@ -1311,7 +1312,7 @@ function appear(mode){
 }
 // ---------- campaign runner ----------
 const ROMAN=['I','II','III','IV','V','VI','VII'];
-let CH=chapterIndex('harvest'),started=null,goalT=0,campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0;
+let CH=chapterIndex('harvest'),started=null,goalT=0,survShown='',campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0;
 const chap=()=>CAMPAIGN[CH];
 const gotId=id=>id==='candado'?P.unlocked:!!P.got[id];
 const goalDone=g=>!!P.done?.[g.id];
@@ -1399,9 +1400,21 @@ function stepGoals(dt){
  if(chap().toll&&!chapterOver){Z.bell&&(Z.bell.rotation.z=.45*Math.sin(campaignT*1.5));if((tollT-=dt)<=0){tollT=4.2;fx('toll',.2)}}if(!g||chapterOver)return;
  if(skipping){if(goalT>1)done(g.id);return}
  if(g.kind==='reach'){const p=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<(g.r||p.r||2)&&!blocked(P.pos.x,P.pos.z,p.x,p.z))done(g.id)}
- else if((g.kind==='wait'||g.kind==='survive')&&goalT>=g.seconds){done(g.id);if(g.kind==='survive'&&!g.siege&&C.state!=='hunt'&&C.g.visible&&C.pos.distanceTo(P.pos)<LEAVE_FAR&&!inView(C.pos)){placeFair(true);C.state='roam';C.tgt=roamPick()}}
- else if(g.kind==='survive'&&!g.siege&&goalT>=g.seconds-LEAVE_LEAD&&goalT-dt<g.seconds-LEAVE_LEAD)sendAway();
+ else if(g.kind==='wait'&&goalT>=g.seconds)done(g.id);
+ else if(g.kind==='survive'){
+  if(!g.siege&&survWhy(g))goalT-=dt;                          // paused, never reset; the siege holds its own clock (T4)
+  else if(goalT>=g.seconds){
+   if(!g.siege){if(C.state==='search')Object.assign(C,{search:0,check:null,wait:0});msg('Se alejó.',2.5)}
+   done(g.id);
+   if(!g.siege&&C.state!=='hunt'&&C.g.visible&&C.pos.distanceTo(P.pos)<LEAVE_FAR&&!inView(C.pos)){placeFair(true);C.state='roam';C.tgt=roamPick()}
+   return}
+  else if(!g.siege&&goalT>=g.seconds-LEAVE_LEAD&&goalT-dt<g.seconds-LEAVE_LEAD)sendAway();
+  objT=Math.max(objT,1);                                      // the objective stays on screen for the whole goal (the siege's too)
+  if(!g.siege){const s=survBar(g);if(s!==survShown){survShown=s;updObj()}}}
 }
+// Why a survive goal's clock is stopped ('' = it runs), and the objective's bar for it.
+const survWhy=g=>C.state==='hunt'?'Te persigue':C.aware?'Te vio':g.hide&&!P.hidden&&!P.crouch?'Escóndete o agáchate':'';
+const survBar=g=>{const n=Math.min(10,Math.floor(goalT/g.seconds*10)),w=survWhy(g);return ' '+'▮'.repeat(n)+'▯'.repeat(10-n)+(w?' · '+tr(w):'')};
 // E at a use item finishes the current use goal or one spot of a collect goal. `hold` makes it a timed
 // action: stay facing the spot until it is done (frame() counts it down), walking off cancels it.
 function useGoal(id){
@@ -1523,7 +1536,7 @@ function world(dt,T){
  for(const o of inter){
   if(o.kind==='ward'||o.kind==='obj')o.mesh.visible=o.on&&o.pos.distanceToSquared(camera.position)<range*range;
  }
- if(!cut)beam.intensity=P.dead?.12:P.hidden||!P.raised?0:P.nv?.52:.55;
+ if(!cut)beam.intensity=P.dead?.12:P.hidden||!P.raised||P.nv?0:P.got.torch||P.got.linterna?1.5:.55;
  for(const o of inter)if(['bat','obj','tape','bottle','padkey'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
  if(subT>0){subT-=dt;if(subT<=0)$('sub').classList.remove('on')}
 }

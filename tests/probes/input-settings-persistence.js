@@ -29,7 +29,7 @@ if(!phase){
   const tick=(n=1)=>{while(n--)frame()};
   const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true,cancelable:true}));
   const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('keydown','Space')};
-  const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+  const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
   log(`origin ${location.origin}; defaults were ${JSON.stringify(defaults)}; set before the reload: ${JSON.stringify(WANT)} + language en`);
   for(const [id,v] of Object.entries(WANT)){const el=$(id),got=el.type==='checkbox'?el.checked:el.value;
    T(got===v,`after reload: ${id} keeps its value`,`${got} (default ${defaults[id]}, stored "${localStorage.getItem(K+id)}")`)}

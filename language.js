@@ -335,7 +335,12 @@ const language=(()=>{
   'Te vio entrar':'It saw you get in',
   'Viene a revisar aquí':'It’s coming to check here',
   'Está cerca':'It’s close',
-  'A salvo':'Safe'
+  'A salvo':'Safe',
+  'Te persigue':'It’s chasing you',
+  'Te vio':'It saw you',
+  'Escóndete o agáchate':'Hide or crouch',
+  'Se alejó.':'It moved away.',
+  'La luz te deja ver, y le deja verte. {key} baja la cámara y la apaga.':'The light lets you see, and lets it see you. {key} lowers the camera and turns it off.'
  };
  const entries=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
  const aria=[...document.querySelectorAll('#tc [aria-label]')].map(el=>[el,el.getAttribute('aria-label')]);

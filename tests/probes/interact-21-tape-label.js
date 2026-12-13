@@ -13,7 +13,7 @@ const tick=(n=1)=>{while(n--)frame()};
 const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}));
 const tapE=()=>{key('keydown','KeyE');key('keyup','KeyE')};
 const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('keydown','Space')};
-const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
 // Stand somewhere real next to the item, aim at it, wait for the game's own focus, press E.
 function useItem(o){
  for(const r of [1.2,1.8,.7,2.4])for(let k=0;k<8;k++){

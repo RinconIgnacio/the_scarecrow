@@ -11,7 +11,7 @@ try{
  window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/30;
  const tick=(n=1)=>{while(n--)frame()};
  const key=(type,code,repeat=false)=>window.dispatchEvent(new KeyboardEvent(type,{code,repeat,bubbles:true,cancelable:true}));
- const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+ const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
  // hold: the OS repeats the most recently pressed key about 30 times a second
  const held=(code,frames)=>{let d=0;const p=P.pos.clone();for(let i=0;i<frames;i++){key('keydown',code,true);tick(1)}return p.distanceTo(P.pos)};
  const fresh=()=>{P.tapes=[];startChapter(chapterIndex('harvest'),'start');for(let n=0;cut&&n<20;n++)key('keydown','Space');calm();tick(2);P.pos.set(.4,0,70);P.yaw=0;for(const k of ['KeyW','ShiftLeft'])key('keyup',k)};

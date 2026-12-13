@@ -15,7 +15,7 @@ window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/
 const tick=(n=1)=>{while(n--)frame()};
 const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}));
 const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('keydown','Space')};
-const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
 const f=(n,d=1)=>Number(n).toFixed(d),deg=r=>Math.round(r*180/Math.PI);
 let frames=0;
 // One real frame with the view at (yaw,pitch); returns what the game focused. frame() computes focus before

@@ -12,7 +12,7 @@ try{
  const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true,cancelable:true}));
  const touch=(el,type,id,x,y)=>{const t=new Touch({identifier:id,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent(type,{changedTouches:[t],bubbles:true,cancelable:true}))};
  const skipScenes=()=>{for(let n=0;cut&&n<20;n++)key('keydown','Space')};
- const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false});C.g.visible=false};
+ const calm=()=>{Object.assign(C,{state:'wait',timer:1e9,fly:false,aware:0});C.g.visible=false};
  P.tapes=[];startChapter(chapterIndex('harvest'),'start');skipScenes();calm();tick(2);
  $('steady').checked=false;
  // open ground: no corn, collider or building within 9 m
