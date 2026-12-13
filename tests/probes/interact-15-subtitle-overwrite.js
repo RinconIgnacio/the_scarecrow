@@ -79,16 +79,16 @@ try{
  if(!aimAt(torch))throw Error('no focus on torch');
  clockT+=2*DT;tapE();const tC=clockT;watch(16);dump();
  const said=[].concat(CAMPAIGN[chapterIndex('drain')].goals[0].say,CAMPAIGN[chapterIndex('drain')].goals[1].say).map(tr);
- for(const [i,l] of said.entries())T(shown(l)>=3.9,`C dialogue line ${i+1} stays up its nominal 4 s`,`"${brief(l)}" visible ${shown(l).toFixed(2)} s`);
+ for(const [i,l] of said.entries()){const floor=i<said.length-1?readT(l,true):readT(l);T(shown(l)>=floor-.1,`C dialogue line ${i+1} stays up its reading time (${floor.toFixed(2)} s)`,`"${brief(l)}" ${l.length} chars visible ${shown(l).toFixed(2)} s`)}
  const lastStart=segs.find(s=>s.text===said.at(-1))?.t0??NaN;
- T(lastStart-tC<=1,'C the new goal\'s line appears within 1 s of the goal starting',`appeared ${(lastStart-tC).toFixed(2)} s after the torch was taken (waits behind the old queue)`);
+ const waitMax=said.slice(0,-1).reduce((t,l)=>t+readT(l,true)+SUB_GAP,0)-1+.2;T(lastStart-tC<=waitMax,'C the new goal\'s line appears once the lines ahead of it have had their short reading time ('+waitMax.toFixed(2)+' s)',`appeared ${(lastStart-tC).toFixed(2)} s after the torch was taken (waits behind the old queue)`);
 
  // ---- D. Every line gets the same 4 s whatever its length. ----
  log('D. reading speed at the fixed 4 s (longest lines; 20 characters per second is the usual ceiling)');
  for(const lang of ['es','en']){
   document.querySelector('[data-lang='+lang+']').click();
   const all=CAMPAIGN.flatMap(c=>c.goals.flatMap(g=>[].concat(g.say||[]).map(l=>({c:c.id,g:g.id,l:tr(l)}))));
-  const fast=all.filter(x=>x.l.length/4>20).sort((a,b)=>b.l.length-a.l.length),short=all.reduce((m,x)=>Math.min(m,x.l.length),1e9);
+  const fast=all.filter(x=>x.l.length/readT(x.l)>20||x.l.length/readT(x.l,true)>20).sort((a,b)=>b.l.length-a.l.length),short=all.reduce((m,x)=>Math.min(m,x.l.length),1e9);
   T(!fast.length,`D [${lang}] no dialogue line needs more than 20 chars/s`,`${fast.length} of ${all.length} lines exceed it; longest ${fast[0]?.l.length} chars = ${(fast[0]?.l.length/4).toFixed(1)} cps (${fast[0]?.c}/${fast[0]?.g}); shortest ${short} chars = ${(short/4).toFixed(1)} cps`);
  }
  document.querySelector('[data-lang=es]').click();
@@ -97,6 +97,19 @@ try{
  const ch1=CAMPAIGN[0].goals[0].say.map(tr);
  log('   measured in ch1 opening: '+ch1.map(l=>`${l.length} chars -> ${shown(l).toFixed(2)} s`).join(' ; '));
  T(new Set(ch1.map(l=>shown(l).toFixed(1))).size>1||ch1.every(l=>l.length/shown(l)<=20),'D a longer line stays up longer than a shorter one',ch1.map(l=>`${l.length}c/${shown(l).toFixed(1)}s`).join(' '));
+
+ // ---- E. A callout (priority 2, fixed 2.5 s) cuts into a tape; the tape comes back whole. ----
+ {P.tapes=[];startChapter(chapterIndex('chapel'));skipScenes();calm();settle();
+  const tape0=inter.find(o=>o.kind==='tape'&&o.id===0);if(!aimAt(tape0))throw Error('no focus on tape 0');
+  tapE();const tapeText=sub();startWatch();watch(2);speak('NICO: ¡Arrancó las tablas! ¡Escóndete!',2,2.5);tick(1);const callNow=sub();watch(16);
+  const call=tr('NICO: ¡Arrancó las tablas! ¡Escóndete!'),back=segs.filter(s=>s.text===tapeText&&s.t0>2.5);
+  T(callNow===call,'E a callout replaces a tape on screen at once',`on screen 1 frame after the callout: "${brief(callNow)}"`);
+  T(Math.abs(shown(call)-2.5)<.1,'E the callout stays its fixed 2.5 s',`visible ${shown(call).toFixed(2)} s`);
+  T(back.reduce((t,s)=>t+s.t1-s.t0,0)>=8.9,'E the tape comes back after the callout and stays its full time',`after the callout the transcript was visible ${back.reduce((t,s)=>t+s.t1-s.t0,0).toFixed(2)} s`)}
+ // ---- F. A scene that starts while a line is up: the line plays again when control returns. ----
+ {P.tapes=[];startChapter(chapterIndex('chapel'));skipScenes();calm();startWatch();watch(1);const first=sub();
+  play('fall',()=>resumePlay());skipScenes();calm();startWatch();watch(8);
+  T(!!first&&shown(first)>=readT(first,true)-.1,'F a line cut off by a scene plays again after it',`"${brief(first)}" visible ${shown(first).toFixed(2)} s after the scene`)}
 }catch(e){log('PROBE ERROR '+e.stack)}
 S.running=false;
 const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);

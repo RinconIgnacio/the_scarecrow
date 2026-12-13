@@ -316,7 +316,19 @@ const language=(()=>{
   'Encender la lámpara':'Light the lamp',
   'Pedir ayuda por la radio':'Call for help on the radio',
   'Darle los cigarros':'Give him the cigarettes',
-  'Darle las llaves':'Give him the keys'
+  'Darle las llaves':'Give him the keys',
+  'Tienes {item}.':'You found {item}.',
+  'Lo tienes.':'Got it.',
+  'La batería está llena.':'The battery is full.',
+  'Batería +{n}%':'Battery +{n}%',
+  'el reloj':'the watch',
+  'la linterna de Nico':'Nico’s flashlight',
+  'la chaqueta de Tomás':'Tomás’s jacket',
+  'el bidón':'the fuel can',
+  'los cigarros':'the cigarettes',
+  'las llaves de Reyes':'Reyes’s keys',
+  'la linterna de Reyes':'Reyes’s flashlight',
+  'CINTA 06 · PARTE {n}':'TAPE 06 · PART {n}'
  };
  const entries=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
  const aria=[...document.querySelectorAll('#tc [aria-label]')].map(el=>[el,el.getAttribute('aria-label')]);

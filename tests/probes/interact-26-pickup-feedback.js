@@ -67,8 +67,8 @@ try{
  }
  // Reference pickups that do speak.
  P.tapes=[];startChapter(chapterIndex('harvest'));skipScenes();calm();
- for(const kind of ['bat','bottle','padkey','tape']){const o=inter.find(o=>o.kind===kind),r=pickup(o);log(`  REF ${kind}: msg="${short(r.msg)}" sub="${short(r.sub)}" objPanelChanged=${r.objChanged} fx=${r.fx||'-'}`)}
- {const o=inter.filter(o=>o.kind==='bottle'&&o.on)[0],r=pickup(o);log(`  REF second bottle: msg="${short(r.msg)}" objPanelChanged=${r.objChanged} fx=${r.fx||'-'}`)}
+ for(const kind of ['bat','bottle','padkey','tape']){const o=inter.find(o=>o.kind===kind),r=o&&pickup(o);if(!r){log(`  REF ${kind}: could not focus (waits for its goal)`);continue}log(`  REF ${kind}: msg="${short(r.msg)}" sub="${short(r.sub)}" objPanelChanged=${r.objChanged} fx=${r.fx||'-'}`)}
+ {const o=inter.filter(o=>o.kind==='bottle'&&o.on)[0],r=o&&pickup(o);if(r)log(`  REF second bottle: msg="${short(r.msg)}" objPanelChanged=${r.objChanged} fx=${r.fx||'-'}`)}
  log(`SUMMARY non-harvest obj pickups with a #msg: ${objWithMsg}/${objCases}`);
 }catch(e){log('PROBE ERROR '+e.stack)}
 S.running=false;

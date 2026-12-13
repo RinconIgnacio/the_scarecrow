@@ -104,7 +104,7 @@ const inter=[],allItems=[];
 function item(kind,id,label,mesh,x,y,z,{zone='farm',only,parent=scene}={}){mesh.position.set(x,y,z);parent.add(mesh);const o={kind,id,label,mesh,pos:new THREE.Vector3(x,y,z),on:true,zone,only};allItems.push(o);inter.push(o);return o}
 const HARVEST={only:['harvest']};
 const glow=c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.15});
-const NAMES={llaves:'las llaves',gasolina:'el bidón de gasolina',correa:'la correa del ventilador'};
+const NAMES={llaves:'las llaves',gasolina:'el bidón de gasolina',correa:'la correa del ventilador',reloj:'el reloj',torch:'la linterna de Nico',jacket:'la chaqueta de Tomás',bidon:'el bidón',cigarros:'los cigarros',llavero:'las llaves de Reyes',linterna:'la linterna de Reyes'};
 {const k=new THREE.Group();const r=new THREE.Mesh(new THREE.TorusGeometry(.06,.012,6,14),glow(0xc9b37a));r.rotation.x=Math.PI/2;k.add(r);for(let i=0;i<2;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.03,.01,.14),glow(0xb8b8b0));b.position.set(i*.05-.02,0,.1);b.rotation.y=i*.4;k.add(b)}item('obj','llaves','Tomar las llaves',k,-36,.87,26,HARVEST)}
 {const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.45,.55,.25),glow(0x8a1a12));b.position.y=.28;g.add(b);const h=new THREE.Mesh(new THREE.BoxGeometry(.3,.06,.06),M.dark);h.position.y=.6;g.add(h);for(const x of [-.12,.12])farm.cube(g,M.dark,x,.57,0,.05,.09,.06);
  for(const a of [-1,1])farm.cube(g,glow(0x61170e),0,.27,.128,.027,.43,.02).rotation.z=a*.78;
@@ -612,18 +612,18 @@ const keyTag=(k,hold)=>TOUCH?(hold?tr('Mantén')+' · ':''):'['+(hold?tr('Manté
 function use(){if(P.hidden){const w=P.hidden;w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx('door',.23);return}
  if(!focus?.on||P.busy)return;const o=focus;focus=null;
  if(o.kind==='door'){if(doors.toggle(o,P,P.sprint))hands.touch(o)}
- else if(o.kind==='bat'){o.on=false;o.mesh.visible=false;P.bat=Math.min(1,P.bat+.4);fx('switch',.23);msg('Batería +40%',2)}
+ else if(o.kind==='bat'){const gain=Math.min(.4,1-P.bat);if(gain<.01){msg('La batería está llena.',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bat+=gain;fx('switch',.23);msg(()=>tr('Batería +{n}%').replace('{n}',Math.round(gain*100)),2)}
  else if(o.kind==='obj'&&o.id==='correa'&&!P.unlocked){msg('La correa está encadenada al altar. El candado necesita una llave.',3.5);fx('lock',.32)}
  else if(o.kind==='padkey'){o.on=false;o.mesh.visible=false;P.unlocked=true;padlock.visible=false;advance();fx('keys',.23);msg('Una llave oxidada sobre una tumba sin nombre. Abre el candado de la capilla.',4)}
  else if(o.kind==='obj'&&chap().harvest){o.on=false;o.mesh.visible=false;P.got[o.id]=1;advance();fx(o.id==='llaves'?'keys':'swish',.23);const n=parts();msg(n<3?()=>tr('Tienes {item}. Algo se movió allá afuera.').replace('{item}',tr(NAMES[o.id])):'Ya tienes todo. Vuelve a la camioneta.',3.5);alarm();
   if(n<3)chapter(n);else play('finale',afterFinale)}
- else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;fx('swish',.23);advance()}
+ else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;fx('swish',.23);const name=NAMES[o.id]||chap().goals.find(g=>g.ids?.includes(o.id))?.items?.[o.id]?.[1],got=()=>name?tr('Tienes {item}.').replace('{item}',tr(name)):tr('Lo tienes.');msg(got,2.5);advance()}
  else if(o.kind==='use')useGoal(o.id);
  else if(o.kind==='look'){fx('swish',.15);msg(o.note,5)}
  else if(o.kind==='exit')leave(o);
  else if(o.kind==='bottle'){if(P.bottles>=3){msg('No puedes cargar más botellas',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bottles++;updObj();fx('bottle',.23);if(P.bottles===1)msg('Lanza la botella con G para distraerlo',3.5)}
  else if(o.kind==='tape'){o.on=false;o.mesh.visible=false;P.tapes.push(o.id);saveTapes();updObj();fx('camera',.19,{rate:.74});
-  subtitle(()=>tr('CINTA 06')+' · '+P.tapes.length+'/'+STORY.tapes.length+' — '+tr(STORY.tapes[o.id].line),9)}
+  speak(()=>tr('CINTA 06 · PARTE {n}').replace('{n}',o.id+1)+' — '+tr(STORY.tapes[o.id].line),1)}
  else if(o.kind==='ward'){o.anim=.74;P.airTime=P.altitude=P.vertical=0;P.hidden=o;o.used=(o.used||0)+1;if(o.used>1)msg('Ya te escondiste aquí. Lo va a recordar.',3);$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='none';fx('shut',.23);if(C.state==='hunt'&&sees(true))C.sawHide=true}
  else if(o.kind==='truck'){const miss=['llaves','gasolina','correa'].filter(k=>!P.got[k]);if(chap().harvest&&miss.length)msg(()=>tr('Faltan')+': '+miss.map(k=>tr(NAMES[k])).join(', '),3);else useGoal('truck')}}
 function engine(){fx('engine',.51)}
@@ -787,7 +787,7 @@ const CUES={
  hazards:{tick(dt,t){for(const h of hazards)h.visible=t%1<.5}}
 };
 function play(name,done){
- stopThreat();const zone=Z.id;if(!Z.farm)enterZone('farm');
+ shelve();stopThreat();const zone=Z.id;if(!Z.farm)enterZone('farm');
  cut={name,shots:STORY.scenes[name],i:-1,clock:0,done,zone};
  setNV(false);S.running=false;clearInput();$('hud').hidden=true;$('tc').classList.remove('on');$('chapter').classList.remove('on');
  document.body.classList.add('cine');beam.intensity=0;camera.fov=48;camera.updateProjectionMatrix();
@@ -1223,7 +1223,7 @@ function appear(mode){
 }
 // ---------- campaign runner ----------
 const ROMAN=['I','II','III','IV','V','VI','VII'];
-let CH=chapterIndex('harvest'),started=null,goalT=0,campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayT=0;
+let CH=chapterIndex('harvest'),started=null,goalT=0,campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0;
 const chap=()=>CAMPAIGN[CH];
 const gotId=id=>id==='candado'?P.unlocked:!!P.got[id];
 const goalDone=g=>!!P.done?.[g.id];
@@ -1266,11 +1266,32 @@ function onGoal(g){
  // Surviving means it is looking for you right now.
  if(g.kind==='survive'&&C.state!=='hunt'){if(C.state==='wait')appear('roam');searchAt(P.pos,g.seconds)}
 }
-function speak(lines){sayQ.push(...[].concat(lines));if(sayT>.6)sayT=.6}
+// Captions: one line at a time. pri 0 dialogue, 1 a tape transcript, 2 a callout to read now.
+// Higher pri goes first and cuts in; s is a fixed time, 0 = reading time from the text.
+const SUB_CPS=15,SUB_BASE=1,SUB_MIN=2,SUB_FAST=20,SUB_GAP=.3,TAPE_MIN=9;
+const readT=(t,quick)=>{const n=(typeof t==='function'?t():tr(t)).length;return quick?Math.max(SUB_MIN,n/SUB_FAST):Math.max(SUB_MIN,SUB_BASE+n/SUB_CPS)};
+function speak(lines,pri=0,s=0){
+ sayGen++;
+ for(const text of [].concat(lines)){const i=sayQ.findIndex(q=>q.pri<pri);sayQ.splice(i<0?sayQ.length:i,0,{text,pri,s,gen:sayGen})}
+ if(sayNow&&pri>sayNow.pri)shelve();
+ if(!sayNow&&!cut)stepCaptions(0)}
+// Take the line off screen; it returns to the front of its priority unless it was already read.
+function shelve(){const c=sayNow;sayNow=null;subT=0;$('sub').classList.remove('on');
+ if(c&&(c.pri===1||c.t<readT(c.text,true))){const i=sayQ.findIndex(q=>q.pri<=c.pri);sayQ.splice(i<0?sayQ.length:i,0,c)}}
+function stepCaptions(dt){
+ const c=sayNow;
+ if(c){c.t+=dt;
+  // A newer objective is waiting: finish this one at the quick pace.
+  const need=c.pri===0&&sayQ.some(q=>q.gen>c.gen)?Math.min(c.need,readT(c.text,true)):c.need;
+  if(c.t<need+SUB_GAP){if(c.t>=need&&subT>0){subT=0;$('sub').classList.remove('on')}return}
+  sayNow=null}
+ const n=sayQ.shift();if(!n)return;
+ sayNow=n;n.t=0;n.need=n.s||(n.pri===1?Math.max(TAPE_MIN,readT(n.text)):readT(n.text));
+ subtitle(n.text,n.need)}
 let tollT=0;
 function stepGoals(dt){
  campaignT+=dt;goalT+=dt;
- if((sayT-=dt)<=0&&sayQ.length){subtitle(sayQ.shift(),4);sayT=4.3}
+ stepCaptions(dt);
  const g=current();
  // Nico's flashlight: three quick blinks at the spot he is calling from, then dark.
  // He holds it up over the corn so she can see it.
@@ -1333,7 +1354,7 @@ function startChapter(i,screen,retry){
 }
 function applyChapter(){
  const c=chap();
- P.done={};P.busy=null;story.nico.userData.near=false;started=null;chapterOver=false;sayQ=[];sayT=0;
+ P.done={};P.busy=null;story.nico.userData.near=false;started=null;chapterOver=false;sayQ=[];sayNow=null;
  zones[c.zone].reset?.();enterZone(c.zone);
  inter.length=0;
  for(const o of allItems){
