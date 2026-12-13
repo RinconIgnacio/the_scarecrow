@@ -102,10 +102,10 @@ try{
   `storage before the chapter: ${s0} ; after 9 goals: ${s1} ; all keys: ${keys().map(k=>k.replace('the-scarecrow.','')).join(',')}`);
  // What the title screen offers after a reload: Play (prologue) or the chapter menu. Use the real menu.
  const furthest=stored('chapter',0);
- store('chapter',chapterIndex('station'));showChapters();$('chapters').onclick();
- const btn=[...$('chapterList').querySelectorAll('button')][chapterIndex('station')];btn.click();skipScenes();tick(2);
- ok(chap().id==='station'&&chap().goals.indexOf(current())>=8,'station: after a reload the chapter menu (or a Continue) resumes at the goal reached',
-  `chapter menu started '${chap().id}' at goal ${chap().goals.indexOf(current())+1}/14 '${current().id}'; stored chapter before the test was ${furthest}`);
+ // the chapter menu means "from the start" on purpose; Continue resumes
+ showContinue();const offered=!$('continue').hidden;$('continue').click();skipScenes();tick(2);
+ ok(offered&&chap().id==='station'&&chap().goals.indexOf(current())>=8,'station: after a reload Continue resumes at the goal reached',
+  `Continue offered=${offered}; it resumed '${chap().id}' at goal ${chap().goals.indexOf(current())+1}/14 '${current().id}'; stored chapter before the test was ${furthest}`);
  if(chapterMenu.open)chapterMenu.close();
 }catch(e){log("PROBE ERROR "+e.stack)}
 finally{restore()}

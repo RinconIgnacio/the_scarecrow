@@ -33,6 +33,9 @@ try{
   const out=[];
   for(const el of els){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
    const inView=cx>=0&&cx<=innerWidth&&cy>=0&&cy<=innerHeight,hit=inView&&document.elementFromPoint(cx,cy);
+   // covered where it sits (the sticky Back bar over a scrolled panel): scroll it into view and tap again
+   const tapOk=(x,y)=>{const h=document.elementFromPoint(x,y);return h&&(h===el||el.contains(h)||h.contains(el)&&h.tagName==='LABEL')};
+   if(inView&&!tapOk(cx,cy)&&(scroller.scrollHeight>scroller.clientHeight+1)){el.scrollIntoView({block:'center'});const q=el.getBoundingClientRect();if(tapOk(q.left+q.width/2,q.top+q.height/2)){out.push({el,reach:'scroll to reach',w:r.width,h:r.height});log(`   ${('#'+(el.id||'-')).padEnd(15)} "${esLabel(el)}"  ${Math.round(r.width)}x${Math.round(r.height)}px  under the sticky bar, scroll to reach`);continue}}
    const reach=!inView?(scroller.scrollHeight>scroller.clientHeight+1||scroller.scrollWidth>scroller.clientWidth+1?'off-screen, scroll to reach':'OFF-SCREEN, NOT SCROLLABLE'):hit&&(hit===el||el.contains(hit)||hit.contains(el)&&hit.tagName==='LABEL')?'tap ok':'COVERED by '+(hit?.id||hit?.className||hit?.tagName);
    out.push({el,reach,w:r.width,h:r.height});
    log(`   ${('#'+(el.id||'-')).padEnd(15)} "${esLabel(el)}"${en(el)?' / "'+en(el)+'"':''}  ${Math.round(r.width)}x${Math.round(r.height)}px  ${reach}${el.disabled?'  disabled':''}${el.tabIndex<0?'  NOT IN TAB ORDER':''}`)}
@@ -47,6 +50,7 @@ try{
 
  // ---------------- title ----------------
  let seen=list('TITLE',$('start'));allReach.push(...seen.map(s=>['title',s]));
+ T(['go','continue'].includes(document.activeElement.id),'title: focus lands on Play or Continue','activeElement #'+(document.activeElement.id||document.activeElement.tagName));
  const a0=snap();key('Enter');key('Space');log(`   Enter / Space with nothing focused: ${diff(a0,snap())}`);
  click('#coverToggle (cover animation)',$('coverToggle'));click('#coverToggle again',$('coverToggle'));
  click('#musicToggle',$('musicToggle'));click('#musicToggle again',$('musicToggle'));

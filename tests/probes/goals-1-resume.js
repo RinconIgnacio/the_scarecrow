@@ -4,7 +4,10 @@
 // B: Rewind after a real death restores bottles, battery, hiding places and taken pick-ups by value; the creature is out.
 // D: no checkpoint while hunted, searched for, or in a survive goal; a death in ch2 `hide` rewinds to `lamp`.
 // E: ch6 -> ch7 carries bottles and battery; harvest -> wings carries battery and restocks the battery pick-up.
-// (Parts C, G and H are the screens of T1 unit 4.)
+// C: a reload (only localStorage survives): Continue is offered and resumes the same world.
+// G: Menú principal from pause shows the title with Continue ("CAPÍTULO … · title"); Continue returns to the goal.
+// H: Reiniciar capítulo asks twice within 3 s; the game-over line names the checkpoint in ES and EN; a foreign or
+//    stale save shows no Continue; a missing goal resumes at goal 1; the boot path and a blur on the title write nothing.
 // Run: tests/probe.sh goals-1-resume   (add 1 for touch emulation). PASS/FAIL lines: a FAIL is the defect, still present.
 {
 // Shared harness (same stubs as tests/checks.js): frame() ticks at a fixed 1/30 s, nothing is drawn,
@@ -72,6 +75,7 @@ function restore(){
  for(const k in savedStore)try{savedStore[k]==null?localStorage.removeItem('the-scarecrow.'+k):localStorage.setItem('the-scarecrow.'+k,savedStore[k])}catch(e){}
  Math.random=realRandom;renderer.render=realRender;clock.getDelta=realDelta;window.requestAnimationFrame=realRaf;S.running=false;
 }
+(async()=>{
 try{
  setup();
  try{localStorage.removeItem('the-scarecrow.chapter');localStorage.removeItem('the-scarecrow.tapes');localStorage.removeItem('the-scarecrow.run')}catch(e){}
@@ -142,6 +146,13 @@ try{
   'B. Rewind after a real death restores bottles, battery, used hiding places and pick-ups to the checkpoint',
   `checkpoint at '${cp1.g}': ${cp1.bottles} bottles / ${Math.round(cp1.bat*100)}% / hides ${cp1.hides.join('')}; at death ${atDeath.bottles} / ${Math.round(atDeath.bat*100)}% / ${atDeath.hides}; after Rewind ${P.bottles} / ${Math.round(P.bat*100)}% / ${wards.map(w=>w.used||0).join('')}, bottle 3 back=${bottles[2].on}, bottles 1-2 and the battery still gone=${!bottles[0].on&&!bottles[1].on&&!bats[0].on}`);
  ok(C.state==='wait'&&!C.g.visible,'B. right after Rewind the creature is out of the world',`state=${C.state} visible=${C.g.visible} timer=${C.timer}`);
+ // ---------- C ----------
+ {const before=sig(),json=localStorage.getItem('the-scarecrow.run');
+  tapeRun=null;filmed.clear();CH=chapterIndex('harvest');reset(true);applyChapter();   // the boot path of a fresh page
+  $('start').classList.remove('hide');$('hud').hidden=true;S.running=S.started=false;showContinue();
+  const offered=!$('continue').hidden,label=$('continueAt').textContent;$('continue').click();
+  const after=sig(),dC=diffKeys(before,after);
+  ok(offered&&!dC.length&&S.running&&$('start').classList.contains('hide'),'C. after a reload Continue is offered and resumes the same world',`Continue offered=${offered} ("${label}"); saved run ${json.length} bytes; differences: ${dC.join()||'none'}; chapter '${chap().id}' goal '${current().id}'`)}
  // ---------- D ----------
  function step(){calm();const g=current();if(!g){tick();return}
   if(g.kind==='collect'){const i=g.ids.find(i=>!gotId(i));useItem(inter.find(o=>i==='candado'?o.kind==='padkey':o.id===i))}else playGoal(g);skipScenes()}
@@ -173,7 +184,50 @@ try{
  const fb=inter.find(o=>o.kind==='bat');P.bat=.3;useItem(fb);const fi=allItems.indexOf(fb),batH=P.bat;
  finishChapter();tick(2);
  ok(chap().id==='wings'&&Math.abs(P.bat-batH)<.02&&allItems[fi].on,'E. harvest -> wings carries the battery and restocks the battery pick-up',`chapter '${chap().id}', battery ${Math.round(batH*100)}% -> ${Math.round(P.bat*100)}%, that battery on=${allItems[fi].on}`);
+ // ---------- G ----------
+ {calm();tick(2);const g0={ch:chap().id,g:current().id};pauseGame();
+  document.querySelector('#pause .toTitle').click();
+  const title=!$('start').classList.contains('hide'),hud=$('hud').hidden,cont=!$('continue').hidden,label=$('continueAt').textContent,want=tr('CAPÍTULO '+ROMAN[chap().chapter-1])+' · '+tr(chap().title),foc=document.activeElement?.id;
+  $('continue').click();tick(2);
+  ok(title&&hud&&cont&&label===want&&foc==='continue'&&chap().id===g0.ch&&current().id===g0.g&&S.running,'G. Menú principal shows the title with Continue; Continue returns to the same chapter and goal',
+   `title=${title} hud hidden=${hud} Continue shown=${cont} "${label}" focus #${foc}; after Continue '${chap().id}' goal '${current().id}' (was '${g0.ch}' '${g0.g}') running=${S.running}`)}
+ // ---------- H ----------
+ {const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  newRun();startChapter(chapterIndex('station'));skipScenes();calm();
+  const start=JSON.parse(JSON.stringify(tapeRun.start)),tapes=P.tapes.length;
+  for(let n=0;n<3;n++){const g=current();playGoal(g);skipScenes();calm()}tick(2);
+  useItem(inter.find(o=>o.kind==='bottle'));
+  pauseGame();const b=document.querySelector('#pause .restart'),[label,arm]=b.children,g1=current().id;
+  b.click();const first={arm:!arm.hidden&&label.hidden,g:current().id,paused:!$('pause').classList.contains('hide')&&!S.running};
+  await wait(3100);const disarmed=arm.hidden&&!label.hidden;
+  b.click();const rearmed=!arm.hidden&&current().id===g1&&!S.running;
+  b.click();tick(1);
+  ok(first.arm&&first.g===g1&&first.paused&&disarmed&&rearmed,'H. Reiniciar capítulo: the first press only arms it ("Pulsa otra vez para reiniciar"), and after 3.1 s it has disarmed',
+   `first press: second span shown=${first.arm}, goal '${first.g}' (was '${g1}'), still paused=${first.paused}; after 3.1 s label back=${disarmed}; a press then re-arms=${rearmed}`);
+  ok(current().id===start.g&&P.bottles===start.bottles&&Math.abs(P.bat-start.bat)<.002&&!cut&&P.tapes.length===tapes&&S.running&&$('pause').classList.contains('hide'),'H. a second press within 3 s returns to the chapter\'s first objective with what she held then, no cutscene, tapes kept',
+   `goal '${current().id}' (start '${start.g}'), bottles ${P.bottles}/${start.bottles}, battery ${Math.round(P.bat*100)}%/${Math.round(start.bat*100)}%, scene ${cut?.name||'none'}, tapes ${P.tapes.length}/${tapes}, running ${S.running}`);
+  // the game-over line, Spanish then English
+  const lineFor=()=>{killPlayer();const t=$('overCp').textContent,f=document.activeElement?.id;$('retry').click();tick(2);return [t,f]};
+  const want=g=>tr('La cinta vuelve a: «{goal}»').replace('{goal}',tr(chap().goals.find(x=>x.id===g).text));
+  calm();tick(2);const gES=tapeRun.cp.g,[es,fES]=lineFor(),okES=es===want(gES)&&es.includes(chap().goals.find(x=>x.id===gES).text);
+  document.querySelector('[data-lang=en]').click();calm();tick(2);const gEN=tapeRun.cp.g,[en,fEN]=lineFor(),okEN=en===want(gEN)&&en.startsWith('The tape rewinds to:');
+  document.querySelector('[data-lang=es]').click();
+  ok(okES&&okEN&&fES==='retry'&&fEN==='retry','H. the game-over line names the checkpoint\'s objective in ES and EN, with REBOBINAR focused',`ES "${es}" focus #${fES}; EN "${en}" focus #${fEN}`);
+  // foreign and stale saves
+  const good=JSON.parse(localStorage.getItem('the-scarecrow.run'));let threw='';
+  try{store('run',{...good,ch:'nope'});showContinue()}catch(e){threw=e.message}
+  const noneForNope=$('continue').hidden;
+  store('run',{...good,cp:{...good.cp,g:'missing'}});showContinue();const shownMissing=!$('continue').hidden;
+  pauseGame();toTitle();$('continue').click();tick(2);
+  ok(noneForNope&&!threw&&shownMissing&&chap().id===good.ch&&chap().goals.indexOf(current())===0,'H. a save for an unknown chapter shows no Continue and throws nothing; a missing goal resumes at goal 1',
+   `ch 'nope': Continue hidden=${noneForNope}${threw?' THREW '+threw:''}; goal 'missing': Continue shown=${shownMissing}, resumed '${chap().id}' at goal ${chap().goals.indexOf(current())+1} '${current().id}'`);
+  // the boot path and a blur on the title write nothing
+  calm();tick(2);pauseGame();toTitle();const r0=localStorage.getItem('the-scarecrow.run');
+  CH=chapterIndex('harvest');reset(true);applyChapter();showContinue();focusTitle();const r1=localStorage.getItem('the-scarecrow.run');
+  window.dispatchEvent(new Event('blur'));const r2=localStorage.getItem('the-scarecrow.run');
+  ok(r0&&r0===r1&&r1===r2,'H. loading the page with a run saved, and a blur on the title, leave it byte-identical',`${r0?.length} bytes; boot path ${r0===r1?'same':'CHANGED'}; blur ${r1===r2?'same':'CHANGED'}`)}
 }catch(e){log("PROBE ERROR "+e.stack)}
 finally{restore()}
 const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);
+})();
 }

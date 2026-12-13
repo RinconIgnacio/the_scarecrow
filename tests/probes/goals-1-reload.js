@@ -86,6 +86,8 @@ try{
   if(chap().id!=='station'||current()?.id!=='breaker')throw Error('phase 1 did not reach station/breaker');
   // one more real pick-up so the run holds something worth keeping
   calm();useItem(inter.find(o=>o.kind==='bottle'));
+  // closing the tab takes the focus first, and losing focus pauses, which writes a checkpoint (T1 rule 1)
+  window.dispatchEvent(new Event('blur'));
   sessionStorage.setItem(KEY,JSON.stringify({keep,chapter:chap().id,goal:current().id,index:chap().goals.indexOf(current()),n:chap().goals.length,
    got:Object.keys(P.got).sort(),bottles:P.bottles,clock:Math.round(campaignT),storedChapter:stored('chapter',0)}));
   // leave the save exactly as the game wrote it, undo the harness, reload
@@ -101,13 +103,11 @@ try{
  log(`INFO before the reload: chapter '${before.chapter}' goal ${before.index+1}/${before.n} '${before.goal}', items {${before.got.join(',')}}, ${before.bottles} bottle, ${before.clock}s played, furthest chapter saved ${before.storedChapter}`);
  log(`INFO after the reload: progress keys in storage [${fresh.keys.join(',')}], furthest chapter saved ${fresh.storedChapter}, chapter menu offered=${fresh.chaptersButton}, game sitting on '${fresh.chapterInMemory}' goal '${fresh.goalInMemory}' behind the title`);
  ok(fresh.keys.some(k=>!['chapter','tapes'].includes(k)),'something other than the furthest chapter and the tape list survives a reload',`progress keys: [${fresh.keys.join(',')}]`);
- // The only way back in: the chapter menu.
- $('chapters').onclick();
- const b=[...$('chapterList').querySelectorAll('button')][chapterIndex(before.chapter)];
- const offered=!b.disabled;b.click();skipScenes();tick(2);if(chapterMenu.open)chapterMenu.close();
- const idx=chap().goals.indexOf(current());
- ok(chap().id===before.chapter&&idx>=before.index-1,'after a reload the player can resume near the goal she had reached',
-  `chapter '${before.chapter}' offered in the menu=${offered}; it starts at goal ${idx+1}/${chap().goals.length} '${current()?.id}' with items {${Object.keys(P.got).join(',')}} and ${P.bottles} bottles (was goal ${before.index+1}, {${before.got.join(',')}}, ${before.bottles})`);
+ // The way back in: Continuar on the title.
+ const offered=!$('continue').hidden;$('continue').click();skipScenes();tick(2);
+ const idx=chap().goals.indexOf(current()),gotNow=Object.keys(P.got).sort();
+ ok(offered&&chap().id===before.chapter&&idx>=before.index-1&&P.bottles===before.bottles&&Math.abs(campaignT-before.clock)<=1&&gotNow.join()===before.got.join(),'after a reload Continue resumes at the goal she had reached, with what she held',
+  `Continue offered=${offered} ("${$('continueAt').textContent}"); resumed '${chap().id}' at goal ${idx+1}/${chap().goals.length} '${current()?.id}' with items {${gotNow.join(',')}}, ${P.bottles} bottles, clock ${Math.round(campaignT)} s (was goal ${before.index+1}, {${before.got.join(',')}}, ${before.bottles}, ${before.clock} s)`);
  // put the save back the way this probe found it
  savedStore.chapter=before.keep.chapter;savedStore.tapes=before.keep.tapes;
 }catch(e){if(e&&e.reloading)reloading=true;else log("PROBE ERROR "+e.stack)}

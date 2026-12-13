@@ -274,7 +274,7 @@ function unlockTitle(event){
  if(!event.isTrusted||S.started)return;
  document.removeEventListener('click',unlockTitle,true);
  document.removeEventListener('keydown',unlockTitle,true);
- if(!event.target.closest('#go,#musicToggle,#coverToggle'))setMusic(true);
+ if(!event.target.closest('#go,#continue,#musicToggle,#coverToggle'))setMusic(true);
 }
 document.addEventListener('click',unlockTitle,true);
 document.addEventListener('keydown',unlockTitle,true);
@@ -1257,7 +1257,7 @@ function dateStamp(){
 }
 let dstr=dateStamp();
 document.addEventListener('localechange',()=>{
- dstr=dateStamp();updObj();
+ dstr=dateStamp();updObj();showContinue();
  if(msgT>0)$('msg').textContent=currentMessage();
  if(subT>0)$('sub').textContent=currentSub();
  showLog();
@@ -1658,11 +1658,35 @@ $('chapters').onclick=()=>{
  $('chapterList').replaceChildren(...CAMPAIGN.map((c,i)=>{
   const li=document.createElement('li'),b=document.createElement('button');
   b.textContent=tr('CAPÍTULO '+ROMAN[c.chapter-1])+' · '+tr(c.title);b.disabled=i>furthest;
-  b.onclick=()=>{chapterMenu.close();newRun();startChapter(i,'start')};
+  b.onclick=()=>{chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start')};
   li.append(b);return li}));
  chapterMenu.showModal();
 };
 showChapters();
+// A saved run is usable only in the current format, for a chapter that still exists.
+function savedRun(){const r=stored('run',null);return r?.v===1&&chapterIndex(r.ch)>=0&&r.cp&&r.start?r:null}
+function showContinue(){const r=savedRun(),c=r&&CAMPAIGN[chapterIndex(r.ch)];$('continue').hidden=!c;
+ if(c)$('continueAt').textContent=tr('CAPÍTULO '+ROMAN[c.chapter-1])+' · '+tr(c.title)}
+$('continue').onclick=()=>{const r=savedRun();if(!r)return;tapeRun=r;CH=chapterIndex(r.ch);cpRestore(r.cp,'start')};
+// Menú principal: the run stays at its last checkpoint; Continuar picks it up.
+function toTitle(){
+ for(const id of ['pause','over','win'])$(id).classList.add('hide');
+ S.running=S.started=false;stopThreat();AC?.suspend();clearInput();
+ sayQ=[];sayNow=null;subT=0;$('sub').classList.remove('on');   // no caption left over the title
+ $('hud').hidden=true;$('tc').classList.remove('on');document.exitPointerLock?.();
+ showChapters();showContinue();$('start').classList.remove('hide');focusTitle();
+}
+// Every menu opens with its first button focused (T7 rule 5): Continuar when a run is saved, else Jugar.
+function focusTitle(){const c=$('continue');(c&&!c.hidden?c:$('go')).focus({preventScroll:true})}
+for(const b of document.querySelectorAll('.toTitle'))b.onclick=toTitle;
+for(const b of document.querySelectorAll('.pickChapter'))b.onclick=$('chapters').onclick;
+// Restart throws away the chapter's progress, so it takes a second press within RESTART_ARM ms.
+for(const b of document.querySelectorAll('.restart'))b.onclick=()=>{
+ const [label,arm]=b.children,armed=!arm.hidden;clearTimeout(b.disarm);label.hidden=!armed;arm.hidden=armed;
+ if(!armed){b.disarm=setTimeout(()=>{label.hidden=false;arm.hidden=true},RESTART_ARM);return}
+ cpRestore(tapeRun.start,b.closest('.scr').id);
+};
+showContinue();focusTitle();
 function playAll(names,done){const [first,...rest]=names;play(first,rest.length?()=>playAll(rest,done):done)}
 function afterIntro(){
  const c=chap();
