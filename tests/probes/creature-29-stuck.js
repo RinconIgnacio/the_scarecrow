@@ -6,7 +6,7 @@
 // Step 1 (search): every spot the player can stand on and walk to (quarter-metre lattice, the game's own collide()),
 //   a hunt started 5 m of walking away, the player making walking noise on the spot, 12 s of the game's own
 //   cUpdate(). A spot where the player is still alive is a candidate.
-// Step 2 (proof): each candidate is replayed through the real frame loop: wake('hunt') from the zone spawn, the
+// Step 2 (proof): each candidate is replayed through the real frame loop: huntNow() from the zone spawn, the
 //   player standing still, then the player holding W against the wall (footstep noise keeps the hunt alive).
 // Step 3: the audit's other cases: the hunted player leaves the crypt by the root shaft; the player behind the shut
 //   crypt gate (not reachable in play, teleported there only to exercise the handler).
@@ -24,6 +24,8 @@ const A=(ok,name,val)=>log((ok?'PASS ':'FAIL ')+name+' '+val);
 const n1=v=>v==null?'-':isFinite(v)?(+v).toFixed(1):String(v),n2=v=>v==null?'-':isFinite(v)?(+v).toFixed(2):String(v);
 window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/30;
 const DT=1/30,tick=(n=1)=>{while(n--)frame()};
+// A hunt that starts now (wake('hunt') is the chapter 7 opening once T2 unit D lands).
+const huntNow=()=>{wake('stalk');C.hold=0;C.grace=0;C.state='hunt';C.aware=1;C.lost=0;C.last.copy(P.pos)};
 const press=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code}));
 const release=code=>window.dispatchEvent(new KeyboardEvent('keyup',{code}));
 const skipScenes=()=>{for(let n=0;cut&&n<20;n++)press('Space')};
@@ -186,10 +188,10 @@ try{
  const clusters=[];for(const p of found.station.pins)if(!clusters.some(c=>flat(c,p)<3))clusters.push(p);
  let worst={pinned:0,fired:0,huntT:0};
  for(const c of clusters){
-  srand(1);playTo('station','linterna');P.pos.set(c.x,0,c.z);tick();wake('hunt');
+  srand(1);playTo('station','linterna');P.pos.set(c.x,0,c.z);tick();huntNow();
   const still=watch(WATCH);
   log('INFO station '+pt(c)+', player stands still, hunt started from the spawn: '+watchText(still));
-  srand(1);playTo('station','linterna');P.pos.set(c.x,0,c.z);tick();const w=intoWall();wake('hunt');
+  srand(1);playTo('station','linterna');P.pos.set(c.x,0,c.z);tick();const w=intoWall();huntNow();
   const noisy=watch(WATCH,()=>{P.yaw=w.yaw;P.pitch=0;hold('KeyW',true);hold('ShiftLeft',false)});
   log('INFO station '+pt(c)+', player holds W against the wall (slips '+n2(w.slip)+' m, ends at '+pt(P.pos)+'): '+watchText(noisy));
   if(!noisy.dead&&noisy.pinned>worst.pinned)worst=noisy;
@@ -198,21 +200,21 @@ try{
  A(worst.pinned<=PIN_SECS,'stuck.a_hunting_creature_does_not_stand_still_for_more_than_'+PIN_SECS+'s',clusters.length?'stood still for '+n1(worst.pinned)+' s of a '+n1(worst.huntT)+' s hunt':'no pinned hunt found');
  A(worst.fired===0||worst.pinned<=PIN_SECS,'stuck.the_stuck_handler_frees_a_hunting_creature',worst.fired?'fired '+worst.fired+' times in '+n1(worst.huntT)+' s of hunting and the creature stayed where it was':'never needed');
  // ordinary chase through a doorway for comparison: the player waits inside the generator shed
- srand(1);playTo('station','linterna');P.pos.set(0,0,-33.3);tick();wake('hunt');const door=watch(30);
+ srand(1);playTo('station','linterna');P.pos.set(0,0,-33.3);tick();huntNow();const door=watch(30);
  log('INFO station, player inside the generator shed, hunt through its doorway: '+watchText(door));
  A(door.dead&&door.fired===0,'stuck.station.a_hunt_through_a_doorway_is_not_held_up',door.dead?'killed at '+n1(door.t)+' s, handler fired '+door.fired+' times':'not killed in 30 s');
  // ---- step 3 ----
  function shaft(){playTo('drain','shaft');const o=inter.find(o=>o.kind==='exit'&&o.id==='shaft');if(!standAtItem(o))throw Error('setup: shaft not in reach');
-  wake('hunt');C.pos.set(43,0,-30);C.last.copy(P.pos);tick(3);if(P.dead)throw Error('setup: killed before the exit');press('KeyE');
+  huntNow();C.pos.set(43,0,-30);C.last.copy(P.pos);tick(3);if(P.dead)throw Error('setup: killed before the exit');press('KeyE');
   if(current().id!=='upstairs')throw Error('setup: shaft exit did not fire: '+current().id)}
  srand(1);shaft();log('INFO crypt: hunted player took the root shaft; player now at '+pt(P.pos)+' in the cellar, creature at '+pt(C.pos)+', walking path between them: '+(isFinite(pathLen(C.pos,P.pos))?n1(pathLen(C.pos,P.pos))+' m':'none'));
  const quiet=watch(60);log('INFO crypt cellar, player stands still: '+watchText(quiet));
  srand(1);shaft();const a={x:57.6,z:-22.8},b2={x:59.8,z:-21.0};
  const loud=watch(60,t=>{const g=(Math.floor(t/1.2)%2)?a:b2;P.yaw=Math.atan2(P.pos.x-g.x,P.pos.z-g.z);hold('KeyW',true);hold('ShiftLeft',true)});log('INFO crypt cellar, player keeps sprinting about: '+watchText(loud));
  A(!quiet.dead&&!loud.dead&&quiet.huntT<PIN_SECS&&loud.huntT<PIN_SECS,'stuck.crypt.the_hunt_ends_when_the_player_leaves_by_the_shaft','hunt lasted '+n1(quiet.huntT)+' s (player quiet) and '+n1(loud.huntT)+' s (player sprinting in the cellar)');
- srand(1);playTo('drain','gate');P.pos.set(23.25,0,-56);tick();wake('hunt');C.pos.set(23.25,0,-48);C.last.copy(P.pos);const g1=watch(30);
+ srand(1);playTo('drain','gate');P.pos.set(23.25,0,-56);tick();huntNow();C.pos.set(23.25,0,-48);C.last.copy(P.pos);const g1=watch(30);
  log('INFO crypt, player teleported behind the shut gate (NOT reachable in play), standing still: '+watchText(g1));
- srand(1);playTo('drain','gate');P.pos.set(23.25,0,-56);tick();const gw=intoWall();wake('hunt');C.pos.set(23.25,0,-48);C.last.copy(P.pos);
+ srand(1);playTo('drain','gate');P.pos.set(23.25,0,-56);tick();const gw=intoWall();huntNow();C.pos.set(23.25,0,-48);C.last.copy(P.pos);
  const g2=watch(60,()=>{P.yaw=gw.yaw;P.pitch=0;hold('KeyW',true);hold('ShiftLeft',false)});
  log('INFO crypt, player teleported behind the shut gate (NOT reachable in play), making walking noise: '+watchText(g2));
 }catch(e){log("PROBE ERROR (no verdict can be drawn from this run): "+e.stack)}

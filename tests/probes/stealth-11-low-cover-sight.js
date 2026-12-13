@@ -40,7 +40,7 @@ try{
    const a=p.clone(),b=q.clone();collide(a,.35);collide(b,.45);
    if(a.distanceTo(p)>1e-6||b.distanceTo(q)>1e-6||inCorn(p))continue;
    // only low furniture between them (walls would hide the player anyway)
-   if(wantLowOnly&&(blocked(q.x,q.z,p.x,p.z)||!blocked(q.x,q.z,p.x,p.z,true)))continue;
+   if(wantLowOnly&&(blocked(q.x,q.z,p.x,p.z)||!blocked(q.x,q.z,p.x,p.z,.01)))continue;   // .01: every low collider blocks (true is the claws since T2 change 5)
    return {p,q,D};
   }
   return null;

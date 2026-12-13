@@ -38,12 +38,12 @@ function collide(p,r){
  for(const c of cols){
  if(c.low&&p===P.pos&&c.top!=null&&P.altitude>=c.top)continue;
  if(c.gap&&p===P.pos&&P.crouch)continue;const nx=clamp(p.x,c.x0,c.x1),nz=clamp(p.z,c.z0,c.z1),dx=p.x-nx,dz=p.z-nz,d2=dx*dx+dz*dz;if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2);p.x+=dx/d*(r-d);p.z+=dz/d*(r-d)}else{const l=p.x-c.x0,rr=c.x1-p.x,t=p.z-c.z0,b=c.z1-p.z,m=Math.min(l,rr,t,b);if(m===l)p.x=c.x0-r;else if(m===rr)p.x=c.x1+r;else if(m===t)p.z=c.z0-r;else p.z=c.z1+r}}}p.x=clamp(p.x,-118,118);p.z=clamp(p.z,-118,118)}
-// Sight clears low furniture. Contact cannot cross it.
+// Sight passes low furniture shorter than includeLow metres (all of it when falsy). Claws (true) reach over all low furniture and into crawl hatches.
 function blocked(ax,az,bx,bz,includeLow=false){
  if(Z.farm&&doors?.blocks(ax,az,bx,bz))return true;
  const dx=bx-ax,dz=bz-az;
  for(const c of cols){
-  if(c.low&&!includeLow)continue;
+  if(c.low?includeLow===true||!(includeLow>0&&(c.top??1)>=includeLow):includeLow===true&&c.gap)continue;
   if(Math.max(ax,bx)<c.x0||Math.min(ax,bx)>c.x1||Math.max(az,bz)<c.z0||Math.min(az,bz)>c.z1)continue;
   if(!dx||!dz)return true;
   const a=(c.x0-ax)/dx,b=(c.x1-ax)/dx,u=(c.z0-az)/dz,v=(c.z1-az)/dz;
@@ -627,7 +627,7 @@ function throwBottle(){
  fx('swish',.23)
 }
 function lure(at){
- if(['wait','flyby'].includes(C.state)||C.pos.distanceTo(at)>60||(C.state==='hunt'&&sees()))return false;
+ if(['wait','flyby'].includes(C.state)||C.pos.distanceTo(at)>60||(C.state==='hunt'&&sees())||!reached[walkableCell(at)])return false;
  C.lures++;const wise=C.lures>2;if(wise)msg('Ya no cae con las botellas. Viene hacia donde la lanzaste.',3.5);
  searchAt(wise?P.pos:at,10);C.aware=Math.min(C.aware,.6);return true
 }
@@ -794,7 +794,7 @@ function resumePlay(){S.running=true;$('hud').hidden=false;if(TOUCH)$('tc').clas
 // The bell wakes it on the road between the farm and the truck. It starts searching from there.
 function afterFinale(){
  const spot=V3([.4,0,46]);
- if(spot.distanceTo(P.pos)<18)spot.set(clamp(P.pos.x+(P.pos.x>0?-26:26),-105,105),0,P.pos.z);
+ if(spot.distanceTo(P.pos)<18)spot.set(clamp(P.pos.x+(P.pos.x>0?-26:26),-EDGE,EDGE),0,P.pos.z);
  Object.assign(C,{state:'search',search:14,aware:.5,y:0,fly:false,approach:null});
  C.pos.copy(spot);C.last.copy(P.pos);C.tgt.copy(P.pos);
  resumePlay();chapter(3);msg(current()?.text||'Vuelve a la camioneta',3)
@@ -819,6 +819,7 @@ function showLog(){
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
+const EDGE=117,CONTACT=1.6,STUCK_SEARCH=8;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;if(C.y>3)r*=1.2;
@@ -851,14 +852,14 @@ const cellIndex=(x,z)=>(Math.round(z*2)+navMid)*navSize+Math.round(x*2)+navMid;
 const cellPoint=n=>new THREE.Vector3((n%navSize-navMid)*.5,0,(Math.floor(n/navSize)-navMid)*.5);
 function walkableCell(p){
  const i=cellIndex(p.x,p.z);
- if(!walls[i])return i;
+ if(reached[i])return i;
  for(let radius=1;radius<=5;radius++){
   let best=Infinity,found;
   for(let j=-radius;j<=radius;j++)for(let k=-radius;k<=radius;k++){
    const n=i+j*navSize+k;
-   if(walls[n]!==0)continue;
-   const d=cellPoint(n).distanceToSquared(p);
-   if(d<best){best=d;found=n}
+   if(!reached[n])continue;
+   const c=cellPoint(n),d=c.distanceToSquared(p);
+   if(d<best&&!blocked(p.x,p.z,c.x,c.z,true)){best=d;found=n}
   }
   if(found!==undefined)return found;
  }
@@ -869,7 +870,7 @@ let destination=-1;rebuildNav();
 const steps=[1,-1,navSize,-navSize];
 function nav(goal){
  const start=walkableCell(C.pos),end=walkableCell(goal);
- if(start===end)return goal;
+ if(start===end||!reached[start]||!reached[end])return goal;
  if(end!==destination||!nextCell[start]){
   destination=end;nextCell.fill(0);
   let head=0,tail=1;queue[0]=end;nextCell[end]=end;
@@ -915,13 +916,16 @@ function flightHeight(goal,base){
 }
 // Two times in five it patrols the parts still missing, or the truck once all are found.
 function guardPick(){if(!Z.farm)return null;const need=inter.filter(o=>o.kind==='obj'&&o.on),spot=parts()===3?farm.truck.position:need.length?need[Math.random()*need.length|0].pos:null;
- if(spot)for(let i=0;i<8;i++){const v=new THREE.Vector3(clamp(spot.x+rnd(-12,12),-105,105),0,clamp(spot.z+rnd(-12,12),-105,105));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return null}
-// It walks to where you were, then checks the nearest hiding place you have already used.
-function searchAt(at,time){Object.assign(C,{state:'search',search:time,check:null});C.tgt.copy(at);C.last.copy(at);
+ if(spot)for(let i=0;i<8;i++){const v=new THREE.Vector3(clamp(spot.x+rnd(-12,12),-EDGE,EDGE),0,clamp(spot.z+rnd(-12,12),-EDGE,EDGE));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return null}
+// It walks to where you were (snapped to a spot it can reach), then checks the nearest known hiding place. Being heard never shortens a search.
+function searchAt(at,time){const n=walkableCell(at),spot=reached[n]?cellPoint(n):C.pos.clone();
+ Object.assign(C,{state:'search',search:Math.max(time,C.state==='search'?C.search:0),check:null,wait:0});C.tgt.copy(spot);C.last.copy(spot);
  let best=25;for(const w of wards)if(w.used&&w.front.distanceTo(at)<best){best=w.front.distanceTo(at);C.check=w}}
 // When it loses sight it runs to where you were heading, not where it last saw you.
-function predict(){const p=C.last.clone().addScaledVector(C.pv,1.6);p.x=clamp(p.x,-105,105);p.z=clamp(p.z,-105,105);if(!walls[cellIndex(p.x,p.z)])C.last.copy(p)}
-function roamPick(){if(!Z.farm){const r=Z.roam||[];return (r[Math.random()*r.length|0]||C.pos).clone()}if(Math.random()<.4){const v=guardPick();if(v)return v}const rad=clamp(40-parts()*8,16,40);for(let i=0;i<10;i++){const a=rnd(0,6.28),d=rnd(rad*.6,rad),v=new THREE.Vector3(clamp(P.pos.x+Math.cos(a)*d,-105,105),0,clamp(P.pos.z+Math.sin(a)*d,-105,105));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return new THREE.Vector3(0,0,0)}
+function predict(){const p=C.last.clone().addScaledVector(C.pv,1.6);p.x=clamp(p.x,-EDGE,EDGE);p.z=clamp(p.z,-EDGE,EDGE);if(reached[cellIndex(p.x,p.z)])C.last.copy(p)}
+// A search point near where it last knew you were, on a cell it can walk to.
+function searchPick(){for(let i=0;i<8;i++){const v=V3([clamp(C.last.x+rnd(-7,7),-EDGE,EDGE),0,clamp(C.last.z+rnd(-7,7),-EDGE,EDGE)]);if(reached[cellIndex(v.x,v.z)]&&!(bAt(v)&&!bAt(C.last)))return v}return C.last.clone()}
+function roamPick(){if(!Z.farm){const r=Z.roam||[];return (r[Math.random()*r.length|0]||C.pos).clone()}if(Math.random()<.4){const v=guardPick();if(v)return v}const rad=clamp(40-parts()*8,16,40);for(let i=0;i<10;i++){const a=rnd(0,6.28),d=rnd(rad*.6,rad),v=new THREE.Vector3(clamp(P.pos.x+Math.cos(a)*d,-EDGE,EDGE),0,clamp(P.pos.z+Math.sin(a)*d,-EDGE,EDGE));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return new THREE.Vector3(0,0,0)}
 function startFlyby(){C.firstPass=false;const a=rnd(0,6.28),dx=Math.cos(a),dz=Math.sin(a);C.from=new THREE.Vector3(P.pos.x-dx*85,0,P.pos.z-dz*85);C.to=new THREE.Vector3(clamp(P.pos.x+dx*70,-110,110),0,clamp(P.pos.z+dz*70,-110,110));C.pos.copy(C.from);C.y=20;C.state='flyby';C.g.visible=true;}
 function cUpdate(dt){
  if(Z.farm)doors.update(dt);
@@ -940,7 +944,7 @@ function cUpdate(dt){
    if(see){speed=0;goal=null;C.face=P.pos}else{if(C.wait>0){C.wait-=dt}else{goal=C.tgt;speed=2.3;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.5){C.tgt=roamPick();if(Math.random()<.35)C.wait=rnd(2,5)}}}}
   else if(C.state==='search'&&C.check){goal=C.check.front;speed=3.3;
    if(!C.fly&&C.pos.distanceTo(goal)<1.3){if(P.hidden===C.check&&C.check.used>1)return die();C.check=null}}
-  else if(C.state==='search'){goal=C.tgt;speed=3.3;C.search-=dt;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.3){C.tgt=new THREE.Vector3(clamp(C.last.x+rnd(-7,7),-105,105),0,clamp(C.last.z+rnd(-7,7),-105,105));if(bAt(C.tgt)&&!bAt(C.last))C.tgt.copy(C.last)}if(C.search<0){C.aware=0;C.state='roam';C.tgt=roamPick()}}
+  else if(C.state==='search'){goal=C.tgt;speed=3.3;C.search-=dt;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.3)C.tgt=searchPick();if(C.search<0){C.aware=0;C.state='roam';C.tgt=roamPick()}}
   else if(C.state==='hunt'){speed=5.1+.3*items;
    if(C.sawHide&&P.hidden){goal=P.hidden.front;if(C.y<1.2&&C.pos.distanceTo(goal)<1.3&&!blocked(C.pos.x,C.pos.z,goal.x,goal.z))return die()}
    else{if(see||heard){C.last.copy(P.pos);C.lost=0;goal=C.last}else{if(!C.lost)predict();C.lost+=dt;goal=C.last;if(C.lost>4.5||C.pos.distanceTo(C.last)<1.2){searchAt(C.last,10);C.aware=.2;C.sawHide=false}}}
@@ -972,16 +976,15 @@ function cUpdate(dt){
    C.yaw=lerpA(C.yaw,Math.atan2(dx,dz),dt*6);
    if(!C.fly&&C.state!=='flyby'){if(moved<st*.3)C.stuck+=dt;else C.stuck=Math.max(0,C.stuck-dt);if(C.stuck>1.3){
     const b=bAt(C.pos);
-    if(b){C.state='search';C.tgt.copy(b.dIn);C.search=4;C.aware=0}
+    if(b){C.state='search';C.tgt.copy(b.dIn);C.search=Math.max(C.search,4);C.aware=0}
     else if(canFly())C.fly=true;
-    else{C.tgt=roamPick();if(C.state==='search'){C.search=0;C.check=null}}
+    else if(C.state==='hunt'){searchAt(C.last,STUCK_SEARCH);C.aware=.6}else if(C.state==='search'){C.check=null;C.tgt=searchPick()}else C.tgt=roamPick();
     C.stuck=0
    }}}}
  else if(C.face){C.yaw=lerpA(C.yaw,Math.atan2(C.face.x-C.pos.x,C.face.z-C.pos.z),dt*3)}
  C.face=null;
  // contact
- if(!P.hidden&&C.y<1.2&&C.state!=='flyby'&&C.pos.distanceTo(P.pos)<1.4&&
-    !blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z,true))return die();
+ if(!P.hidden&&C.y<1.2&&C.state==='hunt'&&C.pos.distanceTo(P.pos)<CONTACT&&!blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z,true))return die();
  // sounds
  const air=C.fly||C.state==='flyby',pace=2.8;
  sound?.hunt(C.state==='hunt'&&!cut&&!P.dead&&!P.won);
@@ -1149,25 +1152,26 @@ for(const [id,build] of [['crypt',typeof buildCrypt==='function'&&buildCrypt],['
  addZone(z||buildPlaceholder(zoneCtx,id,goalsFor(id)),id);
 }
 const reached=new Uint8Array(navCount);
+// Cells the creature can walk to from its spawn (the farm from the road start).
+function floodReach(){const sp=Z.creature?.spawn||{x:.4,z:70};reached.fill(0);const s=cellIndex(sp.x,sp.z);if(walls[s])return;let head=0,tail=1;queue[0]=s;reached[s]=1;
+ while(head<tail){const n=queue[head++];for(const d of steps){const m=n+d;if(!walls[m]&&!reached[m]){reached[m]=1;queue[tail++]=m}}}}
 function enterZone(id){
  const z=zones[id];Z=z;
  for(const k in zones)zones[k].group.visible=k===id;
  cols.length=0;cols.push(...z.cols);
  wards.length=0;wards.push(...z.wards);
  marks.length=0;marks.push(...z.marks);
- rebuildNav(z.farm?null:z.bounds);
+ rebuildNav(z.farm?null:z.bounds);floodReach();
  if(z.farm)scene.background=farmSky;
  else{
   scene.fog.color.setHex(z.fog.color);scene.background=new THREE.Color(z.fog.color);
   // The creature roams between the zone's named places it can actually walk to.
-  reached.fill(0);const s=walkableCell(V3([z.creature.spawn.x,0,z.creature.spawn.z]));let head=0,tail=1;queue[0]=s;reached[s]=1;
-  while(head<tail){const n=queue[head++];for(const d of steps){const m=n+d;if(!walls[m]&&!reached[m]){reached[m]=1;queue[tail++]=m}}}
   z.roam=[...Object.values(z.points),...Object.values(z.spawns)].filter(p=>reached[walkableCell(V3([p.x,0,p.z]))]).map(p=>V3([p.x,0,p.z]));
  }
  setNV(P.nv);
 }
 const canFly=()=>Z.farm;
-function rebuildZoneNav(){cols.length=0;cols.push(...Z.cols);rebuildNav(Z.farm?null:Z.bounds)}
+function rebuildZoneNav(){cols.length=0;cols.push(...Z.cols);rebuildNav(Z.farm?null:Z.bounds);floodReach()}
 function spawnPoint(c){
  if(typeof c.spawn==='object')return c.spawn;
  return Z.spawns[c.spawn]||Z.points[c.spawn]||Object.values(Z.spawns)[0];
