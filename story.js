@@ -109,7 +109,7 @@ const STORY={
      say:['El pajar está vacío. Su gorra en la paja.','NICO (radio): Me salí. Estoy en el maíz. Te hago señas con la linterna.']},
     {id:'blink2',kind:'reach',at:[22,-88],r:4,blink:true,text:'Sigue la linterna de Nico',
      say:['NICO (radio): Me moví. Pasó por encima. Mira al sur.','Tres destellos. Luego nada.']},
-    {id:'find',kind:'reach',at:[-62,52],r:3.5,blink:true,text:'Encuentra a Nico',
+    {id:'find',kind:'reach',at:[-62,57.5],r:3,blink:true,text:'Encuentra a Nico',
      say:['NICO (radio): Estoy cerca del camino viejo. No hagas ruido.','Cuando vuela, el maíz se aplasta en círculos.']},
     {id:'hide',kind:'survive',seconds:70,hide:true,nico:true,text:'Quédense agachados hasta que se aleje',
      say:['NICO: Aquí. Agáchate. Está dando vueltas.','NICO: Quieta. No corras.']},
