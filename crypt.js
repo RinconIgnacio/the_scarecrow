@@ -372,7 +372,7 @@ function buildCrypt(ctx){
   candles.push({flame,glow,lamp,ph:rnd(0,9)})
  }
  // Sack heads: a burlap bag stuffed with straw and tied off at the neck. The straw settles low, so the
- // bag bulges at the jaw, its crown sags between the two corners of the bag, and it slumps to one side.
+ // bag bulges at the jaw, its crown sags between the bag's flattened corners, and it slumps to one side.
  // Offsets are absolute (not radius scales) so the corners survive at the crown, where the radius is ~0.
  const sackHeads=[0,1,2].map(v=>{
   const prof=[[.03,-.17],[.08,-.145],[.14,-.095],[.162,-.03],[.155,.04],[.14,.12],[.11,.165],[.055,.19],[0,.195]];
@@ -382,7 +382,7 @@ function buildCrypt(ctx){
    const c=r<1e-4?0:Math.abs(Math.cos(a))**2,corner=top*c;
    let k=1+.24*(1-.75*Math.max(0,Math.sin(a))**3)*(noise(Math.round(x*12)+v*11,Math.round(y*12),Math.round(z*12))-.5);// smoother where the face is stitched
    k*=1-.16*(1-THREE.MathUtils.smoothstep(y,-.17,-.06))*(.5+.5*Math.cos(a*4+v));// pleats gathered at the tie
-   const R=r*k+.045*corner,lean=(v-1)*.03*(y+.17)/.36;
+   const R=r*k+.018*corner,lean=(v-1)*.03*(y+.17)/.36;
    pos.setXYZ(i,r<1e-4?lean:Math.cos(a)*R+lean,y+.012*corner-.035*top*(1-c),r<1e-4?0:Math.sin(a)*R*.93-.015*top)
   }
   geo.computeVertexNormals();
@@ -404,12 +404,18 @@ function buildCrypt(ctx){
   const head=sackHeads[n%3],Hy=in_(0,0,0,(noise(n,9,9)-.5)*.5);put(head,burlap,Hy);
   // The crown seam, corner to corner: short stitches of coarse thread across it.
   head.userData.seam.forEach((p,k,l)=>{if(!k)return;const q=l[k-1];put(unit.box,thread,Hy.clone().multiply(at((p[0]+q[0])/2,(p[1]+q[1])/2+.004,-.015,0,0,Math.atan2(p[1]-q[1],p[0]-q[0]),.006,.006,.04)))});
-  for(const s of [-1,1]){
-   if(n%4===1&&s>0)put(unit.can,thread,in_(.055,.03,.146,0,pi/2,0,.022,.01,.022));
-   else for(const r of [-.78,.78])put(unit.box,thread,in_(s*.055,.03,.148,0,0,r,.065,.009,.009))
-  }
-  for(let i=-1;i<=1;i++)put(unit.box,thread,in_(i*.035,-.065,.142,0,0,0,.006,.03,.006));
-  put(unit.box,thread,in_(0,-.065,.142,0,0,0,.11,.005,.005));
+  // No face: a crooked seam where the sack was cut and sewn shut again, and a patch of other cloth sewn over
+  // a tear, both in uneven hand stitches. Depth follows the bag's profile so they sit on the cloth.
+  const face=y=>.93*(y<-.03?.14+.022*(y+.095)/.065:y<.04?.162-.007*(y+.03)/.07:.155-.015*(y-.04)/.08)-.003;
+  {const x0=(noise(n,4,1)-.5)*.1,lean=(noise(n,4,2)-.5)*.5;
+   for(let k=0;k<7;k++){const y=.1-k*.032,x=x0+lean*(y-.03)+(noise(n,k,5)-.5)*.018;
+    put(unit.box,thread,in_(x,y,face(y)+.002,0,0,(noise(k,n,6)-.5)*.9,.028+noise(n,k,7)*.012,.005,.005))}
+   put(unit.box,burlap,in_(x0+lean*.03,.03,face(.03)-.002,0,0,lean*.15,.008,.22,.008))}
+  {const px=(noise(n,6,1)-.5)*.12,py=(noise(n,6,2)-.5)*.1-.01,w=.06+noise(n,6,3)*.03,h=.05+noise(n,6,4)*.03,r=(noise(n,6,5)-.5)*.5,z=face(py)+.003;
+   put(unit.box,n%3?shirts[(n+3)%shirts.length]:felt,in_(px,py,z,0,0,r,w,h,.004));
+   for(let k=0;k<4;k++){const side=k%2,t=(k<2?-.5:.5);
+    for(let i=0;i<3;i++){const u=(i-1)*.33*(side?h:w),ox=side?t*w:u,oy=side?u:t*h;
+     put(unit.box,thread,in_(px+ox*Math.cos(r)-oy*Math.sin(r),py+ox*Math.sin(r)+oy*Math.cos(r),z+.003,0,0,r+(side?0:pi/2)+(noise(n,k,i)-.5)*.6,.004,.016,.004))}}}
   if(n%5===0||n%5===3){put(unit.can,felt,in_(0,.2,0,0,0,0,.3,.012,.3));put(unit.can,felt,in_(0,.27,0,0,0,0,.13,.13,.13))}
   put(sackNeck,burlap,P(0,1.645,cz,(noise(n,2,7)-.5)*2));
   put(new THREE.TorusGeometry(.052,.013,3,8),rope,P(0,1.67,cz,0,pi/2));
