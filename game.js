@@ -929,7 +929,7 @@ function showLog(){
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
-const TORCH=4,EDGE=105,GATE_EASE=4,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,GONE_FAR=24,AWAY_T=30,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
+const TORCH=4,EDGE=105,GATE_EASE=4,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,GONE_FAR=24,CLOSING=.05,FULL_WAIT=8,AWAY_T=30,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
@@ -1044,9 +1044,10 @@ function roamPick(){if(C.awayT>0&&Z.farm)return awayPick();if(!Z.farm){const r=(
 function awayPick(){const a0=Math.atan2(C.pos.z-P.pos.z,C.pos.x-P.pos.x);
  for(let i=0;i<16;i++){const a=a0+(i%2?1:-1)*Math.ceil(i/2)*.4,v=V3([clamp(P.pos.x+Math.cos(a)*45,-EDGE,EDGE),0,clamp(P.pos.z+Math.sin(a)*45,-EDGE,EDGE)]);if(reached[cellIndex(v.x,v.z)]&&!bAt(v)&&v.distanceTo(P.pos)>=GONE_FAR)return v}
  const t=C.awayT;C.awayT=0;const v=roamPick();C.awayT=t;return v}   // none: an ordinary roam point (roamPick would call back here while awayT runs)
-// It is really leaving: out of the world, or roaming at least GONE_FAR away and not closing on you; in your view it
-// must also be facing away.
-const gone=()=>!C.g.visible||C.state==='wait'||C.state==='roam'&&!C.aware&&C.gap>=GONE_FAR&&C.closing<=0&&(!inView(C.pos)||Math.sin(C.yaw)*(P.pos.x-C.pos.x)+Math.cos(C.yaw)*(P.pos.z-C.pos.z)<=0);
+// It is really leaving: out of the world, or roaming at least GONE_FAR away and not closing on you (CLOSING m/s: the
+// smoothed rate only decays toward 0, so a creature that stopped never reads exactly 0); in your view it must also be
+// facing away.
+const gone=()=>!C.g.visible||C.state==='wait'||C.state==='roam'&&!C.aware&&Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z)>=GONE_FAR&&C.closing<=CLOSING&&(!inView(C.pos)||Math.sin(C.yaw)*(P.pos.x-C.pos.x)+Math.cos(C.yaw)*(P.pos.z-C.pos.z)<=0);
 function startFlyby(){C.firstPass=false;const a=rnd(0,6.28),dx=Math.cos(a),dz=Math.sin(a);C.from=new THREE.Vector3(P.pos.x-dx*85,0,P.pos.z-dz*85);C.to=new THREE.Vector3(clamp(P.pos.x+dx*70,-EDGE,EDGE),0,clamp(P.pos.z+dz*70,-EDGE,EDGE));C.pos.copy(C.from);C.y=20;C.state='flyby';C.g.visible=true;}
 // ---------- siege (Chapter 3) ----------
 // It works round the barred house one opening at a time, and comes in only where a board gives way.
@@ -1469,7 +1470,7 @@ function appear(mode){
 }
 // ---------- campaign runner ----------
 const ROMAN=['I','II','III','IV','V','VI','VII'];
-let CH=chapterIndex('harvest'),started=null,goalT=0,survShown='',campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0,tapeRun=null,cpWant=false,cpWaitT=0,gateMsgT=0;
+let CH=chapterIndex('harvest'),started=null,goalT=0,survShown='',fullT=0,campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0,tapeRun=null,cpWant=false,cpWaitT=0,gateMsgT=0;
 const CP_GRACE=8,CP_AWARE=.025,CP_WAIT_MAX=15,CP_FAR=20,CP_GROUND=1;
 const chap=()=>CAMPAIGN[CH];
 const gotId=id=>id==='candado'?P.unlocked:!!P.got[id];
@@ -1567,6 +1568,7 @@ function resolvable(g){
  return true;
 }
 function onGoal(g){
+ fullT=0;
  for(const o of inter)if((o.kind==='obj'||o.kind==='padkey')&&goalAt(o.id)===g&&!gotId(o.id)){o.on=true;o.mesh.visible=true}
  {const gs=chap().goals,prev=gs[gs.indexOf(g)-1];C.breakOff=g.kind==='survive'&&C.state==='hunt'&&!!prev?.chase}   // the survive after a chase keeps the band until it is off screen
  skipping=!resolvable(g);
@@ -1621,14 +1623,16 @@ function stepGoals(dt){
  else if(g.kind==='survive'){
   if(!g.siege&&survWhy(g)&&goalT<g.seconds)goalT-=dt;                          // paused, never reset; the siege holds its own clock (T4)
   else if(goalT>=g.seconds){
-   goalT=g.seconds;
+   goalT=g.seconds;fullT+=dt;
    // The time is up, but it ends only once it is really leaving. Close and out of sight it is moved off; otherwise you
-   // wait while it walks away.
-   const away=g.siege||gone(),near=!away&&C.state!=='hunt'&&C.gap<GONE_FAR&&!inView(C.pos);
-   if(away||near){
-    if(!g.siege){if(C.state==='search')Object.assign(C,{search:0,check:null,wait:0});msg('Se alejó.',2.5)}
+   // wait while it walks away, at most FULL_WAIT s of it not hunting, eyeing you or closing: then it ends anyway, the
+   // creature moved off if you cannot see it, or left walking away (without "Se alejó") if it is GONE_FAR off in view.
+   const calm=C.state!=='hunt'&&!C.aware&&C.closing<=CLOSING,away=g.siege||gone(),near=!away&&C.state!=='hunt'&&(C.gap<GONE_FAR||calm&&fullT>=FULL_WAIT)&&!inView(C.pos),
+    cap=calm&&fullT>=FULL_WAIT&&C.gap>=GONE_FAR;
+   if(away||near||cap){
+    if(!g.siege){if(C.state==='search')Object.assign(C,{search:0,check:null,wait:0});if(away||near)msg('Se alejó.',2.5)}
     done(g.id);
-    if(near){placeFair(true);Object.assign(C,{state:'roam',aware:0,awayT:AWAY_T});C.tgt=roamPick()}
+    if(near||!away){if(near)placeFair(true);Object.assign(C,{state:'roam',aware:0,awayT:AWAY_T});C.tgt=roamPick()}
     return}
    if(C.state==='search'||C.state==='roam'&&!C.awayT)sendAway()}
   else if(!g.siege&&goalT>=g.seconds-LEAVE_LEAD&&goalT-dt<g.seconds-LEAVE_LEAD)sendAway();
@@ -1841,7 +1845,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.walk){P.busy=null;msg(HALF,1)}else if((b.left-=Math.min(real,HOLD_STEP))<=0)useGoal(b.id)}   // a hold runs on the wall clock (slow frames do not stretch it), a stall adds at most HOLD_STEP
   const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);
   let p='';
-  if(P.hidden)p=keyTag('E')+tr('Salir')+' · '+tr(C.sawHide?'Te vio entrar':C.check===P.hidden?'Viene a revisar aquí':gone()?'A salvo':pd<GONE_FAR||C.closing>0?'Está cerca':'Sigue rondando');
+  if(P.hidden)p=keyTag('E')+tr('Salir')+' · '+tr(C.sawHide?'Te vio entrar':C.check===P.hidden?'Viene a revisar aquí':gone()?'A salvo':pd<GONE_FAR||C.closing>CLOSING?'Está cerca':'Sigue rondando');
   else if(P.busy){const k=Math.min(10,Math.round((1-P.busy.left/P.busy.hold)*10));p=labelOf(P.busy.o)+' '+'▮'.repeat(k)+'▯'.repeat(10-k)}
   else if(focus)p=keyTag('E',holdOf(focus))+labelOf(focus);
   else if(atGap(2.5))p=P.crouch?tr('Pasa por debajo'):keyTag('C')+tr('Agáchate para pasar');

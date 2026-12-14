@@ -3,7 +3,10 @@
 // - while hidden, "A salvo" shows only with the creature at least GONE_FAR (24) m away and not closing (the gap shrank
 //   under 1.5 m over the last second, which allows for one that just turned away: walking at you it closes 2.3 m/s);
 // - when the goal ends with "Se alejó", the creature is gone from the world or at least 24 m away and not closing;
-// - after it, a player who walks (no sprint) to the next goal is not hunted within 10 s.
+// - after it, a player who walks (no sprint) to the next goal is not hunted within 10 s;
+// - once the bar is full, the goal ends within FULL_MAX (10) s of the time the creature is no threat (not hunting, not
+//   aware of you). Chapter 7's street is also played hidden in the locker at (-10.9,-13), 30 seeds (play test 4 waited
+//   160 s there with the creature idle 25 m away).
 // Run: tests/probe.sh creature-gone-lines
 {
 const __probeStart=performance.now();
@@ -119,7 +122,7 @@ function run(mode,cap,stop){
  stopKeys();return {dead:P.dead,t,minGap,huntAt,seenAt,goals,goal:current()?.id,chapter:chap().id,state:C.state,hidden:!!P.hidden,note:botNote}}
 const runText=r=>(r.dead?'KILLED at '+n1(r.t)+' s':'alive after '+n1(r.t)+' s')+' (goal '+r.chapter+'/'+r.goal+', creature first sees the player at '+n1(r.seenAt)+' s, hunt from '+n1(r.huntAt)+' s, closest '+n1(r.minGap)+' m, creature '+r.state+(r.hidden?', player hidden':'')+(r.goals.length?', goals done '+r.goals.join(' '):'')+(r.note?', BOT '+r.note:'')+')';
 try{
- const RUNS=10,FAR=24,AFTER=10;
+ const RUNS=10,FAR=24,AFTER=10,FULL_MAX=10;
  const corn=(x,z)=>inCorn({x,z});
  // The nearest point at least `deep` metres inside the corn (every point of a disc of that radius is corn).
  function cornSpot(from,deep=2.5){let best=null,bd=Infinity;
@@ -139,11 +142,12 @@ try{
   {ch:'wings',goal:'hide',where:'Nico\'s spot: where walking to his flashlight stops you',spot:nicoSpot},
   {ch:'station',goal:'dark',where:'the nearest hiding place to Reyes\' flashlight',spot:()=>({ward:nearestWard(itemFor('linterna').pos)})},
   {ch:'station',goal:'noise',where:'the nearest hiding place to the generator',spot:()=>({ward:nearestWard(Z.points.generator)})},
-  {ch:'bell',goal:'street',where:'where the chase leaves you (the west point), with it hunting 12 m behind',chase:true,spot:()=>({x:Z.points.west.x,z:Z.points.west.z})}];
+  {ch:'bell',goal:'street',where:'where the chase leaves you (the west point), with it hunting 12 m behind',chase:true,spot:()=>({x:Z.points.west.x,z:Z.points.west.z})},
+  {ch:'bell',goal:'street',tag:'locker',runs:30,where:'the locker at (-10.9,-13)',spot:()=>({ward:[...wards].sort((a,b)=>flat(a.pos,{x:-10.9,z:-13})-flat(b.pos,{x:-10.9,z:-13}))[0]})}];
  const gaps=[];const gapAgo=()=>gaps.length>=30?gaps[gaps.length-30]:gaps[0];
  for(const cs of cases){
-  let spot=null;const safeBad=[],endBad=[],huntBad=[];let ends=0,safeFrames=0;
-  for(let seed=1;seed<=RUNS;seed++){
+  let spot=null;const safeBad=[],endBad=[],huntBad=[],waits=[];let ends=0,safeFrames=0;
+  for(let seed=1;seed<=(cs.runs||RUNS);seed++){
    if(cs.ch==='wings'&&!spot)spot=cs.spot();
    srand(seed*7919);playTo(cs.ch,cs.goal);const g=current();
    if(!spot||spot.ward)spot=cs.spot();
@@ -154,9 +158,10 @@ try{
    Object.assign(C,{state:'roam',y:0,fly:false,aware:0,lost:0,grace:0,hold:0,stuck:0,approach:null,check:null,sawHide:false,wait:0,flyT:60});C.g.visible=true;C.pos.copy(cpos||P.pos.clone().add(V3([40,0,0])));C.tgt=roamPick();
    if(cs.chase){P.yaw=Math.PI/2;Object.assign(C,{state:'hunt',aware:1});C.pos.set(P.pos.x+12,0,P.pos.z);collide(C.pos,.45);C.last.copy(P.pos)}
    goalT=0;onGoal(g);gaps.length=0;
-   let t=0;
-   while(current()===g&&!P.dead&&t<g.seconds*4){tick();t+=DT;const gap=C.g.visible&&C.state!=='wait'?flat(C.pos,P.pos):Infinity;gaps.push(gap);
+   let t=0,calmFull=0;
+   while(current()===g&&!P.dead&&t<g.seconds*4){if(goalT>=g.seconds&&C.state!=='hunt'&&!C.aware)calmFull+=DT;tick();t+=DT;const gap=C.g.visible&&C.state!=='wait'?flat(C.pos,P.pos):Infinity;gaps.push(gap);
     if(P.hidden&&$('prompt').textContent.includes(tr('A salvo'))){safeFrames++;if(gap<FAR||gapAgo()-gap>1.5)safeBad.push('seed '+seed+' at '+n1(t)+' s: '+n1(gap)+' m, closing '+n2(gapAgo()-gap)+' m/s')}}
+   waits.push({seed,w:calmFull,end:current()!==g});
    if(P.dead||current()===g){if(P.crouch)press('KeyC');if(!P.raised)press('KeyQ');continue}
    ends++;const gap=gaps[gaps.length-1],cl=gapAgo()-gap;
    if(gap<FAR||cl>1.5)endBad.push('seed '+seed+': '+n1(gap)+' m, closing '+n2(cl)+' m/s, '+C.state);
@@ -167,7 +172,8 @@ try{
    stopKeys();if(hunted||P.dead)huntBad.push('seed '+seed+' at '+n1(u)+' s'+(P.dead?' (killed)':''));
    if(!P.raised)press('KeyQ');
   }
-  const tag='lines.'+cs.ch+'.'+cs.goal;
+  const tag='lines.'+cs.ch+'.'+cs.goal+(cs.tag?'-'+cs.tag:''),late=waits.filter(x=>x.w>FULL_MAX||!x.end&&!P.dead);
+  A(!late.length,tag+'.ends-within-'+FULL_MAX+'-s-of-a-full-bar-with-no-threat','max '+n1(Math.max(0,...waits.map(x=>x.w)))+' s over '+waits.length+' runs'+(late.length?', late: '+late.slice(0,5).map(x=>'seed '+x.seed+' '+n1(x.w)+' s'+(x.end?'':' (never ended)')).join('; '):''));
   if(cases.indexOf(cs)>=0)A(safeBad.length===0,tag+'.a-salvo-only-when-far-and-not-closing',safeFrames+' frames shown'+(safeBad.length?', '+safeBad.length+' wrong: '+safeBad.slice(0,4).join('; '):''));
   A(ends>0&&endBad.length===0,tag+'.se-alejo-only-when-far-and-not-closing',ends+' ends'+(endBad.length?', wrong: '+endBad.join('; '):''));
   A(huntBad.length===0,tag+'.not-hunted-within-'+AFTER+'-s-of-the-line',(ends-huntBad.length)+'/'+ends+' walked on unhunted'+(huntBad.length?': '+huntBad.join('; '):''));
