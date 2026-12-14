@@ -819,9 +819,10 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  // use one cutout per plant, grouped into separately culled field cells.
  const cells=[];
  function crops(fields,cornAt){
-  const positions=[],colors=[],leafUV=[];
-  function vertex(v,c,u=0,w=0){
-   positions.push(...v);colors.push(c,c*.91,c*.63);leafUV.push(u,w)
+  // bend: per vertex, the across-leaf direction its normal leans toward, so a flat ribbon shades like a folded blade.
+  const positions=[],colors=[],leafUV=[],bend=[];
+  function vertex(v,c,u=.3,w=.5,b=[0,0,0]){
+   positions.push(...v);colors.push(c,c*.91,c*.63);leafUV.push(u,w);bend.push(...b)
   }
   for(let i=0;i<3;i++){
    const a=i*2*pi/3,b=a+2*pi/3;
@@ -831,13 +832,13 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   for(let i=0;i<13;i++){
    const a=i*2.42,y=.22+i*.18,len=rnd(.6,.94)*(1-i*.024);
    function leaf(t,s){
-    const w=.074*s*Math.sin(pi*t)**.6,r=t*len;
+    const w=.085*s*Math.sin(pi*t)**.6,r=t*len;
     return [r*Math.cos(a)-w*Math.sin(a),y+(.53+i*.018)*t-1.01*t*t+.21*Math.sin(t*pi)+w*.38*Math.sin(8*t+a),r*Math.sin(a)+w*Math.cos(a)];
    }
    for(let k=0;k<5;k++){
     const t=k/5,d=t+.2;
     for(const [u,s] of [[t,-1],[t,1],[d,1],[t,-1],[d,1],[d,-1]])
-     vertex(leaf(u,s),(.79+i*.025)*(1+.15*s),u,(1+s)*.5);
+     vertex(leaf(u,s),(.79+i*.025)*(1+.15*s),u,(1+s)*.5,[-s*Math.sin(a)*.7,0,s*Math.cos(a)*.7]);
    }
   }
   for(let i=0;i<9;i++){
@@ -848,9 +849,24 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   const close=new THREE.BufferGeometry();
   close.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   close.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));close.computeVertexNormals();
+  {const n=close.attributes.normal,v=new V();for(let k=0;k<n.count;k++){v.fromBufferAttribute(n,k);v.add(new V(bend[3*k],bend[3*k+1],bend[3*k+2])).normalize();n.setXYZ(k,v.x,v.y,v.z)}}
   close.setAttribute('uv',new THREE.Float32BufferAttribute(leafUV,2));
-  const stalk=new THREE.MeshLambertMaterial({map:new THREE.TextureLoader().load('assets/straw.webp'),vertexColors:true,side:THREE.DoubleSide});
-  stalk.map.repeat.set(.65,.08);
+  // A dry blade drawn along u: parallel veins, a pale midrib, spotting, and a ragged, split edge that alphaTest cuts.
+  const blade=canvasTex(256,64,(g,w,h)=>{
+   let seed=91;const r=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+   g.fillStyle='#898173';g.beginPath();g.moveTo(0,h*.08);
+   for(let x=0;x<=w;x+=4){const t=x/w,half=h*(.46-.3*t**3)*(1-.12*r()*(t>.6)),y=h/2-half;g.lineTo(x,y+(r()<.08?h*.12*r():0))}
+   for(let x=w;x>=0;x-=4){const t=x/w,half=h*(.46-.3*t**3)*(1-.12*r()*(t>.6)),y=h/2+half;g.lineTo(x,y-(r()<.08?h*.12*r():0))}
+   g.closePath();g.fill();
+   g.globalCompositeOperation='source-atop';
+   for(let i=0;i<22;i++){const y=h*(.08+.84*r());g.strokeStyle=`rgba(${r()<.5?'60,50,34':'155,149,136'},${.25+.3*r()})`;g.lineWidth=.6+r();g.beginPath();g.moveTo(0,y);g.lineTo(w,y+(r()-.5)*4);g.stroke()}
+   g.strokeStyle='rgba(158,153,141,.7)';g.lineWidth=2.5;g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();
+   for(let i=0;i<40;i++){g.fillStyle=`rgba(70,50,30,${.15+.35*r()})`;g.beginPath();g.ellipse(w*r(),h*(.2+.6*r()),1+4*r(),1+2*r(),0,0,7);g.fill()}
+   const tip=g.createLinearGradient(w*.55,0,w,0);tip.addColorStop(0,'rgba(60,42,24,0)');tip.addColorStop(1,'rgba(60,42,24,.55)');g.fillStyle=tip;g.fillRect(0,0,w,h);
+   g.globalCompositeOperation='destination-out';
+   for(let i=0;i<5;i++){const x=w*(.62+.36*r()),y=h*(.2+.6*r());g.strokeStyle="#000";g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(w,y+(r()-.5)*6);g.stroke()}// splits at the tip
+  });
+  const stalk=new THREE.MeshLambertMaterial({map:blade,vertexColors:true,side:THREE.DoubleSide,alphaTest:.5});
   stalk.onBeforeCompile=shader=>{
    shader.uniforms.wind=time;
    shader.vertexShader='uniform float wind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
