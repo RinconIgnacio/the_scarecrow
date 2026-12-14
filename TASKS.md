@@ -1,10 +1,12 @@
 ## Blender checkpoint · 2026-12-14
 
-- Added valley-props and field-stalks. Both now pass on desktop and emulated touch. The first full run used the earlier bundle and caught grass in the camcorder shot. Confirm the full run on the revised bundle before release.
+- Verified e309fda on 14 December. All 127 probe runs completed with 1,834 passes, 38 existing waivers and zero failures or errors. No new waivers. The game passed 391 checks on desktop and 391 with touch emulation. Each mode completed four seeded Harvest routes, with three escapes, one capture and no stalls.
+- The standalone bundle reached the prologue without fetching external assets. The ordinary web build reached the same cue at 844 × 390 with touch emulation. No physical phone was used. The branch remains separate from main.
+- Added valley-props and field-stalks. Both now pass on desktop and emulated touch. The first full run used the earlier bundle and caught grass in the camcorder shot. The corrected bundle passed the full run.
 - Reviewed matching views and 17 additional camera positions. The revised closing frame has a clear LCD. The existing hands and campaign rig remain in use.
 
 - Cycles bakes for all zones, station props, cast and lighter chase geometry integrated. New tests cover UV2, power and the records batch.
-- A first desktop frame probe measured 325,430 farm, 81,539 crypt and 72,673 station triangles at peak in pursuit. Removed all eight triangle waivers. Check the combined build again after farm details and cab staging.
+- A first desktop frame probe measured 325,430 farm, 81,539 crypt and 72,673 station triangles at peak in pursuit. Removed all eight triangle waivers. The combined sample measured 328,284, 80,717 and 72,673 respectively, below all three limits.
 - Original lighting tests failed on all ten conditions before integration and passed on desktop and emulated touch afterwards. Physical phone testing remains open.
 
 # The Scarecrow · Estado de trabajo
