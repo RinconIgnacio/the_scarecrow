@@ -463,11 +463,12 @@ function showModelState(){
 function modelsReady(){if(modelState==='failed')location.reload();return modelState==='ready'}
 showModelState();
 const assetsReady=Promise.all([C.ready,hands.ready,capture.ready]);
-assetsReady.then(()=>{if(!S.started&&document.activeElement===document.body)focusTitle()});   // Play was disabled while loading: give it focus now
 assetsReady.then(()=>{modelState='ready';showModelState()},error=>{
  console.error(error);
  modelState='failed';showModelState();
 });
+assetsReady.then(()=>{if(!S.started&&document.activeElement===document.body)focusTitle()});   // Play was disabled while loading: give it focus now
+
 function reset(first){
  timing.clear();
  doors.reset();hands.reset();C.silhouette(false);predator.reset();
@@ -482,7 +483,7 @@ function reset(first){
  cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
  focus=null;clearHud();P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
- Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(30,50),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0,bank:0,dive:0,unseen:false,pv:new THREE.Vector3(),pp:new THREE.Vector3()});
+ Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:PASS_DELAY,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(30,50),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0,bank:0,dive:0,unseen:false,pv:new THREE.Vector3(),pp:new THREE.Vector3()});
  C.g.visible=false;wingShadow.hide();cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
@@ -602,8 +603,8 @@ function updateTape(dt){
 }
 function crossing(){
  const z0=clamp(P.pos.z+32,-100,100),z1=clamp(P.pos.z-48,-100,100);
- C.from=new THREE.Vector3(clamp(P.pos.x+4,-100,100),0,z0);
- C.to=new THREE.Vector3(clamp(P.pos.x-3,-100,100),0,z1);
+ C.from=new THREE.Vector3(clamp(P.pos.x+24,-100,100),0,z0);   // a diagonal over your head that lands off the road, not on the way you walk
+ C.to=new THREE.Vector3(clamp(P.pos.x-36,-100,100),0,z1);
  C.passYaw=Math.atan2(C.from.x-C.to.x,C.from.z-C.to.z);
  C.pos.copy(C.from);C.state='flyby';C.y=PASS_HEIGHT;C.g.visible=false;C.firstPass=true;C.passPeak=false;
 }
@@ -1236,7 +1237,7 @@ function cUpdate(dt){
  if(dt){const v=(C.gap-pd)/dt;C.closing=Math.abs(v)>20?0:C.closing+(v-C.closing)*Math.min(1,dt);C.gap=pd;C.awayT=Math.max(0,C.awayT-dt)}   // m/s it closes on you, smoothed over about a second; a jump (placed, moved) restarts it
  if(C.state==='wait'){
   // Waiting beside the truck in The Harvest, even after skipping the intro, never triggers a reveal: it comes PASS_DELAY s after you set off.
-  if(Z.farm&&chap().harvest&&!items&&Math.hypot(P.pos.x-.4,P.pos.z-75)<PASS_RADIUS){C.timer=Math.min(C.timer,PASS_DELAY);return}
+  if(Z.farm&&chap().harvest&&!items&&Math.hypot(P.pos.x-.4,P.pos.z-75)<PASS_RADIUS)return;
   C.timer-=dt;if(C.timer<0){if(Z.farm)crossing();else appear('roam')}return}
  if(C.hold>0){if(C.hold>=OPEN_HOLD)fx('roar',.35,{pos:soundAt(C.pos,C.y+1.2)});C.hold-=dt;if(C.state==='hunt')C.yaw=lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),dt*6);sound?.hunt(false);animateCreature(dt,0,false,false,pd);return}   // the grace waits out the hold
  const see=!(C.state==='siege'&&inHouse(P.pos))&&!predator.locked&&sees();
@@ -1293,7 +1294,7 @@ function cUpdate(dt){
     C.lost+=dt;goal=C.last;
     if(C.lost>4.5||C.pos.distanceTo(C.last)<1.2){
      searchAt(C.last,10,C.clue||'sight');C.aware=.2;C.sawHide=false;
-      if(!C.fly&&!bAt(C.pos)&&!bAt(C.last)&&Math.random()<.45&&flightHeight(null,0)===0){C.fly=true;C.approach=null;fx('flap',.5*Math.pow(clamp(1-pd/40,0,1),1.2),{rate:.7,pan:panAt(C.pos)})}
+      if(canFly()&&!C.fly&&!bAt(C.pos)&&!bAt(C.last)&&Math.random()<.45&&flightHeight(null,0)===0){C.fly=true;C.approach=null;fx('flap',.5*Math.pow(clamp(1-pd/40,0,1),1.2),{rate:.7,pan:panAt(C.pos)})}
     }
    }
    if(pd>40&&!C.fly&&see&&!bAt(C.pos)&&canFly())C.fly=true}
@@ -1684,7 +1685,7 @@ function wake(mode){
  if(mode!=='off'&&mode!=='wait'&&C.g.visible&&C.state!=='wait'){const need=leadWalk();if(C.state==='hunt'||C.state==='flyby'||!unseen(C.pos)||walkDist(C.pos,need)>=need){C.grace=Math.max(C.grace,GRACE);return}}
  Object.assign(C,{aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,check:null,breakOff:false,hold:0});
  if(mode==='off'||mode==='wait'){
-  Object.assign(C,{state:'wait',timer:mode==='off'?Infinity:chap().wake??9,y:Z.farm?30:0});C.pos.set(-90,0,20);C.g.visible=false;return
+  Object.assign(C,{state:'wait',timer:mode==='off'?Infinity:chap().harvest?PASS_DELAY:chap().wake??9,y:Z.farm?30:0});C.pos.set(-90,0,20);C.g.visible=false;return   // The Harvest: PASS_DELAY after you leave the truck
  }
  appear(mode);
 }

@@ -150,7 +150,7 @@ try{
   else A(Math.min(...out)>=ROUTE,name+'.sprinting_for_the_next_goal_alive_after_'+ROUTE+'s',isFinite(Math.min(...out))?'killed at '+n1(Math.min(...out))+' s':'alive');
  }
  // ---- chapter 4: the 9 s timer (crossing flight over the truck) ----
- site('farm.ch4_timer.at_the_truck',()=>{startChapter(chapterIndex('harvest'));skipScenes();let n=0;while(C.state==='wait'&&n<600){tick();n++}if(C.state==='wait')throw Error('setup: creature never woke')},{stop:()=>chap().id!=='harvest'});
+ site('farm.ch4_timer.at_the_truck',()=>{startChapter(chapterIndex('harvest'));skipScenes();P.pos.z-=PASS_RADIUS+1;/* v18: it wakes once you set off from the truck */let n=0;while(C.state==='wait'&&n<600){tick();n++}if(C.state==='wait')throw Error('setup: creature never woke')},{stop:()=>chap().id!=='harvest'});
  // ---- chapter 4: alarm() on a part pickup ----
  function frontDoor(b){return doors.entries.find(d=>!d.low&&Math.abs(d.x-b.cx)<1.5&&Math.abs(d.z-(b.cz+b.d/2))<1.5)}
  const priorText={far:'roaming 70 m away',near:'roaming 30 m away',flyby:'in a flyby'};

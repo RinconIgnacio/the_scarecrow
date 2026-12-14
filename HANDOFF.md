@@ -1,3 +1,18 @@
+# The Scarecrow · Campaign v20a
+
+The site serves the seven-chapter campaign (prologue, chapters 1-7, epilogue, the `truth` ending) with v15-v19 merged in. Cache version `?v=20a` (main is at 19); the creature model and LOD index keep `?v=16` (bytes unchanged). Story: CAMPAIGN.md; places: ZONES.md. The v15-v19 notes below describe the single-loop game; this section says how each piece lives in the campaign.
+
+## v15-v19 in the campaign
+- As built: the rigged creature (`creature.js`, `creeper.glb`, `creeper-lod.bin`), hands, traveler, foot placement, coat, rear capture shot, model loading with Retry, touch silhouettes, the FPS readout, louvred wardrobes, `predator.js` unchanged, the omens, the finale's `lurk` and `takeoff`.
+- Wired into the campaign creature (game.js `cUpdate`): the dive runs on the farm only, never in a siege or chase leg; hearing and scent come from `predator.sense` as one point each; the fear pulse drives the heartbeat; a lost hunt predicts your run (`predict`) and may take off; a flyby that is not the first pass ends when it sees you.
+- Bottles: a throw keeps a launch point only if it saw it or heard it (14 m); after two bottles a throw with no launch point is ignored, otherwise it searches the launch point (in a siege, the board nearest it).
+- Wardrobes: real wardrobes use v15's glide in, tilt, exit and slit; zone spots without doors (desk, dumpster, locker) keep the campaign view (`hideView`). Memory joins both rules: `searchAt(at,time,clue)` checks a spot you used (campaign) and, after a sighting, the nearest wardrobe (v15); it catches you if it watched you get in, or after 0.85 s of looking if it already looked inside (`w.inspected`) or you hid there twice (`w.used>1`).
+- Unseen at first: the chapel sighting shows an ink-black shape (`C.silhouette`); the Harvest intro never shows it; its first pass comes `PASS_DELAY` after you leave the truck (`PASS_RADIUS`), high overhead, only the shadow seen. After the bell it leaves the finale in the air.
+- Kept from the campaign instead of v15-v19: its prompt picker `pick()` (covers 27c2107; main's aim checks pass), its post-bell placement (instead of the road guard, 980760a), its own `sees()`, `roamPick`/`startFlyby` (zone-aware), contact only while hunting, and its roar when it notices you.
+
+## Test
+From the repository root, with ego lite running: `tests/probes.sh --out FILE` (full suite; each probe starts once the models are in), `tests/probe.sh tests/checks.js both` (main's checks included), `tests/probe.sh tests/route.js both` (The Harvest route runs), `tests/probe.sh tests/pacing.js`. `tests/route.py` and `tests/launch.py` use Playwright Chromium; the agents here run them through ego lite instead. The rig's triangle budgets in `perf-baseline-frame` are waived in `tests/probes/WAIVERS.tsv`; hands.glb is CC BY 4.0 (`assets/character-credits.txt`).
+
 # The Scarecrow · Continuidad de v19
 
 Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v18 está publicada y verificada en main y Pages (0f0c9fe). v19 se desarrolla en dev/recovery-20261213.

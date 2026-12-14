@@ -89,7 +89,7 @@ const STORY={
      leave:['REYES (radio): ...Ibarra... me oyen... el puente...','NICO: Se fue. Lo oí meterse al maíz.']}
    ],
    next:'harvest'},
-  {id:'harvest',chapter:4,title:'LA COSECHA',zone:'farm',spawn:{x:.4,z:75,yaw:0},intro:'intro',creature:'wait',wake:9,harvest:true,
+  {id:'harvest',chapter:4,title:'LA COSECHA',zone:'farm',spawn:{x:.4,z:75,yaw:0},intro:'intro',creature:'wait',harvest:true,
    say:'Sin correa no arranca. Busca las llaves, la gasolina y la correa.',
    goals:[
     {id:'loft',kind:'reach',at:[31,-9.5],r:3.2,nico:true,text:'Lleva a Nico al pajar del granero',

@@ -1,5 +1,11 @@
 # The Scarecrow · Estado de trabajo
 
+## Campaña v20a · 13 de diciembre (rama deploy, sin publicar)
+
+- La campaña de siete capítulos integra v15-v19 sin quitar nada de Ignacio: predator.js (picado esquivable, pulso, rastro), botellas según lo que vio u oyó, memoria de armarios combinada, la cámara del armario, el primer paso invisible, el final solo con la sombra y los presagios. Detalle en HANDOFF «v15-v19 in the campaign».
+- Pruebas: checks en escritorio y táctil, la batería completa de sondas, el recorrido de La Cosecha (tests/route.js en ego lite) y el ritmo. Ver el informe del merge.
+- Pendiente: decidir la publicación; presupuesto de triángulos del modelo (eximido en WAIVERS.tsv); licencia CC BY 4.0 de las manos; probar en un teléfono.
+
 ## Recuperación inicial · 13 de diciembre de 2026
 
 - Recuperados capture.js, farm.js, firstperson.js, game.js, index.html, language.js, story.js, style.css y tests/checks.js. Se conservaron creature.js, predator.js y los tres GLB de la criatura, manos y víctima.
