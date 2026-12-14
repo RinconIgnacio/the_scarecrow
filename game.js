@@ -1249,7 +1249,8 @@ function cUpdate(dt){
   C.pp.copy(P.pos);
  }
  C.contact=see;
- let pass=null;   // sees() last, so `see` keeps its distance (0.6 s to notice point blank); T4 rule 17: working the boards it hunts only a player outside, never one seen through a broken opening
+ // sees() last, so `see` keeps its distance (0.6 s to notice point blank); T4 rule 17: working the boards it hunts only a player outside, never one seen through a broken opening
+ let pass=null;
  if(C.state==='flyby'&&!C.firstPass){
   if(see){C.state='roam';C.tgt.copy(C.pos);C.flyT=rnd(30,55)}
   else if(clue)searchAt(clue.point,8,clue.kind);
@@ -1299,7 +1300,9 @@ function cUpdate(dt){
    }
    if(pd>40&&!C.fly&&see&&!bAt(C.pos)&&canFly())C.fly=true}
   // The dive (predator.js): a telegraphed strike on the farm, warned a second ahead, that a sidestep dodges. Never in a siege or a chase leg.
-  if(Z.farm&&!current()?.siege&&!current()?.chase&&!C.breakOff)pass=predator.attack(dt,see,pd);else if(predator.locked)predator.cancel();
+  if(Z.farm&&!current()?.siege&&!current()?.chase&&!C.breakOff){
+   pass=predator.attack(dt,see,pd);
+  }else if(predator.locked)predator.cancel();
   if(pass){goal=pass.goal;speed=pass.speed;goalY=pass.height}
   else if(C.fly){
    if(!(C.state==='hunt'&&pd<HUNT_FLY))speed=Math.max(speed,10);   // a hunt this close flies no faster than it runs: no dive
