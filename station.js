@@ -150,9 +150,6 @@ function buildStation(ctx){
  }
  const desks=[[-7.5,-13],[-4.5,-13.2]];
  for(const [x,z] of desks){desk(x,z);col(x-.75,x+.75,z-.375,z+.375,{low:1,top:.76});chair(x+.1,z-.75,.2)}
- // Desk clutter: typewriter, files, mug, desk phone.
- B(dark,-7.2,-6.8,.76,.9,-13.1,-12.8);B(paper,-7.15,-6.85,.9,.98,-13.05,-13);B(cardboard[2],-7.05,-6.85,.76,.82,-13.3,-13.1);
- B(paper,-5,-4.6,.76,.79,-13.4,-13.1);B(dark,-3.95,-3.75,.76,.82,-13.4,-13.2);rod(S,matte(0x7a2a20),[-4.3,.76,-13],[-4.3,.86,-13],.04);
  // Filing cabinets, gun rack and a stopped clock on the back wall.
  function cabinet(x,z,yaw=0,drawers=4,h=1.33){
   const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=yaw;S.add(g);
@@ -162,7 +159,9 @@ function buildStation(ctx){
  for(const x of [-10.2,-9.6])cabinet(x,-14.53,pi),col(x-.25,x+.25,-14.85,-14.2,{low:1,top:1.33});
  B(boardsDark,-6.8,-5.2,1.1,2.1,-14.85,-14.78);for(let i=0;i<5;i++)rod(S,dark,[-6.6+i*.3,1.2,-14.75],[-6.6+i*.3,1.95,-14.75],.012);
  sign(-6,2.35,-14.83,0,.9,.22,plate('ARMERÍA','','#3a2a1e','#d9caa0'));
- const put=(file,x,y,z,yaw=0,size=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=yaw;group.add(g);model(file,m=>g.add(m));if(size)col(x-size,x+size,z-size,z+size,{low:1});return g};
+ const roomProps=[];
+ const put=(file,x,y,z,yaw=0,size=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=yaw;group.add(g);if(file.startsWith('station_')&&z>-26)roomProps.push(g);model(file,m=>g.add(m));if(size)col(x-size,x+size,z-size,z+size,{low:1});return g};
+ put('station_office_dispatch',-7.5,.76,-13);
  put('station_wall_clock',-2.2,2.6,-14.84,0);
  // Lobby: benches under the windows, the public notice board, wanted posters, water cooler.
  for(const [a,b] of [[-11.4,-7.6],[-1.4,2.6]]){low(wood,a,b,.42,.47,-8.62,-8.15);for(const x of [a+.15,b-.15])B(steelDark,x-.03,x+.03,0,.42,-8.55,-8.25)}
@@ -183,22 +182,40 @@ function buildStation(ctx){
  sign(.5,2.7,-8.17,pi,.8,.2,plate('PROHIBIDO FUMAR','','#e8e0cc','#7a1a12'));
  solid(steel,3.25,3.6,0,1.1,-8.55,-8.2,{low:1,top:1.1});rod(S,phong(0x7aa0b8,60,0x888888,{transparent:true,opacity:.7}),[3.42,1.1,-8.37],[3.42,1.48,-8.37],.14);
  // ---------- records room ----------
+ const cartons=[];
+ function archive(tint,x0,x1,y0,y1,z0,z1){
+  cartons.push({tint,x:(x0+x1)/2,y:y0,z:(z0+z1)/2,w:x1-x0,h:y1-y0,d:z1-z0});
+ }
  function shelving(x0,x1,z0,z1,h=2.3,seed=1){
   for(const x of [x0+.03,x1-.03])for(const z of [z0+.03,z1-.03])B(steel,x-.025,x+.025,0,h,z-.025,z+.025);
   let r=seed;const rand=()=>(r=(r*9301+49297)%233280)/233280;
   for(let y=.12;y<h;y+=.52){
    B(steel,x0,x1,y,y+.03,z0,z1);
-   for(let x=x0+.06;x<x1-.3;){const bw=.28+rand()*.18,bh=.22+rand()*.2;if(rand()<.82&&y<h-.3)B(cardboard[Math.floor(rand()*3)],x,Math.min(x+bw,x1-.04),y+.03,y+.03+bh,z0+.04,z1-.04);x+=bw+.02}
+   for(let x=x0+.06;x<x1-.3;){const bw=.28+rand()*.18,bh=.22+rand()*.2;if(rand()<.82&&y<h-.3)archive(Math.floor(rand()*3),x,Math.min(x+bw,x1-.04),y+.03,y+.03+bh,z0+.04,z1-.04);x+=bw+.02}
   }
  }
  shelving(4.5,10.5,-8.65,-8.18,2.3,3);col(4.5,10.5,-8.65,-8.15,{low:1,top:2.3});
  shelving(5.6,9.6,-11.45,-10.95,2.3,7);col(5.6,9.6,-11.45,-10.95,{low:1,top:2.3});
  for(const z of [-14.05,-12.95])put('station_rack_metal_worn',11.55,0,z,-pi/2);col(11.35,11.85,-14.6,-12.25,{low:1,top:2.3});
  // Archive boxes on the racks' shelves (decks at y .02, .43, .92, 1.41).
- [[.02,-14.2],[.43,-13.9],[.43,-12.75],[.92,-14.25],[1.41,-12.95],[1.41,-14.1]].forEach(([y0,z0],i)=>B(cardboard[i%3],11.31,11.77,y0+.02,y0+.3,z0-.2,z0+.2));
+ [[.02,-14.2],[.43,-13.9],[.43,-12.75],[.92,-14.25],[1.41,-12.95],[1.41,-14.1]].forEach(([y0,z0],i)=>archive(i%3,11.31,11.77,y0+.02,y0+.3,z0-.2,z0+.2));
  shelving(11.35,11.85,-10.75,-9,2.3,13);col(11.35,11.85,-10.75,-9,{low:1,top:2.3});
  for(let i=0;i<3;i++)put('station_filing_cabinet_gray',5.75+i*.72,0,-14.45,0);col(5.4,7.9,-14.85,-14.2,{low:1,top:1.33});
- B(cardboard[0],7.2,7.6,1.33,1.5,-14.7,-14.35);
+ archive(0,7.2,7.6,1.33,1.5,-14.7,-14.35);
+ model('station_archivo',m=>{
+  const box=m.getObjectByProperty('isMesh',true);
+  const batch=new THREE.InstancedMesh(box.geometry,box.material,cartons.length),o=new THREE.Object3D();
+  batch.name='Archivo';
+  cartons.forEach(({tint,x,y,z,w,h,d},i)=>{
+   // Quarter turns vary the label facing the aisle. Keep each original shelf footprint.
+   const side=i%4;
+   o.position.set(x,y,z);o.rotation.y=side*pi/2;
+   o.scale.set((side%2?d:w)/.4,h/.3,(side%2?w:d)/.4);
+   o.updateMatrix();batch.setMatrixAt(i,o.matrix);
+   batch.setColorAt(i,new THREE.Color([0xffffff,0xd1c1ab,0xebe8df][tint]));
+  });
+  batch.castShadow=batch.receiveShadow=true;group.add(batch);
+ });
  sign(9.8,2.75,-15.17,pi,1.1,.26,doorSign('ARCHIVO'));
  // ---------- holding cells ----------
  {const n=Math.round(7.7/.14),bars=new THREE.InstancedMesh(new THREE.CylinderGeometry(.018,.018,ROOM,touch?5:7),chrome,n),o=new THREE.Object3D();
@@ -208,9 +225,9 @@ function buildStation(ctx){
   for(const x of [-10.9,-9.7,-6.9,-5.7])B(steelDark,x-.04,x+.04,0,DOOR,-20.06,-19.94);// cell door frames
   for(const x of [-9.85,-5.85])B(steelDark,x-.08,x+.08,1,1.2,-20.1,-19.9);
   col(-11.85,-4.15,-20.06,-19.94,{low:1})}
- put('station_bunk_bed_frame_old',-10.3,0,-25.4,pi/2);B(matte(0x3a4038),-11.25,-9.35,.5,.58,-25.8,-25.0);
+ put('station_cells_bedding',-10.3,0,-25.4);
  for(const [x0,x1] of [[-7.6,-5]]){
-  B(steelDark,x0,x1,.42,.47,-25.85,-25.1);B(matte(0x3a4038),x0+.05,x1-.05,.47,.55,-25.8,-25.15);
+  B(steelDark,x0,x1,.42,.47,-25.85,-25.1);
   for(const x of [x0+.1,x1-.1])B(steelDark,x-.02,x+.02,0,.42,-25.2,-25.15);col(x0,x1,-25.85,-25.1,{low:1,top:.55});
  }
  col(-11.6,-9,-25.85,-25.1,{low:1,top:.55});
@@ -449,18 +466,22 @@ function buildStation(ctx){
  sign(13.2,2.4,-7.83,0,.9,.25,plate('CALLE PRINCIPAL','','#1e4a2a','#f0f0e0'));
  // ---------- the sheriff's cruiser (light bar off) ----------
  const car=new THREE.Group();car.position.set(-19.5,0,-3.4);group.add(car);
- B(black,1.25,2.55,.32,.92,-.97,.97,car);B(white,-1.25,1.25,.32,.96,-.97,.97,car);B(black,-2.55,-1.25,.32,.95,-.97,.97,car);
- B(glass,-1.2,.95,.96,1.42,-.8,.8,car);B(white,-1.05,.8,1.42,1.47,-.78,.78,car);
- for(const [x,r] of [[1.08,.55],[-1.32,-.7]])for(const z of [-.79,.79]){const p=cube(car,black,x,1.19,z,.06,.5,.05);p.rotation.z=r}
- for(const x of [-1.6,1.6])for(const z of [-.88,.88]){rod(car,rubber,[x,.36,z-.13],[x,.36,z+.13],.36,.36,touch?10:16);rod(car,chrome,[x,.36,z+Math.sign(z)*.13],[x,.36,z+Math.sign(z)*.135],.2,.2,touch?8:12)}
- for(const s of [-1,1])B(chrome,s>0?2.55:-2.65,s>0?2.65:-2.55,.32,.5,-.98,.98,car);
- for(const z of [-.6,.6])rod(car,black,[2.7,.3,z],[2.7,.85,z],.035);rod(car,black,[2.7,.75,-.6],[2.7,.75,.6],.03);
- for(const z of [-.7,.7]){B(phong(0x9a9a8a,60),2.54,2.57,.66,.82,z-.15,z+.15,car);B(phong(0x5a0d08,60),-2.57,-2.54,.7,.84,z-.18,z+.18,car)}
- B(black,-.3,0,1.47,1.56,-.65,.65,car);const siren=[phong(0x4a0806,60,0x444444),phong(0x08104a,60,0x444444)];B(siren[0],-.28,-.02,1.5,1.6,-.6,-.06,car);B(siren[1],-.28,-.02,1.5,1.6,.06,.6,car);
- rod(car,black,[-2.2,.95,-.6],[-2.25,2,-.6],.006);
- for(const s of [-1,1])sign(-.1,.66,s*.975,s>0?0:pi,1.6,.5,(g,w,h)=>{
-  g.fillStyle='#b88a2a';g.beginPath();for(let i=0;i<10;i++){const a=i*pi/5-pi/2,r=i%2?h*.16:h*.38;g.lineTo(w*.18+Math.cos(a)*r,h*.5+Math.sin(a)*r)}g.fill();
-  text(g,'SHERIFF',w*.62,h*.4,h*.42,'#1a1a1a');text(g,'CONDADO DE SANTA INÉS',w*.62,h*.78,h*.15,'#1a1a1a','')},false,car);
+ // Keep the street silhouette and sight lines while the model streams and beyond the light bar's reach.
+ const distant=new THREE.Group();car.add(distant);
+ B(black,1.04,2.55,.32,.92,-.97,.97,distant);B(white,-1.04,1.04,.32,.96,-.97,.97,distant);B(black,-2.55,-1.04,.32,.95,-.97,.97,distant);
+ B(glass,-1.2,.95,.96,1.42,-.8,.8,distant);B(white,-1.05,.8,1.42,1.48,-.78,.78,distant);
+ for(const x of [-1.6,1.6])for(const z of [-.88,.88])rod(distant,rubber,[x,.36,z-.13],[x,.36,z+.13],.36,.36,8);
+ let patrol=null;
+ model('station_street_cruiser',m=>{patrol=m;car.add(m);distant.visible=false});
+ const siren=[phong(0x4a0806,60,0x444444),phong(0x08104a,60,0x444444)];
+ B(siren[0],-.28,-.02,1.51,1.63,-.64,-.06,car);B(siren[1],-.28,-.02,1.51,1.63,.06,.64,car);
+ rod(car,black,[-2.2,1,-.6],[-2.25,2,-.6],.006);
+ for(const s of [-1,1])sign(-.06,.614,s*.99,s>0?0:pi,1.67,.372,(g,w,h)=>{
+  const cx=w*.18,cy=h*.5;
+  g.strokeStyle='#603c10';g.lineWidth=h*.025;g.fillStyle='#dda641';g.beginPath();
+  for(let i=0;i<12;i++){const a=i*pi/6-pi/2,r=i%2?h*.258:h*.465;g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}
+  g.closePath();g.fill();g.stroke();g.beginPath();g.arc(cx,cy,h*.198,0,2*pi);g.stroke();
+  text(g,'09',cx,cy,h*.205,'#1a1a1a');text(g,'SHERIFF',w*.62,h*.36,h*.53,'#192731');text(g,'CONDADO DE SANTA INÉS',w*.62,h*.79,h*.183,'#192731')},false,car);
  {const sh=new THREE.Mesh(new THREE.PlaneGeometry(5.8,2.6),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.6,depthWrite:false,map:canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,2,w/2,h/2,w/2);r.addColorStop(0,'#fff');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)})}));
   sh.rotation.x=-pi/2;sh.position.set(-19.5,.012,-3.4);group.add(sh)}
  col(-22.15,-16.85,-4.45,-2.35,{low:1,top:1.5});
@@ -508,6 +529,11 @@ function buildStation(ctx){
  const byMat=new Map();
  S.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh){if(!byMat.has(o.material))byMat.set(o.material,[]);byMat.get(o.material).push(o)}});
  const P=new THREE.Vector3(),N=new THREE.Vector3(),nm=new THREE.Matrix3(),rel=new THREE.Matrix4(),inv=new THREE.Matrix4().copy(group.matrixWorld).invert();
+ // The Cycles atlas has the floor below eighteen unfolded wall strips.
+ const bounce=new THREE.TextureLoader().load('assets/station_light.webp');
+ const wallZ=[-8.15,-14.85,-15.15,-17.35,-17.65,-25.85];
+ const wallX=[-11.85,-8.15,-7.85,-4.15,-3.85,1.85,2.15,3.85,4.15,7.35,7.65,11.85];
+ const mapped=[lino,linoBrown,grimeTile,paintLow,paintUp,peel,cellWall,stripe];
  for(const [mat,list] of byMat){
   let nv=0,ni=0;for(const o of list){const g=o.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
   const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),idx=new Uint32Array(ni),tile=mat.userData.tile;
@@ -528,12 +554,26 @@ function buildStation(ctx){
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeBoundingSphere();
+  if(mapped.includes(mat)){
+   const floor=[lino,linoBrown,grimeTile].includes(mat),uv2=[];
+   for(let k=0;k<pos.length;k+=3){
+    const x=pos[k],y=pos[k+1],z=pos[k+2];
+    if(floor){uv2.push((x+12)/24,(-8-z)*.02);continue}
+    const across=Math.abs(nor[k+2])>.9;
+    const row=across?wallZ.findIndex(v=>Math.abs(v-z)<.01):wallX.findIndex(v=>Math.abs(v-x)<.01);
+    if(row<0){uv2.push(.001,.001);continue}
+    uv2.push(across?(x+12)/24:(z+26)/18,.366+(row+(across?0:6))*.035+y*.03/ROOM);
+   }
+   geo.setAttribute('uv2',new THREE.Float32BufferAttribute(uv2,2));
+   mat.lightMap=bounce;mat.lightMapIntensity=.58;
+  }
   const m=new THREE.Mesh(geo,mat);m.castShadow=!mat.isMeshBasicMaterial&&!mat.transparent;m.receiveShadow=true;group.add(m);
  }
  group.remove(S);
  // ---------- power, flicker ----------
  let power=true;
  function setPower(on){
+  for(const m of mapped)m.lightMapIntensity=on?.58:0;
   power=!!on;for(const l of lights)if(l.userData.power)l.intensity=power?l.userData.base:0;
   tube.color.setHex(power?0xeef6ff:0x15191c);bulbMat.color.setHex(power?0xffd9a0:0x1a1714);bulbGlow.visible=shedGlow.visible=yardGlow.visible=power;blinds.color.setHex(power?0x8d968a:0x0e1112);
  }
@@ -554,6 +594,9 @@ function buildStation(ctx){
   surfaceAt(x,z){return roofs.some(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1)?'wood':puddles.some(([px,pz,w,d])=>((x-px)/w)**2+((z-pz)/d)**2<1)?'water':'asphalt'},
   bell,prisoner,cruiser:car,siren,setPower,lights,
   update(dt,t,eye){
+   if(patrol){patrol.visible=eye.distanceToSquared(car.position)<26*26;distant.visible=!patrol.visible}
+   // Furniture beyond 18 metres is behind the station walls from the street and alley.
+   for(const prop of roomProps)prop.visible=eye.distanceToSquared(prop.position)<18*18;
    rainTime.value=t;if(dome)dome.position.copy(eye);
    torso.scale.y=1+.02*Math.sin(t*1.1);
    if(sodium){const f=Math.random()<.03?.25:1;sodium.material.color.setHex(f<1?0x5a3a1a:0xffb35a);if(street)street.intensity=1.5*f}

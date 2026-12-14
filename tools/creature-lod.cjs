@@ -17,8 +17,8 @@ function read(id,Type,component){
 MeshoptSimplifier.ready.then(()=>{
  const positions=read(body.attributes.POSITION,Float32Array,5126);
  const source=read(body.indices,Uint32Array,5125);
- const [indices,error]=MeshoptSimplifier.simplify(source,positions,3,24000*3,.004,['Prune']);
- assert(error<=.004&&indices.length>0&&indices.length<source.length);
+ const [indices,error]=MeshoptSimplifier.simplify(source,positions,3,16800*3,.008,['Prune']);
+ assert(error<=.008&&indices.length>0&&indices.length<source.length);
  fs.writeFileSync('assets/creeper-lod.bin',Buffer.from(indices.buffer,indices.byteOffset,indices.byteLength));
  console.log(source.length/3,'triangles reduced to',indices.length/3);
 });

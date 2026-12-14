@@ -66,7 +66,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   g.strokeStyle='rgba(50,32,6,.55)';g.setLineDash([3,3]);for(const x of [w*.25,w*.27,w*.75,w*.77]){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
   g.setLineDash([]);for(let i=0;i<6;i++){g.fillStyle='rgba(20,12,2,.7)';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*2,Math.random()*3,0,7);g.fill()}
  },2)}),denimDark=lambert(0x101318);
- // People: lathes and rounded limbs on the pivots the cues move (hips, shoulders, head), about 3k triangles each.
+ // Keep the original silhouettes on the cue pivots while the textured cast streams in.
  // Natural skin with a modelled face; the brim or hat and the scene's light put it in shadow. `top` is 'cap' (Nico) or 'hat' (Reyes).
  function figure(coat,trousers,top){
   const g=new THREE.Group(),upper=new THREE.Group();upper.position.y=.92;g.add(upper);
@@ -158,6 +158,23 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   for(const s2 of [-1,1])for(const r of [-.8,.8])cube(head,black,s2*.075,.04,-.2,.09,.014,.014).rotation.z=r;
   for(let k=-2;k<=2;k++)cube(head,black,k*.035,-.08,-.2,.012,.045,.012);cube(head,black,0,-.08,-.203,.16,.01,.01);
  }
+ // Blender parts have their origins at the existing joints. Preserve each pivot and
+ // its current pose even if the download completes during the lift.
+ props.model('campaign_cast',cast=>{
+  const parts={post:dressed};
+  for(const [id,actor] of Object.entries({nico,reyes})){
+   const [armL,armR]=actor.arms,[legL,legR]=actor.legs;
+   for(const [part,pivot] of Object.entries({upper:actor.upper,head:actor.head,armL,armR,legL,legR}))
+    parts[id+'_'+part]=pivot;
+  }
+  if(!Object.keys(parts).every(name=>cast.getObjectByName(name)?.isMesh))return;
+  for(const [name,pivot] of Object.entries(parts)){
+   const mesh=cast.getObjectByName(name);
+   mesh.position.set(0,0,0);
+   for(const old of [...pivot.children])if(old.isMesh)pivot.remove(old);
+   pivot.add(mesh);
+  }
+ });
  // The chapel bell in the tower's front belfry (the louvres at y 9.7 to 11.2, face z -61.4): a dark
  // opening and a bronze bell that swings side to side when it tolls.
  cube(scene,black,-14,10.45,-61.24,1.5,1.55,.02);cube(scene,M.wood2,-14,11.15,-61.12,1.7,.12,.3);

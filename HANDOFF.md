@@ -1,3 +1,9 @@
+# Blender artwork checkpoint · 2026-12-14
+
+Branch codex/blender starts from the published 0712f31 campaign. The new textures use UV2 on the existing room meshes. Keep the station light atlas synchronized with setPower. The cast follows the existing cue pivots. The post wears Nico’s jacket as in CAMPAIGN.md. The earlier sections below describe prior releases.
+
+The optional body index is generated from the unchanged v16 rig by tools/creature-lod.cjs. Gameplay uses 16,800 body triangles, with the original face and weights. The full surface returns for cinematics, zoom, capture and extreme close-ups. The station culls distant indoor furnishings, and the cruiser keeps a simpler silhouette at distance.
+
 # The Scarecrow · Campaign v20a
 
 The site serves the seven-chapter campaign (prologue, chapters 1-7, epilogue, the `truth` ending) with v15-v19 merged in. Cache version `?v=20a` (main is at 19); the creature model and LOD index keep `?v=16` (bytes unchanged). Story: CAMPAIGN.md; places: ZONES.md. The v15-v19 notes below describe the single-loop game; this section says how each piece lives in the campaign.

@@ -1,3 +1,9 @@
+## Blender checkpoint · 2026-12-14
+
+- Cycles bakes for all zones, station props, cast and lighter chase geometry integrated. New tests cover UV2, power and the records batch.
+- A first desktop frame probe measured 325,430 farm, 81,539 crypt and 72,673 station triangles at peak in pursuit. Removed all eight triangle waivers. Check the combined build again after farm details and cab staging.
+- Original lighting tests failed on all ten conditions before integration and passed on desktop and emulated touch afterwards. Physical phone testing remains open.
+
 # The Scarecrow · Estado de trabajo
 
 ## Campaña v20a · 13 de diciembre (rama deploy, sin publicar)

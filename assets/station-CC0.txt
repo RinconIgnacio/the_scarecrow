@@ -14,3 +14,9 @@ station_chair_school.glb | School Chair 01 | Ethan Place | CC0 1.0 | https://pol
 station_rack_metal_worn.glb | Worn Metal Rack | Luca B | CC0 1.0 | https://polyhaven.com/a/worn_metal_rack
 station_bunk_bed_frame_old.glb | Old Bed Frame | Luca B | CC0 1.0 | https://polyhaven.com/a/old_bed_frame
 station_filing_cabinet_gray.glb | Metal Filing Cabinet | Mint (AI-generated with Mint Modeler) | CC0 1.0 | https://mint.gg/free-3d-models/metal-filing-cabinet
+
+station_archivo.glb — San Isidro records cartons. Original mesh and procedural label atlas for The Scarecrow, CC0 1.0. 36 triangles, 1024 px.
+station_street_cruiser.glb | County patrol sedan | Original Blender model and atlas | CC0 1.0
+station_cells_bedding.glb | Tubular bunks and worn bedding | Original Blender model and atlas | CC0 1.0
+station_office_dispatch.glb | Dispatch equipment and paperwork | Original Blender model and atlas | CC0 1.0
+station_light.webp | Sheriff’s station irradiance atlas | Original Cycles bake | CC0 1.0

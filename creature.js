@@ -45,7 +45,7 @@ function buildCreature(C){
  let body,full,far;
  C.detail=(eye,threshold)=>{
   if(!far)return;
-  const limit=threshold+(body.geometry===far?-1:1);
+  const limit=threshold+(body.geometry===far?-.15:.15);
   body.geometry=threshold&&eye.distanceToSquared(C.g.position)>limit*limit?far:full;
  };
  C.resetPose=()=>{
@@ -97,7 +97,7 @@ function buildCreature(C){
  C.ready=load();
  // A missing or incompatible optional index must never prevent Play.
  const indices=new THREE.FileLoader().setResponseType('arraybuffer')
-  .loadAsync('assets/creeper-lod.bin?v=16');
+  .loadAsync('assets/creeper-lod.bin?v=21');
  C.detailReady=Promise.all([C.ready,indices]).then(([,buffer])=>{
   const index=new Uint32Array(buffer);
   if(!full||!index.length||index.length%3||index.length>=full.index.count||index.some(i=>i>=full.attributes.position.count))return false;

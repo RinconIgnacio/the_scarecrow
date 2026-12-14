@@ -205,6 +205,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   const r=g.createLinearGradient(0,128,0,0);
   r.addColorStop(0,'rgba(16,12,8,.72)');r.addColorStop(.4,'rgba(16,12,8,.28)');r.addColorStop(1,'rgba(16,12,8,0)');
   g.fillStyle=r;g.fillRect(0,0,8,128)})});
+ const interiorLight=new THREE.TextureLoader().load('assets/farm_light.webp');
  function decorateBuilding(b,h,rise){
   weather.shelter(b);
   const {cx:x,cz:z,w,d,name}=b,front=z+d/2;
@@ -225,7 +226,11 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
     g.beginPath();g.moveTo(left,0);g.lineTo(left+4,rnd(3,68));g.lineTo(left+8,0);g.fill();
    }
   })});
-  cube(scene,surface('boards',0x967a57,4,4),x,.005,z,w,.046,d);
+  const deck=cube(scene,surface('boards',0x967a57,4,4),x,.005,z,w,.046,d);
+  const uv=deck.geometry.attributes.position,uv2=[],panel=barn?1:chapel?2:0;
+  for(let i=0;i<uv.count;i++)uv2.push(panel/3+.002+.329*(uv.getX(i)/w+.5),.003+.993*(.5-uv.getZ(i)/d));
+  deck.geometry.setAttribute('uv2',new THREE.Float32BufferAttribute(uv2,2));
+  deck.material.lightMap=interiorLight;deck.material.lightMapIntensity=.63;
   // Stone footings and a band of rain-splash grime ground each wall, broken at the two doors.
   const footing=surface('stone',0xa39c90,5,.4),off=w/2+.17,run=(a,b)=>[(a+b)/2,b-a];
   for(const [wz,door,width,turn] of [[front+.17,x,2.4,0],[z-d/2-.17,x+2.35,1.8,pi]])

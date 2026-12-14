@@ -2030,7 +2030,7 @@ function torchNear(){
  return t}
 // Storm, lights and props keep moving during cutscenes too.
 function world(dt,T){
- if(C.g.visible)C.detail(camera.position,cut||P.dead||P.zoom?0:TOUCH?16:26);
+ if(C.g.visible)C.detail(camera.position,cut||P.dead||P.zoom?0:.85);
  if(S.running&&objT>0&&(objT-=dt)<=0)$('obj').classList.remove('on');
  const range=P.nv?91:63;
  if(Z.farm){

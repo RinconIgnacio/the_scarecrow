@@ -180,11 +180,18 @@ function buildCrypt(ctx){
    s.p.push(x,0,z);s.u.push(x/2,z/2);return s.p.length/3-1});
   face(s,...c,0,1,0)
  });
+ const bounce=new THREE.TextureLoader().load('assets/crypt_light.webp');
  for(const s of sheets.values()){
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(s.p,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(s.u,2));
   geo.setIndex(s.idx);geo.computeVertexNormals();
+  if(s.m===flagstone||s.m===finish.cellar.floor){
+   const uv2=[];
+   for(let i=0;i<s.p.length;i+=3)uv2.push((s.p[i]+8)/72,(6-s.p[i+2])/72);
+   geo.setAttribute('uv2',new THREE.Float32BufferAttribute(uv2,2));
+   s.m.lightMap=bounce;s.m.lightMapIntensity=.46;
+  }
   group.add(new THREE.Mesh(geo,s.m))
  }
 
