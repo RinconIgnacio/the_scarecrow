@@ -1326,7 +1326,7 @@ function boardUp(id){const b=boards[id];if(!b)return;b.hp=b.max;planks(b);
 function breakBoard(id){const b=boards[id];b.hp=0;planks(b);const pos=soundAt(b.position);
  if(id==='puerta'){casaDoor.locked=false;if(!casaDoor.open)doors.toggle(casaDoor,C,true);fx('clatter',.6,{pos})}else fx('glass',.6,{pos})}
 Object.assign(zones.farm,{use:boardUp,reset(){for(const b of Object.values(boards)){b.hp=0;planks(b);b.rotation.set(0,0,0)}casaDoor.locked=false}});
-const zoneCtx={scene,touch:LOWGFX,canvasTex,surface:farm.surface,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
+const zoneCtx={scene,touch:LOWGFX,canvasTex,surface:farm.surface,sky:farm.sky,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
 // A hiding place the zone built itself keeps its mesh; otherwise it gets a wardrobe.
 function hideSpot(h,z){
  if(!h.mesh)return wardrobe(h.x,h.z,h.yaw,z);

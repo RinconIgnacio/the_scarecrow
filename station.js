@@ -30,7 +30,7 @@ function buildStation(ctx){
  const load=f=>{const t=new THREE.TextureLoader().load('assets/'+f+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
  const pack=(file,color,tile,shine=12)=>tiled(phong(color,shine,0x222222,{map:load(file),normalMap:load(file+'-n')}),tile);
  const paintLow=pack('station-cinderblock',0x8fa294,1.6),paintUp=pack('station-brick',0xe8e2d0,1.5),stripe=phong(0x2c3a33,30),cellWall=pack('station-brick',0xa49e8e,1.5);
- const lino=pack('station-checker',0xc8c4b8,1.2,40),grimeTile=pack('station-dirtytile',0xa8a49a,1.2,30);
+ const lino=pack('station-checker',0xc8c4b8,.9,40),peel=pack('station-peeling',0xd6d2c6,1.4),linoBrown=pack('station-linobrown',0xb8ab98,1.5,30),grimeTile=pack('station-dirtytile',0xa8a49a,1.2,30);
  const ceil=tiled(phong(0xffffff,6,0x111111),1.2);ceil.map=canvasTex(px,px,(g,w,h)=>{
   g.fillStyle='#cfcabb';g.fillRect(0,0,w,h);noise(g,w,h,w*10,.2);
   g.fillStyle='rgba(120,85,40,.25)';g.beginPath();g.arc(w*.7,h*.3,w*.16,0,7);g.fill();
@@ -75,13 +75,13 @@ function buildStation(ctx){
  // One face of a wall: axis 'x' runs along x at z=line, 'z' along z at x=line; side -1/+1 is the face's direction.
  function skin(axis,line,side,a0,a1,kind,doors=[],top=ROOM){
   const t0=side<0?line-T:line,t1=side<0?line:line+T;
-  const layers=kind==='in'?[[paintLow,0,1.12],[stripe,1.12,1.2],[paintUp,1.2,top]]:kind==='out'?[[stoneBase,0,.55],[plaster,.55,top]]:[[kind,0,top]];
+  const layers=kind==='in'||kind==='peel'?[[paintLow,0,1.12],[stripe,1.12,1.2],[kind==='peel'?peel:paintUp,1.2,top]]:kind==='out'?[[stoneBase,0,.55],[plaster,.55,top]]:[[kind,0,top]];
   const put=(m,s0,s1,y0,y1)=>axis==='x'?B(m,s0,s1,y0,y1,t0,t1):B(m,t0,t1,y0,y1,s0,s1);
   const cuts=[a0];for(const [c,w] of doors)cuts.push(c-w/2,c+w/2);cuts.push(a1);
   for(let k=0;k<cuts.length;k+=2)if(cuts[k+1]-cuts[k]>.01)for(const [m,y0,y1] of layers)put(m,cuts[k],cuts[k+1],y0,y1);
   for(const [c,w] of doors){
    put(layers.at(-1)[0],c-w/2,c+w/2,DOOR,top);
-   if(kind!=='in')continue;// steel door frames on interior faces
+   if(kind!=='in'&&kind!=='peel')continue;// steel door frames on interior faces
    const f=side*.03,o=side<0?t0:t1;
    const jamb=(s0,s1,y0,y1)=>axis==='x'?B(steelDark,s0,s1,y0,y1,Math.min(o,o+f),Math.max(o,o+f)):B(steelDark,Math.min(o,o+f),Math.max(o,o+f),y0,y1,s0,s1);
    jamb(c-w/2-.06,c-w/2,0,DOOR+.06);jamb(c+w/2,c+w/2+.06,0,DOOR+.06);jamb(c-w/2,c+w/2,DOOR,DOOR+.06);
@@ -99,16 +99,16 @@ function buildStation(ctx){
  skin('x',-8,1,-12.15,12.15,'out',FRONT,4.4);skin('x',-26,-1,-12.15,12.15,'out',BACK,3.8);
  skin('z',-12,-1,-26,-8,'out',[],3.8);skin('z',12,1,-26,-8,'out',[],3.8);
  skin('x',-8,-1,-11.85,3.85,'in',FRONT);skin('x',-8,-1,4.15,11.85,'in');
- skin('x',-26,1,-11.85,-8.15,cellWall);skin('x',-26,1,-7.85,-4.15,cellWall);skin('x',-26,1,-3.85,1.85,'in');skin('x',-26,1,2.15,7.35,'in');skin('x',-26,1,7.65,11.85,'in',BACK);
+ skin('x',-26,1,-11.85,-8.15,cellWall);skin('x',-26,1,-7.85,-4.15,cellWall);skin('x',-26,1,-3.85,1.85,'peel');skin('x',-26,1,2.15,7.35,'in');skin('x',-26,1,7.65,11.85,'in',BACK);
  skin('z',-12,1,-25.85,-20.05,cellWall);skin('z',-12,1,-20.05,-15.15,'in');skin('z',-12,1,-14.85,-8.15,'in');
  skin('z',12,-1,-25.85,-15.15,'in');skin('z',12,-1,-14.85,-8.15,'in');
  wall('z',4,-14.85,-8.15,[[-13.6,1.6]],'in','in');                 // office | records
  wall('x',-15,-11.85,11.85,[[-2.2,1.6],[9.8,1.6]],'in','in');       // office, records | corridor
- for(const [a,b,d] of [[-3.85,1.85,-1],[2.15,7.35,4.6]])wall('x',-17.5,a,b,[[d,1.6]],'in','in'); // corridor | interview, lockers
- line('z',-4,-25.85,-17.35);skin('z',-4,-1,-25.85,-20.05,cellWall);skin('z',-4,-1,-20.05,-17.35,'in');skin('z',-4,1,-25.85,-17.35,'in');
- wall('z',2,-25.85,-17.35,[],'in','in');wall('z',7.5,-25.85,-17.35,[],'in','in');
+ for(const [a,b,d] of [[-3.85,1.85,-1],[2.15,7.35,4.6]])wall('x',-17.5,a,b,[[d,1.6]],a<0?'peel':'in','in'); // corridor | interview, lockers
+ line('z',-4,-25.85,-17.35);skin('z',-4,-1,-25.85,-20.05,cellWall);skin('z',-4,-1,-20.05,-17.35,'in');skin('z',-4,1,-25.85,-17.35,'peel');
+ wall('z',2,-25.85,-17.35,[],'peel','in');wall('z',7.5,-25.85,-17.35,[],'in','in');
  wall('z',-8,-25.85,-20.05,[],cellWall,cellWall);
- B(lino,-11.85,11.85,-.02,.01,-25.85,-8.15);B(grimeTile,-11.85,-4.15,.01,.016,-25.85,-20.05);B(grimeTile,2.15,7.35,.01,.016,-25.85,-17.65);
+ B(lino,-11.85,11.85,-.02,.01,-25.85,-8.15);B(grimeTile,-11.85,-4.15,.01,.016,-25.85,-20.05);B(grimeTile,2.15,7.35,.01,.016,-25.85,-17.65);B(linoBrown,4.15,11.85,.01,.016,-14.85,-8.15);
  B(ceil,-12,12,ROOM,ROOM+.12,-26,-8);B(dark,-12.15,12.15,3.5,3.62,-26.15,-7.85);
  // Parapet coping and the false front's cornice.
  B(stoneBase,-12.3,12.3,4.4,4.55,-7.95,-7.7);for(const [x0,x1,z0,z1] of [[-12.25,12.25,-26.25,-25.95],[-12.25,-11.95,-26.25,-7.95],[11.95,12.25,-26.25,-7.95]])B(stoneBase,x0,x1,3.8,3.92,z0,z1);
@@ -193,9 +193,11 @@ function buildStation(ctx){
  }
  shelving(4.5,10.5,-8.65,-8.18,2.3,3);col(4.5,10.5,-8.65,-8.15,{low:1,top:2.3});
  shelving(5.6,9.6,-11.45,-10.95,2.3,7);col(5.6,9.6,-11.45,-10.95,{low:1,top:2.3});
- shelving(11.35,11.85,-14.6,-12.25,2.3,11);col(11.35,11.85,-14.6,-12.25,{low:1,top:2.3});
+ for(const z of [-14.05,-12.95])put('station_rack_metal_worn',11.55,0,z,-pi/2);col(11.35,11.85,-14.6,-12.25,{low:1,top:2.3});
+ // Archive boxes on the racks' shelves (decks at y .02, .43, .92, 1.41).
+ [[.02,-14.2],[.43,-13.9],[.43,-12.75],[.92,-14.25],[1.41,-12.95],[1.41,-14.1]].forEach(([y0,z0],i)=>B(cardboard[i%3],11.31,11.77,y0+.02,y0+.3,z0-.2,z0+.2));
  shelving(11.35,11.85,-10.75,-9,2.3,13);col(11.35,11.85,-10.75,-9,{low:1,top:2.3});
- for(let i=0;i<5;i++)cabinet(5.65+i*.5,-14.53,pi);col(5.4,7.9,-14.85,-14.2,{low:1,top:1.33});
+ for(let i=0;i<3;i++)put('station_filing_cabinet_gray',5.75+i*.72,0,-14.45,0);col(5.4,7.9,-14.85,-14.2,{low:1,top:1.33});
  B(cardboard[0],7.2,7.6,1.33,1.5,-14.7,-14.35);
  sign(9.8,2.75,-15.17,pi,1.1,.26,doorSign('ARCHIVO'));
  // ---------- holding cells ----------
@@ -206,10 +208,12 @@ function buildStation(ctx){
   for(const x of [-10.9,-9.7,-6.9,-5.7])B(steelDark,x-.04,x+.04,0,DOOR,-20.06,-19.94);// cell door frames
   for(const x of [-9.85,-5.85])B(steelDark,x-.08,x+.08,1,1.2,-20.1,-19.9);
   col(-11.85,-4.15,-20.06,-19.94,{low:1})}
- for(const [x0,x1] of [[-11.6,-9],[-7.6,-5]]){
+ put('station_bunk_bed_frame_old',-10.3,0,-25.4,pi/2);B(matte(0x3a4038),-11.25,-9.35,.5,.58,-25.8,-25.0);
+ for(const [x0,x1] of [[-7.6,-5]]){
   B(steelDark,x0,x1,.42,.47,-25.85,-25.1);B(matte(0x3a4038),x0+.05,x1-.05,.47,.55,-25.8,-25.15);
   for(const x of [x0+.1,x1-.1])B(steelDark,x-.02,x+.02,0,.42,-25.2,-25.15);col(x0,x1,-25.85,-25.1,{low:1,top:.55});
  }
+ col(-11.6,-9,-25.85,-25.1,{low:1,top:.55});
  for(const x of [-8.6,-4.6]){low(steel,x-.25,x+.25,0,.45,-25.85,-25.4);B(steel,x-.2,x+.2,.45,.85,-25.85,-25.7)}
  // Tally marks scratched into cell 1.
  sign(-11.83,1.3,-23,pi/2,.8,.5,(g,w,h)=>{g.strokeStyle='rgba(40,35,30,.8)';g.lineWidth=3;for(let k=0;k<6;k++){const x=10+k*36;for(let i=0;i<4;i++){g.beginPath();g.moveTo(x+i*7,20);g.lineTo(x+i*7+3,90);g.stroke()}g.beginPath();g.moveTo(x-4,70);g.lineTo(x+30,35);g.stroke()}});
@@ -241,8 +245,9 @@ function buildStation(ctx){
  rod(S,matte(0x8a1a12),[11.75,.9,-16.2],[11.75,1.4,-16.2],.08);
  sign(-1,2.8,-17.33,0,1.6,.26,doorSign('INTERROGATORIO'));sign(4.6,2.8,-17.33,0,1.1,.26,doorSign('VESTIDOR'));
  // ---------- interview room ----------
- low(steel,-1.5,-.3,0,.76,-22.6,-21.8);B(steelDark,-1.55,-.25,.74,.78,-22.65,-21.75);rod(S,chrome,[-.9,.78,-22.2],[-.9,.84,-22.2],.03);
- for(const z of [-21.4,-23])chair(-.9,z,z<-22?pi:0),col(-1.15,-.65,z-.25,z+.25,{low:1,top:1});
+ // A worn metal desk and two school chairs (assets/station-CC0.txt); the colliders keep the old table's footprint.
+ col(-1.5,-.3,-22.6,-21.8,{low:1,top:.76});put('station_desk_metal_office',-.9,0,-22.2,0).scale.set(.65,.98,.86);
+ for(const z of [-21.4,-23])put('station_chair_school',-.9,0,z,z<-22?0:pi),col(-1.15,-.65,z-.25,z+.25,{low:1,top:1});
  B(glass,-3.85,-3.82,.9,2.1,-23.4,-20.6);B(steelDark,-3.86,-3.8,2.1,2.16,-23.46,-20.54);B(steelDark,-3.86,-3.8,.84,.9,-23.46,-20.54);
  put('station_security_camera',1.6,2.85,-25.6,-2.4);
  // ---------- locker room and the fuse box ----------
@@ -370,7 +375,9 @@ function buildStation(ctx){
   B(boardsDark,dx-.55,dx+.55,0,2.3,Math.min(f,fz(.03)),Math.max(f,fz(.03)));
   for(const wx of o.windows??[cx+1.5]){B(glass,wx-.9,wx+.9,.9,2.2,Math.min(f,fz(.02)),Math.max(f,fz(.02)));B(boardsDark,wx-1,wx+1,.82,.9,Math.min(f,fz(.12)),Math.max(f,fz(.12)));
    if(o.boarded)for(const r of [.3,-.25]){const b=cube(S,boards,wx,1.55,fz(.07),2.1,.18,.04);b.rotation.z=r}}
-  if(o.sign)sign(cx,h-.75,fz(.05),yaw,Math.min(x1-x0-1,5),.6,plate(o.sign,o.sub,o.bg,o.fg));
+  // Shop signs are lit from a small lamp on an arm above them, so they read against the night.
+  if(o.sign){sign(cx,h-.75,fz(.05),yaw,Math.min(x1-x0-1,5),.6,plate(o.sign,o.sub,o.bg,o.fg),true).material.color.setHex(0xa89e8c);
+   B(steelDark,cx-.12,cx+.12,h-.3,h-.24,Math.min(f,fz(.4)),Math.max(f,fz(.4)));halo(group,cx,h-.32,fz(.42),1.1,0xffc47a,.5)}
   if(o.awning){const a=cube(S,tin,cx,2.85,fz(.8),x1-x0-.4,.06,1.7);a.rotation.x=s*.18}
   if(o.upper)for(const wx of [cx-2,cx+2])B(glass,wx-.55,wx+.55,h-2.3,h-1,Math.min(f,fz(.02)),Math.max(f,fz(.02)));
  }
@@ -527,6 +534,8 @@ function buildStation(ctx){
   power=!!on;for(const l of lights)if(l.userData.power)l.intensity=power?l.userData.base:0;
   tube.color.setHex(power?0xeef6ff:0x15191c);bulbMat.color.setHex(power?0xffd9a0:0x1a1714);bulbGlow.visible=shedGlow.visible=yardGlow.visible=power;blinds.color.setHex(power?0x8d968a:0x0e1112);
  }
+ // The storm sky over the street: the farm's dome and its material, kept centred on the eye.
+ const dome=ctx.sky&&new THREE.Mesh(ctx.sky.geometry,ctx.sky.material);if(dome){dome.castShadow=dome.receiveShadow=false;group.add(dome)}
  return {
   id:'station',group,cols,
   bounds:{x0:-40,x1:40,z0:-40,z1:28},
@@ -541,8 +550,8 @@ function buildStation(ctx){
   roofs,ceilingAt,
   surfaceAt(x,z){return roofs.some(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1)?'wood':puddles.some(([px,pz,w,d])=>((x-px)/w)**2+((z-pz)/d)**2<1)?'water':'asphalt'},
   bell,prisoner,cruiser:car,siren,setPower,lights,
-  update(dt,t){
-   rainTime.value=t;
+  update(dt,t,eye){
+   rainTime.value=t;if(dome)dome.position.copy(eye);
    torso.scale.y=1+.02*Math.sin(t*1.1);
    if(sodium){const f=Math.random()<.03?.25:1;sodium.material.color.setHex(f<1?0x5a3a1a:0xffb35a);if(street)street.intensity=1.5*f}
    if(!power)return;
