@@ -200,14 +200,31 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  head.position.set(1.78,.96,77.3);head.target.position.set(.8,0,62);scene.add(head,head.target);
  const beam=new THREE.SpotLight(0xffefcf,1.65,19,.61,1,1.4);
  beam.position.set(.14,-.15,0);beam.target.position.set(0,-.16,-1);camera.add(beam,beam.target);scene.add(camera);
- // Folded cloth and patagium surfaces are parametrically sampled grids.
- function patch(parent,mat,nu,nv,point){
-  const geo=new THREE.PlaneGeometry(1,1,nu,nv);
-  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)
-   geo.attributes.position.setXYZ(j*(nu+1)+i,...point(i/nu,j/nv));
-  geo.computeVertexNormals();mat.side=THREE.DoubleSide;return mesh(parent,geo,mat);
+ // The creature swaps to coarser meshes with distance, scaled by the lens so a telephoto close-up keeps full detail.
+ // Each level is [distance in metres at a 70 degree lens, segment divisor]; level 0 is the full mesh.
+ const LODS=[[0,1],[4,2],[12,4]],lodTan=Math.tan(35*pi/180),eye=new V(),here=new V();
+ function lodUpdate(cam){
+  const d=eye.setFromMatrixPosition(cam.matrixWorld).distanceTo(here.setFromMatrixPosition(this.matrixWorld))*(cam.fov?Math.tan(cam.fov*pi/360)/lodTan:1);
+  let k=0;for(let i=1;i<this.levels.length;i++)if(d>=this.levels[i].distance)k=i;
+  this.levels.forEach((l,i)=>l.object.visible=i===k);
+ }
+ // One LOD in place of a mesh: make(div) builds the geometry at that level's divisor.
+ function lodMesh(parent,mat,make,x=0,y=0,z=0){
+  const lod=new THREE.LOD();lod.position.set(x,y,z);lod.update=lodUpdate;parent.add(lod);
+  for(const [d,div] of LODS)lod.addLevel(mesh(new THREE.Group(),make(div),mat),d);
+  lod.each=f=>lod.levels.forEach(l=>f(l.object.geometry));return lod;
+ }
+ // Folded cloth and patagium surfaces are parametrically sampled grids. keepU holds the columns at the middle
+ // level (the wings' torn edge is sampled along u).
+ function patch(parent,mat,nu,nv,point,keepU){
+  mat.side=THREE.DoubleSide;
+  return lodMesh(parent,mat,div=>{
+   const n=Math.max(2,Math.round(nu/(keepU&&div===2?1:div))),m=Math.max(2,Math.round(nv/div)),geo=new THREE.PlaneGeometry(1,1,n,m);
+   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++)geo.attributes.position.setXYZ(j*(n+1)+i,...point(i/n,j/m));
+   geo.computeVertexNormals();geo.userData.n=n;geo.userData.m=m;return geo});
  }
  function creature(C){
+  const oval=(p,m,x,y,z,w,h,d)=>{const o=lodMesh(p,m,div=>new THREE.SphereGeometry(1,Math.max(8,18/div),Math.max(6,12/div)),x,y,z);o.scale.set(w,h,d);return o};
   const skin=surface('scales',0x939daa,1,1,.002),leather=surface('dirt',0x392e2c,1,1,.004);
   skin.specular.setHex(0x191510);skin.shininess=9;
   const cloth=surface('duster',0x9b9ca2,2,1,.002),felt=surface('sack',0x1b1a1b,1,1,.002);
@@ -269,18 +286,19 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   const horn=new THREE.MeshPhongMaterial({color:0x28191a,specular:0x847970,shininess:42});
   function arc(parent,m,start,control,end,r0,r1){
    const path=new THREE.QuadraticBezierCurve3(new V(...start),new V(...control),new V(...end));
-   const geom=new THREE.TubeGeometry(path,10,1,9,false);
-   const pos=geom.attributes.position,axis=new V();
-   for(let i=0;i<=10;i++){
-    const center=path.getPointAt(i/10);
-    const radius=r0+(r1-r0)*(i/10)**1.32;
-    for(let j=0;j<=9;j++){
-     const n=i*10+j;
-     axis.fromBufferAttribute(pos,n).sub(center).multiplyScalar(radius).add(center);
-     pos.setXYZ(n,axis.x,axis.y,axis.z);
+   lodMesh(parent,m,div=>{
+    const seg=Math.max(4,Math.round(10/div)),rad=Math.max(5,Math.round(9/div)),geom=new THREE.TubeGeometry(path,seg,1,rad,false);
+    const pos=geom.attributes.position,axis=new V();
+    for(let i=0;i<=seg;i++){
+     const center=path.getPointAt(i/seg);
+     const radius=r0+(r1-r0)*(i/seg)**1.32;
+     for(let j=0;j<=rad;j++){
+      const n=i*(rad+1)+j;
+      axis.fromBufferAttribute(pos,n).sub(center).multiplyScalar(radius).add(center);
+      pos.setXYZ(n,axis.x,axis.y,axis.z);
+     }
     }
-   }
-   geom.computeVertexNormals();mesh(parent,geom,m);
+    geom.computeVertexNormals();return geom});
   }
   C.tor=group(C.g,0,1.15,0);C.tor.scale.x=.934;
   // Place the anatomical landmarks and garment panels in atlas space.
@@ -290,12 +308,12 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   const portrait=surface('hunter',0x939fac,1,1,.002);
   portrait.specular.setHex(0x141718);portrait.shininess=17;
   const jacket=portrait.clone();jacket.specular.setHex(0x090908);jacket.color.setHex(0xb0b4c1);
-  function atlas(obj,n,m,sample){
-   const uv=obj.geometry.attributes.uv;
-   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
-    const [x,y]=sample(i/n,j/m);
-    uv.setXY(j*(n+1)+i,x/1024,1-y/1536);
-   }
+  function atlas(obj,_n,_m,sample){
+   obj.each(geo=>{const {n,m}=geo.userData,uv=geo.attributes.uv;
+    for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
+     const [x,y]=sample(i/n,j/m);
+     uv.setXY(j*(n+1)+i,x/1024,1-y/1536);
+    }});
    return obj;
   }
   const p=C.tor;
@@ -376,14 +394,14 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   }
   const nx=144,ny=94;
   const skullMesh=patch(h,face,nx,ny,(u,v)=>skull((u-.5)*pi*2,v*1.51-.306));
-  const uv=skullMesh.geometry.attributes.uv;
-  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
-   const a=(i/nx-.5)*2*pi,t=j/ny*1.51-.306;
-   const q=abs(a);
-   const column=q<.737?.618*q:.455+.042*sin((q-.737)*6);
-   const row=t<.346?.27+(t-.346)*.961:.27+(t-.346)*1.153;
-   uv.setXY(j*(nx+1)+i,.505+Math.sign(a)*column,1-row);
-  }
+  skullMesh.each(geo=>{const {n:nx,m:ny}=geo.userData,uv=geo.attributes.uv;
+   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+    const a=(i/nx-.5)*2*pi,t=j/ny*1.51-.306;
+    const q=abs(a);
+    const column=q<.737?.618*q:.455+.042*sin((q-.737)*6);
+    const row=t<.346?.27+(t-.346)*.961:.27+(t-.346)*1.153;
+    uv.setXY(j*(nx+1)+i,.505+Math.sign(a)*column,1-row);
+   }});
   const ivory=new THREE.MeshPhongMaterial({map:face.map,color:0xbac1bd,emissive:0x626d73,shininess:46,specular:0xafbec8});
   for(const s of [-1,1]){
    const eyeUV=(u,v)=>[.393+(u-.5)*.256,.346-.022*(u-.5)+(v-.5)*.056*sin(u*pi)];
@@ -524,7 +542,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
      return [left[0]*(1-u)+right[0]*u+s*(i>1?.087*edge:0)*v**3,
       left[1]*(1-u)+right[1]*u+v**5*(arc+edge*tatter),
       left[2]*(1-u)+right[2]*u-.119*edge*sin(pi*v*.87)+.014*cos(23*u)*v*edge];
-    });
+    },true);
    }
    patch(wing,membrane,12,10,(u,v)=>[s*.742*u,.598*u-.592*v*(1-u),-.136*u-.05*v]);
   }
