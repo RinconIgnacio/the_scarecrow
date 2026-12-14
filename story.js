@@ -80,7 +80,7 @@ const STORY={
      miss:'Aquí no hay.',note:'Un fusible de vidrio. Sirve.',
      say:['NICO: Papá guardaba fusibles en el granero. O en el molino. O en la camioneta, no sé.','NICO: Yo me quedo aquí. Si veo algo, grito.']},
     {id:'call',kind:'use',item:'radio',label:'Pedir ayuda por la radio',text:'Pide ayuda por la radio',early:'La radio no enciende sin fusible.',
-     note:'Canal nueve. Estática. Repito el nombre de la granja.',say:'De vuelta en la casa. Pongo el fusible.'},
+     note:'Canal nueve. Estática. Repito el nombre de la granja.',say:'Tengo el fusible. Vuelvo a la casa, a la radio.'},
     {id:'board',kind:'collect',ids:['puerta','oeste1','oeste2','este','este2','este3'],hold:3,creature:'stalk',text:'Atranca la puerta y las ventanas',
      miss:'Otra más.',note:'La casa está cerrada. Lo que se pueda cerrar.',
      say:['REYES (radio): Aquí la ayudante Reyes. ¿Granja Ibarra?','REYES (radio): Quédense adentro. Cierren todo. Estoy a cuarenta minutos.','NICO: Hay tablas en el pasillo. Ayúdame.']},

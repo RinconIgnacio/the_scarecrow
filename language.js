@@ -122,7 +122,7 @@ const language=(()=>{
   'NICO: Yo me quedo aquí. Si veo algo, grito.':'NICO: I’ll stay here. If I see anything, I’ll yell.',
   'Un fusible de vidrio. Sirve.':'A glass fuse. It’ll do.',
   'Aquí no hay.':'Not here.',
-  'De vuelta en la casa. Pongo el fusible.':'Back in the house. I put the fuse in.',
+  'Tengo el fusible. Vuelvo a la casa, a la radio.':'I have the fuse. Back to the house, to the radio.',
   'Atranca la puerta y las ventanas':'Board up the door and windows',
   'REYES (radio): Quédense adentro. Cierren todo. Estoy a cuarenta minutos.':'REYES (radio): Stay inside. Shut everything. I’m forty minutes out.',
   'NICO: Hay tablas en el pasillo. Ayúdame.':'NICO: There are boards in the hall. Help me.',
