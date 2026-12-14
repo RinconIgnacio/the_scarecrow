@@ -185,6 +185,10 @@ body.cine.paused #paused{display:block}
 .pauseCover:after{content:'';display:inline-block;margin-left:.65em;width:.18em;height:.72em;border-inline:.17em solid #ff6448;box-sizing:content-box}
 @media(max-width:420px){#coverToggle{font-size:10px;letter-spacing:0}}
 
+#pulse{position:absolute;top:calc(var(--inset) + 2.45em);left:var(--inset);font:clamp(12px,1vw,15px) Mono,monospace;color:#d5dad3;opacity:calc(.38 + .62 * var(--fear));letter-spacing:.09em}
+#pulse svg{width:3.25em;height:1em;margin-right:.48em;vertical-align:middle}
+#pulse.trailing{color:#ff7667}
+body #slit{background:linear-gradient(#000b 0 25%,#0002 39%,transparent 46% 54%,#0002 61%,#000b 75%)}
 #go:disabled{cursor:progress;color:#b19d89}
 #go:disabled svg{opacity:.38}
 
@@ -290,6 +294,7 @@ html.touch #finder{bottom:14%}html.touch #mic{bottom:9%}
  html.touch #msg,html.touch #prompt{max-width:64%;font-size:15px}
  html.touch #rec,html.touch #bat{font-size:13px;gap:.38em;top:72px}
  html.touch #stam{bottom:calc(12px + env(safe-area-inset-bottom));width:30vw;margin-left:-15vw}
+ html.touch #pulse{top:98px}
  html.touch #obj{top:98px}
  html.touch #msg{top:53%}html.touch #prompt{top:62%}
  html.touch #finder{bottom:auto;top:68%}
@@ -303,6 +308,7 @@ html.touch #finder{bottom:14%}html.touch #mic{bottom:9%}
 #pause button:focus-visible{transform:none}
 @media(max-width:700px) and (orientation:landscape){
  html.touch #rec,html.touch #bat{top:25px}
+ html.touch #pulse{top:48px}
  html.touch #obj{top:48px}
  html.touch #msg,html.touch #prompt{max-width:46%}
  html.touch #msg{top:52%}

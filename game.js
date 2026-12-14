@@ -262,6 +262,10 @@ function initAudio(){
 }
 const fx=(name,level,options)=>sound?.play(name,level,options);
 // A sound's place around the ears: x right, y up, z behind (the Web Audio listener faces -z and never moves).
+function panAt(pos){
+ const x=pos.x-P.pos.x,z=pos.z-P.pos.z;
+ return (Math.cos(P.yaw)*x-Math.sin(P.yaw)*z)/Math.max(1,Math.hypot(x,z));
+}
 function soundAt(p,h=1.6){const x=p.x-P.pos.x,z=p.z-P.pos.z,c=Math.cos(P.yaw),s=Math.sin(P.yaw);return [c*x-s*z,h-camera.position.y,s*x+c*z]}
 // A creature cue through a wall: the search whistle's wall factor, for every cue.
 const WALL_GAIN=.38;
@@ -465,9 +469,10 @@ assetsReady.then(()=>{modelState='ready';showModelState();if(!S.started&&documen
 });
 function reset(first){
  timing.clear();
- doors.reset();if(Z.farm)rebuildNav();hands.reset();C.silhouette(false);
+ doors.reset();if(Z.farm)rebuildNav();hands.reset();C.silhouette(false);predator.reset();
  P.airTime=P.altitude=P.vertical=P.land=0;
- for(const w of wards){w.anim=0;for(const l of w.leaves)l.hinge.rotation.y=0}
+ for(const w of wards){w.inspected=false;w.anim=0;for(const l of w.leaves)l.hinge.rotation.y=0}
+ P.exitWard=null;
  stopThreat();capture.reset();C.wasSearching=false;C.nextWhistle=0;
  crows.reset();
  clearInput();P.bob=P.step=P.sway=0;nextThunder=8.7;shelter=null;
@@ -475,7 +480,7 @@ function reset(first){
  cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
  focus=null;clearHud();P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
- Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0,bank:0,dive:0,unseen:false});
+ Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(30,50),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0,bank:0,dive:0,unseen:false,pv:new THREE.Vector3(),pp:new THREE.Vector3()});
  C.g.visible=false;wingShadow.hide();cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
@@ -503,7 +508,7 @@ function msg(t,s=3){
  currentMessage=typeof t==='function'?t:()=>tr(t);
  $('msg').textContent=currentMessage();$('msg').style.opacity=1;msgT=s}
 // Chapter 4's repair parts found so far.
-const parts=()=>['llaves','gasolina','correa'].filter(k=>P.got[k]).length;
+const parts=()=>['llaves','gasolina','correa'].filter(k=>P.got[k]).length,cnt=parts;   // cnt: v15-v19's name, kept for its tests and route runs
 // Filming the marks is optional. Keeping one in frame costs time and light.
 // `marks` holds the live zone's marks; enterZone swaps them.
 const marks=[];
@@ -594,10 +599,12 @@ function updateTape(dt){
  if($('charge').textContent!==remaining)$('charge').textContent=remaining;
 }
 function crossing(){
- C.from=P.pos.clone().add(new THREE.Vector3(7,0,-45));
- C.to=P.pos.clone().add(new THREE.Vector3(-6,0,32));
+ const z0=clamp(P.pos.z+32,-100,100),z1=clamp(P.pos.z-48,-100,100);
+ C.from=new THREE.Vector3(clamp(P.pos.x+4,-100,100),0,z0);
+ C.to=new THREE.Vector3(clamp(P.pos.x-3,-100,100),0,z1);
  C.passYaw=Math.atan2(C.from.x-C.to.x,C.from.z-C.to.z);
- C.pos.copy(C.from);C.state='flyby';C.y=6;C.g.visible=false;C.firstPass=C.unseen=true;C.passPeak=false;
+ C.pos.copy(C.from);C.state='flyby';C.y=PASS_HEIGHT;C.g.visible=false;C.firstPass=true;C.passPeak=false;
+ C.unseen=true;   // the body stays hidden until the pass ends
 }
 function alarm(){
  if(C.state==='hunt')return;
@@ -721,9 +728,9 @@ function pick(){
 }
 // The key in front of a prompt. Touch shows none: the on-screen button is the key.
 const keyTag=(k,hold)=>TOUCH?(hold?tr('Mantén')+' · ':''):'['+(hold?tr('Mantén')+' ':'')+k+'] ';
-function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C.y<1.2&&C.pos.distanceTo(w.front)<2.5)return msg('Está justo afuera.',1.5);hands.hide(false);w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx('door',.23);return}
+function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C.y<1.2&&C.pos.distanceTo(w.front)<2.5)return msg('Está justo afuera.',1.5);hands.hide(false);if(w.leaves.length){P.exitWard=w;w.anim=.92}else w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx('door',.23);return}
  if(!focus?.on||P.busy)return;const o=focus;focus=null;
- if(o.kind==='door'){if(doors.toggle(o,P,P.sprint))hands.touch(o)}
+ if(o.kind==='door'){if(doors.toggle(o,P,P.sprint)){hands.touch(o);predator.noise(o.pos,P.sprint?25:11)}}
  else if(o.kind==='bat'){const gain=Math.min(.4,1-P.bat);if(gain<.01){msg('La batería está llena.',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bat+=gain;fx('switch',.23);msg(()=>tr('Batería +{n}%').replace('{n}',Math.round(gain*100)),2)}
  else if(o.kind==='obj'&&o.id==='correa'&&!P.unlocked){msg('La correa está encadenada al altar. El candado necesita una llave.',3.5);fx('lock',.32)}
  else if(o.kind==='padkey'){o.on=false;o.mesh.visible=false;P.unlocked=true;padlock.visible=false;advance();fx('keys',.23);msg('Una llave oxidada sobre una tumba sin nombre. Abre el candado de la capilla.',4)}
@@ -738,7 +745,9 @@ function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C
  else if(o.kind==='tape'){o.on=false;o.mesh.visible=false;P.tapes.push(o.id);saveTapes();updObj();fx('camera',.19,{rate:.74});
   speak(()=>tr('CINTA 06 · PARTE {n}').replace('{n}',o.id+1)+' — '+tr(STORY.tapes[o.id].line),1)}
  else if(o.kind==='ward'){const watched=sees(true)&&(C.state==='hunt'||C.aware>=.5);   // judged on the stance before getting in
-  o.anim=.74;hands.hide(true);P.airTime=P.altitude=P.vertical=0;P.hidden=o;if(o.used)msg(o.used>1?'Ya revisó este escondite. Si vuelve, lo abre.':'Ya te escondiste aquí. Lo va a recordar.',3);if(C.state==='search'||C.state==='hunt'||watched)o.used=Math.max(o.used||0,1);$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='none';fx('shut',.23);if(watched){C.sawHide=true;if(C.state!=='hunt'){searchAt(P.pos,10);C.check=o}}}
+  o.startEye=camera.position.clone();o.startYaw=P.yaw;o.startPitch=P.pitch;
+  if(!o.leaves.length)o.startEye=null;   // v15's glide into the cabinet is for wardrobes; a desk, dumpster or locker keeps the campaign's step back
+  o.anim=o.leaves.length?.92:.74;P.exitWard=null;hands.hide(true);P.airTime=P.altitude=P.vertical=0;P.hidden=o;if(o.used)msg(o.used>1?'Ya revisó este escondite. Si vuelve, lo abre.':'Ya te escondiste aquí. Lo va a recordar.',3);else if(o.inspected)msg('Ya revisó este armario. Puede volver.',3);if(C.state==='search'||C.state==='hunt'||watched)o.used=Math.max(o.used||0,1);$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='none';fx('shut',.23);if(watched){C.sawHide=true;if(C.state!=='hunt'){searchAt(P.pos,10);C.check=o}}}
  else if(o.kind==='truck'){const miss=['llaves','gasolina','correa'].filter(k=>!P.got[k]);if(chap().harvest&&miss.length)msg(()=>tr('Faltan')+': '+miss.map(k=>tr(NAMES[k])).join(', '),3);else useGoal('truck')}}
 function engine(){fx('engine',.51)}
 function showWin(){document.exitPointerLock?.();
@@ -752,6 +761,7 @@ const OVER_LINES={field:'La grabación termina en un borrón de alas y dientes.'
  station:'La cinta termina sobre el piso de la comisaría. Algo sigue respirando cerca del micrófono.'};
 let deathAt='field';
 function die(){
+ predator.cancel();
  deathAt=Z.farm?(bAt(P.pos)?'house':'field'):Z.id;
  $('hud').hidden=true;$('tc').classList.remove('on');$('sub').classList.remove('on');subT=0;P.dead=true;weatherAudio();S.deadT=0;P.hidden=null;$('slit').style.display='none';stopThreat();setNV(false);
  fx('roar',.68);
@@ -774,14 +784,19 @@ function throwBottle(){
  const dir=camera.getWorldDirection(new THREE.Vector3()),mesh=bottleMesh();
  // It leaves from the eye, so its first frame is swept like the rest and a wall at arm's length stops it.
  mesh.position.copy(camera.position);scene.add(mesh);
- thrown.push({mesh,v:dir.multiplyScalar(14).add(new THREE.Vector3(0,3.2,0))});
+ // Only a throw it saw or heard (14 m) leaves a launch point; the break alone never gives the thrower away.
+ const observed=!predator.locked&&(sees()||predator.audible(P.pos,14));
+ thrown.push({mesh,origin:observed?P.pos.clone():null,v:dir.multiplyScalar(14).add(new THREE.Vector3(0,3.2,0))});
  fx('swish',.23)
 }
-function lure(at){
- if(['wait','flyby'].includes(C.state)||C.pos.distanceTo(at)>60||(C.state==='hunt'&&sees())||!reached[walkableCell(at)])return false;
- C.lures++;const wise=C.lures>2;if(wise)msg('Ya no cae con las botellas. Viene hacia donde la lanzaste.',3.5);
- if(C.state==='siege'){siegeGo(nearestBoard(wise?P.pos:at));C.aware=Math.min(C.aware,.6);return true}   // it goes to the opening nearest the bottle
- searchAt(wise?P.pos:at,10);C.aware=Math.min(C.aware,.6);return true
+// After two bottles it no longer falls for one: it goes to where the throw started, if it saw or heard that; otherwise it ignores it.
+function lure(at,origin=null){
+ if(predator.locked||['wait','flyby'].includes(C.state)||C.pos.distanceTo(at)>60||(C.state==='hunt'&&sees())||!reached[walkableCell(at)])return false;
+ const wise=++C.lures>2;
+ if(wise&&!origin){msg('Ya no cae con las botellas.',2.5);return false}
+ if(wise)msg('Ya no cae con las botellas. Viene hacia donde la lanzaste.',3.5);
+ if(C.state==='siege'){siegeGo(nearestBoard(wise?origin:at));C.aware=Math.min(C.aware,.6);return true}   // it goes to the opening nearest the bottle
+ searchAt(wise?origin:at,10,'glass');C.aware=Math.min(C.aware,.6);return true
 }
 // What a bottle cannot pass at (x,y,z), coming from a: the ground, the map edge, a ceiling or roof from its underside up,
 // a wall up to its top (a wall without `top` is full height), a farm door leaf.
@@ -800,7 +815,7 @@ function smash(b){scene.remove(b.mesh);thrown.splice(thrown.indexOf(b),1);
  // The creature looks half a metre back along the throw from the break: the thrower's side of a wall or door,
  // and from over the edge fence, at the fence.
  const s=Math.hypot(b.v.x,b.v.z)||1,at=new THREE.Vector3(clamp(b.at.x-b.v.x/s*.5,-EDGE,EDGE),0,clamp(b.at.z-b.v.z/s*.5,-EDGE,EDGE)),far=clamp(P.pos.distanceTo(at)/40,0,1);
- fx('glass',.54*(1-far*.7));lure(at)}
+ fx('glass',.54*(1-far*.7));lure(at,b.origin)}
 function updateThrows(dt){
  for(let i=thrown.length-1;i>=0;i--){
   const b=thrown[i];b.v.y-=9.8*dt;b.mesh.rotation.x+=dt*11;b.mesh.rotation.z+=dt*7;
@@ -855,13 +870,11 @@ function cineReset(){
  dawn=false;for(const h of hazards)h.visible=false;
  for(const g of [story.rival,story.reyes,story.nico,story.torch,story.sack,story.dressed])g.visible=false;
  story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
- ditched(false);cineLamp.intensity=0;cineLamp.color.setHex(0xc6d2dc);Z.siren?.forEach(m=>m.emissive.setHex(0));C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;document.body.classList.remove('paused');
+ ditched(false);C.silhouette(false);cineLamp.intensity=0;cineLamp.color.setHex(0xc6d2dc);Z.siren?.forEach(m=>m.emissive.setHex(0));C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;document.body.classList.remove('paused');
 }
 const CUES={
  sputter:{start(){ditched(true);for(let i=0;i<3;i++)fx('engine',.35,{length:.49,delay:.3+i*.6,rate:.76})},
   tick(dt,t){head.intensity=t>2.4?0:Math.random()<.35?.35:2.4}},
- flyby:{start(){Object.assign(C,{firstPass:true,state:'flyby',y:4.4,from:V3([32,0,57]),to:V3([-34,0,67])});C.pos.copy(C.from);C.g.visible=true},
-  tick:dt=>cUpdate(dt)},
  bell:{start(){for(let i=0;i<3;i++)fx('bell',.36,{delay:i*1.4})},tick(dt,t){(Z.bell||story.bell).rotation.z=.6*Math.sin(t*2.25)*Math.min(1,t)}},
  // The body stays hidden on the road. Only its shadow on the grass slowly
  // unfolds its wings, with a heavy step and a breath of air.
@@ -893,8 +906,9 @@ const CUES={
  // Nico's tape, paused on the cab as it rode their bumper: lit by their headlights, windows painted black.
  freeze:{start(){park(story.rival,-1.2,33.3,Math.PI);story.rivalLights(true);cineLamp.position.set(-1.2,1.3,40);cineLamp.intensity=.35;document.body.classList.add('paused');fx('camera',.25,{rate:.6})}},
  // The chapel: a tall figure feeds a bundle into the drain, then turns its head.
- // The sighting shows only coat and hat: the wings stay folded until later.
- sighting:{start(){park(story.rival,-21,-84,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);wings(0);story.sack.visible=true;story.sack.position.set(-8,1.3,-76)}},
+ // The sighting shows only coat and hat: the wings stay folded until later. An ink-black shape, no face
+ // or detail: at first it stays a mystery (v17-v18).
+ sighting:{start(){park(story.rival,-21,-84,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);wings(0);C.silhouette(true);story.sack.visible=true;story.sack.position.set(-8,1.3,-76)}},
  feed:{start(){story.sack.visible=true},tick(dt,t){const k=Math.min(1,t/4);story.sack.position.set(-8.1,1.3-k*2.8,-76);story.sack.visible=k<.95;C.tor.rotation.x=.107+.5*Math.sin(k*Math.PI)}},
  turn:{tick(dt,t){C.g.rotation.y=-Math.PI/2-THREE.MathUtils.smoothstep(t,.3,2.2)*2.9;C.head.rotation.x=-.035-.15*Math.min(1,t)}},
  // The ditch: it comes back and rams them.
@@ -952,7 +966,7 @@ const CUES={
  stay:{start(){ditched(true);park(story.nico,4.1,79.4,.3)},tick:(dt,t)=>CUES.hazards.tick(dt,t)}
 };
 function play(name,done){
- shelve();stopThreat();const zone=Z.id,stage=STORY.stage[name]||'farm';if(zone!==stage)enterZone(stage);
+ shelve();stopThreat();predator.cancel();const zone=Z.id,stage=STORY.stage[name]||'farm';if(zone!==stage)enterZone(stage);
  cut={name,shots:STORY.scenes[name],i:-1,clock:0,done,zone};
  setNV(false);S.running=false;clearInput();$('hud').hidden=true;$('tc').classList.remove('on');$('chapter').classList.remove('on');
  document.body.classList.add('cine');beam.intensity=0;camera.fov=48;camera.updateProjectionMatrix();
@@ -991,8 +1005,8 @@ function resumePlay(){S.running=true;$('hud').hidden=false;if(TOUCH)$('tc').clas
 function afterFinale(){
  const spot=V3([.4,0,46]);
  if(spot.distanceTo(P.pos)<18)spot.set(clamp(P.pos.x+(P.pos.x>0?-26:26),-EDGE,EDGE),0,P.pos.z);
- Object.assign(C,{state:'search',search:14,aware:.5,y:0,fly:false,approach:null});
- C.pos.copy(spot);C.last.copy(spot);C.tgt.copy(spot);C.search=45;C.grace=GRACE;
+ Object.assign(C,{state:'search',search:14,aware:.5,y:13,fly:true,approach:null});   // v19: it leaves the finale in the air, where the takeoff ended, and comes down on the road
+ C.pos.copy(spot);C.pos.z+=9;C.last.copy(spot);C.tgt.copy(spot);C.search=45;C.grace=GRACE;
  resumePlay();chapter(3);msg(current()?.text||'Vuelve a la camioneta',3)
 }
 function showPage(tapes){
@@ -1019,6 +1033,9 @@ function showLog(){
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
+// The first pass (v18): once the player is PASS_RADIUS metres from the truck, it sweeps fast and high out of the dark
+// behind her and on ahead; only the shadow of its wings and their beat give it away.
+const PASS_RADIUS=14,PASS_DELAY=.8,PASS_HEIGHT=13,PASS_SPEED=20;
 const TORCH=4,EDGE=105,GATE_EASE=4,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,GONE_FAR=24,CLOSING=.05,NEAR_V=.5,FULL_WAIT=8,AWAY_T=30,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6,NOTICE=1,STRIKE_NEAR=2.5;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
@@ -1124,9 +1141,21 @@ function flightHeight(goal,base){
 function guardPick(){if(!Z.farm)return null;const need=inter.filter(o=>o.kind==='obj'&&o.on),spot=parts()===3?farm.truck.position:need.length?need[Math.random()*need.length|0].pos:null;
  if(spot)for(let i=0;i<8;i++){const v=new THREE.Vector3(clamp(spot.x+rnd(-12,12),-EDGE,EDGE),0,clamp(spot.z+rnd(-12,12),-EDGE,EDGE));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return null}
 // It walks to where you were (snapped to a spot it can reach), then checks the nearest known hiding place. Being heard never shortens a search.
-function searchAt(at,time){const n=walkableCell(at),spot=reached[n]?cellPoint(n):C.pos.clone();
- Object.assign(C,{state:'search',search:Math.max(time,C.state==='search'?C.search:0),check:null,wait:0});C.tgt.copy(spot);C.last.copy(spot);
- let best=25;for(const w of wards)if(w.used&&w.front.distanceTo(at)<best){best=w.front.distanceTo(at);C.check=w}}
+// A wardrobe it checks: one you hid in before, near the search (the campaign's rule); after a sighting, also the
+// nearest one, empty or not (v15's rule). A scent never sends it to a wardrobe.
+function searchAt(at,time,clue='sight'){const n=walkableCell(at),spot=reached[n]?cellPoint(n):C.pos.clone();
+ Object.assign(C,{state:'search',search:Math.max(time,C.state==='search'?C.search:0),check:null,wait:0,inspectTime:0,clue,approach:null});C.tgt.copy(spot);C.last.copy(spot);
+ if(clue==='scent')return;
+ let near=25;for(const w of wards)if(w.used&&w.front.distanceTo(at)<near){near=w.front.distanceTo(at);C.check=w}
+ if(C.check||clue!=='sight')return;
+ let best=7;
+ for(const w of wards){
+  const d=w.front.distanceTo(at);
+  if(d<best&&!blocked(at.x,at.z,w.front.x,w.front.z)){best=d;C.check=w}
+ }
+}
+// When it loses sight it runs to where you were heading, not where it last saw you.
+function predict(){const p=C.last.clone().addScaledVector(C.pv,1.6);p.x=clamp(p.x,-105,105);p.z=clamp(p.z,-105,105);if(!walls[cellIndex(p.x,p.z)])C.last.copy(p)}
 // A search point near where it last knew you were, on a cell it can walk to.
 function searchPick(){for(let i=0;i<8;i++){const v=V3([clamp(C.last.x+rnd(-7,7),-EDGE,EDGE),0,clamp(C.last.z+rnd(-7,7),-EDGE,EDGE)]);if(reached[cellIndex(v.x,v.z)]&&!(bAt(v)&&!bAt(C.last))&&!(C.entry&&!bAt(v)))return v}return C.last.clone()}
 function roamPick(){if(C.awayT>0&&Z.farm)return awayPick();if(!Z.farm){const r=(Z.roam||[]).filter(p=>!C.awayT||p.distanceTo(P.pos)>=GONE_FAR),all=r.length?r:Z.roam||[];return (all[Math.random()*all.length|0]||C.pos).clone()}if(Math.random()<.4){const v=guardPick();if(v)return v}const rad=clamp(40-parts()*8,16,40);for(let i=0;i<10;i++){const a=rnd(0,6.28),d=rnd(rad*.6,rad),v=new THREE.Vector3(clamp(P.pos.x+Math.cos(a)*d,-EDGE,EDGE),0,clamp(P.pos.z+Math.sin(a)*d,-EDGE,EDGE));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return new THREE.Vector3(0,0,0)}
@@ -1196,10 +1225,16 @@ function cUpdate(dt){
  if(Z.farm&&doors.update(dt))rebuildNav();
  const items=parts(),pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);let goal=null,speed=0,goalY=0;
  if(dt){const v=(C.gap-pd)/dt;C.closing=Math.abs(v)>20?0:C.closing+(v-C.closing)*Math.min(1,dt);C.gap=pd;C.awayT=Math.max(0,C.awayT-dt)}   // m/s it closes on you, smoothed over about a second; a jump (placed, moved) restarts it
- if(C.state==='wait'){C.timer-=dt;if(C.timer<0){if(Z.farm)crossing();else appear('roam')}return}
+ if(C.state==='wait'){
+  // Waiting beside the truck in The Harvest, even after skipping the intro, never triggers a reveal: it comes PASS_DELAY s after you set off.
+  if(Z.farm&&chap().harvest&&!items&&Math.hypot(P.pos.x-.4,P.pos.z-75)<PASS_RADIUS){C.timer=Math.min(C.timer,PASS_DELAY);return}
+  C.timer-=dt;if(C.timer<0){if(Z.farm)crossing();else appear('roam')}return}
  if(C.hold>0){if(C.hold>=OPEN_HOLD)fx('roar',.35,{pos:soundAt(C.pos,C.y+1.2)});C.hold-=dt;if(C.state==='hunt')C.yaw=lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),dt*6);sound?.hunt(false);animateCreature(dt,0,false,false,pd);return}   // the grace waits out the hold
- const see=!(C.state==='siege'&&inHouse(P.pos))&&sees();   // sees() last, so `see` keeps its distance (0.6 s to notice point blank); T4 rule 17: working the boards it hunts only a player outside, never one seen through a broken opening
- if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?4.4:15;C.fly=true;if(C.unseen)C.g.visible=false;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){if(C.unseen){C.unseen=false;C.g.visible=true}C.state='roam';C.tgt=awayPick();C.flyT=rnd(70,110)}}   // it lands on ahead, never back over you
+ const see=!(C.state==='siege'&&inHouse(P.pos))&&!predator.locked&&sees();
+ const clue=predator.sense(dt,see,pd);
+ if(see){if(C.contact&&dt)C.pv.lerp(P.pos.clone().sub(C.pp).multiplyScalar(1/dt).clampLength(0,7),Math.min(1,dt*6));else C.pv.setScalar(0);C.pp.copy(P.pos)}   // the run it watched you take: the dive leads it
+ C.contact=see;let pass=null;   // sees() last, so `see` keeps its distance (0.6 s to notice point blank); T4 rule 17: working the boards it hunts only a player outside, never one seen through a broken opening
+ if(C.state==='flyby'){goal=C.to;speed=C.firstPass?PASS_SPEED:14;goalY=C.firstPass?PASS_HEIGHT:15;C.fly=true;if(C.unseen)C.g.visible=false;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){if(C.unseen){C.unseen=false;C.g.visible=true}C.state='roam';C.tgt=awayPick();C.flyT=rnd(30,55)}}   // it lands on ahead, never back over you
  else{
   if(C.state!=='hunt'){
    if(see){if(!C.aware)fx('roar',.12,{rate:.5,length:.9,pos:soundAt(C.pos,C.y+1.2)});   // it noticed you
@@ -1209,24 +1244,40 @@ function cUpdate(dt){
    if(C.grace>0){C.grace-=dt;C.aware=Math.min(C.aware,GRACE_AWARE)}else if(current()?.chase&&!P.hidden)C.aware=1;   // on a chase leg, once the grace is over, it knows
    if(C.aware>=1){C.state='hunt';C.last.copy(P.pos);C.lost=0;C.aware=1;msg('¡CORRE!',1.5);
     if(!current()?.chase&&pd>STRIKE_NEAR){C.hold=NOTICE;fx('roar',.3,{pos:soundAt(C.pos,C.y+1.2)})}}}   // it found you: a roar and a beat to run before it comes, unless it is already on you
-  const noise=P.hidden||!P.moving||P.crouch?0:P.sprint?24:7;
-  const heard=!see&&pd<noise&&(pd<noise*.5||!blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z));
-  if(heard&&C.state!=='hunt'&&C.state!=='siege')searchAt(P.pos,9);
+  // A footstep, landing or door is heard where it happened (predator.js), a scent where you were a while ago: one point each, never a live fix.
+  if(clue&&C.state!=='hunt'&&C.state!=='siege')searchAt(clue.point,clue.kind==='scent'?5:8,clue.kind);
   if(C.state==='roam'){C.flyT-=dt;if(C.flyT<0&&pd>30&&!C.fly&&canFly()){startFlyby();return}
    if(see){speed=0;goal=null;C.face=P.pos}else{if(C.wait>0){C.wait-=dt}else{goal=C.tgt;speed=2.3;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.5){C.tgt=roamPick();if(Math.random()<.35)C.wait=rnd(2,5)}}}}
   else if(C.state==='siege'){goal=siegeStep(dt);speed=goal?SIEGE.walk:0}
   else if(C.state==='search'&&C.check){goal=C.check.front;speed=3.3;
-   if(!C.fly&&C.pos.distanceTo(goal)<1.3){const w=C.check;goal=null;C.face=w.pos;
-    if(P.hidden===w&&(w.used>1||C.sawHide))return die();                          // second check, or it watched you get in
+   if(!C.fly&&C.pos.distanceTo(goal)<1.3){const w=C.check;goal=null;C.face=w.pos;if(!C.inspectTime)C.knew=!!w.inspected;C.inspectTime+=dt;
+    if(P.hidden===w&&(C.sawHide||(w.used>1||C.knew)&&C.inspectTime>.85))return die();   // it watched you get in; or, after a moment's look, a second check or one it already looked inside
+    if(C.inspectTime>.85)w.inspected=true;                                         // only a visit makes a wardrobe familiar
     if(!C.wait){C.wait=2.5;w.anim=.06;fx('door',.3,{rate:.62,pos:soundAt(w.pos)})}  // the door jolts about 19 degrees; the slit stays
     else if((C.wait-=dt)<=0){C.wait=0;if(P.hidden===w){w.used=2;msg('Sacudió la puerta y siguió de largo. La próxima vez la abre.',4)}C.check=null}}}
   else if(C.state==='search'){goal=C.tgt;speed=see&&pd>STRIKE_NEAR?0:3.3;if(!speed)C.face=P.pos;C.search-=dt;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.3)C.tgt=searchPick();if(C.search<0){C.aware=0;if(current()?.siege)siegeResume();else{C.state='roam';C.tgt=roamPick()}}}   // a search that sees you stops and stares while it makes you out
   else if(C.state==='hunt'){speed=5.1+.3*items;
    if((current()?.chase||C.breakOff)&&!P.hidden){C.last.copy(P.pos);C.lost=0;speed=pd<CHASE_GAP?Math.min(speed,CHASE_CLOSE):Math.max(speed,CHASE_FAST)}   // the chase band: in the fog behind you
    if(C.sawHide&&P.hidden){goal=P.hidden.front;if(C.y<1.2&&C.pos.distanceTo(goal)<1.3&&!blocked(C.pos.x,C.pos.z,goal.x,goal.z))return die()}
-   else{if(see||heard&&pd<noise*.5){C.last.copy(P.pos);C.lost=0;goal=C.last}else{C.lost+=dt;goal=C.last;if(C.lost>4.5||C.pos.distanceTo(C.last)<1.2){searchAt(C.last,10);C.aware=.2;C.sawHide=false}}}   // out of sight a far footstep is no fix: it goes where it last saw you
+   else if(see){C.last.copy(P.pos);C.lost=0;goal=C.last}
+   else if(clue&&!current()?.chase&&!C.breakOff){
+    // Hearing does not maintain visual pursuit through a closed door.
+    C.pv.setScalar(0);C.aware=.35;searchAt(clue.point,8,clue.kind);
+    goal=C.tgt;speed=3.3;
+   }
+   else{
+    if(!C.lost)predict();
+    C.lost+=dt;goal=C.last;
+    if(C.lost>4.5||C.pos.distanceTo(C.last)<1.2){
+     searchAt(C.last,10,C.clue||'sight');C.aware=.2;C.sawHide=false;
+      if(!C.fly&&!bAt(C.pos)&&!bAt(C.last)&&Math.random()<.45&&flightHeight(null,0)===0){C.fly=true;C.approach=null;fx('flap',.5*Math.pow(clamp(1-pd/40,0,1),1.2),{rate:.7,pan:panAt(C.pos)})}
+    }
+   }
    if(pd>40&&!C.fly&&see&&!bAt(C.pos)&&canFly())C.fly=true}
-  if(C.fly){
+  // The dive (predator.js): a telegraphed strike on the farm, warned a second ahead, that a sidestep dodges. Never in a siege or a chase leg.
+  if(Z.farm&&!current()?.siege&&!current()?.chase&&!C.breakOff)pass=predator.attack(dt,see,pd);else if(predator.locked)predator.cancel();
+  if(pass){goal=pass.goal;speed=pass.speed;goalY=pass.height}
+  else if(C.fly){
    if(!(C.state==='hunt'&&pd<HUNT_FLY))speed=Math.max(speed,10);   // a hunt this close flies no faster than it runs: no dive
    // Keep the approach even if the player moves or disappears during descent.
    if(!C.approach){
@@ -1241,15 +1292,15 @@ function cUpdate(dt){
    if(landing&&C.y<.6){C.fly=false;C.stuck=0;C.approach=null;if(C.state!=='hunt'){C.grace=Math.max(C.grace,LAND_GRACE);C.aware=Math.min(C.aware,GRACE_AWARE)}}
   }
  }
- if(C.fly){
+ if(C.fly&&!pass){
   const safe=flightHeight(goalY===0?null:goal,goalY);
   if(safe>goalY&&C.y<safe-2)speed*=.35;
   goalY=safe;
  }
  // move
- C.y+=(goalY-C.y)*Math.min(1,dt*(C.state==='flyby'?1:1.6));if(!C.fly&&C.y<.05)C.y=0;
+ C.y+=(goalY-C.y)*Math.min(1,dt*(pass?7:C.state==='flyby'?1:1.6));if(!C.fly&&C.y<.05)C.y=0;
  let moved=0;
- if(goal&&speed>0){const tg=(C.state==='flyby'||(C.fly&&C.y>3))?goal:nav(goal);const dx=tg.x-C.pos.x,dz=tg.z-C.pos.z,d=Math.hypot(dx,dz);
+ if(goal&&speed>0){const tg=(pass||C.state==='flyby'||(C.fly&&C.y>3))?goal:nav(goal);const dx=tg.x-C.pos.x,dz=tg.z-C.pos.z,d=Math.hypot(dx,dz);
   if(d>.05){const st=Math.min(d,speed*dt*(!C.fly&&inCorn(C.pos)?.85:1)),ox=C.pos.x,oz=C.pos.z;C.pos.x+=dx/d*st;C.pos.z+=dz/d*st;if(!(C.fly&&C.y>2.5))collide(C.pos,.45);moved=Math.hypot(C.pos.x-ox,C.pos.z-oz);
    C.yaw=lerpA(C.yaw,Math.atan2(dx,dz),dt*6);
    if(!C.fly&&C.state!=='flyby'){if(moved<st*.3)C.stuck+=dt;else C.stuck=Math.max(0,C.stuck-dt);if(C.stuck>1.3){
@@ -1263,7 +1314,8 @@ function cUpdate(dt){
  else if(C.face){C.yaw=lerpA(C.yaw,Math.atan2(C.face.x-C.pos.x,C.face.z-C.pos.z),dt*3)}
  C.face=null;
  // contact
- if(!P.hidden&&C.y<1.2&&C.state==='hunt'&&C.pos.distanceTo(P.pos)<CONTACT&&!blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z,true))return die();
+ // A dive misses a player under a roof or crouched in the corn, and only connects on its line (1.16 m).
+ if(!P.hidden&&(!predator.locked||!bAt(P.pos)&&!(P.crouch&&inCorn(P.pos)))&&C.y<1.2&&C.state==='hunt'&&C.pos.distanceTo(P.pos)<(predator.locked?1.16:CONTACT)&&!blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z,true))return die();
  // sounds
  const air=C.fly||C.state==='flyby',pace=2.8;
  sound?.hunt(C.state==='hunt'&&!cut&&!P.dead&&!P.won);
@@ -1280,11 +1332,11 @@ function cUpdate(dt){
   if(unseenPass){
    // Heavy, deep wingbeats swelling out of the dark and right over the player's head.
    const v=Math.pow(clamp(1-pd/42,0,1),1.4);
-   fx('flap',.95*v,{pos:soundAt(C.pos,C.y),rate:.78});
-   if(pd<14)fx('flap',.7*v,{pos:soundAt(C.pos,C.y),rate:.66,delay:.08});
+   fx('flap',.95*v,{pan:panAt(C.pos),rate:.78});
+   if(pd<14)fx('flap',.7*v,{pan:panAt(C.pos),rate:.66,delay:.08});
   }else creatureSound(.28,260,.6*Math.pow(clamp(1-pd/60,0,1),2));
  }
- if(unseenPass&&!C.passPeak&&pd<5){C.passPeak=true;fx('flap',1,{rate:.6,pos:soundAt(C.pos,C.y)})}
+ if(unseenPass&&!C.passPeak&&pd<5){C.passPeak=true;fx('flap',1,{rate:.6,pan:panAt(C.pos)})}
  if(unseenPass)wingShadow.show(C.pos.x,C.pos.z,C.passYaw,C.phase,clamp(C.pos.distanceTo(C.from)/10,0,1)*clamp(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)/10,0,1));
  else if(air&&C.g.visible&&C.y>2.5&&pd<45)wingShadow.show(C.pos.x,C.pos.z,C.yaw+Math.PI,C.phase,clamp((C.y-2.5)/3,0,1)*clamp(1-pd/45,0,1)*.8);
  else wingShadow.hide();
@@ -1356,6 +1408,7 @@ function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Ma
 const STEPS={gravel:['gravel',1,1],grass:['grass',1,1],wood:['wood',1,1],water:['water',1,1],
  stone:['gravel',.8,.8],straw:['grass',.85,.9],asphalt:['water',.45,1.15]};
 function footfall(room,corn){
+ predator.noise(P.pos,P.land>.95?18:P.crouch?0:P.sprint?24:corn?10:7);
  const x=P.pos.x,z=P.pos.z,road=Math.abs(x)<2.4,
   name=!Z.farm?Z.surfaceAt?.(x,z)||(room?'stone':'gravel')
    :room?(room.name==='capilla'?'straw':'wood'):corn?'grass':road&&Math.abs(Math.abs(x)-1.15)<.47?'water'
@@ -1367,7 +1420,8 @@ function pUpdate(dt){
  const room=Z.farm?bAt(P.pos):Z.interior||Z.roofs?.some(r=>P.pos.x>r.x0&&P.pos.x<r.x1&&P.pos.z>r.z0&&P.pos.z<r.z1)?{name:'capilla'}:null;weatherAudio(room);
  for(const w of wards)if(w.anim>0){
   w.anim=Math.max(0,w.anim-dt);
-  const angle=1.32*Math.sin(Math.PI*w.anim/.74);
+  const t=1-w.anim/.92;
+  const angle=1.35*THREE.MathUtils.smoothstep(t,0,.36)*(1-THREE.MathUtils.smoothstep(t,.61,1));
   for(const l of w.leaves)l.hinge.rotation.y=l.side*angle;
  }
  P.land*=Math.exp(-dt*11);
@@ -1378,6 +1432,22 @@ function pUpdate(dt){
    P.altitude=P.vertical=P.airTime=0;P.land=1;P.step=0;
    collide(P.pos,.35);footfall(room,inCorn(P.pos));
   }
+ }
+ if(P.hidden&&P.hidden.leaves.length){
+  P.sway=0;P.sprint=P.moving=false;
+  const w=P.hidden,t=1-w.anim/.92,steady=$('steady').checked||reduced.matches;
+  const enter=THREE.MathUtils.smoothstep(t,.21,.68);
+  const yaw=w.camYaw;
+  P.yaw=clamp(P.yaw,yaw-.52,yaw+.52);P.pitch=clamp(P.pitch,-.27,.27);
+  const breath=steady?0:.006*Math.sin(S.t*(2.1+P.fear*2));
+  camera.position.set(w.pos.x-Math.sin(yaw)*.105+Math.cos(yaw)*.203,1.608+breath,w.pos.z-Math.cos(yaw)*.105-Math.sin(yaw)*.203);
+  if(w.startEye&&enter<1){
+   camera.position.lerp(w.startEye,1-enter);
+   if(!steady)camera.position.y-=.137*Math.sin(enter*Math.PI);
+  }
+  $('slit').style.display=t>.88?'block':'none';
+  P.pos.set(camera.position.x,0,camera.position.z);
+  return;
  }
  if(P.hidden){P.sway=0;const w=P.hidden;
  const d=.51+.61*THREE.MathUtils.smoothstep(w.anim,.28,.74);
@@ -1410,6 +1480,13 @@ function pUpdate(dt){
  const lateral=steady?0:Math.sin(P.bob)*P.sway*.63;
  const rise=steady?0:-Math.cos(2*P.bob)*P.sway+.004*Math.sin(S.t*2.1);
  camera.position.set(P.pos.x+rt.x*lateral,P.eye+rise+P.altitude-(steady?0:P.land*.095),P.pos.z+rt.z*lateral);
+ if(P.exitWard&&P.pos.distanceTo(P.exitWard.front)>1.45)P.exitWard=null;
+ if(P.exitWard){
+  const w=P.exitWard,t=1-w.anim/.92;
+  const eye=new THREE.Vector3(w.pos.x-Math.sin(w.camYaw)*.105+Math.cos(w.camYaw)*.203,1.608,w.pos.z-Math.cos(w.camYaw)*.105-Math.sin(w.camYaw)*.203);
+  camera.position.lerp(eye,1-THREE.MathUtils.smoothstep(t,.15,.66));
+  if(!w.anim)P.exitWard=null;
+ }
 }
 // ---------- loop ----------
 const facing=new THREE.Vector3(),offset=new THREE.Vector3();
@@ -1909,6 +1986,7 @@ function afterIntro(){
  advance();
  tapeRun={v:2,ch:c.id,start:{...cpSnap(),opening:true}};tapeRun.cp=tapeRun.start;cpWant=false;store('run',tapeRun);   // always: a chapter always has a checkpoint
 }
+const predator=createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,panAt});
 loadTapes();reset(true);applyChapter();camera.position.set(.4,1.62,75);
 // Metres from the eye to what the held torch lights first, up to TORCH_NEAR: the floor under a lowered view, or the
 // first collider straight ahead (a 2D ray, as blocked() reads them). Close up the torch dims, so face-first into a
@@ -1990,10 +2068,12 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   if($('tbE').classList.contains('act')!==!!P.busy)$('tbE').classList.toggle('act',!!P.busy);
   const danger=C.state==='hunt'?1:C.state==='wait'?0:Math.max(C.aware,clamp(1-pd/22,0,1));
   const va=Math.round((C.state==='hunt'?1:C.aware)*20)/20;if(va!==vigA){vigA=va;$('vig').style.setProperty('--aware',va)}
-  hb-=dt;if(danger>.15&&hb<0){heart(.4+danger*.6);hb=1.1-danger*.65}
+  const stress=Math.max(P.fear,danger*.76);
+  hb-=dt;if(stress>.15&&hb<0){heart(.29+stress*.63);hb=1.13-stress*.61}
   crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden)fx('crickets',.056,{rate:rnd(.94,1.05),length:1.6})}
   // False alarms: now and then a wingbeat or a rustle in the corn from somewhere around you, while it is far away.
-  phantom-=dt;if(phantom<0){phantom=rnd(25,60);if(Z.farm&&C.state!=='hunt'&&C.state!=='wait'&&pd>35&&!P.hidden){const a=rnd(0,6.28),pos=soundAt(V3([P.pos.x+Math.cos(a)*18,0,P.pos.z+Math.sin(a)*18]));if(Math.random()<.5)fx('flap',.16,{rate:.68,pos});else for(let i=0;i<2;i++)fx('grass'+(Math.random()*3|0),.22,{rate:.7,delay:i*.42,pos})}}
+  if(!Z.farm)phantom=Math.max(phantom,1);   // false alarms belong to the farm
+  phantom-=dt;if(phantom<0){phantom=rnd(25,60);if(C.state!=='hunt'&&C.state!=='wait'&&pd>35&&!P.hidden){const a=rnd(0,6.28),pan=panAt(new THREE.Vector3(P.pos.x+Math.cos(a)*18,0,P.pos.z+Math.sin(a)*18));if(Math.random()<.5)fx('flap',.16,{rate:.68,pan});else for(let i=0;i<2;i++)fx('grass'+(Math.random()*3|0),.22,{rate:.7,delay:i*.42,pan})}}
   if(danger>.3&&!P.hidden&&!$('steady').checked){camera.position.x+=rnd(-1,1)*.012*danger;camera.position.y+=rnd(-1,1)*.012*danger}
   put($('stamfill').style,'width',Math.round(P.stam*100)+'%');put($('stam').style,'opacity',P.stam<.99?1:0)}
  else if(P.dead){
@@ -2027,6 +2107,11 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  
  if(!P.dead){
   camera.rotation.set(P.pitch,P.yaw,0);
+  if(P.hidden?.anim&&P.hidden.startEye&&!$('steady').checked&&!reduced.matches){
+   const w=P.hidden,t=THREE.MathUtils.smoothstep(1-w.anim/.92,.3,.81);
+   camera.rotation.set(w.startPitch*(1-t)+P.pitch*t-.125*Math.sin(t*Math.PI),
+    lerpA(w.startYaw,P.yaw,t),.073*Math.sin(t*Math.PI));
+  }
   camera.updateMatrixWorld();
   hands.update(dt,$('steady').checked||reduced.matches);
   // The camcorder in her hands takes the light around her: the zone's ambient, darker under a roof, brighter in the torch or near a lit lamp.

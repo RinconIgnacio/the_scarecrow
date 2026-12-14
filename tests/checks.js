@@ -174,7 +174,8 @@ function runChecks(){
   tick(115);check(cut?.i===1&&!C.g.visible&&wingShadow.visible,'finale shows only its shadow on the grass');
   {let seen=false;while(cut?.i===1){tick();seen||=cut?.i===1&&C.g.visible}check(!seen,'never seen while the shadow unfolds')}
   tick(6);check(cut?.i===2&&C.g.visible&&renderer.domElement.style.filter.includes('blur')&&C.y>.3,'takeoff only as a dark, blurred glimpse');
-  tick(60);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search'&&renderer.domElement.style.filter==='','finale hands back control and clears the blur');C.state='wait';C.timer=500;
+  tick(60);check(!cut&&renderer.domElement.style.filter===''&&C.fly&&C.y>5,'finale leaves it in the air and clears the blur');
+  tick(40);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search','finale hands back control');C.state='wait';C.timer=500;
   P.pos.set(1,0,77);P.yaw=Math.atan2(-.2,-2);P.pitch=-.29;tick(3);
   check(focus===truck,'truck repair beats a closer battery when aimed at the truck');
   P.yaw=Math.atan2(-.92,-.78);P.pitch=-.24;tick(3);
@@ -185,10 +186,16 @@ function runChecks(){
   // The campaign goes on: the truck stops without Nico and Chapter 5 begins.
   press('Space');check(!cut&&S.running&&chap().id==='wings'&&$('chapter').classList.contains('on'),'Chapter 5 after the ending');
   CH=chapterIndex('harvest');applyChapter();
-  reset(true);S.running=true;tick(156);check(C.state==='flyby'&&C.unseen&&!C.g.visible,'first crossing is unseen');
-  {let shown=false,shadow=false;for(let i=0;i<600&&C.state==='flyby';i++){tick();shown||=C.state==='flyby'&&C.g.visible;shadow||=wingShadow.visible}
-   check(!shown&&shadow,'first crossing shows only its shadow');
-   check(C.state!=='flyby'&&C.g.visible&&!C.unseen,'the body shows once the first crossing ends')}
+  reset(true);S.running=true;tick(360);
+  check(C.state==='wait'&&!C.g.visible,'truck safe while stationary');
+  P.pos.set(.4,0,62);tick(60);check(C.state==='wait','no pass yet beside the truck');
+  P.pos.set(.4,0,58);{let n=0;while(C.state==='wait'&&n<60){tick();n++}
+   check(C.state==='flyby'&&C.firstPass&&!C.g.visible&&n<40,`first pass starts on the road to the house (${(n/30).toFixed(1)} s)`)}
+  {let closest=1e9,height=0,shown=false,shadow=false,t=0;
+   for(let i=0;i<300&&C.state==='flyby';i++){tick();t++;const d=Math.hypot(C.pos.x-P.pos.x,C.pos.z-P.pos.z);if(d<closest){closest=d;height=C.y}shown||=C.state==='flyby'&&C.g.visible;shadow||=wingShadow.visible}
+   check(closest<4&&!shown&&shadow&&height>10,`first pass crosses overhead, only its shadow seen (${closest.toFixed(1)} m, ${height.toFixed(1)} m up${shown?', shown':''})`);
+   check(t<150&&C.passPeak,`first pass is a quick scare (${(t/30).toFixed(1)} s)`);
+   check(C.state!=='flyby'&&C.g.visible&&!wingShadow.visible,'shadow ends with the first pass')}
   check(farm.update(7.08,false)>.35,'lightning');
   check(farm.update(7.08,true)===0,'reduced motion lightning');
   check(farm.truck.position.z===80,'truck reset');
@@ -196,7 +203,9 @@ function runChecks(){
   document.querySelector('[data-lang=en]').click();check(lines.every(l=>tr(l)!==l),'story translated');document.querySelector('[data-lang=es]').click();
   const harvest=()=>startChapter(chapterIndex('harvest'),'start');
   harvest();check(cut?.name==='intro'&&$('hud').hidden,'intro');
-  tick(Math.ceil(STORY.scenes.intro.reduce((t,s)=>t+s.dur,0)*30)+8);check(!cut&&S.running&&C.state==='wait'&&!C.g.visible,'intro ends');
+  {let shown=false,shadow=false;for(let i=Math.ceil(STORY.scenes.intro.reduce((t,s)=>t+s.dur,0)*30)+8;i--;){tick();shown||=C.g.visible;shadow||=wingShadow.visible}
+   check(!shown&&!shadow,'intro never shows the creature or its shadow')}
+  check(!cut&&S.running&&C.state==='wait'&&!C.g.visible&&!C.obscured,'intro ends');
   harvest();press('KeyE');check(cut?.name==='intro','E does not skip');press('Space');check(!cut&&S.running&&!$('hud').hidden,'skip intro');
   harvest();window.dispatchEvent(new Event('blur'));press('Space');check(!S.running&&!$('pause').classList.contains('hide'),'focus lost in a scene pauses after it');$('pause').classList.add('hide');S.running=true;
   for(const b of blds){
@@ -259,7 +268,72 @@ function runChecks(){
   let guarded=0;for(let i=0;i<200;i++){const v=roamPick();if(inter.some(o=>o.kind==='obj'&&o.on&&Math.hypot(v.x-o.pos.x,v.z-o.pos.z)<17.5))guarded++}
   check(guarded>50,'creature guards missing parts '+guarded);
   reset(true);Object.assign(C,{state:'roam',fly:false,y:0,lures:2});C.g.visible=true;C.pos.set(0,0,20);P.pos.set(0,0,60);
-  check(lure(V3([0,0,10]))&&C.tgt.distanceTo(P.pos)<.01&&C.lures===3,'third bottle sends it to the thrower');
+  P.bottles=1;throwBottle();const distant=thrown.pop();scene.remove(distant.mesh);
+  check(!distant.origin&&!lure(V3([0,0,10]),distant.origin)&&C.state==='roam','unseen distant throw never reveals the player');
+  P.pos.set(0,0,12);P.bottles=1;throwBottle();const near=thrown.pop();scene.remove(near.mesh);
+  P.pos.set(0,0,37);
+  check(near.origin&&lure(V3([0,0,10]),near.origin)&&C.tgt.z===12,'heard throw records launch point only');
+  for(const hz of [20,60,144]){
+   for(const dodge of [false,true]){
+    reset(true);P.pos.set(0,0,28);
+    Object.assign(C,{state:'hunt',y:0,yaw:0,fly:false,aware:1});C.g.visible=true;
+    C.pos.set(0,0,7);C.last.copy(P.pos);
+    let warning=0,crossed=false;
+    for(let i=1;i<=hz*3.3&&!P.dead;i++){
+     cUpdate(1/hz);
+     if(!warning&&predator.locked){
+      warning=i;
+      check($('msg').textContent===tr('¡En picado! Esquiva hacia un lado.'),'audible and visible dive cue '+hz);
+     }
+     if(dodge&&warning&&i-warning>.26*hz)P.pos.x=Math.min(4,P.pos.x+6/hz);
+     if(C.pos.z>=27&&!crossed){
+      crossed=true;
+      check(!!warning&&(i-warning)/hz>.91,'advance dive warning '+hz);
+      check(Math.abs(C.pos.x)<.03,'committed path '+hz);
+     }
+    }
+    check(!!warning&&(P.dead!==dodge),'avoidable aerial strike '+hz+' dodge '+dodge);
+   }
+  }
+  reset(true);P.pos.set(0,0,28);
+  Object.assign(C,{state:'hunt',y:0,yaw:0,fly:false,aware:1});C.g.visible=true;
+  C.pos.set(0,0,7);C.last.copy(P.pos);
+  for(let i=0;i<20;i++)cUpdate(1/60);
+  P.hidden=wards[0];P.pos.copy(wards[0].front);
+  for(let i=0;i<66;i++)cUpdate(1/60);
+  check(!predator.locked&&!P.dead&&C.last.z===28,'breaking sight during climb aborts the dive');
+  reset(true);C.state='roam';C.g.visible=true;C.pos.set(0,0,18);C.y=0;C.yaw=0;
+  P.pos.set(0,0,9);check(!sees(),'no eyes behind the head');
+  predator.noise(P.pos,24);P.pos.set(0,0,5);cUpdate(1/30);
+  check(C.state==='search'&&C.clue==='sound'&&C.last.z===9,'sound stays at emission point');
+  reset(true);C.state='roam';C.g.visible=true;C.pos.set(0,0,18);C.y=0;C.yaw=0;
+  P.pos.set(0,0,9);P.fear=.97;
+  const old=P.pos.clone();predator.sense(.01,false,9);
+  P.crouch=true;P.pos.set(0,0,1);
+  let scent=null;
+  for(let i=0;i<105;i++)scent=predator.sense(1/30,false,17)||scent;
+  check(scent?.kind==='scent'&&scent.point.distanceTo(old)>3&&scent.point.distanceTo(old)<6.4,'scent is stale and approximate');
+  check(P.fear<.1&&!C.check,'crouching restores calm without giving away a wardrobe');
+  reset(true);C.state='roam';C.g.visible=true;C.pos.set(0,0,18);C.y=0;
+  P.pos.set(0,0,9);P.fear=1;predator.sense(.01,false,9);P.hidden=wards[0];
+  C.pos.set(0,0,60);for(let i=0;i<255;i++)predator.sense(1/30,false,51);
+  C.pos.set(0,0,18);check(!predator.sense(.03,false,9)&&!P.fear,'old scent expires');
+  reset(true);const w=wards[0];
+  Object.assign(C,{state:'roam',fly:false,y:0,aware:0});C.g.visible=true;
+  C.pos.copy(w.front).add(V3([0,0,2]));P.pos.set(0,0,65);
+  searchAt(w.front,5,'scent');check(!C.check,'scent never selects a wardrobe');
+  searchAt(w.front,5,'sight');check(C.check===w&&!w.inspected,'a nearby empty wardrobe is also investigated');
+  for(let i=0;i<60;i++)cUpdate(1/30);
+  check(w.inspected,'visiting the empty wardrobe builds memory');
+  reset(true);check(!w.inspected,'restart clears the memory');
+  Object.assign(C,{state:'hunt',lost:4.6,fly:false,y:0,sawHide:false});C.g.visible=true;
+  P.hidden=w;P.pos.copy(w.front);C.last.copy(w.front);C.pos.copy(w.front).add(V3([0,0,6]));collide(C.pos,.45);
+  for(let i=0;i<150&&!P.dead;i++)cUpdate(1/30);
+  check(!P.dead&&w.inspected&&!C.check,'the first unwitnessed hiding place is safe');
+  searchAt(w.front,10,'sight');C.pos.copy(w.front);cUpdate(1/30);
+  check(!P.dead,'checking a familiar wardrobe takes time');
+  for(let i=0;i<60&&!P.dead;i++)cUpdate(1/30);
+  check(P.dead,'repeated search of an inspected wardrobe');
   for(const [uses,caught] of [[1,false],[2,true]]){
    reset(true);const w=wards[0];w.used=uses;P.hidden=w;P.pos.copy(w.front);Object.assign(C,{state:'hunt',lost:4.6,fly:false,y:0,sawHide:false});C.g.visible=true;
    C.last.copy(w.front);C.pos.copy(w.front).add(V3([0,0,6]));collide(C.pos,.45);

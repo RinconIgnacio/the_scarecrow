@@ -2,6 +2,19 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  // v15-v19 lines (the dive, fear, bottles, the single-loop story kept for its tests).
+  '¡En picado! Esquiva hacia un lado.':'Diving! Dodge sideways.',
+  'Puede oler el miedo. Agáchate y respira.':'It can smell your fear. Crouch and breathe.',
+  'La camioneta no arranca. Sigue el camino hasta la casa.':'The truck won’t start. Follow the road to the farmhouse.',
+  'Ya revisó este armario. Puede volver.':'It checked this wardrobe before. It may return.',
+  'Ya no cae con las botellas.':'It no longer falls for the bottles.',
+  '«Día uno. La granja lleva cuarenta años vacía, pero alguien sigue sacando agua de este pozo.»':'“Day one. This farm has been empty for forty years, but someone still draws water from this well.”',
+  '«Hay plumas dentro del silo. Negras, del largo de mi brazo. Algo duerme aquí de día.»':'“There are feathers inside the silo. Black, as long as my arm. Something sleeps here during the day.”',
+  '«Ninguna tumba tiene nombre. Solo años. Uno por cada cosecha.»':'“None of the graves have names. Only years. One for every harvest.”',
+  'Tomás grabó su última cinta en este camino. Hace un año.':'Tomás recorded his last tape on this road. One year ago.',
+  'La camioneta murió justo donde termina su cinta.':'The truck died exactly where his tape ends.',
+  'Él decía que algo vivía en el maíz. Nunca le creí.':'He said something lived in the corn. I never believed him.',
+  'En el retrovisor, dos puntos ámbar se quedan quietos en el camino. Esperando.':'In the rearview mirror, two amber dots linger on the road. Waiting.',
   // T7 (lane B): pause sketch, tapes hint, game-over lines, station signs.
   'Croquis: BAJO LA CAPILLA':'Sketch: UNDER THE CHAPEL',
   'Croquis: COMISARÍA DE SAN ISIDRO':'Sketch: SAN ISIDRO STATION',
