@@ -1,6 +1,16 @@
-# The Scarecrow · Continuidad de v18
+# The Scarecrow · Continuidad de v19
 
-Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v17 está publicada y verificada en main y Pages (b27b6af). v18 se desarrolla en dev/recovery-20261213.
+Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v18 está publicada y verificada en main y Pages (0f0c9fe). v19 se desarrolla en dev/recovery-20261213.
+
+## Final sin revelación, más vuelo y miedo · v19
+
+Decisión del usuario (13 de diciembre): en la cinemática final (al juntar el último objeto) no se ve al Creeper directamente. Se ve la sombra de sus alas abriéndose en el pasto y luego, rápido, oscuro y desenfocado, cómo sale volando. Pidió además mejores animaciones de caminata, más vuelo y mecánicas de miedo.
+
+- Final: la toma `stand` se reemplazó por `lurk` (3,6 s; cámara alta sobre el borde del camino; sombra a escala 0,6 en (3; 45,8), a 30 cm para no quedar bajo el pasto, que se despliega con la fase; un paso pesado y un aletazo) y `takeoff` (1,7 s; filtro CSS `blur(5px) brightness(.45)` en el canvas; sube 13 m y se aleja; aleteos). nextShot y endCut limpian el filtro. Una toma sin `line` no muestra subtítulo. afterFinale lo deja volando a 10 m.
+- wingshadow.js: `show(x,z,yaw,fase,opacidad,y=.07,size=1)`.
+- Vuelo: despega a patrullar cada 30–55 s (antes 70–110). Al perderte en una cacería, 45 % de las veces busca desde el aire. Picados con enfriamiento de 10 s (antes 15) y hasta 38 m (antes 32). Cuando vuela a más de 2,5 m y a menos de 45 m del jugador, su sombra cruza el suelo.
+- Caminata: postura de acecho al buscar (cadera 7,5 cm más baja, torso inclinado), balanceo de hombros que da un andar desparejo y alas que baten a medias al correr cuando caza.
+- Miedo (basado en principios de diseño de terror: anticipación, sonido y amenaza oculta): la luz de la cámara parpadea cuando está a menos de 20 m (desactivado con movimiento reducido o cámara estable); los cuervos de los tejados vuelan cuando pasa a menos de 12 m, sin delatarte; falsas alarmas cada 25–60 s cuando está lejos (aleteo o roce en el maíz desde una dirección al azar); un rugido corto cuando te descubre.
 
 ## Susto de alas en el camino · v18
 

@@ -103,9 +103,17 @@ Se resolvieron los conflictos de index.html, language.js y style.css sin cambiar
 - El usuario aprobó publicar. main avanzó sin forzar a b27b6af, mismo SHA en local, rama de desarrollo y main. Pages sirvió ?v=17 a los ~30 s. Dieciséis archivos servidos (HTML, once scripts con icons.js y wingshadow.js, estilos, los tres GLB y creeper-lod.bin) coinciden byte a byte con origin/main. tests/title.py pasó los cuatro modos y tests/launch.py ambas modalidades contra la URL pública. Revisada la captura táctil servida con las siluetas.
 - Pendientes: probar en un teléfono físico y una partida humana completa. La sombra no se dibuja sobre las plantas de maíz.
 
-## v18 · Susto de alas en el camino · 13 de diciembre (en desarrollo)
+## v18 · Susto de alas en el camino · 13 de diciembre
 
 - Pedido del usuario tras probar v17: sin alas en la cinemática y el susto en el camino a la primera casa, solo aleteo y sombra.
 - Hecho: intro sin `cue` de alas; primera pasada a 14 m de la camioneta, 0,8 s después, a 13 m de altura y 20 m/s, con aleteo grave que crece y un aletazo al pasar por encima. Caché ?v=18.
 - Pruebas: checks 244/244 en escritorio y táctil (intro sin criatura ni sombra, la pasada empieza en el camino, cruza encima sin mostrarse, dura menos de 5 s). title.py y launch.py pasan en local. route.py 4 recorridos por modo, 0 trabados. Capturas de la pasada revisadas.
-- Pendiente: decisión del usuario sobre publicar v18; probar el volumen del aleteo con auriculares en un teléfono.
+- Publicada con aprobación del usuario: main avanzó sin forzar a 0f0c9fe, mismo SHA en local, rama de desarrollo y main. Pages sirvió ?v=18 a los ~110 s. Los dieciséis archivos servidos coinciden byte a byte con origin/main. title.py (cuatro modos) y launch.py (escritorio y táctil) pasan contra la URL pública.
+- Pendiente: probar el volumen del aleteo con auriculares en un teléfono.
+
+## v19 · Final sin revelación, más vuelo y miedo · 13 de diciembre (en desarrollo)
+
+- Pedido del usuario: final sin ver al Creeper (sombra en el pasto y despegue oscuro y desenfocado), mejor caminata, más vuelo, mecánicas de miedo.
+- Hecho: ver HANDOFF «Final sin revelación, más vuelo y miedo · v19». Caché ?v=19.
+- Pruebas: checks 247/247 en escritorio y táctil (el final solo muestra la sombra, el despegue es borroso y oscuro, termina en el aire y limpia el filtro; saltar el final conserva la patrulla). title.py y launch.py pasan en local. route.py 4 recorridos por modo, 0 trabados. Capturas revisadas del final y de la caminata (acecho y carrera de caza).
+- Pendiente: decisión del usuario sobre publicar v19; probar en un teléfono el volumen de aleteos y el parpadeo de la luz.

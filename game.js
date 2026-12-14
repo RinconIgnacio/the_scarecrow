@@ -863,7 +863,23 @@ const CUES={
  flyby:{start(){Object.assign(C,{firstPass:true,state:'flyby',y:4.4,from:V3([32,0,57]),to:V3([-34,0,67])});C.pos.copy(C.from);C.g.visible=true},
   tick:dt=>cUpdate(dt)},
  bell:{start(){for(let i=0;i<3;i++)fx('bell',.36,{delay:i*1.4})},tick(dt,t){(Z.bell||story.bell).rotation.z=.6*Math.sin(t*2.25)*Math.min(1,t)}},
- stand:{start(){standAt(.4,46,Math.PI)}},
+ // The body stays hidden on the road. Only its shadow on the grass slowly
+ // unfolds its wings, with a heavy step and a breath of air.
+ lurk:{start(){standAt(.4,46,Math.PI);C.g.visible=false;fx('boots1',.34,{rate:.5,delay:.7})},tick(dt,t){
+   C.g.visible=false;
+   wingShadow.show(3,45.8,Math.PI+.12,Math.PI*(1-clamp((t-.6)/2.4,0,1)),clamp(t/.7,0,1)*.95,.3,.6);
+   if(t>3.05&&!cut.flapped){cut.flapped=true;fx('flap',.62,{rate:.55})}
+  }},
+ // A blurred, darkened glimpse as it launches: too fast and dim to read.
+ takeoff:{start(){renderer.domElement.style.filter='blur(5px) brightness(.45) contrast(1.15)';
+   Object.assign(C,{fly:true,y:.3,dive:0,bank:0,phase:0});C.pos.set(.4,0,46);C.yaw=Math.PI;C.g.visible=true;
+   fx('flap',.95,{rate:.62});fx('flap',.85,{rate:.7,delay:.3});fx('swish',.5,{rate:.6,delay:.15})},
+  tick(dt,t){const k=clamp(t/1.7,0,1),previous=C.phase;
+   C.y=.3+13*k*k;C.pos.z=46+9*k*k;C.phase+=dt*10;
+   if(Math.sin(C.phase)>=0&&Math.sin(previous)<0)fx('flap',.8*(1-.5*k),{rate:.68});
+   animateCreature(dt,0,true,false,12);
+   wingShadow.show(C.pos.x+1.6,C.pos.z-1,Math.PI,C.phase,.85*(1-k),.22);
+  }},
  ignite:{start(){truckSpeed=0;fx('start',.5);for(const h of tail)h.visible=true},tick(dt,t){head.intensity=t<1.3?(Math.random()<.5?.3:2.6):3}},
  drive:{tick(dt){truckSpeed+=dt*2.4;moveTruck(truckSpeed*dt)}},
  brake:{start(){fx('rev',.3,{rate:.8})},tick(dt){truckSpeed=Math.max(0,truckSpeed-dt*7);moveTruck(truckSpeed*dt)}},
@@ -944,12 +960,12 @@ function play(name,done){
 }
 function nextShot(){
  const shot=cut.shots[++cut.i];
- wingShadow.hide();
+ wingShadow.hide();renderer.domElement.style.filter='';
  if(!shot)return endCut();
  Object.assign(cut,{shot,t:0,boomed:false,hit:false,thud:false,roar:false,wing:false,from:V3(shot.from),to:V3(shot.to),look:V3(shot.look),lookTo:V3(shot.lookTo||shot.look)});
  // weather.js strikes when (t+24)%31 reaches 0, so shift the storm clock to land one on cue.
  if(shot.flash!=null)cineOffset=((7-S.t-cut.clock-shot.flash)%31+31)%31;
- subtitle(shot.line,shot.dur+.4);
+ if(shot.line)subtitle(shot.line,shot.dur+.4);
  // `fov` narrows the lens for a zoomed shot; every other shot uses the cutscene default.
  camera.fov=shot.fov||48;camera.updateProjectionMatrix();
  setNV(false);// each shot starts from the zone's own fog and ambient; its cue may change them
@@ -966,7 +982,7 @@ function tickCut(dt){
  if(cut.t>=shot.dur)nextShot()
 }
 function endCut(){
- const scene=cut;cut=null;cineOffset=0;recLight.visible=tape.visible=false;cineReset();wingShadow.hide();enterZone(scene.zone);$('brightness').oninput();
+ const scene=cut;cut=null;cineOffset=0;recLight.visible=tape.visible=false;cineReset();wingShadow.hide();renderer.domElement.style.filter='';enterZone(scene.zone);$('brightness').oninput();
  document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;
  scene.done()
 }
@@ -1270,6 +1286,7 @@ function cUpdate(dt){
  }
  if(unseenPass&&!C.passPeak&&pd<5){C.passPeak=true;fx('flap',1,{rate:.6,pos:soundAt(C.pos,C.y)})}
  if(unseenPass)wingShadow.show(C.pos.x,C.pos.z,C.passYaw,C.phase,clamp(C.pos.distanceTo(C.from)/10,0,1)*clamp(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)/10,0,1));
+ else if(air&&C.g.visible&&C.y>2.5&&pd<45)wingShadow.show(C.pos.x,C.pos.z,C.yaw+Math.PI,C.phase,clamp((C.y-2.5)/3,0,1)*clamp(1-pd/45,0,1)*.8);
  else wingShadow.hide();
  animateCreature(dt,moved,air,see,pd);
 }
@@ -1280,15 +1297,16 @@ function animateCreature(dt,moved,air,see,pd){
  C.stride+=((air||!dt?0:clamp(moved/(dt*2.2),0,1))-C.stride)*blend;
  C.lift+=((air?1:0)-C.lift)*blend;
  C.alert+=((C.state==='hunt'?1:.6*C.aware)-C.alert)*blend;
+ C.stalk=(C.stalk||0)+(((C.state==='search'&&!air)?1:0)-(C.stalk||0))*blend;
  const {lift,alert,stride}=C,step=Math.cos(C.phase-.42)*stride;
  const breath=Math.sin(S.t*3.4);
  const stance=.357-.062*alert;
- const hip=1.134-stride*(.081+.018*alert-.03*Math.cos(2*C.phase-stance*cycle));
+ const hip=1.134-stride*(.081+.018*alert-.03*Math.cos(2*C.phase-stance*cycle))-.075*C.stalk*(1-lift);
  C.coat.rotation.set(-.035+.048*step-.42*lift-.11*alert,.108*step,.028*stride*sw);
  C.hat.rotation.x=-.028+.024*stride*Math.sin(2*C.phase-.44)-.023*lift;
  C.jaw.rotation.x=.008+.022*alert+.007*breath;
  C.tor.rotation.set(.062+.91*lift+(.204+.039*Math.sin(2*C.phase))*alert*(1-lift)+.018*breath,-.158*step+.036*breath,.047*step+.029*lift*sw);
- C.tor.rotation.z+=C.bank;C.tor.rotation.x+=.29*C.dive;
+ C.tor.rotation.z+=C.bank+.065*stride*Math.sin(C.phase)*(1-lift);C.tor.rotation.x+=.29*C.dive+.24*C.stalk*(1-lift);
  C.tor.position.set(-.046*step,hip+.008*breath+.065*sw*lift,.017*stride*Math.sin(C.phase*2));
  const turn=see?lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),1)-C.yaw:C.state==='search'?.72*Math.sin(S.t*2.5):0;
  C.head.rotation.y+=(clamp(turn,-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
@@ -1325,7 +1343,8 @@ function animateCreature(dt,moved,air,see,pd){
   // Fold the wrists behind the shoulder blades. The outer membranes
   // follow the downstroke with a delay, then fan out in flight.
   wing.scale.set(.74+.88*spread-.56*C.dive,.78+.46*spread-.17*C.dive,1);
-  wing.rotation.set(-.16*lift,sign*(1.28*(1-spread)+.68*C.dive),sign*(-.98*(1-spread)+sw*.53*lift*(1-.84*C.dive)+.032*breath),'YXZ');
+  const assist=.42*alert*stride*(1-lift)*Math.sin(2*C.phase);
+  wing.rotation.set(-.16*lift,sign*(1.28*(1-spread)+.68*C.dive),sign*(-.98*(1-spread)+sw*.53*lift*(1-.84*C.dive)+.032*breath+assist),'YXZ');
   C['fan'+side].rotation.set(.13*lift,sign*.085*lift,sign*(.28*lift*Math.sin(C.phase-1.17)-.19*C.dive));
   C['cheek'+side].rotation.y=-sign*.038*alert;
  }
@@ -1394,7 +1413,7 @@ function pUpdate(dt){
 }
 // ---------- loop ----------
 const facing=new THREE.Vector3(),offset=new THREE.Vector3();
-const clock=new THREE.Clock();let hb=0,vigA=0,crick=0,lastStamp="",grainTime=-1,hideTag='',hideLow=0,hideT=0;
+const clock=new THREE.Clock();let hb=0,vigA=0,crick=0,phantom=30,lastStamp="",grainTime=-1,hideTag='',hideLow=0,hideT=0;
 // Grain at half the screen's resolution: three prebuilt noise tiles, one laid at a random offset each tape frame.
 const ncv=$('noise'),nctx=ncv.getContext('2d'),grains=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=c.height=256;
  const g=c.getContext('2d'),im=g.createImageData(256,256),d=im.data;for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=Math.random()*255;d[i+3]=255}g.putImageData(im,0,0);return nctx.createPattern(c,'repeat')});
@@ -1903,11 +1922,10 @@ function torchNear(){
 // Storm, lights and props keep moving during cutscenes too.
 function world(dt,T){
  if(C.g.visible)C.detail(camera.position,cut||P.dead||P.zoom?0:TOUCH?16:26);
- crows.update(dt,cut||P.dead||P.won?null:P,S.t);
  if(S.running&&objT>0&&(objT-=dt)<=0)$('obj').classList.remove('on');
  const range=P.nv?91:63;
  if(Z.farm){
- crows.update(dt,cut||P.dead||P.won?null:P,S.t);
+ crows.update(dt,cut||P.dead||P.won?null:P,S.t,!cut&&C.g.visible&&C.state!=='wait'?C.pos:null);   // it flushes them as it passes: an omen
  const flash=farm.update(S.t+cineOffset+(cut?cut.clock:0),$('steady').checked||reduced.matches);
  moon.intensity=.79+flash*1.65;
  farm.dawn.value=+dawn;
@@ -1940,6 +1958,11 @@ function world(dt,T){
   if(o.kind==='ward'||o.kind==='obj')o.mesh.visible=o.on&&o.pos.distanceToSquared(camera.position)<range*range;
  }
  if(!cut)beam.intensity=P.dead?.12:P.hidden||!P.raised||P.nv?0:P.got.torch||P.got.linterna?1.5:.55;
+ // Omen: the camera light stutters when it is close, before you can see it.
+ if(!cut&&beam.intensity>0&&C.g.visible&&C.state!=='wait'&&!$('steady').checked&&!reduced.matches){
+  const near=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);
+  if(near<20&&Math.random()<.22*(1-near/20))beam.intensity*=rnd(.05,.4);
+ }
  torchBeam.intensity=cut||P.dead||!beam.intensity||!(P.got.torch||P.got.linterna)?0:TORCH*clamp((torchNear()/TORCH_NEAR)**2,.12,1);
  for(const o of inter)if(['bat','obj','tape','bottle','padkey'].includes(o.kind)&&o.mesh.children)o.mesh.traverse(m=>{if(m.name==="pickup")m.material.opacity=.48+.29*Math.sin(T*3);else if(m.material?.emissive&&m.material.emissive.getHex())m.material.emissiveIntensity=.16+Math.sin(T*3)*.11});
  if(subT>0){subT-=dt;if(subT<=0)$('sub').classList.remove('on')}
@@ -1969,6 +1992,8 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   const va=Math.round((C.state==='hunt'?1:C.aware)*20)/20;if(va!==vigA){vigA=va;$('vig').style.setProperty('--aware',va)}
   hb-=dt;if(danger>.15&&hb<0){heart(.4+danger*.6);hb=1.1-danger*.65}
   crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden)fx('crickets',.056,{rate:rnd(.94,1.05),length:1.6})}
+  // False alarms: now and then a wingbeat or a rustle in the corn from somewhere around you, while it is far away.
+  phantom-=dt;if(phantom<0){phantom=rnd(25,60);if(Z.farm&&C.state!=='hunt'&&C.state!=='wait'&&pd>35&&!P.hidden){const a=rnd(0,6.28),pos=soundAt(V3([P.pos.x+Math.cos(a)*18,0,P.pos.z+Math.sin(a)*18]));if(Math.random()<.5)fx('flap',.16,{rate:.68,pos});else for(let i=0;i<2;i++)fx('grass'+(Math.random()*3|0),.22,{rate:.7,delay:i*.42,pos})}}
   if(danger>.3&&!P.hidden&&!$('steady').checked){camera.position.x+=rnd(-1,1)*.012*danger;camera.position.y+=rnd(-1,1)*.012*danger}
   put($('stamfill').style,'width',Math.round(P.stam*100)+'%');put($('stam').style,'opacity',P.stam<.99?1:0)}
  else if(P.dead){

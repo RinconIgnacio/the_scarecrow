@@ -18,6 +18,7 @@ Tomás hid **five tapes** around the farm: at the well, the silos, the empty pos
 - **Creature AI** with a state machine — `roam` → `search` → `hunt`, plus scripted `flyby` events
 - **Stealth system**: crouching in the corn makes you almost invisible; sprinting makes noise
 - **Found-footage HUD**: REC indicator, timestamp, battery meter, night-vision filter, film grain and vignette
+- **Omens.** Your camera light stutters when it is close. Crows burst off the roofs as it passes. Sometimes a wingbeat or a rustle in the corn is nothing at all.
 - **Aerial pursuit.** You never see it at first. On the road to the house, heavy wingbeats swell out of the dark behind you and the shadow of spread wings sweeps the ground under your feet. You have time to learn the controls at the truck. Break sight during the climb or dodge sideways after the warning. Once the dive starts, its path is fixed.
 - **Fear and memory.** A red pulse means you leave a short, imprecise scent trail outdoors. Crouch, stay still or hide to calm down. The creature searches around the last sighting and remembers wardrobes it inspected. It can catch you if it sees you enter or checks a familiar wardrobe again.
 - **Empty bottles** lie around the farm. Carry up to three and press G (or tap G) to throw one. Breaking glass draws the creature away unless it is watching you. After two distractions it can trace a throw back to its starting point if it saw or heard the launch.

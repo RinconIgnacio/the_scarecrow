@@ -171,8 +171,10 @@ function runChecks(){
   }
   check(cut?.name==='finale'&&!S.running&&$('hud').hidden&&document.body.classList.contains('cine'),'finale starts');
   tick(35);if(!$('steady').checked&&!reduced.matches)check(moon.intensity>1.2,'lightning on cue');
-  tick(115);check(cut?.i===1&&C.g.visible&&Math.abs(C.pos.z-46)<.01,'creature on the road');
-  tick(150);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search','finale hands back control');C.state='wait';C.timer=500;
+  tick(115);check(cut?.i===1&&!C.g.visible&&wingShadow.visible,'finale shows only its shadow on the grass');
+  {let seen=false;while(cut?.i===1){tick();seen||=cut?.i===1&&C.g.visible}check(!seen,'never seen while the shadow unfolds')}
+  tick(6);check(cut?.i===2&&C.g.visible&&renderer.domElement.style.filter.includes('blur')&&C.y>.3,'takeoff only as a dark, blurred glimpse');
+  tick(60);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search'&&renderer.domElement.style.filter==='','finale hands back control and clears the blur');C.state='wait';C.timer=500;
   P.pos.set(1,0,77);P.yaw=Math.atan2(-.2,-2);P.pitch=-.29;tick(3);
   check(focus===truck,'truck repair beats a closer battery when aimed at the truck');
   P.yaw=Math.atan2(-.92,-.78);P.pitch=-.24;tick(3);
@@ -186,11 +188,11 @@ function runChecks(){
   reset(true);S.running=true;tick(156);check(C.state==='flyby'&&C.unseen&&!C.g.visible,'first crossing is unseen');
   {let shown=false,shadow=false;for(let i=0;i<600&&C.state==='flyby';i++){tick();shown||=C.state==='flyby'&&C.g.visible;shadow||=wingShadow.visible}
    check(!shown&&shadow,'first crossing shows only its shadow');
-   check(C.state!=='flyby'&&C.g.visible&&!wingShadow.visible,'shadow ends with the first crossing')}
+   check(C.state!=='flyby'&&C.g.visible&&!C.unseen,'the body shows once the first crossing ends')}
   check(farm.update(7.08,false)>.35,'lightning');
   check(farm.update(7.08,true)===0,'reduced motion lightning');
   check(farm.truck.position.z===80,'truck reset');
-  const lines=[...STORY.chapters.flat(),...STORY.tapes.map(t=>t.line),...Object.values(STORY.scenes).flat().map(s=>s.line)];
+  const lines=[...STORY.chapters.flat(),...STORY.tapes.map(t=>t.line),...Object.values(STORY.scenes).flat().map(s=>s.line).filter(Boolean)];
   document.querySelector('[data-lang=en]').click();check(lines.every(l=>tr(l)!==l),'story translated');document.querySelector('[data-lang=es]').click();
   const harvest=()=>startChapter(chapterIndex('harvest'),'start');
   harvest();check(cut?.name==='intro'&&$('hud').hidden,'intro');
