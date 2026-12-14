@@ -28,6 +28,7 @@ probes = here / 'probes'
 HOOK = '<script>addEventListener("error",e=>{if(document.readyState!="complete")window.pageError=e.message+" ("+e.filename.split("/").pop()+":"+e.lineno+")"})</script>'
 # A touchscreen laptop: the fine pointer of a desktop plus touch events, which no CDP emulation gives.
 FINETOUCH = '<script>window.ontouchstart=null;Object.defineProperty(Navigator.prototype,"maxTouchPoints",{get:()=>10,configurable:true})</script>'
+AFTER_MODELS = (b'assetsReady.then(()=>C.detailReady).then(()=>{\n', b'\n}).catch(e=>{window.pageError=String(e&&e.stack||e).split("\\n")[0]});')
 BROKE = re.compile(r'(PROBE ERROR|THROW|ERROR|\w*Error)\b')
 runs, children, stop = {}, set(), threading.Event()
 
@@ -57,7 +58,8 @@ class Page(BaseHTTPRequestHandler):
         if not run:
             return self.send_error(404)
         start, middle, end = self.server.parts
-        body = [start, (HOOK + (FINETOUCH if run['mode'] == 'finetouch' else '')).encode(), middle, run['script'].read_bytes(), end]
+        # The probe runs once the actor models are in, as a player can only press Play then.
+        body = [start, (HOOK + (FINETOUCH if run['mode'] == 'finetouch' else '')).encode(), middle, AFTER_MODELS[0], run['script'].read_bytes(), AFTER_MODELS[1], end]
         self.send_response(200)
         for header in (('Content-Type', 'text/html; charset=utf-8'), ('Content-Length', sum(map(len, body))), ('Cache-Control', 'no-store')):
             self.send_header(*header)

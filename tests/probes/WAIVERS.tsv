@@ -8,3 +8,11 @@ input-30-gamepad	left stick forward moves the player	T7: gamepad deferred
 input-30-gamepad	right stick turns the view	T7: gamepad deferred
 input-30-gamepad	A (button 0) jumps	T7: gamepad deferred
 input-30-gamepad	Start (button 9) pauses	T7: gamepad deferred
+perf-baseline-frame	budget GL farm search triangles	v18 rigged creature (main 4e59c65/409aafa): about 115k triangles with its shadow pass where the procedural one cost far less; GL frame-time budgets still pass. Lead decides before push
+perf-baseline-frame	budget GL farm hunt triangles	v18 rigged creature (main 4e59c65/409aafa): about 115k triangles with its shadow pass where the procedural one cost far less; GL frame-time budgets still pass. Lead decides before push
+perf-baseline-frame	budget GL crypt calm triangles	v18 rigged creature (main 4e59c65/409aafa): about 115k triangles with its shadow pass where the procedural one cost far less; GL frame-time budgets still pass. Lead decides before push
+perf-baseline-frame	budget GL crypt search triangles	v18 rigged creature (main 4e59c65/409aafa): about 115k triangles with its shadow pass where the procedural one cost far less; GL frame-time budgets still pass. Lead decides before push
+perf-baseline-frame	budget GL crypt hunt triangles	v18 rigged creature (main 4e59c65/409aafa): about 115k triangles with its shadow pass where the procedural one cost far less; GL frame-time budgets still pass. Lead decides before push
+perf-baseline-frame	budget GL station calm triangles	v18 rigged creature (main 4e59c65/409aafa): about 115k triangles with its shadow pass where the procedural one cost far less; GL frame-time budgets still pass. Lead decides before push
+perf-baseline-frame	budget GL station search triangles	v18 rigged creature (main 4e59c65/409aafa): about 115k triangles with its shadow pass where the procedural one cost far less; GL frame-time budgets still pass. Lead decides before push
+perf-baseline-frame	budget GL station hunt triangles	v18 rigged creature (main 4e59c65/409aafa): about 115k triangles with its shadow pass where the procedural one cost far less; GL frame-time budgets still pass. Lead decides before push

@@ -120,6 +120,9 @@ box(.2,.3,.2,new THREE.MeshBasicMaterial({color:0xffb060}),36,3.45,-12,0,0,false
 for(const x of [-14.5,-13.6,-13.2])box(.06,.25,.06,new THREE.MeshBasicMaterial({color:0xffe0a0}),x,1.13,-79.6,0,0,false);
 const cullScenery=farm.batchScenery();
 const crows=createCrows(scene,blds,flushCrow);
+const wingShadow=createWingShadow(scene);
+// The farm's first crossing (crossing()) is never seen: only its wingbeat and the shadow of its
+// spread wings sweeping the ground under the player.
 const grass=buildGrass({scene,camera,touch:LOWGFX,rnd,bare:(x,z)=>Math.abs(x)<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
  blds.some(b=>Math.abs(x-b.cx)<b.w/2+.4&&Math.abs(z-b.cz)<b.d/2+.4)||cols.some(c=>x>c.x0-.15&&x<c.x1+.15&&z>c.z0-.15&&z<c.z1+.15)});
 // ---------- interactables ----------
@@ -222,9 +225,13 @@ function wardrobe(x,z,yaw,zone){
  for(const side of [-1,1]){
   farm.cube(g,M.wood2,side*.62,1.15,0,.06,2.3,.8);
   const hinge=new THREE.Group();hinge.position.set(side*.62,0,.409);g.add(hinge);
-  farm.cube(hinge,M.wood,-side*.308,1.13,0,.602,2.15,.05);
+  // Real slats reveal a strip of the room from the inside.
+  farm.cube(hinge,M.wood,-side*.308,.766,0,.602,1.42,.05);
+  farm.cube(hinge,M.wood,-side*.308,1.99,0,.602,.43,.05);
+  for(const u of [.046,.574])farm.cube(hinge,M.wood,-side*u,1.626,0,.072,.30,.05);
+  for(const y of [1.507,1.718])farm.cube(hinge,M.wood2,-side*.309,y,0,.47,.064,.052).rotation.x=-.23;
   farm.cube(hinge,farm.brass,-side*.55,1.05,.052,.046,.18,.05);
-  for(let i=0;i<4;i++)farm.cube(hinge,M.dark,-side*.308,1.51+i*.059,.028,.43,.031,.012);
+
   leaves.push({side,hinge});
  }
  farm.cube(g,M.wood,0,2.28,0,1.44,.13,.94);
@@ -235,11 +242,11 @@ function wardrobe(x,z,yaw,zone){
 wardrobe(-26,24.7,0);wardrobe(28.5,-18.2,0);wardrobe(-18.3,-77.5,Math.PI/2);
 item('truck','truck','',new THREE.Object3D(),1.2,1,79,{only:['harvest','wings']});
 // ---------- creature (original design) ----------
-const C={g:new THREE.Group(),pos:new THREE.Vector3(),yaw:0,y:0};scene.add(C.g);
+const C={g:new THREE.Bone(),pos:new THREE.Vector3(),yaw:0,y:0};scene.add(C.g);
 // At rest the crown is 2.15 m above ground, before adding the hat.
 const creatureScale=.882;
 C.g.scale.setScalar(creatureScale);
-farm.creature(C);
+buildCreature(C);
 const capture=createCapture(C,scene,farm);
 // ---------- audio ----------
 let AC=null,master,sound,shelter,nextThunder;
@@ -346,9 +353,38 @@ const heart=v=>fx('heart',.42*v,{length:.82});
 const P={pos:new THREE.Vector3(),yaw:0,pitch:0,eye:1.62,crouch:false,stam:1,tired:false,bat:.6,nv:false,hidden:null,got:{},dead:false,won:false,bob:0,step:0};
 const S={running:false,started:false,t:0,lockOK:false,deadT:0};
 const filmed=new Set();   // zoneId+':'+markIndex, every mark filmed this run
+// Use real intervals before clamping simulation time. Only keep the last
+// ten seconds of active play in memory. No graphics data leaves this page.
+const timing=(()=>{
+ const samples=new Float64Array(4096);
+ let first=0,count=0,total=0,active=false;
+ function clear(){
+  first=count=total=0;active=false;
+  $('performanceSample').hidden=true;
+ }
+ function record(seconds,playing){
+  const continuous=playing&&active;
+  active=playing;
+  if(!continuous||seconds<=0)return;
+  while(count&&(total+seconds>10||count===samples.length)){
+   total-=samples[first];first=(first+1)%samples.length;count--;
+  }
+  samples[(first+count)%samples.length]=seconds;total+=seconds;count++;
+ }
+ function show(){
+  $('performanceSample').hidden=total<1;
+  if(total<1)return;
+  const canvas=renderer.domElement;
+  $('performanceDuration').textContent=Math.round(total)+' s';
+  $('performanceRate').textContent=(count/total).toFixed(1)+' FPS · '+canvas.width+' × '+canvas.height;
+ }
+ return {clear,record,show};
+})();
+addEventListener('resize',timing.clear);
+for(const id of ['shadows','resolution','grain','fov'])$(id).addEventListener('change',timing.clear);
 const panel=$('panel');
 function showPanel(controls){
- if(!controls)pages[0].click();
+ if(!controls){timing.show();pages[0].click()}
  $('controls').hidden=!controls;$('settings').hidden=controls;panel.setAttribute('aria-labelledby',controls?'controlsTitle':'settingsTitle');
  panel.showModal();panel.scrollTop=0;
 }
@@ -411,8 +447,25 @@ const casaDoor=doors.entries.find(d=>!d.low&&Math.abs(d.x+32)<.1&&Math.abs(d.z-3
 const hands=firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks:window.actorMotion});
 // Tomás's camcorder in the grass by the post, lens on the post; its REC lamp is recLight.
 const tape=hands.camcorder(post);tape.position.set(-.504,.06,-.344);tape.rotation.y=Math.PI;tape.visible=false;
+const playButton=$('go');
+let modelState='loading';
+function showModelState(){
+ playButton.disabled=modelState==='loading';
+ playButton.setAttribute('aria-busy',String(playButton.disabled));
+ playButton.querySelector('span').textContent=tr({loading:'Cargando…',ready:'Jugar',failed:'Reintentar'}[modelState]);
+ if(modelState==='failed')$('note').textContent=tr('No se pudo cargar el modelo 3D. Recarga la página.');
+}
+// Every way into play waits for the three actor models; after a failed download it reloads the page.
+function modelsReady(){if(modelState==='failed')location.reload();return modelState==='ready'}
+showModelState();
+const assetsReady=Promise.all([C.ready,hands.ready,capture.ready]);
+assetsReady.then(()=>{modelState='ready';showModelState();if(!S.started&&document.activeElement===document.body)focusTitle()},error=>{
+ console.error(error);
+ modelState='failed';showModelState();
+});
 function reset(first){
- doors.reset();if(Z.farm)rebuildNav();hands.reset();
+ timing.clear();
+ doors.reset();if(Z.farm)rebuildNav();hands.reset();C.silhouette(false);
  P.airTime=P.altitude=P.vertical=P.land=0;
  for(const w of wards){w.anim=0;for(const l of w.leaves)l.hinge.rotation.y=0}
  stopThreat();capture.reset();C.wasSearching=false;C.nextWhistle=0;
@@ -422,8 +475,8 @@ function reset(first){
  cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
  focus=null;clearHud();P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
- Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
- C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
+ Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0,bank:0,dive:0,unseen:false});
+ C.g.visible=false;wingShadow.hide();cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
 function timecode(seconds){
@@ -469,8 +522,8 @@ function makeMark(x,y,z,yaw,clue,parent=scene){
 }
 for(const [x,z,clue] of [[-32,24.22,'La cinta anterior también empezó en esta casa.'],[36,-18.78,'No era un espantapájaros. Lo ataron al poste.'],[-16.7,-80.78,'La campana no suena desde que le crecieron alas.']])marks.push(makeMark(x,1.75,z,0,clue));
 const finder=$('finder');
-for(const [id,text,code] of [['tbCamera','CAM','KeyQ'],['tbZoom','2×','KeyZ']]){
- const button=document.createElement('button');button.id=id;button.className='tb';button.textContent=text;
+for(const [id,code] of [['tbCamera','KeyQ'],['tbZoom','KeyZ']]){
+ const button=document.createElement('button');button.id=id;button.className='tb';button.innerHTML=TOUCH_ICONS[id];
  button.onclick=()=>act(code);$('tc').append(button);
 }
 function syncCameraLabels(){
@@ -543,7 +596,8 @@ function updateTape(dt){
 function crossing(){
  C.from=P.pos.clone().add(new THREE.Vector3(7,0,-45));
  C.to=P.pos.clone().add(new THREE.Vector3(-6,0,32));
- C.pos.copy(C.from);C.state='flyby';C.y=6;C.g.visible=true;C.firstPass=true;
+ C.passYaw=Math.atan2(C.from.x-C.to.x,C.from.z-C.to.z);
+ C.pos.copy(C.from);C.state='flyby';C.y=6;C.g.visible=false;C.firstPass=C.unseen=true;C.passPeak=false;
 }
 function alarm(){
  if(C.state==='hunt')return;
@@ -600,7 +654,7 @@ addEventListener('blur',pauseGame);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
 function begin(id){away=false;$(id).classList.add('hide');disarmAll();$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
-$('go').onclick=()=>{if(savedRun()&&!secondPress($('go')))return;newRun();startChapter(0,'start')};
+$('go').onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress($('go')))return;newRun();startChapter(0,'start')};
 $('resume').onclick=()=>begin('pause');
 $('retry').onclick=()=>cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{newRun();startChapter(0,'win')};
 renderer.domElement.addEventListener('click',()=>{if(!TOUCH&&S.running&&!document.pointerLockElement)lock()});
@@ -667,7 +721,7 @@ function pick(){
 }
 // The key in front of a prompt. Touch shows none: the on-screen button is the key.
 const keyTag=(k,hold)=>TOUCH?(hold?tr('Mantén')+' · ':''):'['+(hold?tr('Mantén')+' ':'')+k+'] ';
-function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C.y<1.2&&C.pos.distanceTo(w.front)<2.5)return msg('Está justo afuera.',1.5);w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx('door',.23);return}
+function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C.y<1.2&&C.pos.distanceTo(w.front)<2.5)return msg('Está justo afuera.',1.5);hands.hide(false);w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx('door',.23);return}
  if(!focus?.on||P.busy)return;const o=focus;focus=null;
  if(o.kind==='door'){if(doors.toggle(o,P,P.sprint))hands.touch(o)}
  else if(o.kind==='bat'){const gain=Math.min(.4,1-P.bat);if(gain<.01){msg('La batería está llena.',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bat+=gain;fx('switch',.23);msg(()=>tr('Batería +{n}%').replace('{n}',Math.round(gain*100)),2)}
@@ -684,7 +738,7 @@ function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C
  else if(o.kind==='tape'){o.on=false;o.mesh.visible=false;P.tapes.push(o.id);saveTapes();updObj();fx('camera',.19,{rate:.74});
   speak(()=>tr('CINTA 06 · PARTE {n}').replace('{n}',o.id+1)+' — '+tr(STORY.tapes[o.id].line),1)}
  else if(o.kind==='ward'){const watched=sees(true)&&(C.state==='hunt'||C.aware>=.5);   // judged on the stance before getting in
-  o.anim=.74;P.airTime=P.altitude=P.vertical=0;P.hidden=o;if(o.used)msg(o.used>1?'Ya revisó este escondite. Si vuelve, lo abre.':'Ya te escondiste aquí. Lo va a recordar.',3);if(C.state==='search'||C.state==='hunt'||watched)o.used=Math.max(o.used||0,1);$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='none';fx('shut',.23);if(watched){C.sawHide=true;if(C.state!=='hunt'){searchAt(P.pos,10);C.check=o}}}
+  o.anim=.74;hands.hide(true);P.airTime=P.altitude=P.vertical=0;P.hidden=o;if(o.used)msg(o.used>1?'Ya revisó este escondite. Si vuelve, lo abre.':'Ya te escondiste aquí. Lo va a recordar.',3);if(C.state==='search'||C.state==='hunt'||watched)o.used=Math.max(o.used||0,1);$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='none';fx('shut',.23);if(watched){C.sawHide=true;if(C.state!=='hunt'){searchAt(P.pos,10);C.check=o}}}
  else if(o.kind==='truck'){const miss=['llaves','gasolina','correa'].filter(k=>!P.got[k]);if(chap().harvest&&miss.length)msg(()=>tr('Faltan')+': '+miss.map(k=>tr(NAMES[k])).join(', '),3);else useGoal('truck')}}
 function engine(){fx('engine',.51)}
 function showWin(){document.exitPointerLock?.();
@@ -774,15 +828,13 @@ function ditched(on){farm.truck.rotation.set(on?.05:0,0,on?-.11:0);farm.truck.po
 function moveTruck(d){farm.truck.position.z-=d;head.position.z-=d;head.target.position.z-=d}
 function standAt(x,z,yaw){
  Object.assign(C,{y:0,yaw,fly:false,approach:null});C.pos.set(x,0,z);C.g.visible=true;
- C.g.position.set(x,0,z);C.g.rotation.set(0,yaw,0);C.hat.visible=true;wings(0);
- C.tor.position.set(0,1.12,0);C.tor.rotation.set(.107,0,0);C.head.rotation.set(-.035,0,.065);
+ C.g.position.set(x,0,z);C.g.rotation.set(0,yaw,0);C.resetPose();C.hat.visible=true;wings(0);
+ C.tor.position.set(0,1.148,0);C.tor.rotation.set(.043,0,0);C.head.rotation.set(-.034,0,.029);
  for(const side of ['L','R']){
   const sign=side==='L'?-1:1;
-  C['l'+side].position.y=1.134;C['l'+side].rotation.x=0;C['k'+side].rotation.x=.05;C['boot'+side].rotation.x=0;
-  C['a'+side].rotation.set(-.093,0,sign*.292);C['e'+side].rotation.x=-.282;
-  C['claw'+side].rotation.z=-sign*.127;
-  C['fan'+side].rotation.set(0,0,0);
-  C['w'+side].scale.set(.94,1,1);C['w'+side].rotation.set(0,sign*.09,sign*.014)
+  C['a'+side].rotation.set(.023,0,-sign*.069);
+  C['e'+side].rotation.x=-.044;
+
  }
 }
 // Bends both legs at hip and knee by k radians at the knee, the boots kept flat (k 0 straightens them).
@@ -790,7 +842,7 @@ function crouch(k){for(const s of ['L','R']){C['l'+s].rotation.x=-.62*k;C['k'+s]
 // Wing spread 0 is folded, 1 is fully open, matching animateCreature on the ground.
 function wings(k){
  for(const side of ['L','R']){const sign=side==='L'?-1:1;
-  C['w'+side].scale.set(.055+.945*k,.17+.83*k,.38+.62*k);C['w'+side].rotation.set(0,sign*.74*(1-k),-sign*1.13*(1-k))}
+  C['w'+side].scale.set(.74+.88*k,.78+.46*k,1);C['w'+side].rotation.set(0,sign*1.28*(1-k),-sign*.98*(1-k),'YXZ')}
 }
 function park(g,x,z,yaw){g.position.set(x,0,z);g.rotation.set(0,yaw,0);g.visible=true}
 const shake=(k)=>{camera.position.x+=rnd(-1,1)*k;camera.position.y+=rnd(-1,1)*k};
@@ -892,6 +944,7 @@ function play(name,done){
 }
 function nextShot(){
  const shot=cut.shots[++cut.i];
+ wingShadow.hide();
  if(!shot)return endCut();
  Object.assign(cut,{shot,t:0,boomed:false,hit:false,thud:false,roar:false,wing:false,from:V3(shot.from),to:V3(shot.to),look:V3(shot.look),lookTo:V3(shot.lookTo||shot.look)});
  // weather.js strikes when (t+24)%31 reaches 0, so shift the storm clock to land one on cue.
@@ -913,7 +966,7 @@ function tickCut(dt){
  if(cut.t>=shot.dur)nextShot()
 }
 function endCut(){
- const scene=cut;cut=null;cineOffset=0;recLight.visible=tape.visible=false;cineReset();enterZone(scene.zone);$('brightness').oninput();
+ const scene=cut;cut=null;cineOffset=0;recLight.visible=tape.visible=false;cineReset();wingShadow.hide();enterZone(scene.zone);$('brightness').oninput();
  document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;
  scene.done()
 }
@@ -1130,7 +1183,7 @@ function cUpdate(dt){
  if(C.state==='wait'){C.timer-=dt;if(C.timer<0){if(Z.farm)crossing();else appear('roam')}return}
  if(C.hold>0){if(C.hold>=OPEN_HOLD)fx('roar',.35,{pos:soundAt(C.pos,C.y+1.2)});C.hold-=dt;if(C.state==='hunt')C.yaw=lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),dt*6);sound?.hunt(false);animateCreature(dt,0,false,false,pd);return}   // the grace waits out the hold
  const see=!(C.state==='siege'&&inHouse(P.pos))&&sees();   // sees() last, so `see` keeps its distance (0.6 s to notice point blank); T4 rule 17: working the boards it hunts only a player outside, never one seen through a broken opening
- if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?4.4:15;C.fly=true;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){C.state='roam';C.tgt=awayPick();C.flyT=rnd(70,110)}}   // it lands on ahead, never back over you
+ if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?4.4:15;C.fly=true;if(C.unseen)C.g.visible=false;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){if(C.unseen){C.unseen=false;C.g.visible=true}C.state='roam';C.tgt=awayPick();C.flyT=rnd(70,110)}}   // it lands on ahead, never back over you
  else{
   if(C.state!=='hunt'){
    if(see){if(!C.aware)fx('roar',.12,{rate:.5,length:.9,pos:soundAt(C.pos,C.y+1.2)});   // it noticed you
@@ -1199,12 +1252,25 @@ function cUpdate(dt){
  const air=C.fly||C.state==='flyby',pace=2.8;
  sound?.hunt(C.state==='hunt'&&!cut&&!P.dead&&!P.won);
  searchVoice(dt,moved,air,pd);
- const beat=Math.floor(C.phase/Math.PI);
- C.phase+=air?dt*7:moved*pace;
+ const previousPhase=C.phase,beat=Math.floor(previousPhase/Math.PI);
+ const unseenPass=C.state==='flyby'&&C.unseen;
+ // Slow the wing cycle and draw the elbows aft in the committed glide.
+ // The unseen pass beats hard and fast so the wings are what the player hears.
+ C.phase+=air?dt*(unseenPass?11:7)*(1-.76*C.dive):moved*pace;
  if(!air&&Math.floor(C.phase/Math.PI)!==beat){
   creatureSound(.14,170,.5*Math.pow(clamp(1-pd/35,0,1),2))
  }
- if(air&&Math.sin(C.phase)>=0&&Math.sin(C.phase-dt*7)<0){const v=Math.pow(clamp(1-pd/60,0,1),2);creatureSound(.28,260,.6*v)}
+ if(air&&Math.sin(C.phase)>=0&&Math.sin(previousPhase)<0){
+  if(unseenPass){
+   // Heavy, deep wingbeats swelling out of the dark and right over the player's head.
+   const v=Math.pow(clamp(1-pd/42,0,1),1.4);
+   fx('flap',.95*v,{pos:soundAt(C.pos,C.y),rate:.78});
+   if(pd<14)fx('flap',.7*v,{pos:soundAt(C.pos,C.y),rate:.66,delay:.08});
+  }else creatureSound(.28,260,.6*Math.pow(clamp(1-pd/60,0,1),2));
+ }
+ if(unseenPass&&!C.passPeak&&pd<5){C.passPeak=true;fx('flap',1,{rate:.6,pos:soundAt(C.pos,C.y)})}
+ if(unseenPass)wingShadow.show(C.pos.x,C.pos.z,C.passYaw,C.phase,clamp(C.pos.distanceTo(C.from)/10,0,1)*clamp(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)/10,0,1));
+ else wingShadow.hide();
  animateCreature(dt,moved,air,see,pd);
 }
 function animateCreature(dt,moved,air,see,pd){
@@ -1218,41 +1284,50 @@ function animateCreature(dt,moved,air,see,pd){
  const breath=Math.sin(S.t*3.4);
  const stance=.357-.062*alert;
  const hip=1.134-stride*(.081+.018*alert-.03*Math.cos(2*C.phase-stance*cycle));
- C.coat.rotation.set(.09*stride+.064*step-.23*lift,.115*step,.038*stride*sw);
- C.hat.rotation.x=.09+.024*stride*Math.sin(2*C.phase-.44)-.023*lift;
- C.tails.rotation.set(-.13+.11*Math.sin(C.phase-.71)*stride,.13*breath,.11*step+.33*lift);
- C.tor.rotation.set(.062+.91*lift+.224*alert*(1-lift),-.139*step,.037*step);
- C.tor.position.set(-.046*step,hip+.008*breath+.065*sw*lift,0);
+ C.coat.rotation.set(-.035+.048*step-.42*lift-.11*alert,.108*step,.028*stride*sw);
+ C.hat.rotation.x=-.028+.024*stride*Math.sin(2*C.phase-.44)-.023*lift;
+ C.jaw.rotation.x=.008+.022*alert+.007*breath;
+ C.tor.rotation.set(.062+.91*lift+(.204+.039*Math.sin(2*C.phase))*alert*(1-lift)+.018*breath,-.158*step+.036*breath,.047*step+.029*lift*sw);
+ C.tor.rotation.z+=C.bank;C.tor.rotation.x+=.29*C.dive;
+ C.tor.position.set(-.046*step,hip+.008*breath+.065*sw*lift,.017*stride*Math.sin(C.phase*2));
  const turn=see?lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),1)-C.yaw:C.state==='search'?.72*Math.sin(S.t*2.5):0;
  C.head.rotation.y+=(clamp(turn,-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
  C.twitch-=dt;
  if(C.twitch<0){C.twitch=rnd(.65,2.7);C.tilt=rnd(-.24,.21)}
  C.head.rotation.z+=((1-alert)*C.tilt-C.head.rotation.z)*blend;
- C.head.rotation.x+=(-C.tor.rotation.x+Math.atan2(.37,Math.max(pd,1))+.038*breath+.25*lift-C.head.rotation.x)*blend;
+ C.head.rotation.x+=(-C.tor.rotation.x+Math.atan2(.37,see?Math.max(pd,1):14)+.038*breath+.25*lift-C.head.rotation.x)*blend;
  const confined=!Z.farm||bAt(C.pos)||blds.some(b=>Math.abs(C.pos.x-b.cx)<b.w/2+1.8&&Math.abs(C.pos.z-b.cz)<b.d/2+1.8);
  const spread=lift+(1-lift)*alert*(confined?.08:.54);
  for(const side of ['L','R']){
   const sign=side==='L'?-1:1,knee=C['k'+side],leg=C['l'+side],wing=C['w'+side];
   // The foot travels backwards at body speed in stance. Solve a two-link
   // leg to meet it, then lift the toe and recover before the next footfall.
-  const phase=(C.phase/cycle+(sign>0?.5:0))%1;
+  const phase=((C.phase/cycle+(sign>0?.5:0))%1+1)%1;
   const swing=clamp((phase-stance)/(1-stance),0,1),bend=Math.sin(Math.PI*swing);
   const forward=(stance*.5-phase+swing*swing*(3-2*swing))*cycle/(pace*creatureScale)*stride;
-  const drop=hip-.13-stride*(.16+.12*alert)*bend*bend;
-  const flex=Math.acos(clamp((drop*drop+forward*forward-.52**2-.5**2)/.52,-1,1));
-  const thigh=-Math.atan2(forward,drop)-Math.atan2(.5*Math.sin(flex),.52+.5*Math.cos(flex));
-  leg.position.y=hip;
-  knee.rotation.x=flex*(1-lift)+.51*lift;
+  // Distances from the rig after the slight inward roll of the thighs.
+  // The shin points 4.8 degrees back in bind pose. Compensate that offset
+  // and lift the ankle by the projected length of the claws on toe-off.
+  const toe=.31*bend*bend*stride;
+  const ankle=side==='L'?.141:.137;
+  const drop=hip-ankle-.29*Math.sin(toe)-stride*(.105+.07*alert)*bend*bend;
+  const upper=.503,lower=.534;
+  const flex=Math.acos(clamp((drop*drop+forward*forward-upper*upper-lower*lower)/(2*upper*lower),-1,1));
+  const thigh=-Math.atan2(forward,drop)-Math.atan2(lower*Math.sin(flex),upper+lower*Math.cos(flex))+.011;
+  leg.position.y=hip;leg.rotation.z=-sign*.078;
+  knee.rotation.x=(flex-.095)*(1-lift)+.51*lift;
   leg.rotation.x=thigh*(1-lift)+lift*(.55+.13*sign);
-  C['boot'+side].rotation.x=(-thigh-flex+.39*bend*stride)*(1-lift);
+  C['boot'+side].rotation.x=(toe-thigh-flex+.095)*(1-lift);
   const armSwing=-sign*Math.cos(C.phase-.79)*stride;
   C['claw'+side].rotation.z=-sign*(.06+.12*alert+.13*armSwing+.07*breath);
-  C['a'+side].rotation.set(-.28*lift+(1-lift)*(-.16*alert+armSwing*(.41+.26*alert)),.08*sign*alert,sign*(.115+.154*alert+.061*sw*stride));
-  C['e'+side].rotation.x=-.19-.51*alert-.17*stride*(1-armSwing);
-  wing.scale.set(.055+.945*spread,.17+.83*spread,.38+.62*spread);
-  wing.rotation.set(-.18*lift,sign*.74*(1-spread),sign*(-1.13*(1-spread)+sw*.57*lift+.042*breath));
-  C['fan'+side].rotation.set(.15*lift,sign*.11*lift,sign*.37*lift*Math.sin(C.phase-1.17));
-  C['cheek'+side].rotation.y=-sign*.14*alert;
+  C['a'+side].rotation.set(-.28*lift+(1-lift)*(-.16*alert+armSwing*(.41+.26*alert)),.08*sign*alert,sign*(-.291+.16*alert+.09*lift+.05*sw*stride));
+  C['e'+side].rotation.x=-.091-.42*alert-.14*stride*(1-armSwing)-.074*stride*sign*Math.sin(C.phase-.89)-.032*breath;
+  // Fold the wrists behind the shoulder blades. The outer membranes
+  // follow the downstroke with a delay, then fan out in flight.
+  wing.scale.set(.74+.88*spread-.56*C.dive,.78+.46*spread-.17*C.dive,1);
+  wing.rotation.set(-.16*lift,sign*(1.28*(1-spread)+.68*C.dive),sign*(-.98*(1-spread)+sw*.53*lift*(1-.84*C.dive)+.032*breath),'YXZ');
+  C['fan'+side].rotation.set(.13*lift,sign*.085*lift,sign*(.28*lift*Math.sin(C.phase-1.17)-.19*C.dive));
+  C['cheek'+side].rotation.y=-sign*.038*alert;
  }
  C.g.position.set(C.pos.x,C.y,C.pos.z);C.g.rotation.y=C.yaw}
 function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*Math.min(1,t)}
@@ -1315,7 +1390,7 @@ function pUpdate(dt){
  const steady=$('steady').checked||reduced.matches;
  const lateral=steady?0:Math.sin(P.bob)*P.sway*.63;
  const rise=steady?0:-Math.cos(2*P.bob)*P.sway+.004*Math.sin(S.t*2.1);
- camera.position.set(P.pos.x+rt.x*lateral,P.eye+rise+P.altitude-(steady?0:P.land*.095),P.pos.z+rt.z*lateral)
+ camera.position.set(P.pos.x+rt.x*lateral,P.eye+rise+P.altitude-(steady?0:P.land*.095),P.pos.z+rt.z*lateral);
 }
 // ---------- loop ----------
 const facing=new THREE.Vector3(),offset=new THREE.Vector3();
@@ -1331,6 +1406,7 @@ function dateStamp(){
 }
 let dstr=dateStamp();
 document.addEventListener('localechange',()=>{
+ showModelState();
  dstr=dateStamp();updObj();showContinue();
  if(msgT>0)$('msg').textContent=currentMessage();
  if(subT>0)$('sub').textContent=currentSub();
@@ -1442,7 +1518,7 @@ function warm(id){
  rival.visible=rv;for(const k in zones)zones[k].group.visible=shown[k];
 }
 function warmNext(){if(S.started){warmQ=[];return}const id=warmQ.shift();if(id){warm(id);setTimeout(warmNext,0)}}
-{const prev=THREE.DefaultLoadingManager.onLoad;THREE.DefaultLoadingManager.onLoad=()=>{prev?.();setTimeout(warmNext,0)}}
+{const prev=THREE.DefaultLoadingManager.onLoad;THREE.DefaultLoadingManager.onLoad=()=>{prev?.();assetsReady.finally(()=>setTimeout(warmNext,0))}}   // the actor GLBs bind after onLoad
 setTimeout(()=>{if(warmQ.length===5)warmNext()},WARM_FALLBACK_MS);
 function spawnPoint(c){
  if(typeof c.spawn==='object')return c.spawn;
@@ -1770,7 +1846,7 @@ $('chapters').onclick=()=>{
  $('chapterList').replaceChildren(...CAMPAIGN.map((c,i)=>{
   const li=document.createElement('li'),b=document.createElement('button'),label=document.createElement('span'),arm=document.createElement('span');
   label.textContent=tr('CAPÍTULO '+ROMAN[c.chapter-1])+' · '+tr(c.title);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
-  b.onclick=()=>{if(savedRun()&&!secondPress(b))return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start')};
+  b.onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress(b))return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start')};
   li.append(b);return li}));
  chapterMenu.showModal();
 };
@@ -1781,7 +1857,7 @@ const cpUsable=cp=>Array.isArray(cp?.pos)&&cp.pos.length===3&&cp.pos.every(Numbe
 function savedRun(){const r=stored('run',null);return r?.v===2&&chapterIndex(r.ch)>=0&&cpUsable(r.cp)&&cpUsable(r.start)?r:null}
 function showContinue(){const r=savedRun(),c=r&&CAMPAIGN[chapterIndex(r.ch)];$('continue').hidden=!c;
  if(c)$('continueAt').textContent=tr('CAPÍTULO '+ROMAN[c.chapter-1])+' · '+tr(c.title)}
-$('continue').onclick=()=>{const r=savedRun();if(!r)return;tapeRun=r;CH=chapterIndex(r.ch);cpRestore(r.cp,'start')};
+$('continue').onclick=()=>{const r=savedRun();if(!r||!modelsReady())return;tapeRun=r;CH=chapterIndex(r.ch);cpRestore(r.cp,'start')};
 // Menú principal: the run stays at its last checkpoint; Continuar picks it up.
 function toTitle(){
  for(const id of ['pause','over','win'])$(id).classList.add('hide');disarmAll();
@@ -1826,6 +1902,8 @@ function torchNear(){
  return t}
 // Storm, lights and props keep moving during cutscenes too.
 function world(dt,T){
+ if(C.g.visible)C.detail(camera.position,cut||P.dead||P.zoom?0:TOUCH?16:26);
+ crows.update(dt,cut||P.dead||P.won?null:P,S.t);
  if(S.running&&objT>0&&(objT-=dt)<=0)$('obj').classList.remove('on');
  const range=P.nv?91:63;
  if(Z.farm){
@@ -1868,6 +1946,7 @@ function world(dt,T){
  else if(subT>-1&&(subT-=dt)<=-.7&&!$('sub').classList.contains('on')){subT=-1;$('sub').textContent=''}   // a read caption leaves the page once faded
 }
 function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Math.min(real,.05),T=clock.elapsedTime;
+ timing.record(real,S.running&&!cut&&!P.dead&&!P.won&&!document.hidden);
  if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
  if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);if(!Z.farm)reveal();cUpdate(dt);if(P.dead)return;updateThrows(dt);stepGoals(dt);
@@ -1906,7 +1985,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
     const sign=side==='L'?-1:1,wing=C['w'+side];
     wing.scale.setScalar(1);wing.rotation.set(0,0,sign*(.27-.2*lunge));
     C['fan'+side].rotation.z=sign*.12*Math.cos(S.deadT*3);
-    C['a'+side].rotation.set(-1.45-.39*lunge,0,sign*.12);
+    C['a'+side].rotation.set(-1.31-.32*lunge,0,-sign*.265);
     C['e'+side].rotation.set(-.41,0,0);
    }
    camera.position.set(P.pos.x,1.63+.045*lunge,P.pos.z);

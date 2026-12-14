@@ -1,4 +1,104 @@
-# The Scarecrow — PC handoff
+# The Scarecrow · Continuidad de v18
+
+Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v17 está publicada y verificada en main y Pages (b27b6af). v18 se desarrolla en dev/recovery-20261213.
+
+## Susto de alas en el camino · v18
+
+Decisión del usuario (13 de diciembre): la figura del Creeper es un misterio al principio. La cinemática no muestra ni alas ni sombra. El susto ocurre en el camino hacia la primera casa: solo se escucha su aleteo y se ve la sombra de sus alas abiertas cruzando el suelo. No vuelvas a poner alas, sombra ni silueta en la intro ni muestres el cuerpo en la primera pasada.
+
+- wingshadow.js crea la sombra (`show(x,z,yaw,fase,opacidad)` y `hide()`). Es un plano horizontal a 7 cm del suelo con textura de canvas difuminada. El ala abierta se simula escalando el ancho con la fase.
+- La cuarta toma de la intro mira el camino hacia la granja sin `cue`. Se eliminó la toma `flyby` de CUES. nextShot, endCut y reset siguen ocultando la sombra.
+- Constantes `PASS_RADIUS` (14 m desde la camioneta), `PASS_DELAY` (0,8 s), `PASS_HEIGHT` (13 m) y `PASS_SPEED` (20 m/s) junto a `wingShadow` en game.js. crossing() sale 32 m detrás del jugador y termina 48 m delante, y guarda `C.passYaw`. La pasada dura unos 4 s.
+- Durante `flyby` con `firstPass`, el cuerpo queda oculto y la sombra lo sigue. El aleteo bate más rápido (fase ×11) con `fx('flap')` grave que crece al acercarse, un segundo golpe por debajo de 14 m y un aletazo fuerte (`C.passPeak`) al pasar por encima. `sees()` devuelve falso mientras está oculto. Al llegar a `C.to` pasa a `roam` y vuelve a ser visible.
+
+## Botones táctiles · v17
+
+icons.js define `TOUCH_ICONS` con SVG en una rejilla de 24 unidades: extremidades como trazos redondeados y cabezas o sólidos con la clase `f`. Rellena tbE, tbRun, tbC, tbF, tbJump, tbP y tbG al cargar. game.js usa tbCamera y tbZoom al crearlos. Los estilos `.tb svg.ic` están en el bloque `<style>` de index.html.
+
+# The Scarecrow · Continuidad de v16
+
+Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. Continúa desde la rama de desarrollo y conserva el mapa de v15. Las notas históricas sobre geometría procedural son anteriores a la integración del modelo Blender.
+
+## Apoyo de las garras · 13 de diciembre de 2026
+
+assets/creeper.glb conserva las tres texturas de v15. La exportación separa por conectividad las islas de cada pie de la tela cercana. Antes el faldón influía en los dedos. En game.js la cinemática de las rodillas usa la longitud y los ángulos del esqueleto y eleva el tobillo según la inclinación de los dedos. La versión de caché de index.html y creature.js es 16. bundle.py admite la consulta de versión del modelo en la edición autónoma. No cambies la escala del modelo sin repetir la prueba del contacto.
+
+tests/checks.js mide los vértices de los dos pies durante la marcha y la carrera. Verifica el modelo exportado antes de migrar. La copia privada v16 incluye un Blender y un GLB con siete animaciones. El original y la versión v15 están separados de esta exportación. Falta comprobar presupuesto de dibujo en móvil y dificultad en un recorrido continuo.
+
+## Geometría y rendimiento · v16
+
+creature.js comparte vértices, UV y pesos entre el cuerpo completo y assets/creeper-lod.bin. Este índice más ligero depende del orden de vértices de assets/creeper.glb. Regénéralo tras cada exportación con `node tools/creature-lod.cjs` desde la raíz y meshoptimizer 0.25.0 disponible para Node. Actualiza ambas consultas de versión y reconstruye también con bundle.py. La cara no cambia. Las tomas de historia, la derrota y el zoom usan detalle completo. En partida game.js solicita la malla ligera a 16 m en táctil o 26 m en PC, con un margen de 1 m para evitar saltos repetidos. Si falla el archivo opcional el juego utiliza la malla original. La esfera de descarte debe contener las alas desplegadas.
+
+## Regreso a la camioneta · v16
+
+En game.js el criterio habitual de interacción es la distancia. Con las tres piezas, si la batería y la camioneta están al alcance, ahora se elige la que quede mejor centrada. Esto evita gastar una acción en recoger la batería durante la huida. La intención se comprueba en tests/checks.js al mirar las dos posiciones a un metro del capó. No se ha movido ningún objeto.
+
+## Recorrido continuo · v16
+
+tests/route.py construye route.html con bundle.py e inyecta tests/route.js en el mismo punto que playtest.py. Cada partida fija Math.random con una semilla, llama a reset(false) y conduce al jugador con `keys` o el joystick `joy` y el botón tbE. Busca rutas con su propia búsqueda en anchura sobre la rejilla `walls` del depredador, sin tocar su caché. Abre puertas cuando el foco es una puerta cerrada y salta la cinemática con endCut(). Si el enemigo caza a menos de 20 m, va al armario más cercano a menos de 16 m y sale tras 4 s de calma. Una partida se marca atascada tras 25 s sin avanzar. Uso: `python tests/route.py --runs 16 --seed 1`. Si cambian los nombres `walls`, `walkableCell`, `cellPoint`, `steps`, `inter`, `wards`, `joy`, `tRun` o `endCut`, actualiza route.js.
+
+## Medición local · v16
+
+Después de jugar al menos un segundo, abre Pausa → Ajustes → Imagen. El panel muestra los FPS medios, la duración de la muestra y los píxeles de la imagen renderizada. game.js registra en memoria hasta diez segundos de juego activo antes de limitar el paso de la simulación. No incluye menús, pausas ni cinemáticas. Cambiar la resolución, el grano, las sombras, el campo de visión o el tamaño de pantalla inicia otra muestra. No se almacena ni envía telemetría. Para comparar en teléfono, recorre el mismo tramo al menos diez segundos por configuración y registra modelo del dispositivo y navegador.
+
+# The Scarecrow · Continuidad de v15
+
+**13 de diciembre de 2026** · [Juego](https://rinconignacio.github.io/the_scarecrow/) · [Repositorio](https://github.com/RinconIgnacio/the_scarecrow)
+
+Lee [AGENTS.md](AGENTS.md) y la última entrada de [TASKS.md](TASKS.md) antes de editar. El trabajo de recuperación está en `dev/recovery-20261213`. GitHub Pages sirve la raíz de `main`. Conserva la granja Ibarra, las voces y subtítulos, los controles táctiles, las cintas, las marcas y los dos desenlaces. La amenaza debe sentirse aérea y evitable. Empezar cerca de la camioneta es seguro. En la introducción solo se ve una silueta contra el cielo.
+
+## Entrega estable verificada
+
+El 13 de diciembre de 2026 se publicó [980760a](https://github.com/RinconIgnacio/the_scarecrow/commit/980760ae222fe03966a5e6281df4d881a9112bcf) en main. GitHub Pages confirmó el mismo SHA con estado `built`. La página sin parámetros y las 16 descargas verificadas coincidieron con los archivos locales. Chromium pasó las cuatro pruebas de portada y el recorrido hasta el mapa con teclado y con controles táctiles emulados en la URL pública. El checkpoint de cierre en desarrollo solo registra la verificación. El juego de ambas ramas es idéntico.
+
+## Actores y montaje
+
+- `assets/creeper.glb` deriva de `creeperoptimized.blend`. Incluye el PNG facial aprobado y la piel del cuerpo ajustada con color por vértice. Las dos superficies comparten 24 huesos en `creature.js`. El frente local apunta a +Z. Una unidad es un metro. Conserva la escala de 0,882 y los nombres de huesos. La copa del sombrero está por encima de los dos metros. El sombrero sigue la cabeza y el faldón tiene su propio pivote.
+- `animateCreature` en `game.js` sincroniza las piernas con el desplazamiento real y combina el aleteo, la inclinación y el planeo. `capture.js` controla la mandíbula, el agarre y el cambio al contraplano trasero a los 1,85 s. `assets/traveler.glb` es el cuerpo articulado y vestido del adulto. La pose de rodillas compensa el giro del torso en el abrigo y mantiene las espinillas sobre las tablas. Al reiniciar hay que devolver el actor a la escena de la granja.
+- `firstperson.js` mueve las manos articuladas de `assets/hands.glb`, la cámara y las mangas. `doors.js` comprueba hojas, colisión y visibilidad. `game.js` anima la entrada, rendijas y salida de los armarios. `fieldmap.js` dibuja la pausa a partir de los datos de la granja.
+- Las copias editables de Blender y GLB con siete acciones están en el respaldo privado de v15. La web anima el esqueleto en tiempo real. Los originales, las curvas adaptadas de terceros y el silbido adjunto deben mantenerse fuera del árbol público y del servidor local. Los créditos de la edición pública figuran en `assets/character-credits.txt` y `assets/audio-credits.txt`.
+
+## Verificación reproducible
+
+Desde la raíz, ejecuta `python -m http.server 3000 --bind 127.0.0.1` y `python tests/title.py` con Playwright y Chromium. Genera una prueba separada con `python tests/playtest.py` y comprueba la página en escritorio y con emulación táctil. Espera 230 controles por modalidad. Esas pruebas omiten el dibujo. Comprueba aparte la portada sin interacción, la silueta, el ataque en campo abierto, la vista por las rendijas, las puertas, la captura y el reinicio. Para una copia autónoma utiliza `python bundle.py`. Excluye todos los HTML generados del commit. Al publicar sube la versión de caché de index.html y verifica el SHA remoto y el despliegue real.
+
+Ejecuta también `python tests/launch.py` con el servidor activo. Para verificar Pages usa `python tests/launch.py https://rinconignacio.github.io/the_scarecrow/`. La opción `--images` admite una carpeta de evidencias. Esta prueba usa la interfaz final, espera los tres GLB, salta la introducción, abre el mapa y comprueba los errores de carga.
+
+## Recuperación del 13 de diciembre de 2026
+
+Checkpoint inicial en dev/recovery-20261213 sobre 61fb0f6. Se recuperaron nueve archivos modificados y cinco nuevos. El juego usa assets/creeper.glb, assets/hands.glb y assets/traveler.glb. Los originales y las exportaciones de Blender se guardan por separado. La textura facial PNG aprobada está embebida sin cambios. creature.js controla el esqueleto y predator.js guarda pistas de detección y la trayectoria del ataque. La intención es que el jugador sobreviva al romper contacto visual, esquivar y ocultarse. Ver TASKS.md para la validación pendiente. El mapa nuevo de origin/main en 11693cd aún debe integrarse. El texto de v13 describe la versión anterior.
+
+## Integración v15 · 13 de diciembre
+
+La recuperación 4e59c65 se integró con 11693cd, que añade el mapa de pausa, las transcripciones y la niebla. index.html carga fieldmap.js, creature.js y predator.js con versión 15. Se conservaron ambas traducciones y los estilos del mapa y del pulso. Los GLB adaptados incluyen sus materiales. La copia privada de los originales se verificó fuera del repositorio y de la raíz del servidor.
+
+## Caza y vuelo · v15
+
+game.js controla el estado y la percepción visual. predator.js recibe sonidos discretos, gestiona miedo y calcula el vuelo. Al salir de la introducción hay un margen junto a la camioneta. Alejarse 32 m, obtener una pieza o escuchar una cinta activa la cuenta. La primera pasada recorre la carretera. La patrulla posterior parte del enemigo o de un objetivo del mapa. El sonido guarda el lugar donde se produjo. Al perder visión solo se extrapola una vez la velocidad previamente observada. Una pista de olor dura 8 s y tiene un error de 3,2 a 6,3 m. No permite revisar armarios. Al agacharse sin ser visto baja el pulso. La franja roja señala cuándo se deja rastro.
+
+En terreno despejado con contacto visual a 12–32 m, el Creeper asciende y puede abortar si pierde de vista al jugador. Tras el aviso queda fijado el rumbo. El tiempo de llegada al punto previsto es de al menos 1,08 s. La salida sigue 6,5 m y luego investiga el lugar. El enfriamiento es de 15 s. Las pruebas de tests/checks.js esperan las mallas y comparan esquivas y capturas con pasos de 20, 60 y 144 Hz.
+
+## Carga y controles táctiles · v15
+
+index.html desactiva el inicio mientras se descargan los tres modelos. creature.js reintenta una vez cada carga fallida, también para firstperson.js y capture.js. game.js y language.js muestran el estado en ambos idiomas y ofrecen recargar si falla dos veces. La animación de portada es independiente de las descargas. style.css separa el pulso del contador REC y baja la resistencia por debajo del botón de correr en móvil. Se comprobaron visualmente las tres fases de carga, la esquiva, el escondite y el mapa. Falta validar los paquetes completos y Pages.
+
+## Memoria del depredador · v15
+
+En game.js el Creeper puede buscar un armario cercano al último avistamiento, incluso vacío. Solo memoriza los armarios que ha inspeccionado en persona durante 0,85 s y con el paso libre. Si te ve entrar durante la persecución, puede seguirte de inmediato. El olor y el ruido nunca seleccionan un armario. predator.js comparte el cálculo de audición con el lanzamiento de botellas. Tras dos distracciones solo puede deducir el origen si vio el lanzamiento o lo oyó a 14 m como máximo. El sonido del aleteo sigue la fase real del planeo. Se actualizaron README.md y los avisos de language.js.
+
+## Cinemática y exportación · v15
+
+El encuadre retrocede al levantar el brazo para conservar el sombrero y las puntas de las alas. Se probaron fotogramas en vertical y horizontal y se midieron los vértices en 47 instantes del plano de espaldas. El GLB animado privado se reimportó en Blender con sus materiales. Para la migración posterior vuelve a comprobar el apoyo de los pies en la carrera y las alas junto a puertas.
+
+---
+
+## Campana y salida · v15
+
+La última pieza activa la campana. El depredador ocupa el punto de la carretera que se ve en la cinemática y avanza de Z 46 a Z 23 buscando durante 14 s. Recibe la misma pista `bell` al saltar la escena. No conoce la habitación donde el jugador recogió la última pieza. Se probaron las dos transiciones en tests/checks.js. La lista de exclusión de .gitignore incluye originales y paquetes privados para que otro clon también los omita. Mantén el respaldo fuera del árbol web incluso si Git los ignora.
+
+## Archivo histórico hasta v14
+
+Los apartados siguientes documentan entregas anteriores. Las rutas, ramas, descripciones de geometría y cifras de pruebas de esas entregas han quedado sustituidas por las de v15.
 
 **Playable checkpoint · 12 December 2026**  
 Target repository [RinconIgnacio/the_scarecrow](https://github.com/RinconIgnacio/the_scarecrow)  
@@ -96,7 +196,3 @@ Open http://127.0.0.1:3000/ and press **Jugar**. Press Ctrl+C in the terminal to
 Chromium screenshots covered the menu, road, creature, flight, close encounter, truck and interiors. Scripted tests with positioned players and simulated time covered desktop and touch interactions, recorded marks, batteries, crouch gaps, wardrobes, pickups, win, death and retry. Navigation checks exercised doors, fences, flight and landing. The desktop and emulated touch runs each passed 68 checks. The updated branch was tested locally. Pages serves the previous PC checkpoint on main until merge. Real phone performance and a complete uninterrupted human playthrough remain open.
 
 Before release, check the first flyby, scene brightness, wing clipping near walls, performance on your GPU, and the difficulty of returning to the truck. Verify the rights to supplied reference material for any public distribution. Keep the bundled MIT and OFL notices.
-
-## Prompt for the next Codex session
-
-> Continue The Scarecrow from this local game-checkpoint branch. Read HANDOFF.md and README.md first. Inspect git status, remotes and the diff against origin/main. Preserve local changes and do not overwrite newer upstream work. Run the game locally, check the browser console, and playtest the full unarmed survival loop on desktop and a phone viewport. Preserve both English and Spanish, sunset title art, camera evidence mechanic, stealth, crawl exits and touch controls. Prioritize reproducible bugs, frame rate, enemy navigation and chase balance. Keep the setting and story original. Rebuild the offline HTML with bundle.py after edits. Commit the verified changes, push the checkpoint branch to my GitHub repository, and open a pull request. Report the PR URL and remaining GitHub Pages steps. Do not force-push or merge automatically.

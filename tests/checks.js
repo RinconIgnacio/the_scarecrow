@@ -22,6 +22,15 @@ function runChecks(){
   tick(3);check(focus===o,'focus '+o.kind+' '+o.id+' actual '+focus?.id);button('E')
  }
  try{
+  timing.clear();
+  for(let i=0;i<130;i++)timing.record(1/10,true);
+  timing.record(20,false);timing.record(4,true);timing.show();
+  check($('performanceRate').textContent.startsWith('10.0 FPS'),'real frame intervals exclude pause and resume');
+  for(let i=0;i<620;i++)timing.record(1/60,true);
+  timing.show();
+  check($('performanceRate').textContent.startsWith('60.0 FPS')&&$('performanceDuration').textContent==='10 s','rolling performance window');
+  $('resolution').dispatchEvent(new Event('change'));
+  check($('performanceSample').hidden,'settings invalidate the previous timing');
   // Exercise the real flock independently of the player's random starting view.
   const roof=new THREE.Group(),flushed=[];
   const birds=createCrows(roof,blds,p=>flushed.push(p.clone()));
@@ -164,13 +173,20 @@ function runChecks(){
   tick(35);if(!$('steady').checked&&!reduced.matches)check(moon.intensity>1.2,'lightning on cue');
   tick(115);check(cut?.i===1&&C.g.visible&&Math.abs(C.pos.z-46)<.01,'creature on the road');
   tick(150);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search','finale hands back control');C.state='wait';C.timer=500;
+  P.pos.set(1,0,77);P.yaw=Math.atan2(-.2,-2);P.pitch=-.29;tick(3);
+  check(focus===truck,'truck repair beats a closer battery when aimed at the truck');
+  P.yaw=Math.atan2(-.92,-.78);P.pitch=-.24;tick(3);
+  check(focus?.kind==='bat','battery remains selectable by aiming at the hood');
   aim(.4,77.5,truck);check(S.running&&!cut,'truck waits until it leaves the road');done('lie');
   aim(.4,77.5,truck);check(!S.running&&cut?.name==='ending','ending');
   tick(200);check(farm.truck.position.z<79,'truck drives away');
   // The campaign goes on: the truck stops without Nico and Chapter 5 begins.
   press('Space');check(!cut&&S.running&&chap().id==='wings'&&$('chapter').classList.contains('on'),'Chapter 5 after the ending');
   CH=chapterIndex('harvest');applyChapter();
-  reset(true);S.running=true;tick(156);check(C.state==='flyby'&&C.g.visible,'flyby');
+  reset(true);S.running=true;tick(156);check(C.state==='flyby'&&C.unseen&&!C.g.visible,'first crossing is unseen');
+  {let shown=false,shadow=false;for(let i=0;i<600&&C.state==='flyby';i++){tick();shown||=C.state==='flyby'&&C.g.visible;shadow||=wingShadow.visible}
+   check(!shown&&shadow,'first crossing shows only its shadow');
+   check(C.state!=='flyby'&&C.g.visible&&!wingShadow.visible,'shadow ends with the first crossing')}
   check(farm.update(7.08,false)>.35,'lightning');
   check(farm.update(7.08,true)===0,'reduced motion lightning');
   check(farm.truck.position.z===80,'truck reset');
@@ -201,6 +217,40 @@ function runChecks(){
   for(const c of grass.cells)for(let i=0;i<c.full;i++){c.m.getMatrixAt(i,m4);const x=m4.elements[12],z=m4.elements[14];blades++;
    if(Math.abs(x)<2.4||blds.some(b=>Math.abs(x-b.cx)<b.w/2&&Math.abs(z-b.cz)<b.d/2))stray++}
   check(blades>50000&&!stray,'grass stays off the road and floors '+blades);
+  // Real rig loading and the visual assets are checked before simulating the loop.
+  check(C.g.children.filter(m=>m.isSkinnedMesh).length===2,'creature body and facial surface bound');
+  // Test the bound vertices, since a coat weight on a toe is invisible
+  // to any check that only measures the ankle joint.
+  const hide=C.g.children.find(m=>m.isSkinnedMesh&&m.geometry.attributes.position.count>10000);
+  const original=hide.geometry;
+  C.detail(C.g.position.clone().add(V3([0,0,40])),16);
+  check(hide.geometry.index.count<original.index.count/3&&hide.geometry.attributes.skinWeight===original.attributes.skinWeight,'distance mesh shares skinning');
+  C.detail(C.g.position,16);
+  check(hide.geometry===original&&hide.frustumCulled,'close-up restores the full model');
+  const attr=hide.geometry.attributes,feet=[[],[]],sole=new THREE.Vector3();
+  for(let i=0;i<attr.position.count;i++){
+   const name=hide.skeleton.bones[attr.skinIndex.getX(i)].name;
+   if(name==='Foot_L'||name==='Foot_R')feet[Number(name==='Foot_R')].push(i);
+  }
+  for(const speed of [2.3,5.1]){
+   reset(true);C.y=0;C.pos.setScalar(0);C.stride=1;C.alert=speed>4?1:0;C.state=C.alert?'hunt':'roam';
+   let worst=1,contact=0,peak=0;
+   for(let n=0;n<24;n++){
+    C.phase=n*Math.PI/12;animateCreature(1/30,speed/30,false,false,30);C.g.updateMatrixWorld(true);
+    feet.forEach((indices,side)=>{
+     let y=Infinity;
+     for(const i of indices){
+      hide.boneTransform(i,sole);
+      // r128 reads normalized byte weights as raw bytes on the CPU.
+      if(attr.skinWeight.normalized)sole.divideScalar(255);
+      y=Math.min(y,sole.applyMatrix4(hide.matrixWorld).y);
+     }
+     if((n+side*12)%24<7)contact=Math.max(contact,y);
+     worst=Math.min(worst,y);peak=Math.max(peak,y);
+    });
+   }
+   check(worst>=-.002&&contact<.012&&peak>.09,'claws plant and clear the ground at '+speed);
+  }
   // The creature goes where it last saw you, remembers hiding places, guards parts and learns the bottle trick.
   reset(true);P.pos.set(90,0,-100);Object.assign(C,{state:'hunt',fly:false,y:0,lost:0,sawHide:false});C.g.visible=true;
   C.pos.set(0,0,-60);C.last.set(0,0,40);cUpdate(1/30);check(C.last.z===40&&C.last.x===0,'creature goes where it last saw you');
@@ -294,6 +344,9 @@ function runChecks(){
  }finally{document.querySelector("[data-lang="+originalLanguage+"]").click();renderer.render=render;clock.getDelta=delta;window.requestAnimationFrame=raf;S.running=false}
 }
 const result=document.createElement('pre');
-try{result.textContent=runChecks()}
+async function verifyGame(){
+try{await assetsReady;await C.detailReady;result.textContent=runChecks()}
 catch(error){result.textContent=error.stack;console.error(error)}
 document.body.replaceChildren(result);
+}
+verifyGame();

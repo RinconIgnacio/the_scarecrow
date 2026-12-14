@@ -18,8 +18,9 @@ Tomás hid **five tapes** around the farm: at the well, the silos, the empty pos
 - **Creature AI** with a state machine — `roam` → `search` → `hunt`, plus scripted `flyby` events
 - **Stealth system**: crouching in the corn makes you almost invisible; sprinting makes noise
 - **Found-footage HUD**: REC indicator, timestamp, battery meter, night-vision filter, film grain and vignette
-- **A smarter creature.** When it loses sight of you it runs to where you were heading. It patrols the parts you still need, and the truck once you have them all. It checks hiding places you used before, and finds you if you hide in the same one twice. After two bottles it stops falling for them and comes to where you threw from.
-- **Empty bottles** lie around the farm. Carry up to three and press G (or tap G) to throw one. The creature goes to check the breaking glass unless it can already see you.
+- **Aerial pursuit.** You never see it at first. On the road to the house, heavy wingbeats swell out of the dark behind you and the shadow of spread wings sweeps the ground under your feet. You have time to learn the controls at the truck. Break sight during the climb or dodge sideways after the warning. Once the dive starts, its path is fixed.
+- **Fear and memory.** A red pulse means you leave a short, imprecise scent trail outdoors. Crouch, stay still or hide to calm down. The creature searches around the last sighting and remembers wardrobes it inspected. It can catch you if it sees you enter or checks a familiar wardrobe again.
+- **Empty bottles** lie around the farm. Carry up to three and press G (or tap G) to throw one. Breaking glass draws the creature away unless it is watching you. After two distractions it can trace a throw back to its starting point if it saw or heard the launch.
 - **Survival resources** include stamina and a battery shared by night vision and the directional microphone.
 - **Cinematic cutscenes** use the game's own camera, creature, storm and truck, with lightning timed to each shot
 - **Objective tracker**, hiding spots, pause / game-over / win screens
@@ -42,7 +43,7 @@ Tomás hid **five tapes** around the farm: at the well, the silos, the empty pos
 | Z | Toggle 2× optical zoom and directional listening |
 | Esc | Pause, check the map or resume |
 
-**On phones / tablets:** left joystick to move, swipe the screen to look, and on-screen buttons for **RUN**, **↑** (jump), **C** (crouch), **NV** (night vision) and **E** (use / hide). CAM toggles the camera and 2× toggles zoom. Best in landscape.
+**On phones / tablets:** left joystick to move, swipe the screen to look, and silhouette buttons: a running figure (run), a jumping figure, a crouching figure, the camcorder under a moon (night vision), an open hand (use / hide) and a bottle (throw). At the top, the camcorder raises or lowers the camera, the bars pause and the magnifier toggles zoom. Best in landscape.
 
 Pause with Esc or tap Ⅱ to see the farm map. The arrow shows your position and heading. Circles mark outstanding tasks and ticks mark completed ones. Switch to Tomás’s tapes to read the recordings you found. The map and transcripts also work when on-screen objectives are disabled.
 
@@ -71,6 +72,12 @@ From the repository root, `python tests/playtest.py` generates a separate `playt
 
 Zones (`crypt.js`, `station.js`) follow the contract in [ZONES.md](ZONES.md). If one is missing or fails to build, the game uses a lit placeholder room from `placeholder.js` so every chapter still plays.
 
+With the game served locally on port 3000, run `python tests/launch.py` to load the actual character assets, start the game and open the pause map with both input modes. Pass the Pages URL as the first argument to test a deployment. Requires Playwright and Chromium.
+
+`python tests/route.py --runs 16` plays continuous seeded runs with the real keyboard and touch handlers: a scripted player opens doors, collects the parts and the padlock key, returns to the truck and hides in the nearest wardrobe when the creature hunts nearby. It writes a local-only `route.html` and fails if a run gets stuck or the page throws. Escapes and captures are reported per seed. The route is fixed and naive, so they do not estimate a person's success rate.
+
+To measure performance on your device, play for ten seconds and open **Pause → Settings → Display**. The game shows the average FPS and render resolution for the latest active play interval. This information stays in memory and clears when you change graphics settings or restart.
+
 ## How it was built
 Designed and iterated with AI-assisted development (Claude). I directed the game design, mechanics and atmosphere, then tested, debugged and tuned the AI behavior, difficulty and controls.
 
@@ -82,7 +89,7 @@ Designed and iterated with AI-assisted development (Claude). I directed the game
 - Using AI as a development partner while staying responsible for testing and design decisions
 
 ## Note
-The current visual pass includes AI-generated artwork and a procedural enemy adapted from a supplied visual reference. Three.js r128 uses the MIT license. Anton, Barlow Condensed, Lacquer and Share Tech Mono are bundled under the SIL Open Font License. See the notices in assets/.
+The current visual pass includes AI-generated artwork and a rigged creature adapted from the supplied Blender model. See [character credits](assets/character-credits.txt) for the hands, traveler and creature. Three.js r128 uses the MIT license. Anton, Barlow Condensed, Lacquer and Share Tech Mono are bundled under the SIL Open Font License. See the notices in assets/.
 
 ### Crows and sound
 

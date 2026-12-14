@@ -113,6 +113,9 @@ button:focus-visible{outline-width:1px;outline-offset:1px}
 .tabs [aria-pressed=true]{color:var(--ink)}
 .tabs [aria-pressed=true]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--rec)}
 .sheet{min-height:270px}
+#performanceSample:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3em 1em;margin-top:.65em;font:15px Mono,monospace;color:#cfc8ba}
+#performanceRate{color:var(--ink)}
+@media(max-width:520px),(max-height:540px){#performanceSample:not([hidden]){font-size:13px}}
 .sheet label,.language{min-height:56px;margin:0;border-bottom:1px solid #fff1}
 .sheet label:has(input[type=checkbox]){grid-template-columns:1fr auto;cursor:pointer}
 .sheet label:has(input[type=checkbox]) input{grid-column:2}
@@ -181,6 +184,9 @@ body.cine.paused #paused{display:block}
 .playCover:before{content:'▶ ';color:var(--rec)}
 .pauseCover:after{content:'';display:inline-block;margin-left:.65em;width:.18em;height:.72em;border-inline:.17em solid #ff6448;box-sizing:content-box}
 @media(max-width:420px){#coverToggle{font-size:10px;letter-spacing:0}}
+
+#go:disabled{cursor:progress;color:#b19d89}
+#go:disabled svg{opacity:.38}
 
 /* Playback controls and the folded survey map */
 .scr{z-index:8;align-items:safe center;background:linear-gradient(110deg,#080b0df7 0%,#0d1417dc 52%,#0b1015a8);backdrop-filter:blur(6px)}
@@ -283,6 +289,7 @@ html.touch #finder{bottom:14%}html.touch #mic{bottom:9%}
 @media(max-width:700px){
  html.touch #msg,html.touch #prompt{max-width:64%;font-size:15px}
  html.touch #rec,html.touch #bat{font-size:13px;gap:.38em;top:72px}
+ html.touch #stam{bottom:calc(12px + env(safe-area-inset-bottom));width:30vw;margin-left:-15vw}
  html.touch #obj{top:98px}
  html.touch #msg{top:53%}html.touch #prompt{top:62%}
  html.touch #finder{bottom:auto;top:68%}
