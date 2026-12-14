@@ -168,11 +168,14 @@ function runChecks(){
   }
   check(cut?.name==='finale'&&!S.running&&$('hud').hidden&&document.body.classList.contains('cine'),'finale starts');
   tick(35);if(!$('steady').checked&&!reduced.matches)check(moon.intensity>1.2,'lightning on cue');
-  tick(115);check(cut?.i===1&&C.g.visible&&Math.abs(C.pos.z-46)<.01,'creature on the road');
-  tick(150);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search','finale hands back control');
+  tick(115);check(cut?.i===1&&!C.g.visible&&wingShadow.visible,'finale shows only its shadow on the grass');
+  {let seen=false;while(cut?.i===1){tick();seen||=cut?.i===1&&C.g.visible}check(!seen,'never seen while the shadow unfolds')}
+  tick(6);check(cut?.i===2&&C.g.visible&&renderer.domElement.style.filter.includes('blur')&&C.y>.3,'takeoff only as a dark, blurred glimpse');
+  tick(60);check(!cut&&renderer.domElement.style.filter===''&&C.fly&&C.y>5,'finale leaves it in the air and clears the blur');
+  tick(40);check(!cut&&S.running&&!$('hud').hidden&&C.state==='search','finale hands back control');
   check(C.clue==='bell'&&C.last.z===23&&C.last.distanceTo(P.pos)>10,'bell guards the road without revealing the last pickup');
   play('finale',afterFinale);C.g.visible=false;press('Space');
-  check(C.g.visible&&C.pos.z===46&&C.last.z===23&&!C.check,'skipping the bell preserves the same patrol');
+  check(C.g.visible&&C.pos.z===46&&C.fly&&C.last.z===23&&!C.check&&renderer.domElement.style.filter==='','skipping the bell preserves the same patrol');
   C.state='wait';C.timer=500;
   P.pos.set(1,0,77);P.yaw=Math.atan2(-.2,-2);P.pitch=-.29;tick(3);
   check(focus===truck,'truck repair beats a closer battery when aimed at the truck');
@@ -195,7 +198,7 @@ function runChecks(){
   check(farm.update(7.08,false)>.35,'lightning');
   check(farm.update(7.08,true)===0,'reduced motion lightning');
   check(farm.truck.position.z===80,'truck reset');
-  const lines=[...STORY.chapters.flat(),...STORY.tapes.map(t=>t.line),...Object.values(STORY.scenes).flat().map(s=>s.line)];
+  const lines=[...STORY.chapters.flat(),...STORY.tapes.map(t=>t.line),...Object.values(STORY.scenes).flat().map(s=>s.line).filter(Boolean)];
   document.querySelector('[data-lang=en]').click();check(lines.every(l=>tr(l)!==l),'story translated');document.querySelector('[data-lang=es]').click();
   $('go').onclick();check(cut?.name==='intro'&&$('hud').hidden,'intro');
   {let shown=false,shadow=false;for(let i=Math.ceil(STORY.scenes.intro.reduce((t,s)=>t+s.dur,0)*30)+8;i--;){tick();shown||=C.g.visible;shadow||=wingShadow.visible}

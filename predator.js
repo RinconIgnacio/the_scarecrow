@@ -66,14 +66,14 @@ function createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,panAt}){
   return true;
  }
  function cancel(){
-  flight=null;C.dive=C.bank=0;cooldown=15;
+  flight=null;C.dive=C.bank=0;cooldown=10;
  }
  // A dive is locked to the observed route. The player can sidestep, break
  // sight during the climb or take cover before the strike.
  function attack(dt,see,distance){
   if(flight&&C.state!=='hunt')cancel();
   if(!flight){
-   if(!see||C.state!=='hunt'||C.y>16||cooldown>0||distance<12||distance>32||
+   if(!see||C.state!=='hunt'||C.y>16||cooldown>0||distance<12||distance>38||
       inCorn(P.pos)&&P.crouch||!clearRun(C.pos,C.last))return null;
    C.fly=true;C.approach=null;flight={part:'climb',t:0,side:rnd(0,1)<.5?-1:1};
    fx('flap',.32,{rate:.81,pan:panAt(C.pos)});

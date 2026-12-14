@@ -31,10 +31,12 @@ function createWingShadow(scene){
  return {
   get visible(){return group.visible},
   // x,z on the ground, yaw of travel, wing phase in radians, darkness 0..1.
-  show(x,z,yaw,phase,alpha){
-   group.visible=alpha>.01;group.position.set(x,.07,z);group.rotation.y=yaw;
+  // Raise it (y) over tall grass so the blades do not swallow the shape.
+  // size scales the whole shape: the true wingspan when the light is overhead.
+  show(x,z,yaw,phase,alpha,y=.07,size=1){
+   group.visible=alpha>.01;group.position.set(x,y,z);group.rotation.y=yaw;
    const open=.5+.5*Math.cos(phase);
-   plane.scale.set(.7+.3*open,.94+.06*open,1);
+   plane.scale.set((.7+.3*open)*size,(.94+.06*open)*size,1);
    mat.opacity=Math.max(0,Math.min(1,alpha))*(.64+.12*open);
   },
   hide(){group.visible=false;mat.opacity=0}

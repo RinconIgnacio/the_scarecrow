@@ -31,7 +31,10 @@ const STORY={
   ],
   finale:[
    {dur:4.4,from:[-22,1.2,-50],to:[-19,1.6,-55],look:[-14,9,-66],lookTo:[-14,10.5,-70],cue:'bell',flash:1.1,line:'La campana suena sola.'},
-   {dur:4.8,from:[1.8,1.4,37],to:[.9,1.85,42.4],look:[.4,2.1,46],lookTo:[.4,2.3,46],cue:'stand',flash:.9,line:'Ya sabe lo que viniste a llevarte.'}
+   // Never a clear look at it: its shadow unfolds on the grass, then a dark,
+   // out-of-focus glimpse as it tears off into the sky.
+   {dur:3.6,from:[1.2,3.3,38.2],to:[1.3,3.1,38.9],look:[3,0,45.6],lookTo:[3,0,46],cue:'lurk',flash:2.9,line:'Ya sabe lo que viniste a llevarte.'},
+   {dur:1.7,from:[2.6,.5,41],to:[2.5,.45,41.2],look:[.6,2.2,46],lookTo:[.3,10,53],cue:'takeoff'}
   ],
   ending:[
    {dur:3.6,from:[1.8,1.25,72.6],to:[1.9,1.3,73.6],look:[2.5,1,78],lookTo:[2.5,1,78],cue:'ignite',line:'El motor tose. Prende.'},

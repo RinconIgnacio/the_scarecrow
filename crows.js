@@ -45,7 +45,8 @@ function createCrows(scene,buildings,onFlush){
   }
   update(0,null,0);
  }
- function update(dt,player,time){
+ // A passing threat (the creature) flushes them too: an omen, heard but not reported to it.
+ function update(dt,player,time,threat=null){
   for(const c of flock){
    const {root,wings,phase}=c;
    if(!root.visible)continue;
@@ -54,6 +55,7 @@ function createCrows(scene,buildings,onFlush){
     const range=player.sprint?14:7;
     if(Math.hypot(player.pos.x-p.x,player.pos.z-p.z)<range)c.elapsed=-.12*Math.random();
    }
+   if(c.elapsed===null&&threat&&Math.hypot(threat.x-p.x,threat.z-p.z)<12)c.elapsed=-.3*Math.random();
    if(c.elapsed!==null){
     if(c.elapsed<0&&c.elapsed+dt>=0)onFlush(p);
     c.elapsed+=dt;
