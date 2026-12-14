@@ -35,15 +35,18 @@ function runRoutes(runs,seed0){
   for(let r=0;r<runs;r++){
    let s=(seed0+r*7919)>>>0;
    Math.random=()=>{s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
-   CH=chapterIndex('harvest');applyChapter();reset(true);S.started=S.running=true;$('hud').hidden=false;
+   CH=chapterIndex('harvest');applyChapter();reset(true);
+   S.started=S.running=true;reset(false);$('hud').hidden=false;
    // The loft goal walks Nico to the barn: a scripted escort, not a route, so it is taken as done.
    P.pos.set(31,0,-9.5);frame();frame();P.pos.set(.4,0,75);P.yaw=0;
    const plan=[find(o=>o.id==='llaves'),find(o=>o.id==='gasolina'),find(o=>o.kind==='padkey'),find(o=>o.id==='correa'),find(o=>o.kind==='truck')];
-   let seenParts=0,seenT=0,path=null,repath=0,stuckT=0,anchor=P.pos.clone(),doorT=0,hideT=0,calmT=0,shelter=null,hides=0,doorsOpened=0,outcome='timeout',note='';
+   let seenParts=0,seenT=0;
+   let path=null,repath=0,stuckT=0,anchor=P.pos.clone(),doorT=0,hideT=0,calmT=0,shelter=null,hides=0,doorsOpened=0,outcome='timeout',note='';
    for(let f=0;f<30*900;f++){
     if(cut){endCut();continue}
     if(P.dead){outcome='death';note=(C.clue||C.state)+' at '+P.pos.x.toFixed(0)+','+P.pos.z.toFixed(0)+(shelter?' running to a wardrobe':'');break}
-    if(P.won||chap().id!=='harvest'){outcome='win';break}
+    if(P.won){outcome='win';break}
+    if(chap().id!=='harvest'){outcome='win';break}
     seenParts=cnt();seenT=S.t;   // the next chapter resets both
     // The hide-out: crouch off the road until the goal is done (the bot hides from what it can see as before).
     if(current()?.kind==='survive'){drive(false);if(!P.crouch&&!P.hidden)press('KeyC');frame();continue}
