@@ -14,3 +14,8 @@ assets/audio/clatter.mp3 <- sounds/sfx_pipe_metal_echo_clatter.ogg | Clattering 
 campaign_cast.glb | Nico, Reyes and the straw post | Original Blender models and clothing atlas | CC0 1.0
 farm_light.webp | House, barn and chapel floor light | Original Cycles bake | CC0 1.0
 crypt_light.webp | Crypt floor light, independent of the torch | Original Cycles bake | CC0 1.0
+farm_pickup_cab.glb | Road pickup interior and glazing | Original Blender model and atlas | CC0 1.0
+farm_interior.glb | Farmhouse kitchen and barn tack | Original Blender models and atlas | CC0 1.0
+valley_details.glb | Bell, grate, headstone and camcorder | Original Blender models and atlas | CC0 1.0
+farm_field_stalks.glb | Three mature corn plants | Original Blender meshes and vertex colours | CC0 1.0
+farm_recording.webp | Camcorder playback | In-game frame of the dawn post and field | CC0 1.0

@@ -444,6 +444,13 @@ function buildStation(ctx){
   cube(bell,boardsDark,0,.02,0,.5,.12,.16);rod(bell,dark,[0,-.1,0],[0,-.66,0],.02);
   const clap=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),dark);clap.position.y=-.68;bell.add(clap);
   rod(bell,matte(0x6a5a40),[.05,-.7,0],[.12,-1.35,.06],.01)}
+ model('valley_details',set=>{
+  const cast=set.getObjectByName('farm_chapel_bell');
+  cast.scale.setScalar(1.34);cast.material=cast.material.clone();
+  cast.material.emissive.setHex(0x391c05);cast.material.shininess=48;
+  bell.clear();bell.add(cast);
+  rod(bell,matte(0x6a5a40),[.05,-.7,0],[.12,-1.35,.06],.01);
+ });
  // A lamp in the belfry so the bell reads from the street as it swings; touch relies on the bronze's glow.
  if(!touch)light(0xffb46a,1.4,7.5,TX,9.2,TZ-1.9,false);
  // ---------- street furniture ----------

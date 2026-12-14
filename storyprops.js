@@ -182,6 +182,15 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  {const prof=[[.02,0],[.12,-.02],[.17,-.1],[.19,-.25],[.22,-.42],[.29,-.55],[.31,-.6],[.27,-.6],[.23,-.56]].map(([r,y])=>new THREE.Vector2(r,y));
   const b=new THREE.Mesh(new THREE.LatheGeometry(prof,touch?12:20),new THREE.MeshPhongMaterial({color:0x8a6a38,specular:0xb09060,shininess:60,emissive:0x1c1206,side:THREE.DoubleSide}));bell.add(b);
   rod(bell,M.dark,[0,-.05,0],[0,-.5,0],.015);const clap=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),M.dark);clap.position.y=-.52;bell.add(clap)}
+ props.model('valley_details',set=>{
+  const bronze=set.getObjectByName('farm_chapel_bell');
+  bronze.material=bronze.material.clone();bronze.material.emissive.setHex(0x261605);bronze.material.shininess=48;
+  bell.clear();bell.add(bronze);
+  grate.clear();grate.add(set.getObjectByName('farm_chapel_grate'));
+  const markers=scene.getObjectByName('farm_cemetery_tablet'),stone=set.getObjectByName('farm_cemetery_tablet');
+  stone.geometry.boundingSphere=markers.geometry.boundingSphere;
+  markers.geometry=stone.geometry;markers.material=stone.material;
+ });
  // Farmhouse: a wall phone by the kitchen door and the old CB radio on a shelf.
  const phone=new THREE.Group();cube(phone,black,0,0,0,.08,.3,.2);cube(phone,M.metal,.05,.06,0,.04,.06,.16);
  cube(scene,M.wood2,-37.8,.45,34.9,.8,.9,.5);cols.push({x0:-38.2,x1:-37.4,z0:34.65,z1:35.15,low:1,top:.9});

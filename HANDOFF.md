@@ -1,5 +1,7 @@
 # Blender artwork checkpoint · 2026-12-14
 
+The opening pickup cab stays road-aligned through four shots and clears on the exterior cut or skip. The last six seconds of the five-tape ending include a close-up of the LCD with a frame rendered from the dawn scene. Its footprint must stay free of grass. The new bell, drain, cemetery and camera share valley_details.glb. The farm kit, crypt stitches and roots switch by distance. Three vertex-tinted stalks use the existing wind and far cutouts. The loaders use ordinary binary glTF with embedded maps so offline playback needs no external decoder. Keep the source Blender scenes private.
+
 Branch codex/blender starts from the published 0712f31 campaign. The new textures use UV2 on the existing room meshes. Keep the station light atlas synchronized with setPower. The cast follows the existing cue pivots. The post wears Nico’s jacket as in CAMPAIGN.md. The earlier sections below describe prior releases.
 
 The optional body index is generated from the unchanged v16 rig by tools/creature-lod.cjs. Gameplay uses 16,800 body triangles, with the original face and weights. The full surface returns for cinematics, zoom, capture and extreme close-ups. The station culls distant indoor furnishings, and the cruiser keeps a simpler silhouette at distance.

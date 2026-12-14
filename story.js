@@ -250,7 +250,8 @@ const STORY={
   ],
   // Only after all five of Tomás's tapes are found.
   truth:[
-   {dur:6,from:[42,1.45,40],to:[51.8,1.15,40.5],look:[56.6,1.6,41.6],lookTo:[56.6,.6,41.6],cue:'rec',line:'La cámara de Tomás. Un año de cinta y, al fondo de cada toma, la misma figura.'}
+   {dur:3.7,from:[42,1.45,40],to:[51.8,1.15,40.5],look:[56.6,1.6,41.6],lookTo:[56.6,.6,41.6],cue:'rec',line:'La cámara de Tomás. Un año de cinta y, al fondo de cada toma, la misma figura.'},
+   {dur:2.3,from:[55.86,.198,40.95],to:[55.963,.125,41.052],look:[56.12,.062,41.405],fov:34,cue:'rec'}
   ]
  }
 };

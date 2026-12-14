@@ -108,6 +108,7 @@ function buildMemorial({scene,camera,cols,group,halo,canvasTex,surface,touch}){
   batch.receiveShadow=batch.castShadow=mat===metal||mat===stone;
   batch.frustumCulled=true;
   parts.forEach(([matrix,color],i)=>{batch.setMatrixAt(i,matrix);batch.setColorAt(i,color)});
+  if(geo===tablet)batch.name='farm_cemetery_tablet';
   yard.add(batch)
  }
  return (t,steady)=>{

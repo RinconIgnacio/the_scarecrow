@@ -17,6 +17,14 @@ function buildProps({scene,cols}){
   if(size)cols.push({x0:x-size,x1:x+size,z0:z-size,z1:z+size,low:1,top:file==='tyre'?.56:undefined});
   groups.push(g);model(file,m=>g.add(m));return g
  }
+ // The cabinet and bales already have colliders. Parent both interiors before the farm is grouped.
+ const kitchen=new THREE.Group(),tack=new THREE.Group();
+ kitchen.position.set(-32,0,30);tack.position.set(36,0,-12);scene.add(kitchen,tack);
+ model('farm_interior',m=>{
+  for(const [room,name] of [[kitchen,'farm_house_kitchen'],[tack,'farm_barn_tack']]){
+   const mesh=m.getObjectByName(name);mesh.castShadow=false;room.add(mesh);
+  }
+ });
  // Oil drums along the barn's east wall and beside the farmhouse.
  for(const [x,z,yaw] of [[45.8,-8.2,0],[45.85,-8.78,1.2],[46.35,-8.45,2.4],[-24.4,26.4,.5],[-24.45,27,2]])put('barrel',x,z,{yaw,size:.26});
  // Crates stacked under the farmhouse's east window.
@@ -31,6 +39,8 @@ function buildProps({scene,cols}){
  const rocker=put('rocker',-34.9,36.9,{yaw:.35,size:.4});
  return {model,update(t,eye,range){
   for(const g of groups)g.visible=g.position.distanceToSquared(eye)<range*range;
+  kitchen.visible=kitchen.position.distanceToSquared(eye)<18*18;
+  tack.visible=tack.position.distanceToSquared(eye)<18*18;
   rocker.rotation.x=.07*Math.sin(t*1.4)*Math.max(0,Math.sin(t*.21))
  }}
 }

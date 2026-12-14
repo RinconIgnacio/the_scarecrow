@@ -1,6 +1,6 @@
 // Camera-local arm rig. A separate depth buffer prevents a wall from
 // slicing through the sleeves when the player presses against a door.
-function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
+function firstPerson({farm,model,renderer,camera,P,doors,canvasTex,tracks}){
  const stage=new THREE.Scene(),lens=new THREE.PerspectiveCamera(66,1,.012,3);
  const {sin,cos,PI}=Math,{smoothstep:smooth,clamp,lerp}=THREE.MathUtils;
  const V=THREE.Vector3;
@@ -63,16 +63,31 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   oval(cam,red,.046,.016,.106,.005,.005,.002);
   box(alloy,.042,.068,0,.023,.013,.039);
   box(rubber,-.15,0,.018,.182,.117,.019);
-  const lcd=canvasTex(256,144,g=>{
+  function display(g,footage){
    g.fillStyle='#0c1a1c';g.fillRect(0,0,256,144);
+   if(footage){
+    g.drawImage(footage,0,0,256,144);
+    g.fillStyle='rgba(30,75,80,.23)';g.fillRect(0,0,256,144);
+   }
    g.font='bold 16px monospace';g.fillStyle='#df4225';g.fillText('● REC',13,23);
    g.fillStyle='#aacacb';g.fillText('SP   00:07',137,23);g.fillText('23:47',13,130);
    g.strokeStyle='#849596';g.strokeRect(110,58,36,27);
    for(let i=0;i<144;i+=3){g.fillStyle='rgba(153,191,201,.09)';g.fillRect(0,i,256,1)}
+  }
+  const lcd=canvasTex(256,144,g=>display(g));
+  // Only the camera by the post has a recorded frame, captured from the dawn scene.
+  if(parent!==stage)new THREE.ImageLoader().load('assets/farm_recording.webp',frame=>{
+   display(lcd.image.getContext('2d'),frame);lcd.needsUpdate=true;
   });
   const screen=new THREE.Mesh(new THREE.PlaneGeometry(.164,.096),new THREE.MeshBasicMaterial({map:lcd}));
   cam.add(screen);screen.position.set(-.15,0,.029);
   for(let i=0;i<4;i++)box(i===1?red:alloy,.041,.042-i*.022,.105,.014,.009,.007);
+  model('valley_details',set=>{
+   const body=set.getObjectByName('farm_post_camera');
+   body.material=body.material.clone();body.material.shininess=32;
+   cam.clear();cam.add(body,screen);
+   if(parent===stage)oval(cam,red,.046,.016,.11,.005,.005,.002);
+  });
   return cam
  }
  const cam=camcorder(stage);

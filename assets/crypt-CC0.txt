@@ -7,3 +7,4 @@ crypt_wall_block.webp + crypt_wall_block_n.webp | Rough Block Wall | Rob Tuytel 
 crypt_floor_wet_flagstone.webp + crypt_floor_wet_flagstone_n.webp | Monastery Stone Floor | Amal Kumar | https://polyhaven.com/a/monastery_stone_floor
 burlap_hessian.webp + burlap_hessian_n.webp | Hessian 230 | colormass, Rico Cilliers | https://polyhaven.com/a/hessian_230
 Files sit in assets/ under the same names. Mint models are AI-generated and published by Mint as CC0 with no human author named.
+crypt_stitches.glb | Patched effigy and ladder roots | Original Blender models and atlas | CC0 1.0

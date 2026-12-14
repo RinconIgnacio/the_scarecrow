@@ -112,7 +112,7 @@ const paths=[[8,40,60,40],[60,40,55,74],[-8,-10,-60,-10],[-60,-10,-62,-42],[8,-6
 const clears=[[55,40,4.5],[30,-62,4],[-50,80,4],[70.4,-97.4,3]];
 function dSeg(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az;const t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(ax+dx*t-px,az+dz*t-pz)}
 const cornAt=(x,z)=>fields.some(f=>x>f[0]&&x<f[1]&&z>f[2]&&z<f[3])&&!paths.some(p=>dSeg(x,z,...p)<1.4)&&!clears.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]);
-const updateCrops=farm.crops(fields,cornAt);
+const updateCrops=farm.crops(fields,cornAt,props.model);
 // ---------- lights inside ----------
 const candle=new THREE.PointLight(0xff9a40,1.1,10,1.6);candle.position.set(-14,1.5,-79.6);scene.add(candle);
 const lantern=new THREE.PointLight(0xffa050,.7,12,1.6);lantern.position.set(36,3.6,-12);scene.add(lantern);
@@ -123,7 +123,8 @@ const crows=createCrows(scene,blds,flushCrow);
 const wingShadow=createWingShadow(scene);
 // The farm's first crossing (crossing()) is never seen: only its wingbeat and the shadow of its
 // spread wings sweeping the ground under the player.
-const grass=buildGrass({scene,camera,touch:LOWGFX,rnd,bare:(x,z)=>Math.abs(x)<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
+// Leave the ground bare where the dropped camcorder fills the frame.
+const grass=buildGrass({scene,camera,touch:LOWGFX,rnd,bare:(x,z)=>Math.abs(x)<2.4||Math.hypot(x+8.3,z+76)<1.5||Math.hypot(x-56.08,z-41.26)<1.1||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
  blds.some(b=>Math.abs(x-b.cx)<b.w/2+.4&&Math.abs(z-b.cz)<b.d/2+.4)||cols.some(c=>x>c.x0-.15&&x<c.x1+.15&&z>c.z0-.15&&z<c.z1+.15)});
 // ---------- interactables ----------
 // Each interactable belongs to one zone; `only` limits a farm item to some chapters.
@@ -171,9 +172,9 @@ farm.rod(post,farm.wood,[0,0,0],[.04,3.4,0],.1,.075);farm.rod(post,farm.wood,[-1
 // The ropes were cut, not untied.
 for(const s of [-1,1]){farm.rod(post,M.dark,[s*.9,2.56,0],[s*.86,1.98,.06],.02,.014);farm.rod(post,M.dark,[s*.12,1.1,0],[s*.16,.72,.07],.02,.014)}
 cols.push({x0:STORY.post.x-.22,x1:STORY.post.x+.22,z0:STORY.post.z-.22,z1:STORY.post.z+.22,low:1});
-const recLight=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xff2a1a}));
-recLight.position.set(-.55,.076,-.45);recLight.visible=false;post.add(recLight);
-farm.halo(recLight,0,0,0,.5,0xff2a1a,.9);
+const recLight=new THREE.Mesh(new THREE.SphereGeometry(.006,8,6),new THREE.MeshBasicMaterial({color:0xff2a1a}));
+recLight.position.set(-.55,.076,-.455);recLight.visible=false;post.add(recLight);
+farm.halo(recLight,0,0,0,.118,0xff2a1a,.9);
 // ---------- campaign pieces on the farm ----------
 const story=buildStoryProps({scene,farm,props,M,cols,touch:LOWGFX,canvasTex});post.add(story.dressed);
 item('obj','huellas','Grabar las huellas',story.tracks,-9.5,.1,-88.2,{only:['chapel']});
@@ -448,7 +449,7 @@ function clearInput(){
 }
 doors=buildDoors({scene,farm,blds,P,C,fx,soundAt});
 const casaDoor=doors.entries.find(d=>!d.low&&Math.abs(d.x+32)<.1&&Math.abs(d.z-36)<.1);
-const hands=firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks:window.actorMotion});
+const hands=firstPerson({farm,model:props.model,renderer,camera,P,doors,canvasTex,tracks:window.actorMotion});
 // Tomás's camcorder in the grass by the post, lens on the post; its REC lamp is recLight.
 const tape=hands.camcorder(post);tape.position.set(-.504,.06,-.344);tape.rotation.y=Math.PI;tape.visible=false;
 const playButton=$('go');
@@ -484,7 +485,7 @@ function reset(first){
  focus=null;clearHud();P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:PASS_DELAY,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(30,50),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0,bank:0,dive:0,unseen:false,pv:new THREE.Vector3(),pp:new THREE.Vector3()});
- C.g.visible=false;wingShadow.hide();cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
+ C.g.visible=false;wingShadow.hide();cut=null;pickupCab.visible=false;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
 function timecode(seconds){
@@ -835,6 +836,15 @@ function updateThrows(dt){
 // the HUD gives way to letterbox bars and any skip key ends the scene.
 let cut=null,away=false,cineOffset=0,subT=0,currentSub,truckSpeed=0;
 const V3=a=>new THREE.Vector3(...a);
+// Nico turns inside the moving pickup. Its cabin stays aligned with the road as his camera pans.
+const pickupCab=new THREE.Group();pickupCab.visible=false;scene.add(pickupCab);
+props.model('farm_pickup_cab',m=>{
+ m.traverse(o=>{if(!o.isMesh)return;
+  o.castShadow=false;
+  if(o.material.transparent){o.material.depthWrite=false;o.material.shininess=65}
+ });
+ pickupCab.add(m)
+});
 function subtitle(text,s){currentSub=typeof text==='function'?text:()=>tr(text);$('sub').textContent=currentSub();$('sub').classList.add('on');subT=s}
 function card(number,title){
  const el=$('chapter');
@@ -876,6 +886,7 @@ const gripR=new THREE.Vector3();
 const cineLamp=new THREE.PointLight(0xc6d2dc,0,13,1.5);scene.add(cineLamp);
 let dawn=false;
 function cineReset(){
+ pickupCab.visible=false;
  dawn=false;for(const h of hazards)h.visible=false;
  for(const g of [story.rival,story.reyes,story.nico,story.torch,story.sack,story.dressed])g.visible=false;
  story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
@@ -1002,6 +1013,12 @@ function tickCut(dt){
  const shot=cut.shot,k=$('steady').checked||reduced.matches?0:THREE.MathUtils.smoothstep(cut.t,0,shot.dur);
  camera.position.lerpVectors(cut.from,cut.to,k);
  camera.lookAt(facing.lerpVectors(cut.look,cut.lookTo,k));
+ pickupCab.visible=cut.name==='prologue'&&shot.cue!=='freeze';
+ if(pickupCab.visible){
+  pickupCab.position.copy(camera.position);
+  if(!$('steady').checked&&!reduced.matches)pickupCab.position.y+=.004*Math.sin(cut.clock*15)+.002*Math.sin(cut.clock*23);
+  cineLamp.position.copy(camera.position);cineLamp.intensity=.52
+ }
  if(shot.flash!=null&&!cut.boomed&&cut.t>shot.flash+.8){cut.boomed=true;thunder(1)}
  CUES[shot.cue]?.tick?.(dt,cut.t);
  if(cut.t>=shot.dur)nextShot()

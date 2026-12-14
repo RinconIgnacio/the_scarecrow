@@ -240,7 +240,7 @@ function buildCrypt(ctx){
   geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));geo.setAttribute('uv',new THREE.BufferAttribute(U,2));
   return geo
  }
- function flush(){for(const [m,list] of bakes)group.add(new THREE.Mesh(merge(list),m))}
+ function flush(parent=group){for(const [m,list] of bakes)parent.add(new THREE.Mesh(merge(list),m));bakes.clear()}
  function place(file,x,y,z,ry=0,s=1){
   const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(s);group.add(g);
   model(file,m=>{m.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=false});g.add(m)});return g
@@ -460,7 +460,8 @@ function buildCrypt(ctx){
  for(const z of [-15.4,-17,-18.6,-20.2,-22.4,-24.6,-26.2,-27.8,-29.2])lineup.push([28,z,-pi/2]);
  for(const x of [20.4,22.2,24,25.8])lineup.push([x,-14,pi]);
  for(const x of [19.6,21.1,25.4,26.9])lineup.push([x,-30,0]);
- lineup.forEach(([x,z,ry],n)=>effigy(x,z,ry,n,n===19?.72:1));
+ const jacketIndex=lineup.findIndex(([x,z])=>x===28&&z===-22.4);
+ lineup.forEach(([x,z,ry],n)=>{if(n!==jacketIndex)effigy(x,z,ry,n,n===19?.72:1)});
  // Tomás's denim jacket hangs on the fifth effigy of the east wall.
  const jacket=new THREE.Group();jacket.rotation.y=-pi/2;
  {
@@ -562,6 +563,21 @@ function buildCrypt(ctx){
  block(56.8,58,-21.6,-20.4,true);
  crate(59.4,-25.4,.1);
  flush();
+
+ // The jacket stays a separate pickup. Keep its original effigy until the close-up loads.
+ const mended=new THREE.LOD(),standIn=new THREE.Group(),tendrils=new THREE.LOD();
+ const [pegX,pegZ,pegYaw]=lineup[jacketIndex];
+ effigy(0,0,0,jacketIndex);flush(standIn);
+ mended.position.set(pegX,0,pegZ);mended.rotation.y=pegYaw;
+ mended.addLevel(standIn,8);mended.addLevel(new THREE.Group(),14);
+ tendrils.position.set(44,0,-24);tendrils.addLevel(new THREE.Group(),8);
+ group.add(mended,tendrils);
+ model('crypt_stitches',m=>{
+  for(const [lod,id] of [[mended,'crypt_chamber_mended'],[tendrils,'crypt_shaft_roots']]){
+   const mesh=m.getObjectByName(id);mesh.castShadow=mesh.receiveShadow=false;
+   lod.addLevel(mesh,0);
+  }
+ });
 
  // ---------- interactables ----------
  const glow=c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.15});

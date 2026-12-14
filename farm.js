@@ -477,7 +477,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  // Keep detailed, wind-deformed stalks close to the player. Far rows
  // use one cutout per plant, grouped into separately culled field cells.
  const cells=[];
- function crops(fields,cornAt){
+ function crops(fields,cornAt,model){
   // bend: per vertex, the across-leaf direction its normal leans toward, so a flat ribbon shades like a folded blade.
   const positions=[],colors=[],leafUV=[],bend=[];
   function vertex(v,c,u=.3,w=.5,b=[0,0,0]){
@@ -510,6 +510,15 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   close.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));close.computeVertexNormals();
   {const n=close.attributes.normal,v=new V();for(let k=0;k<n.count;k++){v.fromBufferAttribute(n,k);v.add(new V(bend[3*k],bend[3*k+1],bend[3*k+2])).normalize();n.setXYZ(k,v.x,v.y,v.z)}}
   close.setAttribute('uv',new THREE.Float32BufferAttribute(leafUV,2));
+  // Keep the drawn stalk available while the three harvest meshes load.
+  const variants=[close,close,close];
+  model('farm_field_stalks',set=>{
+   for(let i=0;i<variants.length;i++){
+    const plant=set.getObjectByName('farm_field_stalk_'+i);
+    if(!plant?.geometry.attributes.color||!plant.geometry.attributes.uv)continue;
+    plant.geometry.name=plant.name;variants[i]=plant.geometry;
+   }
+  });
   // A dry blade drawn along u: parallel veins, a pale midrib, spotting, and a ragged, split edge that alphaTest cuts.
   const blade=canvasTex(256,64,(g,w,h)=>{
    let seed=91;const r=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -552,20 +561,20 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
     o.scale.set(1,rnd(.76,1.13),1);o.updateMatrix();m.setMatrixAt(i,o.matrix);
    });
    m.frustumCulled=false;m.receiveShadow=true;scene.add(m);
-   cells.push({m,center:new V(x+5,1,z+5)});
+   cells.push({m,center:new V(x+5,1,z+5),variant:cells.length%variants.length});
   }
   // Never shown: the title warm-up draws it, so the near-corn program is built before the first frame near corn.
   {const w=new THREE.InstancedMesh(close,stalk,1);w.visible=false;w.receiveShadow=true;scene.add(w)}
   const frustum=new THREE.Frustum(),vp=new THREE.Matrix4(),sphere=new THREE.Sphere(new V(),8);
   return ()=>{
    camera.updateMatrixWorld();frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-   for(const {m,center} of cells){
+   for(const {m,center,variant} of cells){
     const d=center.distanceTo(camera.position);
     sphere.center.copy(center);
     m.visible=d<65&&frustum.intersectsSphere(sphere);
     if(!m.visible)continue;
     const near=d<(touch?11:14);
-    m.geometry=near?close:far;m.material=near?stalk:dry;
+    m.geometry=near?variants[variant]:far;m.material=near?stalk:dry;
    }
   };
  }
