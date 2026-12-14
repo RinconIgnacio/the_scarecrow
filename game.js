@@ -793,7 +793,8 @@ function throwBottle(){
 }
 // After two bottles it no longer falls for one: it goes to where the throw started, if it saw or heard that; otherwise it ignores it.
 function lure(at,origin=null){
- if(predator.locked||['wait','flyby'].includes(C.state)||C.pos.distanceTo(at)>60||(C.state==='hunt'&&sees())||!reached[walkableCell(at)])return false;
+ if(predator.locked||['wait','flyby'].includes(C.state)||C.pos.distanceTo(at)>60||(C.state==='hunt'&&sees()))return false;
+ if(!reached[walkableCell(at)])return false;   // campaign: glass it cannot walk to draws nothing
  const wise=++C.lures>2;
  if(wise&&!origin){
   msg('Ya no cae con las botellas.',2.5);
@@ -1295,7 +1296,8 @@ function cUpdate(dt){
     C.lost+=dt;goal=C.last;
     if(C.lost>4.5||C.pos.distanceTo(C.last)<1.2){
      searchAt(C.last,10,C.clue||'sight');C.aware=.2;C.sawHide=false;
-      if(canFly()&&!C.fly&&!bAt(C.pos)&&!bAt(C.last)&&Math.random()<.45&&flightHeight(null,0)===0){C.fly=true;C.approach=null;fx('flap',.5*Math.pow(clamp(1-pd/40,0,1),1.2),{rate:.7,pan:panAt(C.pos)})}
+      if(canFly())   // a zone has no sky to take off into
+      if(!C.fly&&!bAt(C.pos)&&!bAt(C.last)&&Math.random()<.45&&flightHeight(null,0)===0){C.fly=true;C.approach=null;fx('flap',.5*Math.pow(clamp(1-pd/40,0,1),1.2),{rate:.7,pan:panAt(C.pos)})}
     }
    }
    if(pd>40&&!C.fly&&see&&!bAt(C.pos)&&canFly())C.fly=true}
