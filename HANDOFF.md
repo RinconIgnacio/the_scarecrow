@@ -1,6 +1,6 @@
 # The Scarecrow · Continuidad de v19
 
-Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v18 está publicada y verificada en main y Pages (0f0c9fe). v19 se desarrolla en dev/recovery-20261213.
+Sigue AGENTS.md. Consulta TASKS.md para el estado de publicación. v19 está publicada y verificada en main y Pages (eb55ea1). Continúa en dev/recovery-20261213.
 
 ## Final sin revelación, más vuelo y miedo · v19
 
