@@ -187,7 +187,7 @@ spot('banca','Revisar las bancas',-16.2,.75,-70.5,'chapel');spot('pila','Revisar
 spot('caja','Revisar la caja de herramientas',44,1.2,-15,'house');spot('molino','Revisar la caja del molino',17.6,1,47.2,'house');spot('guantera','Revisar la guantera',.6,1.1,79.3,'house');
 // The siege (T4): hits per board, the hit rhythm, the visit and climb timers, the knocks, when it leaves, its walk, the hold.
 const SIEGE={hpWindow:7,hpDoor:9,gap0:1.3,gap1:1,visit:6,visitDoor:6.5,braced:2,wind:.8,climb:4,inSearch:15,
- doorEvery:3,knocks:3,knockGap:1.6,end:9,walk:2.6,hold:2.5};
+ doorEvery:3,knocks:3,knockGap:1.6,end:9,walk:2.6,hold:2.5,late:30,second:3,shift:2};
 let siegeWhy='',siegeKey='';   // the siege objective line (updObj runs before the siege block is reached)
 const boards={};
 // id, label, spot x, z, side window, the stand point outside (ox, oz), Nico's call for that opening
@@ -1069,7 +1069,7 @@ function siegePick(){
 }
 function siegeStart(){
  Object.assign(C,{aware:0,fly:false,approach:null,sawHide:false,check:null,stuck:0,y:0,visits:0,entry:null,
-  attack:'puerta',mode:'hit',knocks:SIEGE.knocks,st:SIEGE.wind+1,vt:0,braced:0});
+  attack:'puerta',mode:'hit',knocks:SIEGE.knocks,st:SIEGE.wind+1,vt:0,braced:0,side:0});
  if(inHouse(C.pos)){C.entry='puerta';searchAt(C.pos,SIEGE.inSearch);return}   // it was already in: search, then out
  C.state='siege';C.pos.copy(boards.puerta.out);C.g.visible=true;   // behind the shut door: never in view
 }
@@ -1083,6 +1083,11 @@ function siegeHit(){
  fx('door',.6*near+.1,{rate:held?.75:.55,pos});
  if(planks(b)<k)fx('clatter',.4*near+.05,{pos});
  if(!b.hp){breakBoard(C.attack);Object.assign(C,{mode:'climb',st:SIEGE.climb});speak('NICO: ¡Arrancó las tablas! ¡Tápala o escóndete!',3,3);return}
+ // The last SIEGE.late s it tears at the window beside this one too, every SIEGE.second-th hit (none beside the door):
+ // a board you are not holding can give way there, and it climbs in at that one, SIEGE.shift s later than at its own.
+ const w2=C.attack!=='puerta'&&goalT>=current().seconds-SIEGE.late&&++C.side%SIEGE.second===0&&Object.keys(boards).filter(i=>i!=='puerta'&&i!==C.attack&&boards[i].hp&&P.busy?.id!==i&&Math.sign(boards[i].out.x-boards[i].position.x)===Math.sign(b.out.x-b.position.x)).sort((i,j)=>boards[i].hp-boards[j].hp)[0];
+ if(w2){const b2=boards[w2];b2.hp--;planks(b2);b2.rotation.x=.04;fx('door',.4*clamp(1-P.pos.distanceTo(b2.position)/22,0,1)+.1,{rate:.6,pos:soundAt(b2.position)});
+  if(!b2.hp){if(held){P.busy=null;msg('Aguantó. Se fue a otra.',2)}C.left={id:C.attack,t:S.t};breakBoard(w2);C.pos.copy(b2.out);Object.assign(C,{attack:w2,mode:'climb',st:SIEGE.climb+SIEGE.shift});speak('NICO: ¡Arrancó las tablas! ¡Tápala o escóndete!',3,3);return}}
  if(C.vt>=(C.attack==='puerta'?SIEGE.visitDoor:SIEGE.visit)||C.braced>=SIEGE.braced){
   if(held){P.busy=null;msg('Aguantó. Se fue a otra.',2)}   // it moves on while you brace: the hold ends as a success
   C.left={id:C.attack,t:S.t};siegeGo(siegePick())}

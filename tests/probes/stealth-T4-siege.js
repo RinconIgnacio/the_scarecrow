@@ -36,9 +36,9 @@ try{
  function hideIn(o){for(const [dx,dz] of [[0,0],[.1,.1],[-.1,.1],[.2,-.1]]){P.pos.set(o.front.x+dx,0,o.front.z+dz);aimAt(o);tick(2);if(focus===o){press('KeyE');release('KeyE');return P.hidden===o}}return false}
 
  // ---- every siegeHit, with what it did ----
- const hits=[];let rec=null;
- const oHit=siegeHit;siegeHit=function(){const id=C.attack,b=boards[id],h={t:S.t,goalT,id,knock:C.knocks>0,hp0:b.hp,held:P.busy?.id===id,visits:C.visits};
-  oHit();h.hp1=b.hp;h.gap=C.st;h.attack1=C.attack;h.mode1=C.mode;h.braced=C.braced;hits.push(h);if(rec)rec.hits.push(h)};
+ const hits=[],sideHits=[];let rec=null;
+ const oHit=siegeHit;siegeHit=function(){const id=C.attack,b=boards[id],h={t:S.t,goalT,id,knock:C.knocks>0,hp0:b.hp,held:P.busy?.id===id,visits:C.visits},hp=IDS.map(i=>boards[i].hp);
+  oHit();IDS.forEach((i,k)=>{if(i!==id&&boards[i].hp<hp[k])sideHits.push({t:S.t,id:i,hp0:hp[k],hp1:boards[i].hp,held:false,side:true})});h.hp1=b.hp;h.gap=C.st;h.attack1=C.attack;h.mode1=C.mode;h.braced=C.braced;hits.push(h);if(rec)rec.hits.push(h)};
 
  // ---- row 1 (before the siege): every board spot off at phone, radio, fuse, call; on === !got during board ----
  {const bad=[];for(const id of ['phone','radio','fuse','call']){toGoal(id);tick(2);for(const b of IDS)if(itemFor(b).on)bad.push(id+':'+b)}
@@ -71,7 +71,7 @@ try{
   // row 3, first frame (onGoal ran in the frame that finished the board goal)
   firstFrame.push({state:C.state,atOut:C.pos.distanceTo(boards.puerta.out)<1e-6,seen:sees(true)});
   let lastMode=C.mode,lastState=C.state,lastEntry=C.entry,lastG=goalT,visit=null,breakAt=null,entryWas=null,heldBefore=false;
-  const hk=hits.length,sb=subs.length;
+  const hk=hits.length,sk=sideHits.length,sb=subs.length;
   for(let f=0;f<CAP*30;f++){
    if(behave(r)==='stop')break;
    const k0=subs.length,pre={out:!inHouse(P.pos),broken:IDS.some(id=>!boards[id].hp),entry:!!C.entry,siege:!!current()?.siege};
@@ -101,16 +101,16 @@ try{
     if(C.mode==='hit')r.visits++;calls.push({want:boards[C.attack].call,t:S.t,k:k0});visit={id:C.attack,full:boards[C.attack].hp===boards[C.attack].max}}
    if(visit&&(C.mode!=='hit'||C.attack!==visit.id||C.state!=='siege')){if(visit.full)visitsFull.push({hp:boards[visit.id].hp});visit=null}
    // row 8: the break and the 4 s window
-   if(C.state==='siege'&&C.mode==='climb'&&lastMode==='hit'&&lastState==='siege'){r.breaks++;if(r.firstBreak==null)r.firstBreak=t;breakAt={id:C.attack,t:S.t,k:k0,shownAt:sayNow?.text.startsWith('NICO: ¡Arrancó')?0:null,said:!!sayNow?.text.startsWith('NICO: ¡Arrancó')||sayQ.some(q=>q.text.startsWith('NICO: ¡Arrancó')),ctx:(sayNow?'showing "'+sayNow.text.slice(0,24)+'" pri '+sayNow.pri:'nothing showing')+', queue '+sayQ.map(q=>q.pri).join('')}}
+   if(C.state==='siege'&&C.mode==='climb'&&lastMode==='hit'&&lastState==='siege'){r.breaks++;if(r.firstBreak==null)r.firstBreak=t;breakAt={id:C.attack,t:S.t,k:k0,side:sideHits.some(h=>h.t===S.t-DT||h.t===S.t)&&sideHits[sideHits.length-1].hp1===0,shownAt:sayNow?.text.startsWith('NICO: ¡Arrancó')?0:null,said:!!sayNow?.text.startsWith('NICO: ¡Arrancó')||sayQ.some(q=>q.text.startsWith('NICO: ¡Arrancó')),ctx:(sayNow?'showing "'+sayNow.text.slice(0,24)+'" pri '+sayNow.pri:'nothing showing')+', queue '+sayQ.map(q=>q.pri).join('')}}
    if(breakAt&&breakAt.shownAt==null&&sayNow?.text.startsWith('NICO: ¡Arrancó'))breakAt.shownAt=S.t-breakAt.t;
    if(breakAt&&boards[breakAt.id].hp>0&&!C.entry){breaks.push({shown:breakAt.shownAt,ctx:breakAt.ctx,dead:P.dead,kind:'reboarded',entryNull:!C.entry,moved:C.attack!==breakAt.id,shout:breakAt.said||subs.slice(breakAt.k).some(s=>s.text.startsWith('NICO: ¡Arrancó'))});r.reboards++;breakAt=null}
-   if(C.entry&&!lastEntry){r.entries++;if(breakAt&&C.entry===breakAt.id)breaks.push({shown:breakAt.shownAt,ctx:breakAt.ctx,kind:'entered',dt:S.t-breakAt.t,atIn:C.pos.distanceTo(boards[C.entry].in)<.05,shout:breakAt.said||subs.slice(breakAt.k).some(s=>s.text.startsWith('NICO: ¡Arrancó'))});breakAt=null;entryWas=C.entry}
+   if(C.entry&&!lastEntry){r.entries++;if(breakAt&&C.entry===breakAt.id)breaks.push({shown:breakAt.shownAt,ctx:breakAt.ctx,kind:'entered',dt:S.t-breakAt.t-(breakAt.side?SIEGE.shift:0),side:breakAt.side,atIn:C.pos.distanceTo(boards[C.entry].in)<.05,shout:breakAt.said||subs.slice(breakAt.k).some(s=>s.text.startsWith('NICO: ¡Arrancó'))});breakAt=null;entryWas=C.entry}
    if(!C.entry&&lastEntry&&C.state!=='hunt')exits.push({atOut:C.pos.distanceTo(boards[lastEntry].out)<.05,state:C.state});
    if(r.firstHit==null){const h=hits.slice(hk).find(h=>!h.knock);if(h)r.firstHit=h.t-r.t0}
    lastMode=C.mode;lastState=C.state;lastEntry=C.entry;
   }
   rec=null;release('KeyE');if(TOUCH)touch($('tbE'),'touchend');
-  r.k=hits.slice(hk);r.goalT=goalT;r.halves=halves.length-r.halves;return r}
+  r.k=hits.slice(hk);r.side=sideHits.slice(sk);r.goalT=goalT;r.halves=halves.length-r.halves;return r}
 
  // ---- a real hold on a board spot: walk to it, face it, hold E until it is done (or the spot goes off) ----
  // returns true when finished; `extra` is the reaction before pressing E.
@@ -136,7 +136,7 @@ try{
    if(hide&&(C.entry||C.state==='siege'&&C.mode==='climb'&&attacked())){tgt=null;
     const w=casaWard.front,dx=w.x-P.pos.x,dz=w.z-P.pos.z,d=Math.hypot(dx,dz);if(d>.6){const st=Math.min(d,speed*DT);P.pos.x+=dx/d*st;P.pos.z+=dz/d*st;collide(P.pos,.35)}else hideIn(casaWard);return}
    if(C.entry||(idle-=DT)>0)return;
-   const a=attacked(),cand=IDS.filter(needs).filter(id=>!only||only.includes(id)).filter(id=>smart||id!==a).filter(id=>boards[id].hp<=boards[id].max*low);
+   const a=attacked(),cand=IDS.filter(needs).filter(id=>!only||only.includes(id)).filter(id=>smart||id!==a||!boards[id].hp&&low===1).filter(id=>boards[id].hp<=boards[id].max*low);   // careful still boards up a broken one (Nico: "¡Tápala!")
    const pick=smart&&a&&cand.includes(a)?a:cand.sort((x,y)=>boards[x].hp/boards[x].max-boards[y].hp/boards[y].max)[0];
    if(tgt&&!cand.includes(tgt))tgt=null;
    if(pick!==tgt&&!(tgt&&react>0&&!(smart&&pick===a))){if(!tgt)wait=delay;tgt=pick;react=0}
@@ -152,7 +152,7 @@ try{
   ['idle',"idle, standing in the middle",()=>()=>{},centre],
   ['corner',"idle, crouched in the far corner",()=>()=>{},()=>{P.pos.set(-38.2,0,24.8);if(!P.crouch)press('KeyC')}],
   ['wardrobe',"hidden in the unused wardrobe the whole time",()=>()=>{},()=>need(hideIn(casaWard),'hid')],
-  ['careful',"human careful (never the board being hit)",()=>repairer(H),centre],
+  ['careful',"human careful (never braces the board being hit, boards up a broken one)",()=>repairer(H),centre],
   ['careless',"careless (slow, mends a board only once it is half gone, then looks around for 8 s)",()=>repairer({low:.5,rest:8,...SL}),centre],
   ['smart',"human smart (braces the hit board)",()=>repairer({smart:true,...H}),centre],
   ['slow',"slow smart (3 s, 2.4 m/s, +1 s)",()=>repairer({smart:true,...SL}),centre],
@@ -203,7 +203,7 @@ try{
   // spec said goalT<5 and >115, but the knocks end at 12.8 s and it leaves at goalT 111: the first and the last hits instead
   const early=all.filter(h=>h.goalT<15),late=all.filter(h=>h.goalT>105),off=all.filter(h=>Math.abs(h.gap-want(h))>.05);
   // breaks: unbraced hits since the board was last full
-  const cnt={},wrongBreak=[];for(const h of Object.values(T).flatMap(x=>x.out).flatMap(r=>r.k)){if(h.knock)continue;if(h.hp0===boards[h.id].max)cnt[h.id]=0;if(!h.held)cnt[h.id]=(cnt[h.id]||0)+1;if(!h.hp1&&!h.held&&cnt[h.id]!==boards[h.id].max)wrongBreak.push(h.id+' after '+cnt[h.id]);if(!h.hp1)cnt[h.id]=0}
+  const cnt={},wrongBreak=[];for(const h of Object.values(T).flatMap(x=>x.out).flatMap(r=>[...r.k,...r.side].sort((a,b)=>a.t-b.t))){if(h.knock)continue;if(h.hp0===boards[h.id].max)cnt[h.id]=0;if(!h.held)cnt[h.id]=(cnt[h.id]||0)+1;if(!h.hp1&&!h.held&&cnt[h.id]!==boards[h.id].max)wrongBreak.push(h.id+' after '+cnt[h.id]);if(!h.hp1)cnt[h.id]=0}
   check(early.length&&early.every(h=>Math.abs(h.gap-1.3)<=.05)&&late.every(h=>h.gap>=1&&h.gap<=1.05+.03)&&!off.length&&!wrongBreak.length&&!fails[4],'hits-and-planks',
    'gap '+f2(Math.min(...early.map(h=>h.gap)))+'-'+f2(Math.max(...early.map(h=>h.gap)))+' s at goalT<15 ('+early.length+' hits), '+(late.length?f2(Math.min(...late.map(h=>h.gap)))+'-'+f2(Math.max(...late.map(h=>h.gap))):'-')+' s at goalT>105 ('+late.length+'; it leaves at goalT 111, so none past 115), '+off.length+' off the ramp; breaks off the 7th/9th unbraced hit: '+wrongBreak.length+(wrongBreak.length?' ('+wrongBreak.slice(0,3)+')':'')+'; plank mismatches '+(fails[4]?.length||0)+(fails[4]?': '+fails[4][0]:''))}
  // ---- row 5 ----
@@ -249,6 +249,8 @@ try{
   check(t.scripted.done>=9,'scripted-player-real-holds-completes(>= 9/10)',t.scripted.done+'/10');
   {const L=T.letgo.out,n=L.reduce((a,r)=>a+r.letGos,0),h=L.reduce((a,r)=>a+r.halves,0);
    check(n>0&&h===0&&T.letgo.done>=ACTIVE_MIN,'the-table.a-brace-that-sends-it-off-never-says-half-done','lets go after '+n+' braces: "'+HALF+'" shown '+h+' times; completed '+T.letgo.done+'/10')}
+  {const att=['careful','smart','slow'].flatMap(k=>T[k].out),lost=att.filter(r=>r.breaks>0).length;   // play test 4: a careful siege was never in danger
+   check(lost>0&&lost<=att.length/2,'the-table.an-attentive-player-sometimes-loses-a-board(careful, smart, slow: 1-15 of 30)',lost+'/'+att.length+' sieges lost a board')}
   check(T.careless.out.some(r=>r.breaks>0),'the-table.a-careless-player-can-lose-a-board',T.careless.out.filter(r=>r.breaks>0).length+'/10 sieges lost a board, killed '+T.careless.died+'/10')
   info('idle deaths have at least 4 clatters before them',T.idle.out.filter(r=>r.dead!=null&&r.clatterBefore>=4).length+'/'+T.idle.died)}
 }catch(e){lines.push('PROBE ERROR '+e.stack)}
