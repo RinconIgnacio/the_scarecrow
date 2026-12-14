@@ -111,7 +111,8 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
    if(hat)attach(hat,actor.head);
    for(let i=0;i<2;i++){
     const side=i?'R':'L';
-    attach('arm'+side,actor.arms[i]);attach('leg'+side,actor.legs[i])
+    attach('arm'+side,actor.arms[i]);attach('leg'+side,actor.legs[i]);
+    if(coat!=='upper')attach(coat+side,actor.arms[i]);
    }
   }
   const ochre=[2.72,1.27,.38];

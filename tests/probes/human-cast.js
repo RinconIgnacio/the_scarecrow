@@ -9,6 +9,7 @@
   }
   check(nico.getObjectByName('baseball')&&reyes.getObjectByName('officerHat'),'distinct costumes');
   check(dressed.getObjectByName('jacket')&&dressed.arms[0].rotation.z<-1,'Nico on the crossbar');
+  check(nico.arms[0].getObjectByName('jacketL')&&reyes.arms[1].getObjectByName('uniformR'),'shoulder seams move with the arms');
   play('chapelSighting',()=>{});
   check(!grate.visible&&waiting.visible&&victim.visible,'two people at the open drain');
   nextShot();

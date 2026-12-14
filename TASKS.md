@@ -1,6 +1,6 @@
 ## Human cast · 14 December 2026
 
-- Checked both sides of the chapel release, the post and both faces in the game. The new human-cast probe passed eleven checks on desktop and eleven on emulated touch. Run the full suite, route, pacing and packaged preview before signoff.
+- Checked both sides of the chapel release, the post and both faces in the game. The new human-cast probe passed twelve checks on desktop and twelve on emulated touch, including both shoulder attachments. Both modes passed 391 campaign checks and completed four Harvest routes without stalls. Offline and touch-emulated web previews reached the prologue. The first run while rendering had three performance misses. Recheck the fitted build separately under the original limits.
 - The original rig and first-person hands are still credited. Physical phone testing remains open.
 
 ## Blender checkpoint · 2026-12-14
