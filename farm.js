@@ -71,7 +71,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  for(let i=-110;i<118;i+=9)for(const s of [-1,1]){tree(Math.abs(i)<6?Math.sign(i)*6.5:i,s*rnd(109,117),rnd(3,7));tree(s*rnd(109,117),i+4.5,rnd(3,7))}
  // The farm ends at a rail fence just inside that tree belt. Its inner face holds a player (radius .35) to +-105 m,
  // where the creature's world ends (EDGE in game.js). The road leaves north and south through an open gateway
- // (no post or rails over it, so the chapter 6 intro sees the cruiser waiting outside); the collider stays across it,
+ // (no post or rails over it); the collider stays across it,
  // and game.js eases her to a stop there with a line (GATE_EASE).
  const FENCE=105.44,spans=70,span=2*FENCE/spans,pose=new THREE.Object3D();
  const posts=new THREE.InstancedMesh(new THREE.BoxGeometry(.17,1.3,.16),wood,4*(spans+1)),rails=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,.135,span+.07),trim,8*spans);
@@ -201,14 +201,31 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  head.position.set(1.78,.96,77.3);head.target.position.set(.8,0,62);scene.add(head,head.target);
  const beam=new THREE.SpotLight(0xffefcf,1.65,19,.61,1,1.4);
  beam.position.set(.14,-.15,0);beam.target.position.set(0,-.16,-1);camera.add(beam,beam.target);scene.add(camera);
- // Folded cloth and patagium surfaces are parametrically sampled grids.
- function patch(parent,mat,nu,nv,point){
-  const geo=new THREE.PlaneGeometry(1,1,nu,nv);
-  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)
-   geo.attributes.position.setXYZ(j*(nu+1)+i,...point(i/nu,j/nv));
-  geo.computeVertexNormals();mat.side=THREE.DoubleSide;return mesh(parent,geo,mat);
+ // The creature swaps to coarser meshes with distance, scaled by the lens so a telephoto close-up keeps full detail.
+ // Each level is [distance in metres at a 70 degree lens, segment divisor]; level 0 is the full mesh.
+ const LODS=[[0,1],[4,2],[12,4]],lodTan=Math.tan(35*pi/180),eye=new V(),here=new V();
+ function lodUpdate(cam){
+  const d=eye.setFromMatrixPosition(cam.matrixWorld).distanceTo(here.setFromMatrixPosition(this.matrixWorld))*(cam.fov?Math.tan(cam.fov*pi/360)/lodTan:1);
+  let k=0;for(let i=1;i<this.levels.length;i++)if(d>=this.levels[i].distance)k=i;
+  this.levels.forEach((l,i)=>l.object.visible=i===k);
+ }
+ // One LOD in place of a mesh: make(div) builds the geometry at that level's divisor.
+ function lodMesh(parent,mat,make,x=0,y=0,z=0){
+  const lod=new THREE.LOD();lod.position.set(x,y,z);lod.update=lodUpdate;parent.add(lod);
+  for(const [d,div] of LODS)lod.addLevel(mesh(new THREE.Group(),make(div),mat),d);
+  lod.each=f=>lod.levels.forEach(l=>f(l.object.geometry));return lod;
+ }
+ // Folded cloth and patagium surfaces are parametrically sampled grids. keepU holds the columns at the middle
+ // level (the wings' torn edge is sampled along u).
+ function patch(parent,mat,nu,nv,point,keepU){
+  mat.side=THREE.DoubleSide;
+  return lodMesh(parent,mat,div=>{
+   const n=Math.max(2,Math.round(nu/(keepU&&div===2?1:div))),m=Math.max(2,Math.round(nv/div)),geo=new THREE.PlaneGeometry(1,1,n,m);
+   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++)geo.attributes.position.setXYZ(j*(n+1)+i,...point(i/n,j/m));
+   geo.computeVertexNormals();geo.userData.n=n;geo.userData.m=m;return geo});
  }
  function creature(C){
+  const oval=(p,m,x,y,z,w,h,d)=>{const o=lodMesh(p,m,div=>new THREE.SphereGeometry(1,Math.max(8,18/div),Math.max(6,12/div)),x,y,z);o.scale.set(w,h,d);return o};
   const skin=surface('scales',0x939daa,1,1,.002),leather=surface('dirt',0x392e2c,1,1,.004);
   skin.specular.setHex(0x191510);skin.shininess=9;
   const cloth=surface('duster',0x9b9ca2,2,1,.002),felt=surface('sack',0x1b1a1b,1,1,.002);
@@ -218,7 +235,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    let seed=704;
    const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
    const base=g.createLinearGradient(0,0,768,0);
-   for(const [x,c] of [[0,'#29191e'],[.04,'#815245'],[.22,'#bc826b'],[.54,'#cea28b'],[.92,'#975f4c'],[1,'#39242c']])base.addColorStop(x,c);
+   for(const [x,c] of [[0,'#1c1114'],[.04,'#4e3029'],[.22,'#6e4a3d'],[.54,'#7a5a4b'],[.92,'#56362b'],[1,'#21151a']])base.addColorStop(x,c);
    g.fillStyle=base;g.fillRect(0,0,768,768);
    for(let i=0;i<9400;i++){
     g.fillStyle=i%2?'rgba(56,15,16,.058)':'rgba(246,204,176,.068)';
@@ -249,7 +266,8 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
     g.fillStyle='#000';g.fill();
    }
   });
-  const membrane=new THREE.MeshPhongMaterial({map:wingMap,emissiveMap:wingMap,emissive:0x3d3b42,
+  // Lit only by the scene: a self-lit membrane glowed salmon even in pitch-dark tunnels.
+  const membrane=new THREE.MeshPhongMaterial({map:wingMap,
    specular:0x20171a,shininess:15,bumpMap:wingMap,bumpScale:.003,alphaTest:.46,side:THREE.DoubleSide});
   const spar=surface('scales',0x72696a,1,2,.003);
   // A single tapered fibre mesh per joint keeps the torn outline inexpensive.
@@ -269,18 +287,19 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   const horn=new THREE.MeshPhongMaterial({color:0x28191a,specular:0x847970,shininess:42});
   function arc(parent,m,start,control,end,r0,r1){
    const path=new THREE.QuadraticBezierCurve3(new V(...start),new V(...control),new V(...end));
-   const geom=new THREE.TubeGeometry(path,10,1,9,false);
-   const pos=geom.attributes.position,axis=new V();
-   for(let i=0;i<=10;i++){
-    const center=path.getPointAt(i/10);
-    const radius=r0+(r1-r0)*(i/10)**1.32;
-    for(let j=0;j<=9;j++){
-     const n=i*10+j;
-     axis.fromBufferAttribute(pos,n).sub(center).multiplyScalar(radius).add(center);
-     pos.setXYZ(n,axis.x,axis.y,axis.z);
+   lodMesh(parent,m,div=>{
+    const seg=Math.max(4,Math.round(10/div)),rad=Math.max(5,Math.round(9/div)),geom=new THREE.TubeGeometry(path,seg,1,rad,false);
+    const pos=geom.attributes.position,axis=new V();
+    for(let i=0;i<=seg;i++){
+     const center=path.getPointAt(i/seg);
+     const radius=r0+(r1-r0)*(i/seg)**1.32;
+     for(let j=0;j<=rad;j++){
+      const n=i*(rad+1)+j;
+      axis.fromBufferAttribute(pos,n).sub(center).multiplyScalar(radius).add(center);
+      pos.setXYZ(n,axis.x,axis.y,axis.z);
+     }
     }
-   }
-   geom.computeVertexNormals();mesh(parent,geom,m);
+    geom.computeVertexNormals();return geom});
   }
   C.tor=group(C.g,0,1.15,0);C.tor.scale.x=.934;
   // Place the anatomical landmarks and garment panels in atlas space.
@@ -290,12 +309,12 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   const portrait=surface('hunter',0x939fac,1,1,.002);
   portrait.specular.setHex(0x141718);portrait.shininess=17;
   const jacket=portrait.clone();jacket.specular.setHex(0x090908);jacket.color.setHex(0xb0b4c1);
-  function atlas(obj,n,m,sample){
-   const uv=obj.geometry.attributes.uv;
-   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
-    const [x,y]=sample(i/n,j/m);
-    uv.setXY(j*(n+1)+i,x/1024,1-y/1536);
-   }
+  function atlas(obj,_n,_m,sample){
+   obj.each(geo=>{const {n,m}=geo.userData,uv=geo.attributes.uv;
+    for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
+     const [x,y]=sample(i/n,j/m);
+     uv.setXY(j*(n+1)+i,x/1024,1-y/1536);
+    }});
    return obj;
   }
   const p=C.tor;
@@ -376,14 +395,14 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   }
   const nx=144,ny=94;
   const skullMesh=patch(h,face,nx,ny,(u,v)=>skull((u-.5)*pi*2,v*1.51-.306));
-  const uv=skullMesh.geometry.attributes.uv;
-  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
-   const a=(i/nx-.5)*2*pi,t=j/ny*1.51-.306;
-   const q=abs(a);
-   const column=q<.737?.618*q:.455+.042*sin((q-.737)*6);
-   const row=t<.346?.27+(t-.346)*.961:.27+(t-.346)*1.153;
-   uv.setXY(j*(nx+1)+i,.505+Math.sign(a)*column,1-row);
-  }
+  skullMesh.each(geo=>{const {n:nx,m:ny}=geo.userData,uv=geo.attributes.uv;
+   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+    const a=(i/nx-.5)*2*pi,t=j/ny*1.51-.306;
+    const q=abs(a);
+    const column=q<.737?.618*q:.455+.042*sin((q-.737)*6);
+    const row=t<.346?.27+(t-.346)*.961:.27+(t-.346)*1.153;
+    uv.setXY(j*(nx+1)+i,.505+Math.sign(a)*column,1-row);
+   }});
   const ivory=new THREE.MeshPhongMaterial({map:face.map,color:0xbac1bd,emissive:0x626d73,shininess:46,specular:0xafbec8});
   for(const s of [-1,1]){
    const eyeUV=(u,v)=>[.393+(u-.5)*.256,.346-.022*(u-.5)+(v-.5)*.056*sin(u*pi)];
@@ -524,7 +543,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
      return [left[0]*(1-u)+right[0]*u+s*(i>1?.087*edge:0)*v**3,
       left[1]*(1-u)+right[1]*u+v**5*(arc+edge*tatter),
       left[2]*(1-u)+right[2]*u-.119*edge*sin(pi*v*.87)+.014*cos(23*u)*v*edge];
-    });
+    },true);
    }
    patch(wing,membrane,12,10,(u,v)=>[s*.742*u,.598*u-.592*v*(1-u),-.136*u-.05*v]);
   }
@@ -801,9 +820,10 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  // use one cutout per plant, grouped into separately culled field cells.
  const cells=[];
  function crops(fields,cornAt){
-  const positions=[],colors=[],leafUV=[];
-  function vertex(v,c,u=0,w=0){
-   positions.push(...v);colors.push(c,c*.91,c*.63);leafUV.push(u,w)
+  // bend: per vertex, the across-leaf direction its normal leans toward, so a flat ribbon shades like a folded blade.
+  const positions=[],colors=[],leafUV=[],bend=[];
+  function vertex(v,c,u=.3,w=.5,b=[0,0,0]){
+   positions.push(...v);colors.push(c,c*.91,c*.63);leafUV.push(u,w);bend.push(...b)
   }
   for(let i=0;i<3;i++){
    const a=i*2*pi/3,b=a+2*pi/3;
@@ -813,13 +833,13 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   for(let i=0;i<13;i++){
    const a=i*2.42,y=.22+i*.18,len=rnd(.6,.94)*(1-i*.024);
    function leaf(t,s){
-    const w=.074*s*Math.sin(pi*t)**.6,r=t*len;
+    const w=.085*s*Math.sin(pi*t)**.6,r=t*len;
     return [r*Math.cos(a)-w*Math.sin(a),y+(.53+i*.018)*t-1.01*t*t+.21*Math.sin(t*pi)+w*.38*Math.sin(8*t+a),r*Math.sin(a)+w*Math.cos(a)];
    }
    for(let k=0;k<5;k++){
     const t=k/5,d=t+.2;
     for(const [u,s] of [[t,-1],[t,1],[d,1],[t,-1],[d,1],[d,-1]])
-     vertex(leaf(u,s),(.79+i*.025)*(1+.15*s),u,(1+s)*.5);
+     vertex(leaf(u,s),(.79+i*.025)*(1+.15*s),u,(1+s)*.5,[-s*Math.sin(a)*.7,0,s*Math.cos(a)*.7]);
    }
   }
   for(let i=0;i<9;i++){
@@ -830,9 +850,24 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   const close=new THREE.BufferGeometry();
   close.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   close.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));close.computeVertexNormals();
+  {const n=close.attributes.normal,v=new V();for(let k=0;k<n.count;k++){v.fromBufferAttribute(n,k);v.add(new V(bend[3*k],bend[3*k+1],bend[3*k+2])).normalize();n.setXYZ(k,v.x,v.y,v.z)}}
   close.setAttribute('uv',new THREE.Float32BufferAttribute(leafUV,2));
-  const stalk=new THREE.MeshLambertMaterial({map:new THREE.TextureLoader().load('assets/straw.webp'),vertexColors:true,side:THREE.DoubleSide});
-  stalk.map.repeat.set(.65,.08);
+  // A dry blade drawn along u: parallel veins, a pale midrib, spotting, and a ragged, split edge that alphaTest cuts.
+  const blade=canvasTex(256,64,(g,w,h)=>{
+   let seed=91;const r=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+   g.fillStyle='#898173';g.beginPath();g.moveTo(0,h*.08);
+   for(let x=0;x<=w;x+=4){const t=x/w,half=h*(.46-.3*t**3)*(1-.12*r()*(t>.6)),y=h/2-half;g.lineTo(x,y+(r()<.08?h*.12*r():0))}
+   for(let x=w;x>=0;x-=4){const t=x/w,half=h*(.46-.3*t**3)*(1-.12*r()*(t>.6)),y=h/2+half;g.lineTo(x,y-(r()<.08?h*.12*r():0))}
+   g.closePath();g.fill();
+   g.globalCompositeOperation='source-atop';
+   for(let i=0;i<22;i++){const y=h*(.08+.84*r());g.strokeStyle=`rgba(${r()<.5?'60,50,34':'155,149,136'},${.25+.3*r()})`;g.lineWidth=.6+r();g.beginPath();g.moveTo(0,y);g.lineTo(w,y+(r()-.5)*4);g.stroke()}
+   g.strokeStyle='rgba(158,153,141,.7)';g.lineWidth=2.5;g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();
+   for(let i=0;i<40;i++){g.fillStyle=`rgba(70,50,30,${.15+.35*r()})`;g.beginPath();g.ellipse(w*r(),h*(.2+.6*r()),1+4*r(),1+2*r(),0,0,7);g.fill()}
+   const tip=g.createLinearGradient(w*.55,0,w,0);tip.addColorStop(0,'rgba(60,42,24,0)');tip.addColorStop(1,'rgba(60,42,24,.55)');g.fillStyle=tip;g.fillRect(0,0,w,h);
+   g.globalCompositeOperation='destination-out';
+   for(let i=0;i<5;i++){const x=w*(.62+.36*r()),y=h*(.2+.6*r());g.strokeStyle="#000";g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(w,y+(r()-.5)*6);g.stroke()}// splits at the tip
+  });
+  const stalk=new THREE.MeshLambertMaterial({map:blade,vertexColors:true,side:THREE.DoubleSide,alphaTest:.5});
   stalk.onBeforeCompile=shader=>{
    shader.uniforms.wind=time;
    shader.vertexShader='uniform float wind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
@@ -861,6 +896,8 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    m.frustumCulled=false;m.receiveShadow=true;scene.add(m);
    cells.push({m,center:new V(x+5,1,z+5)});
   }
+  // Never shown: the title warm-up draws it, so the near-corn program is built before the first frame near corn.
+  {const w=new THREE.InstancedMesh(close,stalk,1);w.visible=false;w.receiveShadow=true;scene.add(w)}
   const frustum=new THREE.Frustum(),vp=new THREE.Matrix4(),sphere=new THREE.Sphere(new V(),8);
   return ()=>{
    camera.updateMatrixWorld();frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
@@ -938,5 +975,5 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    }
   };
  }
- return {batchScenery,head,beam,creature,crops,decorateBuilding,surface,update,halo,cube,rod,wood,trim,brass,truck};
+ return {dawn:weather.dawn,sky,batchScenery,head,beam,creature,crops,decorateBuilding,surface,update,halo,cube,rod,wood,trim,brass,truck};
 }

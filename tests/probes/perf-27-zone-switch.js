@@ -41,7 +41,7 @@ try{
  log(`[B] first visit to the crypt: startChapter(drain) ${f(t)} ms; first 5 frames ${show(ft)} ms; ${info()}`);
  if(Z.id!=='crypt'||!S.running)throw Error('crypt did not start');
  ft=showCreature();creatureCold.crypt=ft[0];log(`[B] first time the creature is drawn in the crypt: 4 frames ${show(ft)} ms; ${info()}`);
- // ---- C. cold station (its intro "cruiser" plays on the farm set first)
+ // ---- C. cold station (its intro "cruiser" is staged in the station)
  t=time(()=>startChapter(chapterIndex('station')));const cutFrames=frames(3);
  const end=time(()=>press('Space'));ft=frames(5);const coldStation=ft[0];
  log(`[C] first visit to the station: startChapter(station) ${f(t)} ms; 3 cruiser frames ${show(cutFrames)} ms; Space → endCut+afterIntro ${f(end)} ms; first 5 frames ${show(ft)} ms; ${info()}`);

@@ -9,10 +9,10 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
   }
   g.putImageData(pixels,0,0)
  },1);
- const uniforms={clouds:{value:storm},grain:{value:grain},stormTime:time,flash};
+ const uniforms={clouds:{value:storm},grain:{value:grain},stormTime:time,flash,dawn:{value:0}};
  const skyCode=`
   uniform sampler2D clouds,grain;
-  uniform float stormTime,flash;
+  uniform float stormTime,flash,dawn;
   vec3 stormColor(vec3 v){
    vec3 lightDir=normalize(vec3(.185,.365,-1.));
    float d=distance(v,lightDir);
@@ -36,7 +36,14 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
    color+=vec3(.26,.108,.04)*exp(-abs(v.y-.095)*19.)*(.53+.47*sin(angle+1.9));
    color=mix(vec3(.073,.104,.136),color,ridge);
    color+=flash*(.18+deck)*vec3(.6,.78,1.);
-   return mix(vec3(.125,.18,.21)+flash*.11,color,horizon);
+   color=mix(vec3(.125,.18,.21)+flash*.11,color,horizon);
+   if(dawn<.01)return color;
+   // Dawn (epilogue): the storm's deck thinned over a pale east, no moon, the ridges dark against it.
+   float sun=distance(v,normalize(vec3(.62,.07,.78)));
+   vec3 day=mix(vec3(.86,.54,.38),vec3(.3,.36,.47),smoothstep(0.,.42,v.y));
+   day=day*(.72+.42*deck.b)+vec3(1.,.72,.48)*(.5*exp(-sun*5.)+.5*exp(-sun*30.));
+   day=mix(vec3(.17,.15,.16),day,ridge);
+   return mix(color,mix(vec3(.36,.33,.32),day,horizon),dawn);
   }`;
  const sky=mesh(scene,new THREE.SphereGeometry(245,48,24),new THREE.ShaderMaterial({
   uniforms,side:THREE.BackSide,depthWrite:false,
@@ -218,5 +225,5 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
   flash.value=steady?0:Math.exp(-age*4)*Math.min(1,age*20);
   return flash.value
  }
- return {time,sky,ground,road,update,shelter,lampMist}
+ return {time,dawn:uniforms.dawn,sky,ground,road,update,shelter,lampMist}
 }

@@ -111,13 +111,19 @@ try{
  // Budgets: [mean ms per frame, max draw calls, max triangles], desktop only. Set on 2026-12-12 from six runs
  // (see ../verify-perf.md): time budgets are about 2.5x the slowest run, because run-to-run noise is +/-25%;
  // draw-call and triangle budgets are the measured maxima plus a few percent (they are exact in the zones).
+ // 2026-12-13: the creature's distance LOD (farm.js LODS) cut the calm/search/hunt triangle maxima; those budgets were
+ // lowered to two runs' maxima plus about 3% (farm 380332, crypt 80484, station 74001), so new props must claim the room.
+ // Same day: the farm hunt maximum is the one frame the creature closes inside 4 m at full detail, 379k-405k over
+ // six runs, so farm live is that worst frame (405148) plus 3%: 418000. Crypt effigy seams and patches added 3.8k
+ // (live 84288, off 63356). The station's desk, chairs, racks, cabinets, bunk and sky dome added 45k (off 98433 tris
+ // and 251 calls, live 119365 and 418).
  const BUDGET=TOUCH?null:{
   'JS farm off':[.12],'JS farm calm':[.12],'JS farm search':[.12],'JS farm hunt':[.12],
   'JS crypt off':[.08],'JS crypt calm':[.08],'JS crypt search':[.12],'JS crypt hunt':[.08],
   'JS station off':[.08],'JS station calm':[.08],'JS station search':[.08],'JS station hunt':[.08],
-  'GL farm off':[2.5,500,340000],'GL farm calm':[2.5,680,480000],'GL farm search':[2.5,680,480000],'GL farm hunt':[2.5,680,480000],
-  'GL crypt off':[1.2,230,60000],'GL crypt calm':[1.2,400,191000],'GL crypt search':[1.2,400,191000],'GL crypt hunt':[1.2,400,191000],
-  'GL station off':[1,246,54000],'GL station calm':[1,415,184000],'GL station search':[1,415,184000],'GL station hunt':[1,415,184000]};
+  'GL farm off':[2.5,500,340000],'GL farm calm':[2.5,680,418000],'GL farm search':[2.5,680,418000],'GL farm hunt':[2.5,680,418000],
+  'GL crypt off':[1.2,230,65000],'GL crypt calm':[1.2,400,87000],'GL crypt search':[1.2,400,87000],'GL crypt hunt':[1.2,400,87000],
+  'GL station off':[1,256,101000],'GL station calm':[1,428,123000],'GL station search':[1,428,123000],'GL station hunt':[1,428,123000]};
  if(BUDGET)for(const k in BUDGET){const r=results[k],[ms,calls,tris]=BUDGET[k];if(!r){log('FAIL budget '+k+' was not measured');continue}
   log((r.mean<=ms?'PASS':'FAIL')+` budget ${k} frame mean ${f(r.mean)} ms (budget ${ms})`);
   if(calls)log((r.calls<=calls?'PASS':'FAIL')+` budget ${k} draw calls max ${r.calls} (budget ${calls})`);

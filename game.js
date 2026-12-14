@@ -31,7 +31,7 @@ function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.widt
 const cols=[];let doors,Z={id:'farm',farm:true};
 const farm=buildFarm(scene,camera,cols,rnd,canvasTex,LOWGFX),{head,beam}=farm;
 // A held flashlight (Nico's, Reyes'): a warm narrow cone ahead, on only while the camera lamp is on (T3's sight rule).
-const torchBeam=new THREE.SpotLight(0xffd29a,0,22,.45,.5,1);torchBeam.position.set(.25,-.3,0);torchBeam.target.position.set(0,-.25,-1);camera.add(torchBeam,torchBeam.target);
+const torchBeam=new THREE.SpotLight(0xffd29a,0,22,.45,.85,1);torchBeam.position.set(.25,-.3,0);torchBeam.target.position.set(0,-.25,-1);camera.add(torchBeam,torchBeam.target);
 const props=buildProps({scene,cols});
 M.wood=farm.wood;M.wood2=farm.surface('boards',0x604735);
 M.white=farm.surface('boards',0xfff6db,3,1);M.rust=farm.surface('boards',0xb85841,4,1);
@@ -169,7 +169,7 @@ farm.rod(post,farm.wood,[0,0,0],[.04,3.4,0],.1,.075);farm.rod(post,farm.wood,[-1
 for(const s of [-1,1]){farm.rod(post,M.dark,[s*.9,2.56,0],[s*.86,1.98,.06],.02,.014);farm.rod(post,M.dark,[s*.12,1.1,0],[s*.16,.72,.07],.02,.014)}
 cols.push({x0:STORY.post.x-.22,x1:STORY.post.x+.22,z0:STORY.post.z-.22,z1:STORY.post.z+.22,low:1});
 const recLight=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xff2a1a}));
-recLight.position.set(-.55,.22,-.45);recLight.visible=false;post.add(recLight);
+recLight.position.set(-.55,.076,-.45);recLight.visible=false;post.add(recLight);
 farm.halo(recLight,0,0,0,.5,0xff2a1a,.9);
 // ---------- campaign pieces on the farm ----------
 const story=buildStoryProps({scene,farm,props,M,cols,touch:LOWGFX,canvasTex});post.add(story.dressed);
@@ -409,6 +409,8 @@ function clearInput(){
 doors=buildDoors({scene,farm,blds,P,C,fx,soundAt});
 const casaDoor=doors.entries.find(d=>!d.low&&Math.abs(d.x+32)<.1&&Math.abs(d.z-36)<.1);
 const hands=firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks:window.actorMotion});
+// Tomás's camcorder in the grass by the post, lens on the post; its REC lamp is recLight.
+const tape=hands.camcorder(post);tape.position.set(-.504,.06,-.344);tape.rotation.y=Math.PI;tape.visible=false;
 function reset(first){
  doors.reset();if(Z.farm)rebuildNav();hands.reset();
  P.airTime=P.altitude=P.vertical=P.land=0;
@@ -421,7 +423,7 @@ function reset(first){
  focus=null;clearHud();P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:first?5:4,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(70,100),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0});
- C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
+ C.g.visible=false;cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
 function timecode(seconds){
@@ -767,6 +769,8 @@ function chapter(i){card(...STORY.chapters[i])}
 $('chapter').onanimationend=()=>$('chapter').classList.remove('on');
 // Tail lights only glow once the engine catches.
 const tail=[-1,1].map(s=>farm.halo(farm.truck,s*.85,.9,2.62,1.3,0xff2a12,.85));
+// The ditch: the pickup nose down and rolled onto its passenger side; cineReset sets it back on the road.
+function ditched(on){farm.truck.rotation.set(on?.05:0,0,on?-.11:0);farm.truck.position.y=on?-.08:0}
 function moveTruck(d){farm.truck.position.z-=d;head.position.z-=d;head.target.position.z-=d}
 function standAt(x,z,yaw){
  Object.assign(C,{y:0,yaw,fly:false,approach:null});C.pos.set(x,0,z);C.g.visible=true;
@@ -781,6 +785,8 @@ function standAt(x,z,yaw){
   C['w'+side].scale.set(.94,1,1);C['w'+side].rotation.set(0,sign*.09,sign*.014)
  }
 }
+// Bends both legs at hip and knee by k radians at the knee, the boots kept flat (k 0 straightens them).
+function crouch(k){for(const s of ['L','R']){C['l'+s].rotation.x=-.62*k;C['k'+s].rotation.x=k;C['boot'+s].rotation.x=-.38*k}}
 // Wing spread 0 is folded, 1 is fully open, matching animateCreature on the ground.
 function wings(k){
  for(const side of ['L','R']){const sign=side==='L'?-1:1;
@@ -795,31 +801,32 @@ const cineLamp=new THREE.PointLight(0xc6d2dc,0,13,1.5);scene.add(cineLamp);
 let dawn=false;
 function cineReset(){
  dawn=false;for(const h of hazards)h.visible=false;
- for(const g of [story.rival,story.cruiser,story.nico,story.torch,story.sack,story.dressed])g.visible=false;
+ for(const g of [story.rival,story.reyes,story.nico,story.torch,story.sack,story.dressed])g.visible=false;
  story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
- cineLamp.intensity=0;C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;
+ ditched(false);cineLamp.intensity=0;cineLamp.color.setHex(0xc6d2dc);Z.siren?.forEach(m=>m.emissive.setHex(0));C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;document.body.classList.remove('paused');
 }
 const CUES={
- sputter:{start(){for(let i=0;i<3;i++)fx('engine',.35,{length:.49,delay:.3+i*.6,rate:.76})},
+ sputter:{start(){ditched(true);for(let i=0;i<3;i++)fx('engine',.35,{length:.49,delay:.3+i*.6,rate:.76})},
   tick(dt,t){head.intensity=t>2.4?0:Math.random()<.35?.35:2.4}},
  flyby:{start(){Object.assign(C,{firstPass:true,state:'flyby',y:4.4,from:V3([32,0,57]),to:V3([-34,0,67])});C.pos.copy(C.from);C.g.visible=true},
   tick:dt=>cUpdate(dt)},
- bell:{start(){for(let i=0;i<3;i++)fx('bell',.36,{delay:i*1.4})},tick(dt,t){story.bell.rotation.z=.6*Math.sin(t*2.25)*Math.min(1,t)}},
+ bell:{start(){for(let i=0;i<3;i++)fx('bell',.36,{delay:i*1.4})},tick(dt,t){(Z.bell||story.bell).rotation.z=.6*Math.sin(t*2.25)*Math.min(1,t)}},
  stand:{start(){standAt(.4,46,Math.PI)}},
  ignite:{start(){truckSpeed=0;fx('start',.5);for(const h of tail)h.visible=true},tick(dt,t){head.intensity=t<1.3?(Math.random()<.5?.3:2.6):3}},
  drive:{tick(dt){truckSpeed+=dt*2.4;moveTruck(truckSpeed*dt)}},
  brake:{start(){fx('rev',.3,{rate:.8})},tick(dt){truckSpeed=Math.max(0,truckSpeed-dt*7);moveTruck(truckSpeed*dt)}},
- rec:{start(){story.dressed.visible=true;for(const o of inter)if(o.kind==='bat')o.mesh.visible=false},tick(dt,t){recLight.visible=t%1.2<.7}},
+ rec:{start(){story.dressed.visible=true;tape.visible=true;for(const o of inter)if(o.kind==='bat')o.mesh.visible=false},tick(dt,t){recLight.visible=t%1.2<.7}},
  // Prologue: the black truck rides the bumper, leans on the horn and passes.
  tailgate:{start(){story.rivalLights(true);fx('horn',.42,{delay:1.4});fx('horn',.42,{delay:3.1})},
   tick(dt,t){park(story.rival,.8,camera.position.z-17+Math.min(t,3)*1.2,Math.PI)}},
  pass:{start(){story.rivalLights(true);fx('horn',.45);fx('rev',.4)},
   tick(dt,t){const k=t/5;park(story.rival,-2.4,camera.position.z-12+k*k*40,Math.PI)}},
  gone:{start(){story.rivalLights(true)},tick(dt,t){park(story.rival,-.4,camera.position.z+24+t*7,Math.PI)}},
- freeze:{start(){park(story.rival,-1.2,40.3,Math.PI);fx('camera',.25,{rate:.6})}},
+ // Nico's tape, paused on the cab as it rode their bumper: lit by their headlights, windows painted black.
+ freeze:{start(){park(story.rival,-1.2,33.3,Math.PI);story.rivalLights(true);cineLamp.position.set(-1.2,1.3,40);cineLamp.intensity=.35;document.body.classList.add('paused');fx('camera',.25,{rate:.6})}},
  // The chapel: a tall figure feeds a bundle into the drain, then turns its head.
  // The sighting shows only coat and hat: the wings stay folded until later.
- sighting:{start(){park(story.rival,-13,-87.5,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);wings(0);story.sack.visible=true;story.sack.position.set(-8,1.3,-76)}},
+ sighting:{start(){park(story.rival,-21,-84,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);wings(0);story.sack.visible=true;story.sack.position.set(-8,1.3,-76)}},
  feed:{start(){story.sack.visible=true},tick(dt,t){const k=Math.min(1,t/4);story.sack.position.set(-8.1,1.3-k*2.8,-76);story.sack.visible=k<.95;C.tor.rotation.x=.107+.5*Math.sin(k*Math.PI)}},
  turn:{tick(dt,t){C.g.rotation.y=-Math.PI/2-THREE.MathUtils.smoothstep(t,.3,2.2)*2.9;C.head.rotation.x=-.035-.15*Math.min(1,t)}},
  // The ditch: it comes back and rams them.
@@ -827,30 +834,38 @@ const CUES={
   tick(dt,t){park(story.rival,.8,camera.position.z-22+Math.min(t/3.4,1)*16.5,Math.PI);
    if(t>3.4){once('hit',()=>{fx('door',.7,{rate:.6});fx('glass',.5);fx('clatter',.45)});shake(.09*Math.max(0,1-(t-3.4)))}}},
  // The fall: Nico leans in, drops his flashlight, the grate gives.
- lean:{start(){park(story.nico,-9.5,-74.9,2.33);story.nico.upper.rotation.x=.75;for(const a of story.nico.arms)a.rotation.x=-1}},
- drop:{start(){CUES.lean.start();story.torch.visible=true},tick(dt,t){const k=Math.min(1,t/1.6);story.torch.position.set(-7.85-k*.45,1.05-k*k*4.6,-75.6-k*.4);story.torch.rotation.x+=dt*9}},
+ lean:{start(){park(story.nico,-8.1,-77.4,0);story.nico.upper.rotation.x=.75;for(const a of story.nico.arms)a.rotation.x=-1}},
+ drop:{start(){CUES.lean.start();story.torch.visible=true},tick(dt,t){const k=Math.min(1,t/1.6);story.torch.position.set(-8-k*.3,1.05-k*k*4.6,-76.7+k*.7);story.torch.rotation.x+=dt*9}},
  fall:{start(){CUES.lean.start();story.grate.visible=false;fx('clatter',.5);fx('door',.5,{rate:.7})},tick(dt,t){shake(.035*Math.max(0,1-t/3))}},
  // Chapter 5: it lands on the roof, rolls off, is hit and stands back up.
- roofland:{start(){standAt(2.5,79,Math.PI);C.g.position.y=2.3;C.tor.rotation.x=.95;C.aL.rotation.x=C.aR.rotation.x=-1.25;wings(.6);
-   fx('wings',.55);fx('door',.6,{rate:.55,delay:.35});fx('clatter',.45,{delay:.45})},tick(dt,t){if(t>.35)shake(.02)}},
- tumble:{start(){standAt(2.5,79,Math.PI);wings(.2);fx('rev',.3,{rate:.7})},
-  tick(dt,t){const k=Math.min(1,t/1.4);C.g.position.set(2.5,2.3*(1-k)+.5*Math.sin(k*Math.PI),79-k*5.6);C.g.rotation.x=-1.5*k;if(k===1)once('thud',()=>fx('door',.5,{rate:.5}))}},
- hit:{start(){fx('rev',.5)},tick(dt,t){if(t<.5)moveTruck(dt*4);const k=Math.min(1,t/.6);C.g.position.set(2.4,0,73.4-k*3);C.g.rotation.x=-1.5;
+ // The cab roof spans z 79 to 80.2 at y 2.28 (the truck parked at z 80); it lands crouched there, claws in the sheet metal.
+ roofland:{start(){standAt(2.5,79.6,2.3);crouch(1.6);C.g.position.y=2.28-.45;C.tor.rotation.x=.75;for(const s of ['L','R']){C['a'+s].rotation.x=-.95;C['e'+s].rotation.x=-.55}
+   wings(.8);fx('wings',.55);fx('door',.6,{rate:.55,delay:.35});fx('clatter',.45,{delay:.45})},tick(dt,t){wings(.8-.25*Math.min(1,t/1.5));if(t>.35)shake(.02)}},
+ // Thrown forward off the cab and over the hood: curled, arms flailing, wings half open, one full roll to the road.
+ tumble:{start(){standAt(2.5,79.6,Math.PI);crouch(1.9);C.tor.rotation.x=.8;wings(.3);fx('rev',.3,{rate:.7})},
+  tick(dt,t){const k=Math.min(1,t/1.4);C.g.position.set(2.5,1.83*(1-k)+.6*Math.sin(k*Math.PI),79.6-k*6.2);C.g.rotation.x=-(2*Math.PI+1.5)*THREE.MathUtils.smoothstep(k,0,1);
+   for(const [s,ph] of [['L',0],['R',2]]){C['a'+s].rotation.x=-1.4+.8*Math.sin(t*9+ph);C['e'+s].rotation.x=-.9+.4*Math.sin(t*7+ph)}
+   if(k===1)once('thud',()=>fx('door',.5,{rate:.5}))}},
+ hit:{start(){fx('rev',.5);standAt(2.4,73.4,Math.PI);wings(.2);for(const s of ['L','R']){const sign=s==='L'?-1:1;C['a'+s].rotation.set(-.4,0,sign*1.1);C['e'+s].rotation.x=-.2}},
+  tick(dt,t){if(t<.5)moveTruck(dt*4);const k=Math.min(1,t/.6);C.g.position.set(2.4,0,73.4-k*3);C.g.rotation.x=-1.5;
    if(t>.25)once('thud',()=>{fx('door',.7,{rate:.45});fx('roar',.35)});if(t<1)shake(.04)}},
- getup:{start(){standAt(2.4,70.4,2.58);wings(.15)},tick(dt,t){const k=THREE.MathUtils.smoothstep(t,.6,3.4);C.g.rotation.x=-1.5*(1-k);
+ getup:{start(){standAt(2.4,70.4,2.58);wings(.15);cineLamp.position.set(3.3,2.4,68.9);cineLamp.intensity=1.3},tick(dt,t){const k=THREE.MathUtils.smoothstep(t,.6,3.4);C.g.rotation.x=-1.5*(1-k);
    C.cheekL.rotation.y=.7*k;C.cheekR.rotation.y=-.7*k;C.head.rotation.z=k>.95?.35*Math.sin(t*23):0;if(k>.9)once('roar',()=>fx('roar',.45))}},
- flee:{start(){standAt(2.4,70.4,-Math.PI/2)},tick(dt,t){const moved=dt*3.2;C.pos.x-=moved;C.phase+=moved*2.8;animateCreature(dt,moved,false,false,10);C.g.visible=t<2.9}},
- // Chapter 6: the sheriff's cruiser waits at the edge of town.
- cruiser:{start(){park(story.cruiser,-1.4,-110,Math.PI)},tick(dt,t){const on=t%.5<.25;story.siren[0].visible=on;story.siren[1].visible=!on}},
- // Chapter 7: the bell, the choice, the lift into the storm.
- toll:{start(){for(let i=0;i<3;i++)fx('toll',.42,{delay:i*1.5})},tick:(dt,t)=>CUES.bell.tick(dt,t+1)},
- breathe:{start(){standAt(-14,-69,0);wings(0);park(story.nico,-12.2,-70.6,-.7);cineLamp.position.set(-14,2.7,-66.5);cineLamp.intensity=1.3;fx('bell',.2,{rate:.8})},
+ flee:{start(){standAt(2.4,70.4,-Math.PI/2)},tick(dt,t){const moved=dt*3.2;C.pos.x-=moved;C.phase+=moved*2.8;animateCreature(dt,moved,false,false,10);C.g.visible=C.pos.x>-8.6}},// gone into the corn edge
+ // Chapter 6: Reyes waits by the station's own cruiser, its light bar washing the street red and blue.
+ cruiser:{start(){park(story.reyes,-18.8,-1.9,1.17);cineLamp.position.set(-19.8,2.4,-2.2);cineLamp.intensity=1.4},
+  tick(dt,t){const on=t%.5<.25;Z.siren[0].emissive.setHex(on?0xff2010:0);Z.siren[1].emissive.setHex(on?0:0x2040ff);cineLamp.color.setHex(on?0xff3020:0x3050ff)}},
+ // Chapter 4 opens high over the road, under a thinner fog so the farm reads.
+ aerial:{start(){scene.fog.density=.016}},
+ // Chapter 7, in the station: the bell across the street, the choice in the interview room, the lift from its roof.
+ toll:{start(){scene.fog.density=.025;for(let i=0;i<3;i++)fx('toll',.42,{delay:i*1.5})},tick:(dt,t)=>CUES.bell.tick(dt,t+1)},
+ breathe:{start(){standAt(.3,-20.9,-.4);wings(0);park(story.nico,-1.8,-24.9,.48);cineLamp.position.set(-.2,2.6,-18.9);cineLamp.intensity=1.3;fx('bell',.2,{rate:.8})},
   tick(dt,t){const k=THREE.MathUtils.smoothstep(t,.4,3);C.tor.rotation.x=.107+.6*k;C.head.rotation.x=-.035-.3*k}},
- choose:{start(){CUES.breathe.start()},tick(dt,t){const k=THREE.MathUtils.smoothstep(t,0,1.8);C.g.rotation.y=2.3*k;C.tor.rotation.x=.107+.5*k;
+ choose:{start(){CUES.breathe.start()},tick(dt,t){const k=THREE.MathUtils.smoothstep(t,0,1.8);C.g.rotation.y=-.4-2.26*k;C.tor.rotation.x=.107+.5*k;
    wings(THREE.MathUtils.smoothstep(t,2.6,3.6));if(t>2.6)once('wing',()=>fx('wings',.5))}},
  // It carries Nico off by the arms: head down, legs swinging under him.
- lift:{start(){standAt(-14,-71,.8);wings(1);story.nico.visible=true;story.nico.upper.rotation.x=.12;story.nico.head.rotation.x=.55;scene.fog.density=.012;fx('wings',.6);fx('toll',.3,{delay:1})},
-  tick(dt,t){C.y=7+t*t*.75;C.pos.x=-14-Math.max(0,t-3)**2*.9;C.phase+=dt*7;animateCreature(dt,0,true,false,20);C.g.updateMatrixWorld(true);
+ lift:{start(){standAt(.4,-24.4,.8);wings(1);story.nico.visible=true;story.nico.upper.rotation.x=.12;story.nico.head.rotation.x=.55;scene.fog.density=.012;fx('wings',.6);fx('toll',.3,{delay:1})},
+  tick(dt,t){C.y=4.2+t*t*.75;C.pos.x=.4-Math.max(0,t-3)**2*.9;C.phase+=dt*7;animateCreature(dt,0,true,false,20);C.g.updateMatrixWorld(true);
    const n=story.nico,grip=C.clawL.getWorldPosition(offset).add(C.clawR.getWorldPosition(gripR)).multiplyScalar(.5);
    // Arms up in its claws, body hanging below its talons so he reads against the sky.
    n.position.set(grip.x,grip.y-2.02,grip.z-.3);offset.subVectors(camera.position,n.position).setY(0).setLength(.3);n.position.add(offset);// clear of its coat from the lens
@@ -864,10 +879,12 @@ const CUES={
  dies:{start(){CUES.lift.start()},tick(dt,t){CUES.lift.tick(dt,6+t*.6);document.body.style.setProperty('--light',String(Math.max(0,1-t/5.2)*$('brightness').value/100))}},
  // Epilogue: dawn, the dressed post.
  dawn:{start(){dawn=true;story.dressed.visible=true;C.g.visible=false}},
- hazards:{tick(dt,t){for(const h of hazards)h.visible=t%1<.5}}
+ hazards:{tick(dt,t){for(const h of hazards)h.visible=t%1<.5}},
+ // Out of the ditched truck, Nico stands at the passenger door.
+ stay:{start(){ditched(true);park(story.nico,4.1,79.4,.3)},tick:(dt,t)=>CUES.hazards.tick(dt,t)}
 };
 function play(name,done){
- shelve();stopThreat();const zone=Z.id;if(!Z.farm)enterZone('farm');
+ shelve();stopThreat();const zone=Z.id,stage=STORY.stage[name]||'farm';if(zone!==stage)enterZone(stage);
  cut={name,shots:STORY.scenes[name],i:-1,clock:0,done,zone};
  setNV(false);S.running=false;clearInput();$('hud').hidden=true;$('tc').classList.remove('on');$('chapter').classList.remove('on');
  document.body.classList.add('cine');beam.intensity=0;camera.fov=48;camera.updateProjectionMatrix();
@@ -882,7 +899,9 @@ function nextShot(){
  subtitle(shot.line,shot.dur+.4);
  // `fov` narrows the lens for a zoomed shot; every other shot uses the cutscene default.
  camera.fov=shot.fov||48;camera.updateProjectionMatrix();
- CUES[shot.cue]?.start?.()
+ setNV(false);// each shot starts from the zone's own fog and ambient; its cue may change them
+ CUES[shot.cue]?.start?.();
+ tickCut(0)// pose the new shot's camera now, so the frame it starts on is not drawn from the old shot's camera
 }
 function tickCut(dt){
  cut.t+=dt;cut.clock+=dt;
@@ -894,7 +913,7 @@ function tickCut(dt){
  if(cut.t>=shot.dur)nextShot()
 }
 function endCut(){
- const scene=cut;cut=null;cineOffset=0;recLight.visible=false;cineReset();enterZone(scene.zone);$('brightness').oninput();
+ const scene=cut;cut=null;cineOffset=0;recLight.visible=tape.visible=false;cineReset();enterZone(scene.zone);$('brightness').oninput();
  document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;
  scene.done()
 }
@@ -1301,7 +1320,10 @@ function pUpdate(dt){
 // ---------- loop ----------
 const facing=new THREE.Vector3(),offset=new THREE.Vector3();
 const clock=new THREE.Clock();let hb=0,vigA=0,crick=0,lastStamp="",grainTime=-1,hideTag='',hideLow=0,hideT=0;
-const nctx=$('noise').getContext('2d'),nimg=nctx.createImageData(160,90);
+// Grain at half the screen's resolution: three prebuilt noise tiles, one laid at a random offset each tape frame.
+const ncv=$('noise'),nctx=ncv.getContext('2d'),grains=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=c.height=256;
+ const g=c.getContext('2d'),im=g.createImageData(256,256),d=im.data;for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=Math.random()*255;d[i+3]=255}g.putImageData(im,0,0);return nctx.createPattern(c,'repeat')});
+const sizeGrain=()=>{ncv.width=Math.ceil(innerWidth/2);ncv.height=Math.ceil(innerHeight/2)};sizeGrain();addEventListener('resize',sizeGrain);
 function dateStamp(){
  const now=new Date();
  const months=language.current==='en'?'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC':'ENE FEB MAR ABR MAY JUN JUL AGO SEP OCT NOV DIC';
@@ -1319,7 +1341,8 @@ document.addEventListener('localechange',()=>{
 // ---------- zones ----------
 // Everything built so far is the farm. Other zones get their own group; only one is shown.
 const farmRoot=new THREE.Group(),farmSky=scene.background;
-for(const o of [...scene.children])if(![camera,C.g,amb,cineLamp,capture.glow].includes(o))farmRoot.add(o);
+// Nico and Reyes stay out of the farm's group: cutscenes stage them in the station too.
+for(const o of [...scene.children])if(![camera,C.g,amb,cineLamp,capture.glow,story.nico,story.reyes].includes(o))farmRoot.add(o);
 scene.add(farmRoot);
 const CAMPAIGN=STORY.campaign,chapterIndex=id=>CAMPAIGN.findIndex(c=>c.id===id);
 const goalsFor=zone=>CAMPAIGN.filter(c=>c.zone===zone).flatMap(c=>c.goals);
@@ -1331,7 +1354,7 @@ function boardUp(id){const b=boards[id];if(!b)return;b.hp=b.max;planks(b);
 function breakBoard(id){const b=boards[id];b.hp=0;planks(b);const pos=soundAt(b.position);
  if(id==='puerta'){casaDoor.locked=false;if(!casaDoor.open)doors.toggle(casaDoor,C,true);fx('clatter',.6,{pos})}else fx('glass',.6,{pos})}
 Object.assign(zones.farm,{use:boardUp,reset(){for(const b of Object.values(boards)){b.hp=0;planks(b);b.rotation.set(0,0,0)}casaDoor.locked=false}});
-const zoneCtx={scene,touch:LOWGFX,canvasTex,surface:farm.surface,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
+const zoneCtx={scene,touch:LOWGFX,canvasTex,surface:farm.surface,sky:farm.sky,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
 // A hiding place the zone built itself keeps its mesh; otherwise it gets a wardrobe.
 function hideSpot(h,z){
  if(!h.mesh)return wardrobe(h.x,h.z,h.yaw,z);
@@ -1415,7 +1438,7 @@ function warm(id){
  const zone=id==='truck'?'farm':id,rival=story.rival,rv=rival.visible,shown={};
  for(const k in zones){shown[k]=zones[k].group.visible;zones[k].group.visible=k===zone}
  // The truck's headlight is a light: the farm needs programs with and without it.
- rival.visible=id!=='farm';predraw(scene,camera,[zones[zone].group,C.g],id==='farm'?rival:null);
+ rival.visible=id!=='farm';predraw(scene,camera,[zones[zone].group,C.g,story.nico,story.reyes],id==='farm'?rival:null);
  rival.visible=rv;for(const k in zones)zones[k].group.visible=shown[k];
 }
 function warmNext(){if(S.started){warmQ=[];return}const id=warmQ.shift();if(id){warm(id);setTimeout(warmNext,0)}}
@@ -1809,6 +1832,7 @@ function world(dt,T){
  crows.update(dt,cut||P.dead||P.won?null:P,S.t);
  const flash=farm.update(S.t+cineOffset+(cut?cut.clock:0),$('steady').checked||reduced.matches);
  moon.intensity=.79+flash*1.65;
+ farm.dawn.value=+dawn;
  if(dawn){scene.fog.color.setRGB(.36,.33,.32);moon.intensity=1.25}
  else scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
  updateCrops();grass.update(S.t+cineOffset);
@@ -1901,6 +1925,8 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   camera.rotation.set(P.pitch,P.yaw,0);
   camera.updateMatrixWorld();
   hands.update(dt,$('steady').checked||reduced.matches);
+  // The camcorder in her hands takes the light around her: the zone's ambient, darker under a roof, brighter in the torch or near a lit lamp.
+  hands.light(amb.intensity/.63*(Z.ceilingAt?.(P.pos.x,P.pos.z)<9?.55:1)+(torchBeam.intensity?.35:0)+(Z.lights?.some(l=>l.intensity>0&&l.position.distanceToSquared(camera.position)<l.distance*l.distance*.25)?.5:0));
  }
  if(P.dead&&S.deadT>=1.85){
   renderer.render(capture.stage,capture.lens);
@@ -1916,7 +1942,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  const gt=(23*3600+47*60+campaignT)%86400,hh=gt/3600|0,mm=(gt%3600)/60|0,ss=gt%60|0;$('ts').innerHTML=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}<br>${dstr}`;
  }
  put($('batfill').style,'width',Math.round(P.bat*100)+'%');put($('batfill').style,'backgroundColor',P.bat<.2?'var(--rec)':'white');
- if(P.raised&&!$('noise').hidden&&T-grainTime>=1/24){grainTime=T;const d=nimg.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}nctx.putImageData(nimg,0,0);}
+ if(P.raised&&!ncv.hidden&&T-grainTime>=1/24){grainTime=T;nctx.setTransform(1,0,0,1,-Math.random()*256,-Math.random()*256);nctx.fillStyle=grains[Math.random()*3|0];nctx.fillRect(0,0,ncv.width+256,ncv.height+256)}
  renderer.render(scene,camera);if(!P.dead)hands.render()}
 frame();
 }
