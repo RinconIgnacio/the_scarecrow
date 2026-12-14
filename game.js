@@ -929,7 +929,7 @@ function showLog(){
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
-const TORCH=4,EDGE=105,GATE_EASE=4,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,GONE_FAR=24,CLOSING=.05,FULL_WAIT=8,AWAY_T=30,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6;
+const TORCH=4,EDGE=105,GATE_EASE=4,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,GONE_FAR=24,CLOSING=.05,FULL_WAIT=8,AWAY_T=30,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6,NOTICE=1,STRIKE_NEAR=2.5;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
@@ -1102,7 +1102,7 @@ function cUpdate(dt){
  const items=parts(),pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);let goal=null,speed=0,goalY=0;
  if(dt){const v=(C.gap-pd)/dt;C.closing=Math.abs(v)>20?0:C.closing+(v-C.closing)*Math.min(1,dt);C.gap=pd;C.awayT=Math.max(0,C.awayT-dt)}   // m/s it closes on you, smoothed over about a second; a jump (placed, moved) restarts it
  if(C.state==='wait'){C.timer-=dt;if(C.timer<0){if(Z.farm)crossing();else appear('roam')}return}
- if(C.hold>0){if(C.hold>=OPEN_HOLD)fx('roar',.35,{pos:soundAt(C.pos,C.y+1.2)});C.hold-=dt;sound?.hunt(false);animateCreature(dt,0,false,false,pd);return}   // the grace waits out the hold
+ if(C.hold>0){if(C.hold>=OPEN_HOLD)fx('roar',.35,{pos:soundAt(C.pos,C.y+1.2)});C.hold-=dt;if(C.state==='hunt')C.yaw=lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),dt*6);sound?.hunt(false);animateCreature(dt,0,false,false,pd);return}   // the grace waits out the hold
  const see=!(C.state==='siege'&&inHouse(P.pos))&&sees();   // sees() last, so `see` keeps its distance (0.6 s to notice point blank); T4 rule 17: working the boards it hunts only a player outside, never one seen through a broken opening
  if(C.state==='flyby'){goal=C.to;speed=14;goalY=C.firstPass?4.4:15;C.fly=true;if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){C.state='roam';C.tgt=awayPick();C.flyT=rnd(70,110)}}   // it lands on ahead, never back over you
  else{
@@ -1112,7 +1112,8 @@ function cUpdate(dt){
     C.aware=Math.min(C.fly||C.y>1.2?.9:1,C.aware+dt/(.6+5.4*see))}                 // 0.6 s point blank .. 6 s at the edge
    else{if(C.aware>=.5&&C.state==='roam')searchAt(C.last,10);C.aware=Math.max(0,C.aware-dt*.3)}
    if(C.grace>0){C.grace-=dt;C.aware=Math.min(C.aware,GRACE_AWARE)}else if(current()?.chase&&!P.hidden)C.aware=1;   // on a chase leg, once the grace is over, it knows
-   if(C.aware>=1){C.state='hunt';C.last.copy(P.pos);C.lost=0;C.aware=1;msg('¡CORRE!',1.5)}}
+   if(C.aware>=1){C.state='hunt';C.last.copy(P.pos);C.lost=0;C.aware=1;msg('¡CORRE!',1.5);
+    if(!current()?.chase&&pd>STRIKE_NEAR){C.hold=NOTICE;fx('roar',.3,{pos:soundAt(C.pos,C.y+1.2)})}}}   // it found you: a roar and a beat to run before it comes, unless it is already on you
   const noise=P.hidden||!P.moving||P.crouch?0:P.sprint?24:7;
   const heard=!see&&pd<noise&&(pd<noise*.5||!blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z));
   if(heard&&C.state!=='hunt'&&C.state!=='siege')searchAt(P.pos,9);
@@ -1124,7 +1125,7 @@ function cUpdate(dt){
     if(P.hidden===w&&(w.used>1||C.sawHide))return die();                          // second check, or it watched you get in
     if(!C.wait){C.wait=2.5;w.anim=.06;fx('door',.3,{rate:.62,pos:soundAt(w.pos)})}  // the door jolts about 19 degrees; the slit stays
     else if((C.wait-=dt)<=0){C.wait=0;if(P.hidden===w){w.used=2;msg('Sacudió la puerta y siguió de largo. La próxima vez la abre.',4)}C.check=null}}}
-  else if(C.state==='search'){goal=C.tgt;speed=3.3;C.search-=dt;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.3)C.tgt=searchPick();if(C.search<0){C.aware=0;if(current()?.siege)siegeResume();else{C.state='roam';C.tgt=roamPick()}}}
+  else if(C.state==='search'){goal=C.tgt;speed=see&&pd>STRIKE_NEAR?0:3.3;if(!speed)C.face=P.pos;C.search-=dt;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.3)C.tgt=searchPick();if(C.search<0){C.aware=0;if(current()?.siege)siegeResume();else{C.state='roam';C.tgt=roamPick()}}}   // a search that sees you stops and stares while it makes you out
   else if(C.state==='hunt'){speed=5.1+.3*items;
    if((current()?.chase||C.breakOff)&&!P.hidden){C.last.copy(P.pos);C.lost=0;speed=pd<CHASE_GAP?Math.min(speed,CHASE_CLOSE):Math.max(speed,CHASE_FAST)}   // the chase band: in the fog behind you
    if(C.sawHide&&P.hidden){goal=P.hidden.front;if(C.y<1.2&&C.pos.distanceTo(goal)<1.3&&!blocked(C.pos.x,C.pos.z,goal.x,goal.z))return die()}
