@@ -1,3 +1,8 @@
+## Human cast · 14 December 2026
+
+- Checked both sides of the chapel release, the post and both faces in the game. The new human-cast probe passed eleven checks on desktop and eleven on emulated touch. Run the full suite, route, pacing and packaged preview before signoff.
+- The original rig and first-person hands are still credited. Physical phone testing remains open.
+
 ## Blender checkpoint · 2026-12-14
 
 - Verified e309fda on 14 December. All 127 probe runs completed with 1,834 passes, 38 existing waivers and zero failures or errors. No new waivers. The game passed 391 checks on desktop and 391 with touch emulation. Each mode completed four seeded Harvest routes, with three escapes, one capture and no stalls.

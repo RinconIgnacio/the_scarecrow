@@ -1,3 +1,7 @@
+# Human cast · 14 December 2026
+
+Andy clarified that the chapel victims and the dawn scarecrow are human. This supersedes the straw-post notes below. campaign_cast.glb now shares the existing CC0 MakeHuman adult mesh between Nico, Reyes, the two victims and the figure on the post. The bodies pivot independently. The first-person hand rig keeps its original credit. Preserve Ignacio’s creature, its motion, and its model. The chapel changes affect the humans, drain, lighting, shot and dialogue. Changed scripts and cast use the v22 cache namespace.
+
 # Blender artwork checkpoint · 2026-12-14
 
 The verified game is e309fda. Changed scripts use cache tag 21a. The 74.8 MiB offline preview targets desktop. In ego lite the first result poll sometimes interrupted long synchronous probes. A private copy of the runner waited 31 seconds after navigation for world-S2, creature-NEW-4 and stealth-T4-siege and 87 seconds for perf-NEW-2-warmup before reading results. The game, probes, assertion limits, timeout and waivers were unchanged during verification. See TASKS.md for totals.

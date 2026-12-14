@@ -42,10 +42,10 @@ any film: no film characters, lines, songs, licence plates or creature rules.
 
 ### 1. The Chapel (play)
 - Cutscene: they pass the Ibarra chapel. The black truck is parked behind it. A tall figure in
-  a long coat and wide hat is pushing a wrapped bundle into a drain pipe by the wall. It stops.
+  a long coat and wide hat drops a person into the open drain. A second body lies beside it. It stops.
   Turns its head toward the car. They drive on.
 - The truck comes back and rams them off the road. The engine dies in the ditch.
-- Play: Nico won't leave it. *"Somebody's in those sacks, Lu."* Walk back along the road in the
+- Play: Nico won't leave it. *"Those are people, Lu."* Walk back along the road in the
   rain with Nico on the radio (he stays with the car, flashing the hazards so you can find it).
 - Search the chapel yard: the truck is gone, tyre ruts lead into the corn. Find the drain.
   Something below is breathing, or moaning. Nico runs over, leans in, drops his flashlight.
@@ -98,8 +98,7 @@ any film: no film characters, lines, songs, licence plates or creature rules.
   street and films the sky until the battery dies.
 
 ### Epilogue (cutscene)
-- Dawn on the Ibarra farm. The empty post in the north-east corn is not empty. The new scarecrow
-  is wearing Nico's jacket. In the grass at its feet, Tomás's camcorder is still recording.
+- Dawn on the Ibarra farm. The empty post in the north-east corn is not empty. Nico hangs on the crossbar in his jacket, his head bowed. In the grass at its feet, Tomás's camcorder is still recording.
 
 ## Secret ending
 Find all five of Tomás's tapes: the last shot is Tomás's old camera, a year of footage on it,

@@ -11,7 +11,7 @@ assets/audio/static.mp3 <- sounds/sfx_radio_static_loop.ogg | AM radio noise | L
 assets/audio/generator.mp3 <- sounds/sfx_generator_start.ogg | Honda Generator Start-Up. | Skybonator | CC0 1.0 | https://freesound.org/people/Skybonator/sounds/709272/ | 95 KB | mono ogg
 assets/audio/clatter.mp3 <- sounds/sfx_pipe_metal_echo_clatter.ogg | Clattering of metal parts in an echoing space | fthgurdy | CC0 1.0 | https://freesound.org/people/fthgurdy/sounds/342110/ | 62 KB | mono ogg
 
-campaign_cast.glb | Nico, Reyes and the straw post | Original Blender models and clothing atlas | CC0 1.0
+campaign_cast.glb | Nico, Reyes, chapel victims and dawn post | Blender adaptation of the CC0 MakeHuman traveler credited in character-credits.txt, original costumes | CC0 1.0
 farm_light.webp | House, barn and chapel floor light | Original Cycles bake | CC0 1.0
 crypt_light.webp | Crypt floor light, independent of the torch | Original Cycles bake | CC0 1.0
 farm_pickup_cab.glb | Road pickup interior and glazing | Original Blender model and atlas | CC0 1.0

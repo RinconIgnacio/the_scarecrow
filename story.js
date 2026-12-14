@@ -32,7 +32,7 @@ const STORY={
      items:{huellas:['Detrás de la capilla','las huellas de llantas'],tela:['Cementerio','un jirón de costal'],pluma:['Escalones','una pluma negra']},
      say:['Paja y un reloj de pulsera, parado a las 3:12. La correa está mordida.','NICO (radio): ¿Un reloj? Regresa a la capilla. Graba todo, Lu.']},
     {id:'drain',kind:'use',text:'Revisa el desagüe junto al muro',note:'La reja está soldada de óxido. Necesito algo para hacer palanca.',
-     say:'NICO (radio): Las huellas empiezan junto al muro. Busca dónde metió los costales.'},
+     say:'NICO (radio): Las huellas empiezan junto al muro. Busca el desagüe.'},
     {id:'bar',kind:'collect',ids:['banca','pila','sacristia'],hold:2.5,text:'Busca algo para hacer palanca en la capilla',
      miss:'Nada que sirva.',note:'Una barra de hierro detrás del armario de la sacristía.',
      say:['NICO (radio): Adentro de la capilla había herramientas. Papá arregló el techo una vez.','Huele a cera vieja. Las bancas están llenas de paja.']},
@@ -187,14 +187,14 @@ const STORY={
   ],
   chapelSighting:[
    {dur:6,from:[1.6,1.35,-84.5],to:[1.2,1.35,-79],look:[-12,6.5,-70],lookTo:[-12,4,-76],fov:52,cue:'sighting',flash:2,line:'La capilla de los Ibarra. La camioneta negra está detrás.'},
-   {dur:5,from:[-2.6,2.2,-83.2],to:[-2.8,2.2,-82.6],look:[-8,1.1,-76.2],lookTo:[-8,1,-76.2],fov:30,cue:'feed',line:'Algo alto, de abrigo y sombrero, mete un bulto en el desagüe.'},
+   {dur:5,from:[-5.85,2.18,-81.3],to:[-6.1,2.32,-80.8],look:[-8,1.1,-76.2],lookTo:[-8,.55,-76.2],fov:32,cue:'feed',line:'Algo alto, de abrigo y sombrero, deja caer un cuerpo por el desagüe.'},
    {dur:4.5,from:[1.1,1.9,-74.8],to:[1,1.85,-74.6],look:[-7.6,1.9,-76],lookTo:[-7.4,2.2,-76],fov:22,cue:'turn',line:'Se detiene. Gira la cabeza hacia nosotros.'},
    {dur:3.5,from:[.8,1.3,-74],to:[.8,1.3,-60],look:[.6,1.2,-30],lookTo:[.6,1.2,-20],line:'NICO: Arranca, Lu. ¡Arranca!'}
   ],
   ditch:[
    {dur:4.5,from:[.8,1.3,56],to:[.8,1.3,68],look:[.8,1.2,40],lookTo:[.8,1.2,52],cue:'ram',line:'Los faros vuelven. Vienen directo.'},
    {dur:4,from:[5.2,1,86],to:[4.8,.9,85.2],look:[2.5,.8,80],lookTo:[2.5,.7,79.6],cue:'sputter',flash:1.5,line:'Terminamos en la cuneta. El motor se muere.'},
-   {dur:5,from:[5.4,1.5,84],to:[5.1,1.5,83.2],look:[4,1.45,79.6],lookTo:[4,1.4,79.4],cue:'stay',line:'NICO: Alguien va en esos costales, Lu. Tenemos que volver.'},
+   {dur:5,from:[5.4,1.5,84],to:[5.1,1.5,83.2],look:[4,1.45,79.6],lookTo:[4,1.4,79.4],cue:'stay',line:'NICO: ¡Son personas, Lu! Tenemos que volver.'},
    {dur:4,from:[4.2,1.4,76],to:[4,1.4,76.6],look:[2.5,1.2,80],lookTo:[2.5,1.2,80],cue:'stay',line:'LUCÍA: Tú te quedas con las intermitentes. Yo voy.'}
   ],
   fall:[

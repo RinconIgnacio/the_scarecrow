@@ -10,4 +10,6 @@ https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.
 https://creativecommons.org/publicdomain/zero/1.0/
 Adapted adult model, hair, clothing, boots, eyes, skin, rigging and pose for the capture sequence.
 
+campaign_cast.glb uses the same CC0 adult MakeHuman source. Reconstructed and posed in Blender with shared limbs, fitted hats and clothing. The first-person hands retain DavidFischer’s rig with added skin shading.
+
 Creature — adaptation of the project owner's supplied Blender model and approved facial artwork, including a custom rig and materials.

@@ -31,6 +31,17 @@ function firstPerson({farm,model,renderer,camera,P,doors,canvasTex,tracks}){
   return {palm,sleeve,side,digits:[]};
  }
  const left=hand(-1),right=hand(1);
+ // Keep the original finger weights. Fine surface variation follows the rig's UVs.
+ const skinGrain=canvasTex(256,256,g=>{
+  const image=g.createImageData(256,256);
+  let seed=367;
+  for(let i=0;i<image.data.length;i+=4){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   const value=105+(seed>>>26);
+   image.data.set([value,value,value,255],i)
+  }
+  g.putImageData(image,0,0);
+ },5);
  const ready=loadActorModel('assets/hands.glb').then(({scene})=>{
   for(const h of [left,right]){
    const code=h.side<0?'L':'R',arm=scene.getObjectByName('Arm'+code);
@@ -39,7 +50,17 @@ function firstPerson({farm,model,renderer,camera,P,doors,canvasTex,tracks}){
    arm.traverse(o=>{
     if(!o.isMesh)return;
     const nail=o.material.name==='Nails';
+    if(!nail){
+     const {position,color}=o.geometry.attributes;
+     for(let i=0;i<position.count;i++){
+      const x=position.getX(i),z=position.getZ(i);
+      const knuckle=Math.exp(-(((z+.084+.15*x)/.018)**2));
+      const vein=Math.exp(-((Math.sin(91*x+12*z+sin(65*z)*.3)*6)**2))*(1-smooth(-z,.03,.1));
+      color.setXYZ(i,color.getX(i)*(1+.08*knuckle-.09*vein),color.getY(i)*(1-.13*knuckle),color.getZ(i)*(1-.09*knuckle+.045*vein))
+     }
+    }
     o.material=new THREE.MeshPhongMaterial({vertexColors:true,skinning:true,side:THREE.DoubleSide,
+     bumpMap:nail?null:skinGrain,bumpScale:.00024,
      specular:nail?0x211818:0x0d0908,shininess:nail?31:12});
     o.frustumCulled=false;
    });
@@ -76,7 +97,7 @@ function firstPerson({farm,model,renderer,camera,P,doors,canvasTex,tracks}){
   }
   const lcd=canvasTex(256,144,g=>display(g));
   // Only the camera by the post has a recorded frame, captured from the dawn scene.
-  if(parent!==stage)new THREE.ImageLoader().load('assets/farm_recording.webp',frame=>{
+  if(parent!==stage)new THREE.ImageLoader().load('assets/farm_recording.webp?v=22',frame=>{
    display(lcd.image.getContext('2d'),frame);lcd.needsUpdate=true;
   });
   const screen=new THREE.Mesh(new THREE.PlaneGeometry(.164,.096),new THREE.MeshBasicMaterial({map:lcd}));
