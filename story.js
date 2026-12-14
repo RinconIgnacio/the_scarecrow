@@ -183,7 +183,7 @@ const STORY={
    {dur:5,from:[.8,1.3,4],to:[.8,1.3,18],look:[.8,1.2,-14],lookTo:[.8,1.2,0],cue:'tailgate',line:'LUCÍA: Guarda eso, Nico. Y ponte el cinturón.'},
    {dur:5,from:[.8,1.3,18],to:[.8,1.3,30],look:[-1.5,1.2,4],lookTo:[-1.5,1.2,60],cue:'pass',line:'Se nos pega, toca el claxon y nos rebasa.'},
    {dur:4.5,from:[.8,1.3,30],to:[.8,1.3,36],look:[0,1.1,60],lookTo:[0,1.1,70],cue:'gone',line:'Sin placa. Las ventanas pintadas de negro.'},
-   {dur:5.5,from:[-.7,1.62,46],to:[-.7,1.62,46],look:[-1.2,1.62,41.3],fov:32,cue:'freeze',line:'NICO: Lo grabé. Pausa... Mira. No hay nadie al volante.'}
+   {dur:5.5,from:[-.7,1.62,39],to:[-.7,1.62,39],look:[-1.2,1.62,34.3],fov:32,cue:'freeze',line:'NICO: Lo grabé. Pausa... Mira. No hay nadie al volante.'}
   ],
   chapelSighting:[
    {dur:6,from:[1.6,1.35,-84.5],to:[1.2,1.35,-79],look:[-12,6.5,-70],lookTo:[-12,4,-76],fov:52,cue:'sighting',flash:2,line:'La capilla de los Ibarra. La camioneta negra está detrás.'},
