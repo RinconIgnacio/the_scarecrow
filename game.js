@@ -632,7 +632,8 @@ if('ontouchstart' in window||navigator.maxTouchPoints>0){const J=$('joy'),K=$('k
 // ---------- interaction ----------
 let focus=null;
 // E acts on what is nearest the crosshair by angle (T5 rules 1-6).
-const REACH=2.8,CONE=Math.acos(.72),FEET=.5,HIDE_FIRST=10;
+const REACH=2.8,CONE=Math.acos(.72),FEET=.5,HIDE_FIRST=10,OPTIONAL=.6,DEAD_ON=.05;
+const optional=o=>o.kind==='look'||o.kind==='bat'||o.kind==='tape'||o.kind==='bottle';
 // Radians between the crosshair and o, or -1 when o is out of reach, behind a wall or not in front.
 function aimOff(o){
  const dx=o.pos.x-P.pos.x,dz=o.pos.z-P.pos.z,h=Math.hypot(dx,dz),d=offset.subVectors(o.pos,camera.position).length();
@@ -648,8 +649,8 @@ function pick(){
  if(P.hidden)return null;
  camera.getWorldDirection(facing);
  if(P.busy&&aimOff(P.busy.o)>=0)return P.busy.o;
- let best=null,bs=Infinity,bd=Infinity;
- const offer=(o,s,d)=>{if(s<bs-1e-6||s<bs+1e-6&&d<bd){best=o;bs=s;bd=d}};
+ let best=null,bs=Infinity,bd=Infinity,need=null,ns=Infinity;
+ const offer=(o,s,d)=>{if(s<bs-1e-6||s<bs+1e-6&&d<bd){best=o;bs=s;bd=d}if((o.kind==='use'||o.kind==='door')&&s<ns){need=o;ns=s}};
  for(const o of inter){if(!o.on||!offered(o))continue;const a=aimOff(o);
   if(a>=0)offer(o,o.kind==='ward'&&C.state==='hunt'?a-HIDE_FIRST:a,offset.subVectors(o.pos,camera.position).length())}
  const d=Z.farm&&doors.focus();
@@ -659,7 +660,8 @@ function pick(){
  if(d&&!(bar?.on&&offered(bar))){const e=camera.position,t=(d.z-e.z)/facing.z,x=e.x+facing.x*t,y=e.y+facing.y*t,dist=offset.subVectors(d.pos,e).length();
   // The doorway under the crosshair wins outright.
   if(t>0&&Math.abs(x-d.x)<=d.w&&y>=0&&y<=d.h)offer(d,0,t);else offer(d,Math.acos(clamp(offset.dot(facing)/dist,-1,1)),dist)}
- return best;
+ // An optional look or pick-up yields to a use spot or a door in reach, unless the crosshair is on it or it is clearly nearer.
+ return best&&need&&optional(best)&&bs>DEAD_ON&&ns<bs+OPTIONAL?need:best;
 }
 // The key in front of a prompt. Touch shows none: the on-screen button is the key.
 const keyTag=(k,hold)=>TOUCH?(hold?tr('Mantén')+' · ':''):'['+(hold?tr('Mantén')+' ':'')+k+'] ';
@@ -1083,7 +1085,7 @@ function siegeHit(){
  if(!b.hp){breakBoard(C.attack);Object.assign(C,{mode:'climb',st:SIEGE.climb});speak('NICO: ¡Arrancó las tablas! ¡Tápala o escóndete!',3,3);return}
  if(C.vt>=(C.attack==='puerta'?SIEGE.visitDoor:SIEGE.visit)||C.braced>=SIEGE.braced){
   if(held){P.busy=null;msg('Aguantó. Se fue a otra.',2)}   // it moves on while you brace: the hold ends as a success
-  siegeGo(siegePick())}
+  C.left={id:C.attack,t:S.t};siegeGo(siegePick())}
 }
 // Where it walks this frame (null = stand and face the board).
 function siegeStep(dt){
@@ -1843,7 +1845,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
   focus=pick();
-  if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.walk){P.busy=null;msg(HALF,1)}else if((b.left-=Math.min(real,HOLD_STEP))<=0)useGoal(b.id)}   // a hold runs on the wall clock (slow frames do not stretch it), a stall adds at most HOLD_STEP
+  if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.walk){P.busy=null;msg(current()?.siege&&C.left?.id===b.id&&S.t-C.left.t<SIEGE.hold?'Aguantó. Se fue a otra.':HALF,C.left?.id===b.id?2:1)}else if((b.left-=Math.min(real,HOLD_STEP))<=0)useGoal(b.id)}   // a hold runs on the wall clock (slow frames do not stretch it), a stall adds at most HOLD_STEP; a siege brace begun as it moved on and let go: it held
   const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);
   let p='';
   if(P.hidden){const want=C.sawHide?'Te vio entrar':C.check===P.hidden?'Viene a revisar aquí':gone()?'A salvo':pd<GONE_FAR||C.closing>NEAR_V?'Está cerca':'Sigue rondando',r=HIDE_RANK.indexOf(want),was=HIDE_RANK.indexOf(hideTag);
