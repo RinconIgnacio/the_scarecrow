@@ -929,7 +929,7 @@ function showLog(){
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
-const TORCH=4,EDGE=105,GATE_EASE=4,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,GONE_FAR=24,CLOSING=.05,FULL_WAIT=8,AWAY_T=30,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6,NOTICE=1,STRIKE_NEAR=2.5;
+const TORCH=4,EDGE=105,GATE_EASE=4,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,GONE_FAR=24,CLOSING=.05,NEAR_V=.5,FULL_WAIT=8,AWAY_T=30,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6,NOTICE=1,STRIKE_NEAR=2.5;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
@@ -1293,7 +1293,7 @@ function pUpdate(dt){
 }
 // ---------- loop ----------
 const facing=new THREE.Vector3(),offset=new THREE.Vector3();
-const clock=new THREE.Clock();let hb=0,vigA=0,crick=0,lastStamp="",grainTime=-1;
+const clock=new THREE.Clock();let hb=0,vigA=0,crick=0,lastStamp="",grainTime=-1,hideTag='',hideLow=0,hideT=0;
 const nctx=$('noise').getContext('2d'),nimg=nctx.createImageData(160,90);
 function dateStamp(){
  const now=new Date();
@@ -1662,7 +1662,7 @@ const survWhy=g=>C.state==='hunt'?'Te persigue':C.aware?'Te vio':g.hide&&!P.hidd
 const survBar=g=>{const n=Math.min(10,Math.floor(goalT/g.seconds*10)),w=survWhy(g);return ' '+'▮'.repeat(n)+'▯'.repeat(10-n)+(w?' · '+tr(w):'')};
 // E at a use item finishes the current use goal or one spot of a collect goal. `hold` makes it a timed
 // action: stay facing the spot until it is done (frame() counts it down), walking off cancels it.
-const HALF='Lo dejaste a medias.',HOLD_STEP=.25;
+const HALF='Lo dejaste a medias.',HOLD_STEP=.25,HIDE_RANK=['A salvo','Sigue rondando','Está cerca'],HIDE_HOLD=2;
 function holdStart(o,id,hold){P.busy={o,id,left:hold,hold};fx('swish',.12);if(msgT>0&&currentMessage?.()===tr(HALF))clearMsg()}
 function useGoal(id){
  if(id==='puerta'&&!barFrom(P.pos)){P.busy=null;return msg('Párate adentro, frente a la puerta.',2)}   // never lock yourself out
@@ -1846,8 +1846,11 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.walk){P.busy=null;msg(HALF,1)}else if((b.left-=Math.min(real,HOLD_STEP))<=0)useGoal(b.id)}   // a hold runs on the wall clock (slow frames do not stretch it), a stall adds at most HOLD_STEP
   const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);
   let p='';
-  if(P.hidden)p=keyTag('E')+tr('Salir')+' · '+tr(C.sawHide?'Te vio entrar':C.check===P.hidden?'Viene a revisar aquí':gone()?'A salvo':pd<GONE_FAR||C.closing>CLOSING?'Está cerca':'Sigue rondando');
-  else if(P.busy){const k=Math.min(10,Math.round((1-P.busy.left/P.busy.hold)*10));p=labelOf(P.busy.o)+' '+'▮'.repeat(k)+'▯'.repeat(10-k)}
+  if(P.hidden){const want=C.sawHide?'Te vio entrar':C.check===P.hidden?'Viene a revisar aquí':gone()?'A salvo':pd<GONE_FAR||C.closing>NEAR_V?'Está cerca':'Sigue rondando',r=HIDE_RANK.indexOf(want),was=HIDE_RANK.indexOf(hideTag);
+   hideLow=r<was?hideLow+dt:0;hideT+=dt;   // it never flickers: a calmer line waits HIDE_HOLD s of wanting it, a closer one HIDE_HOLD s since the last change (at once out of "A salvo")
+   if(want!==hideTag&&(r<0||was<0||was===0||(r>was?hideT:hideLow)>=HIDE_HOLD)){hideTag=want;hideLow=hideT=0}
+   p=keyTag('E')+tr('Salir')+' · '+tr(hideTag)}
+  else if(hideTag='',P.busy){const k=Math.min(10,Math.round((1-P.busy.left/P.busy.hold)*10));p=labelOf(P.busy.o)+' '+'▮'.repeat(k)+'▯'.repeat(10-k)}
   else if(focus)p=keyTag('E',holdOf(focus))+labelOf(focus);
   else if(atGap(2.5))p=P.crouch?tr('Pasa por debajo'):keyTag('C')+tr('Agáchate para pasar');
   if($('prompt').textContent!==p)$('prompt').textContent=p;

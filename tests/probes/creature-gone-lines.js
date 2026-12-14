@@ -6,7 +6,9 @@
 // - after it, a player who walks (no sprint) to the next goal is not hunted within 10 s;
 // - once the bar is full, the goal ends within FULL_MAX (10) s of the time the creature is no threat (not hunting, not
 //   aware of you, not flying). Chapter 7's street is also played hidden in the locker at (-10.9,-13), 30 seeds (play test 4 waited
-//   160 s there with the creature idle 25 m away).
+//   160 s there with the creature idle 25 m away);
+// - while hidden, the prompt's "Está cerca" / "Sigue rondando" never flips back within 2 s of its last change (play
+//   test 4 saw it flicker at 34-39 m).
 // Run: tests/probe.sh creature-gone-lines
 {
 const __probeStart=performance.now();
@@ -146,7 +148,7 @@ try{
   {ch:'bell',goal:'street',tag:'locker',runs:30,where:'the locker at (-10.9,-13)',spot:()=>({ward:[...wards].sort((a,b)=>flat(a.pos,{x:-10.9,z:-13})-flat(b.pos,{x:-10.9,z:-13}))[0]})}];
  const gaps=[];const gapAgo=()=>gaps.length>=30?gaps[gaps.length-30]:gaps[0];
  for(const cs of cases){
-  let spot=null;const safeBad=[],endBad=[],huntBad=[],waits=[];let ends=0,safeFrames=0;
+  let spot=null;const safeBad=[],endBad=[],huntBad=[],waits=[],flips=[];let ends=0,safeFrames=0;
   for(let seed=1;seed<=(cs.runs||RUNS);seed++){
    if(cs.ch==='wings'&&!spot)spot=cs.spot();
    srand(seed*7919);playTo(cs.ch,cs.goal);const g=current();
@@ -158,8 +160,10 @@ try{
    Object.assign(C,{state:'roam',y:0,fly:false,aware:0,lost:0,grace:0,hold:0,stuck:0,approach:null,check:null,sawHide:false,wait:0,flyT:60});C.g.visible=true;C.pos.copy(cpos||P.pos.clone().add(V3([40,0,0])));C.tgt=roamPick();
    if(cs.chase){P.yaw=Math.PI/2;Object.assign(C,{state:'hunt',aware:1});C.pos.set(P.pos.x+12,0,P.pos.z);collide(C.pos,.45);C.last.copy(P.pos)}
    goalT=0;onGoal(g);gaps.length=0;
-   let t=0,calmFull=0;
+   let t=0,calmFull=0,tagNow='',tagAt=-9;
    while(current()===g&&!P.dead&&t<g.seconds*4){if(goalT>=g.seconds&&C.state!=='hunt'&&!C.aware&&!C.fly)calmFull+=DT;tick();t+=DT;const gap=C.g.visible&&C.state!=='wait'?flat(C.pos,P.pos):Infinity;gaps.push(gap);
+    {const p=$('prompt').textContent,tag=!P.hidden?'':p.includes(tr('Está cerca'))?'cerca':p.includes(tr('Sigue rondando'))?'rondando':'other';
+     if(tag!==tagNow){if(tagNow&&tag&&tagNow!=='other'&&tag!=='other'&&t-tagAt<2-DT/2)flips.push('seed '+seed+' at '+n1(t)+' s ('+n1(gap)+' m) back to '+tag+' after '+n2(t-tagAt)+' s');tagNow=tag;tagAt=t}}
     if(P.hidden&&$('prompt').textContent.includes(tr('A salvo'))){safeFrames++;if(gap<FAR||gapAgo()-gap>1.5)safeBad.push('seed '+seed+' at '+n1(t)+' s: '+n1(gap)+' m, closing '+n2(gapAgo()-gap)+' m/s')}}
    waits.push({seed,w:calmFull,end:current()!==g});
    if(P.dead||current()===g){if(P.crouch)press('KeyC');if(!P.raised)press('KeyQ');continue}
@@ -175,6 +179,7 @@ try{
   const tag='lines.'+cs.ch+'.'+cs.goal+(cs.tag?'-'+cs.tag:''),late=waits.filter(x=>x.w>FULL_MAX||!x.end&&!P.dead);
   A(!late.length,tag+'.ends-within-'+FULL_MAX+'-s-of-a-full-bar-with-no-threat','max '+n1(Math.max(0,...waits.map(x=>x.w)))+' s over '+waits.length+' runs'+(late.length?', late: '+late.slice(0,5).map(x=>'seed '+x.seed+' '+n1(x.w)+' s'+(x.end?'':' (never ended)')).join('; '):''));
   if(cases.indexOf(cs)>=0)A(safeBad.length===0,tag+'.a-salvo-only-when-far-and-not-closing',safeFrames+' frames shown'+(safeBad.length?', '+safeBad.length+' wrong: '+safeBad.slice(0,4).join('; '):''));
+  A(!flips.length,tag+'.hiding-prompt-holds-2-s-between-changes',flips.length+' quick flips'+(flips.length?': '+flips.slice(0,4).join('; '):''));
   A(ends>0&&endBad.length===0,tag+'.se-alejo-only-when-far-and-not-closing',ends+' ends'+(endBad.length?', wrong: '+endBad.join('; '):''));
   A(huntBad.length===0,tag+'.not-hunted-within-'+AFTER+'-s-of-the-line',(ends-huntBad.length)+'/'+ends+' walked on unhunted'+(huntBad.length?': '+huntBad.join('; '):''));
  }
