@@ -5,6 +5,8 @@
 //   the station and the crypt every start has a hiding place within 40 m that it is not standing between you and;
 // - stands in the open where the hunt started;
 // - sprints straight on in the open (farm road), as a measurement.
+// Chapter 6's street is its own zone here: player and creature both on the street (z -4..7, |x| < 30), with no
+// requirement on where the hiding places are (play test 4: every locker was inside, past the creature).
 // 10 seeds per zone, each at a different start. A player who hides must escape in most runs (7 of 10); one who
 // stands in the open must still die (9 of 10).
 // Run: tests/probe.sh creature-hunt-escape-skill
@@ -131,13 +133,14 @@ try{
   for(let x=-100;x<=100;x+=.5)for(let z=-100;z<=100;z+=.5){const d=Math.hypot(x-p.x,z-p.z);if(d>=bd||d>40)continue;if((x-p.x)*ax+(z-p.z)*az<.5*d*Math.hypot(ax,az))continue;if(deepCorn(x,z,4)){bd=d;best={x,z}}}
   return best}
  // A start: a cell the player stands on, and one 14-16 m away the creature can walk to and see it from.
- function start(farmOnly){
+ function start(farmOnly,street){
   for(let k=0;k<40000;k++){
-   const p=farmOnly?V3([rnd(-3,3),0,rnd(-85,60)]):cellPoint(Math.random()*navCount|0);
+   const p=farmOnly?V3([rnd(-3,3),0,rnd(-85,60)]):street?V3([rnd(-30,30),0,rnd(-4,7)]):cellPoint(Math.random()*navCount|0);
    if(!reached[walkableCell(p)]||walls[cellIndex(p.x,p.z)]||bAt(p)&&Z.farm)continue;
    const a=rnd(0,6.28),c=V3([p.x+Math.cos(a)*15,0,p.z+Math.sin(a)*15]);
    if(Math.abs(c.x)>EDGE||Math.abs(c.z)>EDGE||!reached[cellIndex(c.x,c.z)]||walls[cellIndex(c.x,c.z)]||blocked(p.x,p.z,c.x,c.z)||Z.farm&&bAt(c))continue;
    if(Z.farm&&(corn(p.x,p.z)||corn(c.x,c.z)))continue;
+   if(street){if(c.z<-4||c.z>8||Math.abs(c.x)>30)continue;return {p,c}}
    if(!Z.farm&&!wards.some(w=>!w.used&&pathLen(p,w.front)<=40&&pathLen(c,w.front)>=pathLen(p,w.front)+4))continue;   // somewhere to hide on its side of you
    return {p,c}}
   throw Error('setup: no start found')}
@@ -151,11 +154,12 @@ try{
  const zones=[
   {name:'farm',setup:()=>playTo('wings','find'),farm:true},
   {name:'station',setup:()=>playTo('station','linterna')},
+  {name:'station-street',setup:()=>playTo('station','parts'),street:true},
   {name:'crypt',setup:()=>playTo('drain','lamp')}];
  for(const zn of zones){
   const hideR=[],standR=[],runR=[];
   for(let seed=1;seed<=RUNS;seed++){
-   srand(seed*104729);zn.setup();const s=start(zn.farm);
+   srand(seed*104729);zn.setup();const s=start(zn.farm,zn.street);
    // hides
    huntFrom(s);forgetPaths();hideFor=null;hideChoice=null;let cover=null,phase=0,side=null;
    if(zn.farm)cover=cornCover(s.p,s.c);
@@ -164,7 +168,7 @@ try{
     if(phase===0){if(cover&&flat(P.pos,cover)>1)walkTo(cover,true);else{phase=1;const ax=P.pos.x-s.p.x,az=P.pos.z-s.p.z,L=Math.hypot(ax,az)||1;side={x:P.pos.x+ax/L*30,z:P.pos.z+az/L*30}}}
     if(phase===1){if(P.stam>.35&&corn(P.pos.x,P.pos.z))walkTo(side,true);else{phase=2;stopKeys();press('KeyC');if(P.raised)press('KeyQ')}}}));   // on through the corn while the sprint lasts
    // stands
-   srand(seed*104729);zn.setup();huntFrom(start(zn.farm));
+   srand(seed*104729);zn.setup();huntFrom(start(zn.farm,zn.street));
    standR.push(play(()=>stopKeys()));
    // sprints straight on (farm road only)
    if(zn.farm){srand(seed*104729);zn.setup();const s2=start(true);huntFrom(s2);runR.push(play(()=>{hold('KeyW',true);hold('ShiftLeft',true)}))}

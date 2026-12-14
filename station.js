@@ -491,6 +491,9 @@ function buildStation(ctx){
  function hide(kind,x,z,yaw,build){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=yaw;group.add(g);build(g);hides.push({x,z,yaw,kind,mesh:g})}
  hide('locker',6.9,-21.6,-pi/2,g=>{model('station_locker_blue',m=>{m.position.x=-.3;g.add(m)});cube(g,steel,.32,.95,-.02,.56,1.9,.55);const d=new THREE.Mesh(new THREE.PlaneGeometry(.54,1.86),locker);d.position.set(.32,.95,.26);g.add(d)});
  hide('desk',-11.4,-13,pi/2,g=>{desk(0,0,1.6,.8,0,g);B(boardsDark,-.8,.8,0,.7,-.4,-.36,g)});
+ // Street cover: a trash bin round the corner in the side passage east of the station, so a hunt started out on the
+ // street can be broken off there; 7 m past the creature's roam point at the passage mouth.
+ hide('dumpster',15.4,-19,-pi/2,g=>{cube(g,dumpster,0,.6,0,1.3,1.2,.8);cube(g,dumpster,0,1.24,-.02,1.36,.07,.86)});
  hide('shelf',11.4,-11.5,-pi/2,g=>{B(cardboard[1],-.62,-.3,0,.5,-.3,.2,g);B(cardboard[0],.25,.6,0,.38,-.3,.15,g);B(cardboard[2],-.6,-.32,.5,.8,-.28,.1,g);
   const tarp=new THREE.Mesh(new THREE.PlaneGeometry(.7,1.5),new THREE.MeshLambertMaterial({color:0x2e3a2c,side:THREE.DoubleSide}));tarp.position.set(.2,1.45,-.25);g.add(tarp)});
  // ---------- merge the static meshes ----------

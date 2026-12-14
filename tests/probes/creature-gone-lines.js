@@ -5,7 +5,7 @@
 // - when the goal ends with "Se alejó", the creature is gone from the world or at least 24 m away and not closing;
 // - after it, a player who walks (no sprint) to the next goal is not hunted within 10 s;
 // - once the bar is full, the goal ends within FULL_MAX (10) s of the time the creature is no threat (not hunting, not
-//   aware of you). Chapter 7's street is also played hidden in the locker at (-10.9,-13), 30 seeds (play test 4 waited
+//   aware of you, not flying). Chapter 7's street is also played hidden in the locker at (-10.9,-13), 30 seeds (play test 4 waited
 //   160 s there with the creature idle 25 m away).
 // Run: tests/probe.sh creature-gone-lines
 {
@@ -159,7 +159,7 @@ try{
    if(cs.chase){P.yaw=Math.PI/2;Object.assign(C,{state:'hunt',aware:1});C.pos.set(P.pos.x+12,0,P.pos.z);collide(C.pos,.45);C.last.copy(P.pos)}
    goalT=0;onGoal(g);gaps.length=0;
    let t=0,calmFull=0;
-   while(current()===g&&!P.dead&&t<g.seconds*4){if(goalT>=g.seconds&&C.state!=='hunt'&&!C.aware)calmFull+=DT;tick();t+=DT;const gap=C.g.visible&&C.state!=='wait'?flat(C.pos,P.pos):Infinity;gaps.push(gap);
+   while(current()===g&&!P.dead&&t<g.seconds*4){if(goalT>=g.seconds&&C.state!=='hunt'&&!C.aware&&!C.fly)calmFull+=DT;tick();t+=DT;const gap=C.g.visible&&C.state!=='wait'?flat(C.pos,P.pos):Infinity;gaps.push(gap);
     if(P.hidden&&$('prompt').textContent.includes(tr('A salvo'))){safeFrames++;if(gap<FAR||gapAgo()-gap>1.5)safeBad.push('seed '+seed+' at '+n1(t)+' s: '+n1(gap)+' m, closing '+n2(gapAgo()-gap)+' m/s')}}
    waits.push({seed,w:calmFull,end:current()!==g});
    if(P.dead||current()===g){if(P.crouch)press('KeyC');if(!P.raised)press('KeyQ');continue}

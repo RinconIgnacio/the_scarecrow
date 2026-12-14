@@ -1626,9 +1626,9 @@ function stepGoals(dt){
   else if(goalT>=g.seconds){
    goalT=g.seconds;fullT+=dt;
    // The time is up, but it ends only once it is really leaving. Close and out of sight it is moved off; otherwise you
-   // wait while it walks away, at most FULL_WAIT s of it not hunting, eyeing you or closing: then it ends anyway, the
+   // wait while it walks away, at most FULL_WAIT s of it not hunting, eyeing you or flying: then it ends anyway, the
    // creature moved off if you cannot see it, or left walking away (without "Se alejó") if it is GONE_FAR off in view.
-   const calm=C.state!=='hunt'&&!C.aware&&C.closing<=CLOSING,away=g.siege||gone(),near=!away&&C.state!=='hunt'&&(C.gap<GONE_FAR||calm&&fullT>=FULL_WAIT)&&!inView(C.pos),
+   const calm=C.state!=='hunt'&&!C.aware&&!C.fly,away=g.siege||gone(),near=!away&&C.state!=='hunt'&&(C.gap<GONE_FAR||calm&&fullT>=FULL_WAIT)&&!inView(C.pos),
     cap=calm&&fullT>=FULL_WAIT&&C.gap>=GONE_FAR;
    if(away||near||cap){
     if(!g.siege){if(C.state==='search')Object.assign(C,{search:0,check:null,wait:0});if(away||near)msg('Se alejó.',2.5)}
