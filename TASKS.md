@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026 · Verificación de 4b96b9d terminada. Las 130 ejecuciones pasan tras repetir la prueba de calentamiento, con las 44 excepciones previas. Falta probar en teléfono físico.
+
 - 15 de diciembre de 2026 · Alineados los tres rostros en la malla y ajustada la mirada del doble. Pasaron 20 pruebas por modo en escritorio y táctil emulado. Pendiente la verificación general.
 
 - 15 de diciembre de 2026. Verificar el archivo portátil y los planos de los personajes junto con el banco bilingüe de 2af1233.
