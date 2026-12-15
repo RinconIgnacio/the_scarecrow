@@ -32,7 +32,7 @@ const Hollow=(()=>{
   const taper=Math.max(0,8-u)*.68;
   const left=l+2.3+2.2*Math.sin(z*.19)+1.5*Math.sin(z*.079)+taper;
   const right=r-3.5+2.9*Math.sin(z*.15+2)+1.7*Math.sin(z*.41)-taper;
-  return [l<0?Math.max(left,-89+46*bank(z)):Math.max(l,left),Math.min(r,right)]
+  return [l<0?Math.max(left,-89+46*bank(z)):Math.max(l,left,roadX(z)+4.85),Math.min(r,right)]
  }
  function planted(field,x,z){
   const [l,r,n,s]=field;

@@ -8,7 +8,7 @@
    check(line([-43,30],[-70,30],r),'cross the bridge r='+r);
    check(line([-73,17],[-73,-2],r),'pass through the pump shed r='+r);
    check(!clear(-69.1,8,r)&&!clear(51,35,r),'shed wall and tractor are solid r='+r);
-   check(Array.from({length:146},(_,i)=>i-70).every(z=>clear(roadX(z),z,r)),'follow Route 9 r='+r)
+   check(Array.from({length:209},(_,i)=>i-104).every(z=>clear(roadX(z),z,r)),'follow Route 9 r='+r)
   }
   const sounds=[],step=(x,z,t)=>{
    camera.position.set(x,1.6,z);updateHollow(t,true,false,(...a)=>sounds.push(a),story.watcher)

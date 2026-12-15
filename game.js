@@ -1715,7 +1715,7 @@ function pUpdate(dt){
  if(joy.id!==null&&Math.hypot(joy.x,joy.y)>.15){dir.addScaledVector(fw,-joy.y).addScaledVector(rt,joy.x)}
  const go=dir.lengthSq()>0,corn=inCorn(P.pos);if(go)dir.normalize();
  // The road gateways out of the farm: she slows to a stop over the last GATE_EASE m before the fence line and says why.
- if(Z.farm&&Math.abs(P.pos.x)<6){const out=Math.abs(P.pos.z)-(EDGE-GATE_EASE);if(out>0&&dir.z*Math.sign(P.pos.z)>0){dir.z*=Math.max(0,1-out/GATE_EASE);if(out>GATE_EASE/2&&S.t>gateMsgT){msg('No me voy sin Nico.',2.5);gateMsgT=S.t+8}}}
+ if(Z.farm&&Math.abs(P.pos.x-roadX(P.pos.z))<6){const out=Math.abs(P.pos.z)-(EDGE-GATE_EASE);if(out>0&&dir.z*Math.sign(P.pos.z)>0){dir.z*=Math.max(0,1-out/GATE_EASE);if(out>GATE_EASE/2&&S.t>gateMsgT){msg('No me voy sin Nico.',2.5);gateMsgT=S.t+8}}}
  const ahead=go?dir.dot(fw):0;                         // 1 straight ahead, 0 sideways, -1 straight back
  const run=go&&ahead>.5&&(keys.ShiftLeft||keys.ShiftRight||tRun)&&!P.tired&&!P.crouch;
  const sp=(P.crouch?1.6:run?6.4:3.2)*(corn?.85:1)*(1-.2*Math.max(0,-ahead));

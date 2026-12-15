@@ -16,7 +16,7 @@
  play('chapelSighting',()=>{});
  // Check the authored lenses as well as the pose. A narrow lens at road
  // distance used to turn the listening beat into a full face portrait.
- const distant=()=>camera.fov>=30&&camera.position.distanceTo(C.g.position)>7&&C.obscured;
+ const distant=()=>camera.fov>=22&&camera.position.distanceTo(C.g.position)>20&&C.obscured;
  check(distant(),'first sighting stays on the road in silhouette');
  const savedSound=sound,cues=[];
  sound={play:name=>cues.push(name)};

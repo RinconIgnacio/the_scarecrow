@@ -1,7 +1,7 @@
 // North to south in metres. The truck and the drain sit on straight approaches.
-const roadBends=[[-74,0],[-56,1.1],[-33,-2.45],[-7,2.55],[21,-1.8],[43,1.75],[62,0]];
+const roadBends=[[-72,15],[-54,9.5],[-33,-2.45],[-7,2.55],[21,-1.8],[43,1.75],[62,0]];
 function roadX(z){
- if(z<=roadBends[0][0])return 0;
+ if(z<=roadBends[0][0])return roadBends[0][1];
  for(let i=1;i<roadBends.length;i++){
   const end=roadBends[i];
   if(z>end[0])continue;

@@ -7,21 +7,48 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const black=lambert(0x070707),rust=lambert(0x6a3218),concrete=farm.surface('stone',0x77736b);
  const glow=c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.15});
 
- // Drain: a concrete box against the chapel's east wall, a rusted grate, a shaft and the downpipe.
+ // Corrugated iron sleeve inside the existing drain footprint. The lip
+ // stays below the carry grips and the shaft remains centered on the fall.
  const drain=new THREE.Group();drain.position.set(-8.3,0,-76);scene.add(drain);
- for(const [x,z,w,d] of [[0,-.55,1.25,.15],[0,.55,1.25,.15],[-.55,0,.15,1.25],[.55,0,.15,1.25]])cube(drain,concrete,x,.13,z,w,.26,d);
- const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,4,12,1,true),new THREE.MeshBasicMaterial({color:0x020202,side:THREE.BackSide}));
- shaft.position.y=-1.9;drain.add(shaft);
- const floor=new THREE.Mesh(new THREE.CircleGeometry(.48,12),new THREE.MeshBasicMaterial({color:0x010101}));
- floor.rotation.x=-Math.PI/2;floor.position.y=-3.8;drain.add(floor);
- // The farm's continuous ground plane crosses the shaft. Put its shadow
- // just above the soil, below the grate and within the concrete lip.
- cube(drain,black,0,.061,0,.96,.12,.96);
- const grate=new THREE.Group();grate.position.y=.25;drain.add(grate);
- for(let i=-2;i<=2;i++)cube(grate,rust,i*.2,0,0,.05,.04,1.02);
- for(const z of [-.32,.32])cube(grate,rust,0,.02,z,1.02,.03,.05);
- rod(drain,rust,[-.62,5,-.2],[-.62,.5,-.2],.08);rod(drain,rust,[-.62,.5,-.2],[-.3,.3,-.15],.08);
-
+ const oxide=canvasTex(512,256,g=>{
+  g.fillStyle='#714530';g.fillRect(0,0,512,256);
+  for(let i=0;i<4400;i++){
+   const x=(i*397)%512,y=(i*67+Math.floor(i/512)*39)%256;
+   g.fillStyle=y>179?'#36492b66':['#30150838','#d6763738','#a7977838'][i%3];
+   g.fillRect(x,y,1+i%7,1+i%19)
+  }
+ });
+ const metal=new THREE.MeshPhongMaterial({map:oxide,bumpMap:oxide,bumpScale:.002,
+  specular:0x88715c,shininess:24,side:THREE.DoubleSide});
+ const profile=[];
+ for(let i=0;i<=48;i++)profile.push(new THREE.Vector2(.57+.027*Math.sin(i*Math.PI/4),.015+i*.009));
+ profile.push(new THREE.Vector2(.61,.46),new THREE.Vector2(.6,.489),new THREE.Vector2(.535,.489),new THREE.Vector2(.52,.46),new THREE.Vector2(.51,.02));
+ drain.add(new THREE.Mesh(new THREE.LatheGeometry(profile,48),metal));
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.51,.51,4,32,1,true),new THREE.MeshBasicMaterial({color:0x090705,side:THREE.BackSide}));
+ shaft.position.y=-1.93;drain.add(shaft);
+ // Cover the terrain at the bottom of the visible throat.
+ const dark=new THREE.Mesh(new THREE.CircleGeometry(.52,48),new THREE.MeshBasicMaterial({color:0x010101}));
+ dark.rotation.x=-Math.PI/2;dark.position.y=.065;drain.add(dark);
+ const grate=new THREE.Group();grate.position.y=.49;drain.add(grate);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.552,.028,8,48),metal);
+ rim.rotation.x=Math.PI/2;grate.add(rim);
+ for(let i=-3;i<=3;i++){
+  const x=i*.15;
+  cube(grate,metal,x,0,0,.038,.046,2*Math.sqrt(.552**2-x*x))
+ }
+ for(const z of [-.32,.32])cube(grate,metal,0,.022,z,.91,.032,.055);
+ const grit=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),concrete,80);
+ const stone=new THREE.Object3D();
+ for(let i=0;i<80;i++){
+  const a=i*2.4,r=.61+.27*(i%11)/11;
+  stone.position.set(Math.max(-.53,r*Math.cos(a)),.025,r*Math.sin(a));
+  stone.rotation.y=a;stone.scale.set(.04+i%5*.013,.028+i%3*.014,.035+i%4*.013);
+  stone.updateMatrix();grit.setMatrixAt(i,stone.matrix);
+  grit.setColorAt(i,new THREE.Color(i%3?0x83905c:0x998778))
+ }
+ drain.add(grit);
+ rod(drain,rust,[-.6,5,-.32],[-.6,.63,-.32],.07);
+ rod(drain,rust,[-.6,.63,-.32],[-.4,.56,-.25],.075);
  // Tyre ruts from behind the chapel across the road and into the east corn.
  const mud=new THREE.MeshBasicMaterial({color:0x080604,transparent:true,opacity:.55,depthWrite:false});
  const route=[[-12,-87.5],[14,-93],[38,-90],[56,-96],[70,-97.5]];

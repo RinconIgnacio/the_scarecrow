@@ -68,7 +68,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  }
  for(const [x,z] of [[-26,-82],[-4,-84],[-30,-58],[-22,40],[-44,22],[22,-2],[52,-24],[10,92],[-12,96],[-7.5,-30],[14,-40],[7.2,53],[-7,63],[-6,4],[7,26],[-10,43],[12,8],[-6,-56]])tree(Math.abs(x)<=10?x+roadX(z):x,z,rnd(3,5));
  // The road runs on out of the farm north and south: the belt leaves it clear.
- for(let i=-110;i<118;i+=9)for(const s of [-1,1]){tree(Math.abs(i)<6?Math.sign(i)*6.5:i,s*rnd(109,117),rnd(3,7));tree(s*rnd(109,117),i+4.5,rnd(3,7))}
+ for(let i=-110;i<118;i+=9)for(const s of [-1,1]){tree(Math.abs(i-roadX(s*110))<6?roadX(s*110)+Math.sign(i-roadX(s*110))*6.5:i,s*rnd(109,117),rnd(3,7));tree(s*rnd(109,117),i+4.5,rnd(3,7))}
  // The farm ends at a rail fence just inside that tree belt. Its inner face holds a player (radius .35) to +-105 m,
  // where the creature's world ends (EDGE in game.js). The road leaves north and south through an open gateway
  // (no post or rails over it); the collider stays across it,
@@ -80,7 +80,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  for(const [alongX,s] of [[0,-1],[0,1],[1,-1],[1,1]]){
   const at=t=>alongX?[t,s*FENCE]:[s*FENCE,t];
   for(let i=0;i<=spans;i++){
-   const t=-FENCE+i*span,[x,z]=at(t),gate=u=>alongX&&Math.abs(u)<span*.9,tilt=rnd(-.13,.13);if(!gate(t))put(posts,nPost++,x,.62,z,0,tilt);
+   const t=-FENCE+i*span,[x,z]=at(t),gate=u=>alongX&&Math.abs(u-roadX(s*FENCE))<span*.9,tilt=rnd(-.13,.13);if(!gate(t))put(posts,nPost++,x,.62,z,0,tilt);
    if(i<spans)for(const y of [.44,1]){const [x,z]=at(t+span/2),lean=rnd(-.035,.035);if(!gate(t+span/2))put(rails,nRail++,x,y,z,alongX?pi/2:0,lean)}
   }
   // Full height for the player and the creature; a bottle flies over the rails.

@@ -119,7 +119,7 @@ try{
  const LINE='No me voy sin Nico.',shown=[];const omsg=msg;msg=(t,s)=>{shown.push(t);return omsg(t,s)};
  for(const [ch,gid] of [['house','phone'],['harvest',null],['wings',null]])for(const s of [1,-1]){
   srand(5);playTo(ch,gid||CAMPAIGN[chapterIndex(ch)].goals[0].id);calm();
-  P.hidden=null;if(P.crouch)press('KeyC');P.pos.set(0,0,s*93);P.yaw=s>0?Math.PI:0;shown.length=0;gateMsgT=0;   // the line waits 8 s between showings
+  P.hidden=null;if(P.crouch)press('KeyC');P.pos.set(roadX(s*93),0,s*93);P.yaw=s>0?Math.PI:0;shown.length=0;gateMsgT=0;   // the line waits 8 s between showings
   press('KeyW');const zs=[];for(let n=0;n<240;n++){calm();tick();zs.push(Math.abs(P.pos.z))}release('KeyW');tick();
   const stop=zs[zs.length-1],firstNear=zs.findIndex(z=>z>stop-1),lastStep=(zs[firstNear]-zs[firstNear-1])*30;
   A(stop<105&&stop>100&&lastStep<1.6&&shown.includes(tr(LINE)),'gateway.'+ch+'.'+(s>0?'north':'south')+'.eases-to-a-stop-and-says-why',

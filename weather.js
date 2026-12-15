@@ -147,11 +147,11 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
   const geo=grassGeo.clone();
   geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.3,0),16);
   const patch=new THREE.InstancedMesh(geo,grassMat,touch?190:360);
-  patch.position.z=z+10;patch.frustumCulled=true;patch.receiveShadow=true;
+  patch.position.set(roadX(z+10),0,z+10);patch.frustumCulled=true;patch.receiveShadow=true;
   for(let i=0;i<patch.count;i++){
    const side=i%2?1:-1;
    pose.position.set(side*(3.05+Math.pow(Math.random(),1.45)*4.98),0,rnd(-10,10));
-   pose.position.x+=roadX(patch.position.z+pose.position.z);
+   pose.position.x+=roadX(patch.position.z+pose.position.z)-patch.position.x;
    pose.scale.setScalar(rnd(.38,1.36));pose.rotation.y=rnd(0,Math.PI);
    pose.updateMatrix();patch.setMatrixAt(i,pose.matrix)
   }
