@@ -161,12 +161,39 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  waiting.add(pool);pool.position.set(.44,-.168,-.39);
  fallen.head.rotation.y=.78;fallen.arms[0].rotation.z=-.86;fallen.arms[1].rotation.z=.3;
  fallen.legs[0].rotation.z=-.18;
+ // The shoulders remain accessible for the two-hand grip. The hem trails the fall.
+ const wrap=new THREE.CylinderGeometry(.22,.16,1.27,24,12,true);
+ const verts=wrap.attributes.position;
+ for(let i=0;i<verts.count;i++){
+  const y=verts.getY(i),a=Math.atan2(verts.getX(i),verts.getZ(i));
+  const width=1+.07*Math.sin(9*a+y*3)+.22*Math.cos(y*4)-.13*Math.cos(15*y);
+  verts.setXYZ(i,verts.getX(i)*width,y+.025*Math.sin(4*a),verts.getZ(i)*width*.78)
+ }
+ wrap.computeVertexNormals();
+ const shroud=new THREE.Mesh(wrap,farm.surface('sack',0x736450,1,2));
+ victim.add(shroud);
+ // Soft cast from the amber window, foreshortened as the hunter bends.
+ const shadeMap=canvasTex(128,256,g=>{
+  g.filter='blur(5px)';g.fillStyle='black';
+  for(const [x,y,w,h] of [[64,32,15,22],[64,36,32,5],[64,128,32,89],[52,209,10,48],[76,209,10,48]]){
+   g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fill()
+  }
+ });
+ const shade=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1).translate(0,.5,0),
+  new THREE.MeshBasicMaterial({map:shadeMap,transparent:true,opacity:.78,depthWrite:false}));
+ shade.rotation.set(-Math.PI/2,0,-Math.PI/2);waiting.add(shade);
  // Let the weight settle, then drop feet first through the open drain.
  function lowerBody(t,brace,heave){
   const bend=THREE.MathUtils.smoothstep(t,.18,2.45),fall=Math.min(.7,Math.max(0,t-2.45));
   const drop=4.905*fall*fall;
+  shroud.position.set(0,-.09+.12*fall,.015);
+  shroud.rotation.x=.17*(1-bend)-.24*fall;
+  shade.position.set(.65+.055*Math.sin(t*2),-.156,1.31);
+  shade.scale.y=3.7-1.1*bend+1.05*THREE.MathUtils.smoothstep(t,3,4.5);
+  shade.rotation.z=-1.34-.3*THREE.MathUtils.smoothstep(t,5.4,8);
+
   victim.position.set(-8.16-.14*bend+.034*heave,1.22-.27*bend-.12*brace+.054*heave-drop,-76.075+.075*bend-.04*brace);
-  victim.rotation.set(.06,1.66+.12*brace,-.09*(1-bend),'YXZ');
+  victim.rotation.set(.09,1.66+.12*brace,-.42*(1-bend),'YXZ');
   carried.upper.rotation.x=.16-.10*bend+.07*brace;
   carried.head.rotation.set(.61+.16*bend,-.54,.32-.28*bend);
   for(let i=0;i<2;i++){

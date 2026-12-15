@@ -232,6 +232,15 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
     const left=i*8;
     g.beginPath();g.moveTo(left,0);g.lineTo(left+4,rnd(3,68));g.lineTo(left+8,0);g.fill();
    }
+   if(chapel){
+    // Tracery in the existing emissive pane, with no extra geometry.
+    g.fillStyle='#18130f';g.beginPath();g.moveTo(0,0);g.lineTo(128,0);g.lineTo(128,98);
+    g.quadraticCurveTo(122,40,64,9);g.quadraticCurveTo(6,40,0,98);g.fill();
+    g.strokeStyle='#281d15';g.lineWidth=5;
+    for(const x of [32,96]){
+     g.beginPath();g.moveTo(x,192);g.lineTo(x,87);g.quadraticCurveTo(x,57,64,34);g.stroke()
+    }
+   }
   })});
   cube(scene,surface('boards',0x967a57,4,4),x,.005,z,w,.046,d);
   // Stone footings and a band of rain-splash grime ground each wall, broken at the two doors.

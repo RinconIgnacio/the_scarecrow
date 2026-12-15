@@ -1,3 +1,5 @@
+- 15 dic · P1b. story.js, creature.js, farm.js, storyprops.js e index.html. Capilla a distancia, silueta sin reflejos, sombra y tela. Chromium confirmó silueta incluso con relámpago. Reencuadrado el descenso por solape, revisar ambas entradas y ejecutar chapel-motion.js ampliado. Sigue cripta.
+
 - 15 dic · P1a. game.js, story.js, storyprops.js, index.html y cabina CC0 de e309fda. Chromium confirmó salpicadero y persecución al atardecer. Cristal opaco en pausa, añadido desgaste pendiente de verificar en ambas entradas. node --check correcto. Sigue capilla.
 
 - 15 dic · P0. Integración de main 462fa1f y Red Harvest 497a9f7. Comparación del índice con Red Harvest antes de esta nota solo difiere en docs/CINEMATIC_STORYLINE.md. Siguen P1 y P2, sin primeros planos del cazador. Pruebas de juego pendientes.

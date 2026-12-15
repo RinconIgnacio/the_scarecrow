@@ -14,6 +14,10 @@
   return C['e'+side].localToWorld(grip).distanceTo(target)<.005
  });
  play('chapelSighting',()=>{});
+ // Check the authored lenses as well as the pose. A narrow lens at road
+ // distance used to turn the listening beat into a full face portrait.
+ const distant=()=>camera.fov>=30&&camera.position.distanceTo(C.g.position)>7&&C.obscured;
+ check(distant(),'first sighting stays on the road in silhouette');
  const savedSound=sound,cues=[];
  sound={play:name=>cues.push(name)};
  check(attached(),'both hands are on the shoulders on the very first frame');
@@ -21,6 +25,7 @@
  check(Math.abs(load.spine-open.spine)>.04&&open.hand.distanceTo(load.hand)>.04,'the first wide shot shows a shift under the weight');
  nextShot();
  check(carry.hand.distanceTo(sample(0).hand)<.005,'no jump across the first cut');
+ check(distant(),'release stays at a distance');
  const start=sample(.2),low=sample(2.4);
  check(attached(),'both hands still touch at the lip of the drain');
  check(start.hand.distanceTo(low.hand)>.24&&story.victim.visible,'lower the grip to the drain');
@@ -35,6 +40,7 @@
  check(listen.hand.distanceTo(still.hand)<.006,'carry the release into the turn');
  check(Math.abs(look.head-still.head)>.5&&Math.abs(look.hip-still.hip)<.1,'the head turns before the hips');
  check(step.boot.y>still.boot.y+.025,'the pivot lifts the moving boot');
+ check(distant(),'the final turn never cuts to a portrait');
  check(Math.cos(end.hip+end.head-1.41)>.95&&C.obscured,'the silhouette finishes facing the truck');
  sound=savedSound;
  check(cues.join(',')==='thunder,swish,water1,boots1,boots0,boots2,boots1','thunder, cloth, splash and four footfalls in order');

@@ -65,7 +65,7 @@ function buildCreature(C){
   solveLimb(arm,elbow,wrist,delta,new THREE.Vector3(sign,.12,-.18));
   return wrist
  };
- const ink=new THREE.MeshPhongMaterial({color:0x111419,specular:0x090d11,shininess:12,skinning:true,side:THREE.DoubleSide});
+ const ink=new THREE.MeshBasicMaterial({color:0x050606,skinning:true,side:THREE.DoubleSide});
  const surfaces=[];
  C.silhouette=on=>{
   for(const [mesh,material] of surfaces)mesh.material=on?ink:material;
