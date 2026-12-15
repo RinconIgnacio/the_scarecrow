@@ -9,10 +9,10 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
   }
   g.putImageData(pixels,0,0)
  },1);
- const uniforms={clouds:{value:storm},grain:{value:grain},stormTime:time,flash,dawn:{value:0}};
+ const uniforms={clouds:{value:storm},grain:{value:grain},stormTime:time,flash,dawn:{value:0},sunset:{value:0}};
  const skyCode=`
   uniform sampler2D clouds,grain;
-  uniform float stormTime,flash,dawn;
+  uniform float stormTime,flash,dawn,sunset;
   vec3 stormColor(vec3 v){
    vec3 lightDir=normalize(vec3(.185,.365,-1.));
    float d=distance(v,lightDir);
@@ -37,6 +37,24 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
    color=mix(vec3(.073,.104,.136),color,ridge);
    color+=flash*(.18+deck)*vec3(.6,.78,1.);
    color=mix(vec3(.125,.18,.21)+flash*.11,color,horizon);
+   if(sunset>0.){
+    // The gap in the cloud deck faces south along the road. The reverse view stays cool.
+    vec3 sunDir=normalize(vec3(.27,.164,1.));
+    float radius=distance(v,sunDir);
+    vec2 bank=vec2(.5+.35*(v.x-.27*v.z),.134+v.y*1.42);
+    bank+=vec2(.022*sin(stormTime*.045),.01*veil);
+    float gap=texture2D(clouds,bank).b;
+    float high=smoothstep(.04,.66,v.y);
+    float glow=exp(-radius*2.15);
+    vec3 shade=mix(vec3(.56,.49,.45),vec3(.19,.245,.316),high);
+    vec3 pearl=mix(vec3(.96,.815,.63),vec3(.55,.64,.70),high);
+    vec3 evening=mix(shade,pearl,smoothstep(.09,.88,gap));
+    evening=mix(evening,evening.bgr*vec3(.76,.85,.91),smoothstep(.7,1.85,radius));
+    evening+=vec3(.27,.12,.037)*glow*(.55+gap);
+    evening+=vec3(1.,.71,.38)*(.47*exp(-radius*13.)+1.-smoothstep(.014,.017,radius));
+    evening=mix(vec3(.23,.262,.277),evening,ridge);
+    color=mix(color,mix(vec3(.53,.483,.423),evening,horizon),sunset);
+   }
    if(dawn<.01)return color;
    // Dawn (epilogue): the storm's deck thinned over a pale east, no moon, the ridges dark against it.
    float sun=distance(v,normalize(vec3(.62,.07,.78)));
@@ -104,7 +122,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
  }
  const rain=new THREE.LineSegments(rainGeo,new THREE.ShaderMaterial({
   uniforms:{...uniforms,roofs:{value:roofs}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-  vertexShader:`attribute float tip; varying float alpha; uniform float stormTime,flash;
+  vertexShader:`attribute float tip; varying float alpha; uniform float stormTime,flash,sunset;
    uniform vec4 roofs[5];
    void main(){
     vec3 box=vec3(26.,11.,26.);
@@ -118,6 +136,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
      inside=inside||all(lessThan(abs(world.xz-roofs[i].xy),roofs[i].zw));
     }
     alpha=(inside||world.y<0.)?0.:(.15+flash*.2)*smoothstep(.45,1.65,dist)*(1.-smoothstep(4.,13.,dist))*(1.-tip*.85);
+    alpha*=1.-smoothstep(.0,.76,sunset);
     gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
    }`,
   fragmentShader:`varying float alpha;
@@ -170,7 +189,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
     world.y+=position.y*instanceMatrix[1].y;
     gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
    }`,
-  fragmentShader:`uniform sampler2D grain;uniform float stormTime,flash;
+  fragmentShader:`uniform sampler2D grain;uniform float stormTime,flash,sunset;
    varying vec2 st;varying vec3 world;
    void main(){
     float d=distance(cameraPosition,world);
@@ -181,7 +200,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
     float edge=1.-smoothstep(.0,.5,length(st-.5));
     float fog=edge*smoothstep(6.,15.,d)*(1.-smoothstep(31.,58.,d));
     fog*=smoothstep(.05,.74,world.y)*smoothstep(.28,1.36,n);
-    gl_FragColor=vec4(vec3(.38,.49,.56)+flash*.28,fog*.32);
+    gl_FragColor=vec4(mix(vec3(.38,.49,.56)+flash*.28,vec3(.88,.76,.59),sunset),fog*(.32-.17*sunset));
    }`
  }),layers+bankLayers);
  for(let i=0;i<layers;i++){
@@ -228,6 +247,33 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
   spill.scale.set(y*1.35,y,1);spill.castShadow=spill.receiveShadow=false;
   spill.renderOrder=3
  }
+ const sun=new THREE.Color(0xffcb91),fill=new THREE.Color(0xc8d4e1),bounce=new THREE.Color(0x8f6646);
+ const hazeColor=new THREE.Color(.53,.483,.423);
+ let night;
+ function sunset(amount,amb,moon){
+  if(!night&&!amount)return;
+  const fog=scene.fog;
+  if(!night)night={
+   sky:amb.color.clone(),ground:amb.groundColor.clone(),ambient:amb.intensity,
+   light:moon.color.clone(),intensity:moon.intensity,offset:moon.position.clone().sub(moon.target.position),
+   fog:fog.color.clone(),density:fog.density
+  };
+  uniforms.sunset.value=amount;
+  const lerp=THREE.MathUtils.lerp;
+  amb.color.copy(night.sky).lerp(fill,amount);
+  amb.groundColor.copy(night.ground).lerp(bounce,amount);
+  amb.intensity=lerp(night.ambient,1.04,amount);
+  moon.color.copy(night.light).lerp(sun,amount);
+  moon.intensity=lerp(night.intensity,1.84,amount);
+  if(amount){
+   // Guide the existing shadow light around the horizon, never through its target.
+   const angle=lerp(.186,2.878,amount);
+   moon.position.set(70*Math.sin(angle),26-12*amount,-70*Math.cos(angle)).add(moon.target.position)
+  }else moon.position.copy(moon.target.position).add(night.offset);
+  fog.color.copy(night.fog).lerp(hazeColor,amount);
+  fog.density=lerp(night.density,.018,amount);
+  if(!amount)night=null
+ }
  function update(t,steady){
   sky.position.copy(camera.position);time.value=t;
   for(const patch of patches){
@@ -236,8 +282,8 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
    patch.count=Math.floor(patch.instanceMatrix.count*THREE.MathUtils.clamp((70-distance)/38,.12,1))
   }
   const age=(t+24)%31;
-  flash.value=steady?0:Math.exp(-age*4)*Math.min(1,age*20);
+  flash.value=steady?0:Math.exp(-age*4)*Math.min(1,age*20)*(1-uniforms.sunset.value);
   return flash.value
  }
- return {time,dawn:uniforms.dawn,sky,ground,road,update,shelter,lampMist,lampPosition}
+ return {time,dawn:uniforms.dawn,sky,ground,road,update,sunset,shelter,lampMist,lampPosition}
 }

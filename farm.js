@@ -202,13 +202,44 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  const truck=group(scene,2.5,0,80);
  const shade=new THREE.MeshBasicMaterial({map:haloMap,color:0x000000,transparent:true,opacity:.98,depthWrite:false});
  const shadow=mesh(truck,new THREE.PlaneGeometry(5,9),shade,0,.025,0);
- shadow.rotation.x=-pi/2;shadow.renderOrder=1;
+ shadow.rotation.x=-pi/2;shadow.renderOrder=1;truck.shadow=shadow;
  halo(truck,-.72,.96,-2.62,3.6,0xffb354,.91);
  cols.push({x0:1.4,x1:3.6,z0:77.2,z1:82.8,low:1});
  const head=new THREE.SpotLight(0xffcd84,3,48,.44,.8,1);
  head.position.set(1.78,.96,77.3);head.target.position.set(.8,0,62);scene.add(head,head.target);
  const beam=new THREE.SpotLight(0xffefcf,1.65,19,.61,1,1.4);
  beam.position.set(.14,-.15,0);beam.target.position.set(0,-.16,-1);camera.add(beam,beam.target);scene.add(camera);
+ // Rippled, rain-streaked glass. Bake the leading into the emissive canvas
+ // shared by the six chapel windows so it stays visible in long shots.
+ function chapelGlass(g){
+  let seed=172;
+  const roll=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  g.fillStyle='#211712';g.fillRect(0,0,256,512);
+  const glow=g.createRadialGradient(117,231,16,124,265,300);
+  glow.addColorStop(0,'#ffe7af');glow.addColorStop(.65,'#c28a57');glow.addColorStop(1,'#462c25');
+  g.fillStyle=glow;g.fillRect(5,5,246,502);
+  g.lineWidth=2;
+  for(let i=-1;i<=9;i++)for(let j=0;j<6;j++){
+   const x=j*56+(i%2)*28,y=i*62;
+   g.beginPath();g.moveTo(x,y-62);g.lineTo(x-28,y);g.lineTo(x,y+62);g.lineTo(x+28,y);g.closePath();
+   g.fillStyle=roll()<.6?'#46140721':'#fcdc9916';g.fill();
+   g.strokeStyle='#3a261db0';g.stroke()
+  }
+  for(let i=0;i<3;i++){
+   g.lineWidth=i===1?7:3;g.strokeStyle=['#201415','#6e3020','#42291d'][i];
+   const a=10+i*5;g.strokeRect(a,a,256-2*a,512-2*a)
+  }
+  for(let i=0;i<510;i++){
+   const x=256*roll(),y=550*roll()-66,len=roll()*95;
+   g.fillStyle=roll()>.65?'#fff0b829':'#351f1a1f';
+   g.fillRect(x,y,.4+roll()*2,len);
+   g.fillStyle='#ffe6b44d';g.fillRect(x,y+len,1.4,2)
+  }
+  for(let i=0;i<4200;i++){
+   g.fillStyle=roll()>.4?'#0c0e123d':'#f6e2c549';
+   g.fillRect(256*roll(),512*roll(),1+roll()*1.4,1+roll()*2)
+  }
+ }
  const grime=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:canvasTex(8,128,g=>{
   const r=g.createLinearGradient(0,128,0,0);
   r.addColorStop(0,'rgba(16,12,8,.72)');r.addColorStop(.4,'rgba(16,12,8,.28)');r.addColorStop(1,'rgba(16,12,8,0)');
@@ -219,9 +250,9 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   const barn=name==='granero',chapel=name==='capilla';
   const plank=surface('boards',barn?0xc05438:chapel?0xa49f96:0xfff7dd,Math.round(w/3),1);
   const pitch=Math.atan2(rise,w/2),ridge=h+rise;
-  const windows=new THREE.MeshBasicMaterial({map:canvasTex(128,192,g=>{
+  const windows=new THREE.MeshBasicMaterial({map:chapel?canvasTex(256,512,chapelGlass):canvasTex(128,192,g=>{
    const glow=g.createRadialGradient(45,120,4,62,94,120);
-   glow.addColorStop(0,'#f6dcaa');glow.addColorStop(.57,chapel?'#b8784a':'#a0643a');glow.addColorStop(1,'#291922');
+   glow.addColorStop(0,'#f6dcaa');glow.addColorStop(.57,'#a0643a');glow.addColorStop(1,'#291922');
    g.fillStyle=glow;g.fillRect(0,0,128,192);
    for(let i=0;i<240;i++){
     g.fillStyle='rgba(37,23,15,'+rnd(.04,.18)+')';
@@ -282,16 +313,14 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    for(const s of [-1,1])cube(scene,trim,x,h+1.7,front+.32,.16,3.52,.09).rotation.z=s*pi/4;
   }
   if(chapel){
-   for(const s of [-1,1])cube(scene,glass,x+s*.49,10.5,front+1.64,.55,1.8,.09);
-   cube(scene,wood,x,11.88,front+.4,2.8,.18,2.8);
    cube(scene,wood,x,2.59,z-8.73,.14,2.65,.1);
    cube(scene,wood,x,3.04,z-8.73,1.39,.15,.12);
   }
   // Repeated fittings use room-local instance transforms. Keep floor space
   // free except for existing furniture and the flat chapel runner.
   const fittings=new Map(),pose=new THREE.Object3D(),back=-d/2;
-  function plankAt(mat,px,py,pz,width,height,depth,roll=0){
-   pose.position.set(px,py,pz);pose.rotation.z=roll;pose.scale.set(width,height,depth);
+  function plankAt(mat,px,py,pz,width,height,depth,roll=0,tilt=0){
+   pose.position.set(px,py,pz);pose.rotation.set(tilt,0,roll);pose.scale.set(width,height,depth);
    pose.updateMatrix();
    if(!fittings.has(mat))fittings.set(mat,[]);
    fittings.get(mat).push(pose.matrix.clone());
@@ -309,6 +338,32 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    plankAt(iron,.16,ridge+3.39,0,1.25,.065,.05);
    plankAt(paint,.67,ridge+3.39,0,.49,.36,.065);
   }else if(chapel){
+   // Leave the front bay clear for the swinging bell in storyprops.
+   const tower=d/2+.4,slate=surface('roof',0x60656a,4,3,0,pi/2);
+   cube(scene,plank,x,7.22,z+tower,2.4,4.44,2.4);
+   for(const [y,width,thickness] of [[5,2.9,.28],[7.26,2.57,.13],[9.37,2.83,.24],[11.98,2.86,.23],[12.18,3.19,.17]]){
+    plankAt(wood,0,y,tower,width,thickness,width);
+    plankAt(trim,0,y+thickness/2,tower,width+.08,.055,width+.08);
+   }
+   for(const s of [-1,1]){
+    for(const k of [-1,1]){
+     plankAt(wood,s*1.13,8.52,tower+k*1.13,.32,6.96,.32);
+     plankAt(trim,s*1.24,8.5,tower+k*1.24,.13,6.94,.13);
+     plankAt(wood,s*1.31,12.48,tower+k*1.31,.22,.65,.22);
+     plankAt(iron,s*1.31,13.05,tower+k*1.31,.085,.76,.085);
+     plankAt(trim,s*.5,11.53,tower+k*1.15,1.38,.18,.18,-s*.71);
+     plankAt(trim,s*1.15,11.53,tower+k*.5,.18,.18,1.38,0,k*.71);
+    }
+    plankAt(glass,s*1.21,6.25,tower,.06,1.38,.57);
+    for(let i=0;i<6;i++)plankAt(wood,s*1.27,5.72+i*.21,tower,.12,.086,.71);
+   }
+   const skirt=mesh(scene,new THREE.CylinderGeometry(1.54,2.38,.95,4),slate,x,12.71,z+tower);
+   skirt.rotation.y=pi/4;
+   const spire=mesh(scene,new THREE.ConeGeometry(1.2,5.37,8),slate,x,15.83,z+tower);
+   spire.name='chapel-spire';spire.rotation.y=pi/8;
+   plankAt(iron,0,18.96,tower,.115,1.73,.115,-.084);
+   plankAt(iron,.024,19.24,tower,1.16,.112,.12,-.084);
+   plankAt(brass,.023,19.24,tower,.23,.23,.23,.7);
    const face=new THREE.MeshBasicMaterial({map:canvasTex(256,256,g=>{
     g.translate(128,128);g.fillStyle='#baa572';g.fillRect(-128,-128,256,256);
     g.fillStyle='#211814';
@@ -318,7 +373,50 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    })});
    mesh(scene,new THREE.CircleGeometry(.73,36),face,x,8.38,front+1.62);
    ring(scene,brass,x,8.38,front+1.63,.74,.06);
-   for(let i=0;i<8;i++)plankAt(wood,0,9.69+.22*i,d/2+1.7,1.65,.1,.08);
+   // Traceried heads sit above the lit panes, leaving the sighting backlight intact.
+   const tracery=new THREE.MeshBasicMaterial({alphaTest:.5,map:canvasTex(256,256,g=>{
+    g.beginPath();g.moveTo(6,256);g.quadraticCurveTo(6,124,128,8);
+    g.quadraticCurveTo(250,124,250,256);g.closePath();
+    const glow=g.createLinearGradient(0,0,0,256);
+    glow.addColorStop(0,'#381e1b');glow.addColorStop(.8,'#c17740');glow.addColorStop(1,'#efbf84');
+    g.fillStyle=glow;g.fill();g.clip();
+    g.strokeStyle='#46302a';g.lineWidth=32;g.stroke();
+    g.lineWidth=12;g.strokeStyle='#150e0d';
+    for(const cx of [72,184]){
+     g.beginPath();g.moveTo(cx-56,256);g.quadraticCurveTo(cx-50,197,cx,156);
+     g.quadraticCurveTo(cx+50,197,cx+56,256);g.stroke();
+    }
+    g.beginPath();g.arc(128,118,43,0,2*pi);g.stroke();
+    for(let i=0;i<96;i++){
+     g.fillStyle='rgba(43,21,12,.19)';
+     g.fillRect((i*67)%256,(i*103)%256,1+i%5,18+i%81);
+    }
+   })});
+   plankAt(tracery,0,3.64,d/2+.28,2.37,1.8,.004);
+   for(const s of [-1,1]){
+    plankAt(tracery,s*w*.296,3.24,d/2+.3,1.88,1.22,.004);
+    plankAt(trim,s*1.39,2.42,d/2+.25,.14,4.88,.22);
+    plankAt(wood,s*1.4,3.98,d/2+.37,.18,2.6,.14);
+    plankAt(wood,s*1.35,4.19,d/2+.96,.17,2,.16,0,.78);
+    plankAt(iron,s*(w/2+.32),4.56,0,.14,.15,d+1.11);
+    for(const v of [-.24,0,.24])
+     plankAt(tracery,s*(w/2+.29),4.22,d*v,.004,.88,1.45);
+    for(const pz of [-8.72,-6.48,-2.16,2.16,6.48,8.72]){
+     const px=s*(w/2+.23);
+     plankAt(wood,px,2.36,pz,.19,4.48,.23);
+     plankAt(trim,px,1.03,pz,.27,1.47,.33);
+     for(const y of [.41,1.78,4.32])plankAt(wood,px,y,pz,.34,.12,.44);
+    }
+   }
+   // Iron collars, gutter shoe and a scuffed stone apron behind the drain.
+   plankAt(iron,w/2+.32,4.37,-5.24,.27,.29,.32);
+   plankAt(iron,w/2+.35,2.72,-5.24,.11,3.12,.13);
+   plankAt(iron,w/2+.35,.88,-4.72,.11,1.24,.13,0,-1.04);
+   plankAt(iron,w/2+.35,.45,-4.2,.13,.31,.15);
+   for(const y of [1.46,3.72,4.24])
+    plankAt(iron,w/2+.29,y,-5.24,.31,.06,.21);
+   plankAt(footing,w/2+.22,.67,-4,.22,.76,1.68);
+   plankAt(iron,w/2+.26,1.05,-4,.26,.065,1.78);
   }else{
    plankAt(paint,-3.5,ridge-.86,-2,.88,2.78,.94,.04);
    plankAt(iron,-3.55,ridge+.51,-2,1.09,.17,1.14,.04);
@@ -636,5 +734,5 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    }
   };
  }
- return {dawn:weather.dawn,sky,ground,shelter:weather.shelter,batchScenery,head,beam,crops,decorateBuilding,surface,update,halo,cube,rod,wood,trim,brass,truck};
+ return {sunset:weather.sunset,dawn:weather.dawn,sky,ground,shelter:weather.shelter,batchScenery,head,beam,crops,decorateBuilding,surface,update,halo,cube,rod,wood,trim,brass,truck};
 }

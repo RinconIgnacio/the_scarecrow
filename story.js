@@ -23,7 +23,7 @@ const STORY={
    intro:['prologue','chapelSighting','ditch'],creature:'off',
    goals:[
     {id:'walkBack',kind:'reach',at:[-4,-62],r:7,text:'Vuelve a pie a la capilla',
-     say:['NICO (radio): Dejo las intermitentes. Si te pierdes, búscalas.','NICO (radio): ¿Lu? Dime algo cada tanto, ¿sí?','LUCÍA: Si se corta, como en casa. Dos golpes en la pared.','NICO (radio): Y yo doy el último.','NICO (radio): Cuando éramos chicos, Tomás decía que la capilla tenía un sótano. Nunca le creí.']},
+     say:['Hace un año, mi hermano Tomás desapareció en este camino.','NICO (radio): Dejo las intermitentes. Si te pierdes, búscalas.','NICO (radio): ¿Lu? Dime algo cada tanto, ¿sí?','LUCÍA: Si se corta, como en casa. Dos golpes en la pared.','NICO (radio): Y yo doy el último.','NICO (radio): Cuando éramos chicos, Tomás decía que la capilla tenía un sótano. Nunca le creí.']},
     {id:'ruts',kind:'reach',at:[70,-97],r:5,text:'Sigue las huellas de la camioneta hacia el maíz',
      say:['La camioneta ya no está. Las huellas cruzan el camino y se meten al maíz.','NICO (radio): ¿Lo vas a seguir? Lu, no.','LUCÍA: Solo hasta donde terminen las huellas.']},
     {id:'reloj',kind:'obj',text:'Revisa lo que dejó caer',
@@ -51,13 +51,13 @@ const STORY={
      say:'LUCÍA: Estoy bien. Creo. El túnel sigue hacia el norte.'},
     {id:'effigies',reply:'floor',kind:'reach',point:'effigies',text:'Cruza la despensa hacia el este',
      say:['Ganchos, costales, ropa de décadas. Alguien guarda todo esto.','NICO (desde arriba): Te oigo por las rejillas. Sigue hablando.','LUCÍA: ¿Oíste mis dos golpes?','NICO (desde arriba): Sí. Lu… el tercero vino de abajo.']},
-    {id:'jacket',kind:'obj',text:'Revisa los espantapájaros cosidos',
-     say:'Camisas, vestidos, chaquetas. Cosidos a mano. Uno lleva mezclilla.'},
+    {id:'jacket',kind:'obj',text:'Busca la chaqueta de Tomás junto a los cuerpos',
+     say:'LUCÍA: Nico, aquí hay alguien. Abajo.'},
     {id:'junction',kind:'reach',point:'junction',text:'Busca una salida en el cruce',
      say:['Es la chaqueta de Tomás. Todavía huele a su tabaco. En el bolsillo, una batería.','NICO (desde arriba): ¿Tomás? ¿Dijiste Tomás?']},
-    {id:'key',kind:'collect',ids:['muneco1','muneco2','muneco3'],hold:2,text:'Busca la llave del portón entre los espantapájaros',
-     miss:'Solo paja y botones.',note:'Una llave de hierro, cosida dentro de un bolsillo.',
-     say:['El oeste está derrumbado. El norte tiene un portón con candado. Al este no hay luz.','Algo tintineó cuando pasé junto a los espantapájaros.']},
+    {id:'key',kind:'collect',ids:['muneco1','muneco2','muneco3'],hold:2,text:'Busca la llave del portón en los bolsillos de los muertos',
+     misses:['Una foto de familia. La fecha está borrada.','Una credencial del molino. Turno de noche.'],note:'Una llave de hierro, cosida dentro de un bolsillo.',
+     say:'El oeste está derrumbado. El norte tiene un portón con candado. Al este no hay luz.'},
     {id:'gate',kind:'use',hold:3,text:'Abre el portón del norte',note:'El candado cede. El portón chirría.',early:'El candado está cerrado.'},
     {id:'bidon',kind:'obj',text:'Busca combustible detrás del portón',
      say:'Al fondo, un bidón. El generador del este lo va a necesitar.'},
@@ -178,6 +178,10 @@ const STORY={
  stage:{cruiser:'station',taken:'station'},
  scenes:{
   // Chapter 1 opens with three scenes: the road, the chapel, the ditch.
+  lastCall:[
+   {dur:3.25,from:[-32.2,1.56,31.8],to:[-32,1.56,31.75],look:[-30.4,1.4,31.25],fov:40,cue:'insideVoice',line:'NICO: No contestes.'},
+   {dur:4.8,from:[-28.4,1.6,30],to:[-27.8,1.6,30],look:[-24,1.55,30],fov:43,cue:'outsideVoice',line:'NICO (radio): ¡Lu! Estoy en el maíz. ¿Me oyes?'}
+  ],
   prologue:[
    {dur:6,from:[.8,1.3,-14],to:[.8,1.3,4],look:[.6,1.2,20],lookTo:[.6,1.2,38],flash:4.2,line:'NICO: Un año esta noche. ¿Crees que sigue por aquí?'},
    {dur:5,from:[.8,1.3,4],to:[.8,1.3,18],look:[.8,1.2,-14],lookTo:[.8,1.2,0],cue:'tailgate',line:'LUCÍA: Guarda eso, Nico. Y ponte el cinturón.'},
@@ -186,21 +190,21 @@ const STORY={
    {dur:5.5,from:[-.7,1.62,39],to:[-.7,1.62,39],look:[-1.2,1.62,34.3],fov:32,cue:'freeze',line:'NICO: Lo grabé. Pausa... Mira. No hay nadie al volante.'}
   ],
   chapelSighting:[
-   {dur:6,from:[1.6,1.35,-84.5],to:[1.2,1.35,-79],look:[-12,6.5,-70],lookTo:[-12,4,-76],fov:52,cue:'sighting',flash:2,line:'La capilla de los Ibarra. La camioneta negra está detrás.'},
-   {dur:5,from:[-5.85,2.18,-81.3],to:[-6.1,2.32,-80.8],look:[-8,1.1,-76.2],lookTo:[-8,.55,-76.2],fov:32,cue:'feed',line:'Algo alto, de abrigo y sombrero, deja caer un cuerpo por el desagüe.'},
-   {dur:4.5,from:[1.1,1.9,-74.8],to:[1,1.85,-74.6],look:[-7.6,1.9,-76],lookTo:[-7.4,2.2,-76],fov:22,cue:'turn',line:'Se detiene. Gira la cabeza hacia nosotros.'},
+   {dur:6,from:[1.6,1.35,-84.5],to:[1.2,1.35,-79],look:[-12,6.5,-70],lookTo:[-10,2.2,-76],fov:52,cue:'sighting',flash:2,line:'La capilla de los Ibarra. La camioneta negra está detrás.'},
+   {dur:5,from:[-5.85,2.18,-81.3],to:[-6.1,2.32,-80.8],look:[-8,1.1,-76.2],lookTo:[-8,1.035,-76.2],fov:32,cue:'feed',line:'Algo alto, de abrigo y sombrero, deja caer un cuerpo por el desagüe.'},
+   {dur:4.5,from:[1.1,1.9,-74.8],to:[-2.6,1.76,-75.1],look:[-7.4,1.65,-76],lookTo:[-7.3,1.86,-76],fov:15,cue:'turn',line:'Se detiene. Gira la cabeza hacia nosotros.'},
    {dur:3.5,from:[.8,1.3,-74],to:[.8,1.3,-60],look:[.6,1.2,-30],lookTo:[.6,1.2,-20],line:'NICO: Arranca, Lu. ¡Arranca!'}
   ],
   ditch:[
    {dur:4.5,from:[.8,1.3,56],to:[.8,1.3,68],look:[.8,1.2,40],lookTo:[.8,1.2,52],cue:'ram',line:'Los faros vuelven. Vienen directo.'},
    {dur:4,from:[5.2,1,86],to:[4.8,.9,85.2],look:[2.5,.8,80],lookTo:[2.5,.7,79.6],cue:'sputter',flash:1.5,line:'Terminamos en la cuneta. El motor se muere.'},
-   {dur:5,from:[5.4,1.5,84],to:[5.1,1.5,83.2],look:[4,1.45,79.6],lookTo:[4,1.4,79.4],cue:'stay',line:'NICO: Alguien va en esos costales, Lu. Tenemos que volver.'},
-   {dur:4,from:[4.2,1.4,76],to:[4,1.4,76.6],look:[2.5,1.2,80],lookTo:[2.5,1.2,80],cue:'stay',line:'LUCÍA: Tú te quedas con las intermitentes. Yo voy.'}
+   {dur:5,from:[5.55,1.59,82.25],to:[4.94,1.66,81.42],look:[3.94,1.45,79.46],lookTo:[4.08,1.58,79.44],fov:35,cue:'stay',line:'NICO: Alguien va en esos costales, Lu. Tenemos que volver.'},
+   {dur:4,from:[5.95,1.57,77.56],to:[6.26,1.46,76.52],look:[3.83,1.42,79.6],lookTo:[3.41,1.25,79.75],fov:39,cue:'stay',line:'LUCÍA: Tú te quedas con las intermitentes. Yo voy.'}
   ],
   fall:[
-   {dur:4.5,from:[-5.2,1.6,-73.8],to:[-5.6,1.6,-74.6],look:[-8.3,.9,-76.6],lookTo:[-8.4,.8,-76.6],cue:'lean',line:'NICO: ¿Hola? ¿Hay alguien ahí abajo?'},
-   {dur:3.5,from:[-6.4,1.7,-75],to:[-6.8,1.7,-75.4],look:[-8.3,0,-76],lookTo:[-8.3,-1,-76],cue:'drop',line:'Se le resbala la linterna. Cae girando hasta el fondo.'},
-   {dur:3.2,from:[-7.9,1.5,-76.2],to:[-8.3,-1.6,-76],look:[-8.3,-3,-76],lookTo:[-8.3,-4,-76],cue:'fall',line:'La reja cede bajo mis pies.'}
+   {dur:4.5,from:[-5.32,1.65,-74.53],to:[-6.46,1.38,-75.23],look:[-8.12,1.09,-76.78],lookTo:[-8.1,1.04,-76.38],fov:36,cue:'lean',line:'NICO: ¿Hola? ¿Hay alguien ahí abajo?'},
+   {dur:3.5,from:[-7.46,1.61,-75.38],to:[-8.02,1.48,-75.7],look:[-8.23,.76,-76.1],lookTo:[-8.3,-.24,-76],fov:42,cue:'drop',line:'Se le resbala la linterna. Cae girando hasta el fondo.'},
+   {dur:3.2,from:[-8.24,1.46,-75.87],to:[-8.34,-3.06,-75.92],look:[-8.24,-3.8,-75.99],lookTo:[-8.34,-3.8,-76.04],fov:58,cue:'fall',line:'La reja cede bajo mis pies.'}
   ],
   // Chapter 4 begins at the truck after the long wait in the house.
   intro:[
@@ -337,3 +341,77 @@ STORY.aftervoices={
  bus:'NICO (susurro): El asiento a tu lado sigue caliente.',
  woods:'LUCÍA (lejos): Nico, ya la encontré.'
 };
+
+// The Last Harvest. A sound caught in a room with Nico travels with his copy.
+// Use the very same voice take and cup strike each time, including behind bay 01.
+{
+ const [chapel,drain,house,harvest,wings,station,bell]=STORY.campaign;
+ const diner={id:'diner',title:'ÚLTIMA LUZ',zone:'diner',spawn:'start',intro:'lastLight',creature:'off',
+  goals:[
+   {id:'booth',kind:'use',point:'booth',label:'Sentarse con Nico',text:'Acércate a la mesa de Nico',scene:'coffee'},
+   {id:'phone',kind:'use',point:'phone',label:'Contestar',text:'Contesta el teléfono del fondo',scene:'call'},
+   {id:'depart',kind:'use',point:'exit',label:'Salir con Nico',text:'Sal con Nico hacia la patrulla'}
+  ]};
+ const mill={id:'mill',title:'EL MOLINO',zone:'mill',spawn:'start',intro:'millArrival',creature:'off',
+  goals:[
+   {id:'reel',kind:'use',point:'reel',label:'Poner la cinta de Tomás',text:'Busca la grabadora junto a la entrada',scene:'lastTape'},
+   {id:'relay',kind:'use',point:'relay',label:'Cortar la corriente',text:'Silencia las máquinas en el tablero de la derecha',hold:1.6,creature:'stalk',scene:'blackout'},
+   {id:'voice',kind:'use',item:'right',choices:{left:'Abrir la puerta 01',right:'Abrir la puerta 02'},hold:1.3,creature:'off',text:'Abre una puerta. ¿Quién recuerda aquella noche?'}
+  ]};
+ const descent={...drain,goals:drain.goals.map(g=>g.id==='effigies'?{...g,scene:'ledger'}:
+  g.id==='jacket'?{...g,say:null}:g)};
+ const route=[chapel,descent,{...house,outro:'lastCall'},harvest,wings,diner,station,bell,mill];
+ STORY.journey=route.map((c,i)=>({...c,chapter:i+1,next:route[i+1]?.id||null}));
+ Object.assign(STORY.stage,{ledger:'crypt',lastLight:'diner',coffee:'diner',call:'diner',millArrival:'mill',lastTape:'mill',blackout:'mill',openLeft:'mill',openRight:'mill'});
+ const clink={dur:3.45,line:'NICO: Lu… aquí.',caption:'NICO: Lu… aquí.  [Tintineo de taza]'};
+ const answer='NICO: Tú, Lu. La noche que se fue mamá.';
+ const question='LUCÍA: ¿Quién te enseñó lo de los golpes?';
+ const door=x=>({from:[x*.82,1.6,-10.15],to:[x*.9,1.55,-11.4],look:[x,1.47,-14.5],fov:39});
+ Object.assign(STORY.scenes,{
+  ledger:[
+   {dur:4.25,from:[20.32,1.49,-20.74],to:[21.25,1.42,-20.8],look:[22.8,1.05,-22.3],lookTo:[22.48,.995,-22],fov:41,cue:'victim',line:'LUCÍA: Nico, aquí hay alguien. Abajo.'},
+   {dur:3.95,from:[21.84,1.32,-26.43],to:[21.72,1.31,-26.87],look:[21.1,1.26,-29.25],fov:35,cue:'register',caption:'[Fichas del molino. Una persona por cada cosecha.]'},
+   {dur:3.72,from:[26.59,1.44,-22.24],to:[27.06,1.44,-22.35],look:[27.6,1.42,-22.42],lookTo:[27.61,1.43,-22.45],fov:27,cue:'denim',caption:'[En la etiqueta, a mano, «T. Ibarra».]'}
+  ],
+  lastLight:[
+   {dur:4.1,from:[-6.7,1.5,19.2],to:[-6.32,1.57,17.45],look:[-4.4,2.35,4.71],fov:39,cue:'neon',caption:'Ruta 9  ·  03:17'},
+   {dur:3.75,from:[.63,1.55,3.69],to:[.45,1.5,3.04],look:[-.86,1.42,-.75],cue:'counter',line:'NICO: Yo me quedo aquí. Si veo algo, grito.'}
+  ],
+  coffee:[
+   {...clink,from:[.01,1.5,1.11],to:[-.18,1.47,.94],look:[-1.37,1.5,-.61],lookTo:[-1.82,1,.16],cue:'cup'},
+   {dur:2.85,from:[-1.47,1.25,.27],to:[-1.58,1.17,.26],look:[-2,.87,.043],cue:'ring',caption:'[Suena el teléfono]'}
+  ],
+  call:[
+   {dur:3.7,from:[.655,1.53,-3.38],to:[.37,1.5,-3.9],look:[.21,1.46,-4.62],cue:'receiver',line:'No hay tono. Alguien cortó la línea.'},
+   {...clink,from:[.37,1.5,-3.9],to:[.33,1.5,-3.96],look:[.1,1.47,-4.54],fov:33,cue:'receiverCopy',caption:'TELÉFONO: Lu… aquí.  [El mismo tintineo]'},
+   {dur:3.1,from:[.39,1.58,-3.65],to:[.34,1.56,-3.25],look:[-1.37,1.46,-.61],fov:27,cue:'counter',line:'NICO: No contestes.'}
+  ],
+  millArrival:[
+   {dur:5,from:[0,1.3,13],to:[0,1.58,11.6],look:[0,2,-5],cue:'millSiren',caption:'En la grabación del rapto, detrás de la campana, se oye la sirena del molino.'},
+   {dur:4.55,from:[-.1,1.58,11.6],to:[-1.08,1.5,10.5],look:[-3.5,1.26,7.78],cue:'tapeLight',line:'En la última cinta, Tomás me habla por mi nombre.'}
+  ],
+  lastTape:[
+   {dur:5.25,from:[-2.9,1.45,8.95],to:[-3.25,1.44,8.61],look:[-3.5,1.26,7.78],cue:'spool',line:'TOMÁS (cinta): Dos golpes. Luego uno. Hasta dormido lo reconozco.'},
+   {dur:4.65,from:[-3.25,1.44,8.61],to:[-3.21,1.52,8.85],look:[-3.5,1.26,7.78],lookTo:[-.1,2,-10],cue:'third',line:'TOMÁS (cinta): Anoche lo dio alguien del otro lado de mi almohada.'},
+   {dur:3.65,from:[0,1.54,4],to:[.18,1.55,3.8],look:[0,1.5,-12],cue:'millSteps',caption:'[En la cinta, Tomás ha escrito «Pregúntale quién se lo enseñó».]'}
+  ],
+  blackout:[
+   {dur:2.15,from:[3.05,1.45,-.95],to:[3.12,1.49,-1.11],look:[3.5,1.35,-2.12],cue:'breaker'},
+   {dur:3,from:[0,1.6,-6],to:[0,1.6,-6.35],look:[0,1.65,-14],fov:47,line:question},
+   {...door(-4),...clink,cue:'leftVoice',caption:'01  ·  Lu… aquí.  [El mismo tintineo]'},
+   {...door(4),dur:4.1,cue:'rightVoice',line:answer,caption:'02  ·  Tú, Lu. La noche que se fue mamá.'}
+  ],
+  openLeft:[
+   {...door(-4),dur:3.3,cue:'raiseLeft',line:'NICO: Lu… aquí.'},
+   {dur:2.4,from:[-3.7,1.3,-11.7],to:[-3.95,1.49,-13.84],look:[-4,1.5,-15.45],fov:32,cue:'wrongBrother'}
+  ],
+  openRight:[
+   {...door(4),dur:3.4,cue:'raiseRight',line:'NICO: Ahora corre. No le dejes oír tu voz.'},
+   {dur:3.8,from:[3.7,1.3,-11.7],to:[3.95,1.49,-13.45],look:[4,1.5,-15.45],fov:34,cue:'brother',caption:'[Tras la puerta cerrada, la taza vuelve a sonar.]'}
+  ],
+  home:[
+   {...STORY.scenes.ending[0],line:'El motor tose. Prende.'},
+   {...STORY.scenes.ending[1],cue:'morning',line:'Amanece sobre la granja Ibarra.'}
+  ]
+ });
+}

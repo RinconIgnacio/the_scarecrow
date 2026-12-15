@@ -64,7 +64,9 @@ function buildValley({scene,camera,cols,canvasTex,touch},crowns,time){
   for(let n=0;n<(touch?3:5);n++){
    const w=range(.7,1.45)*size;
    const a=x+range(-.66,.66),b=z+range(-.7,.7);
-   herbs.push([a,Hollow.height(a,b)-.025,b,w,w*range(.46,.8),range(0,Math.PI),range(-.13,.13),range(.68,1.22)])
+   const card=[a,Hollow.height(a,b)-.025,b,w,w*range(.46,.8),range(0,Math.PI),range(-.13,.13),range(.68,1.22)];
+   // Clear the opening without reseeding the rest of the meadow.
+   if(Math.abs(a+8.3)>1.45||Math.abs(b+76.47)>1.97)herbs.push(card)
   }
  }
  for(let z=-106;z<109;z+=1.65)for(const s of [-1,1]){
@@ -102,6 +104,8 @@ function buildValley({scene,camera,cols,canvasTex,touch},crowns,time){
     terrainUV=vec2(.5)+position.xy/256.;`);
    shader.fragmentShader='uniform sampler2D soilMask; varying vec2 terrainUV;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
     #include <map_fragment>
+    // Open the soil inside the chapel drain, just inside the masonry.
+    if(distance((terrainUV-.5)*256.,vec2(-8.3,76.))<.485)discard;
     // Two more samples at unrelated scales hide the tiling and lay dry and bare patches over the field.
     vec3 broad=texture2D(map,vUv*.21+vec2(.31,.17)).rgb;
     float patchy=smoothstep(.3,.62,dot(texture2D(map,terrainUV*2.3+vec2(.13,.41)).rgb,vec3(.333)));

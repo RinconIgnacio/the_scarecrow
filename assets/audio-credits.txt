@@ -72,6 +72,25 @@ https://opengameart.org/content/7-eating-crunches
 whistle.mp3 · dklon · CC BY 3.0. Rearranged, pitch shifted and echoed
 https://opengameart.org/content/whistles
 
+The Scarecrow · Foley and ambience
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+Edited, filtered, retimed and mixed from the following recordings.
+chain.mp3 · Heavy chain · Joseph SARDIN (BigSoundBank) · https://bigsoundbank.com/heavy-chain-s0359.html
+chain.mp3 · Clattering of metal parts in an echoing space · fthgurdy · https://freesound.org/people/fthgurdy/sounds/342110/
+chain.mp3 · Metal pipe on concrete.wav · deleted_user_2104797 · https://freesound.org/people/deleted_user_2104797/sounds/164572/
+rattle.mp3 · Chains Rattling.wav · mffm · https://freesound.org/people/mffm/sounds/235960/
+pipe.mp3 · Metal pipe on concrete.wav · deleted_user_2104797 · https://freesound.org/people/deleted_user_2104797/sounds/164572/
+drip.mp3 · Water Dripping (Large Echo) · editor_adp · https://freesound.org/people/editor_adp/sounds/162116/
+drip.mp3 · Water Dripping in Cave.wav · Sclolex · https://freesound.org/people/Sclolex/sounds/177958/
+buzz.mp3 · Faulty Fluorescent Light Starter & Hum.wav · EverydaySounds · https://freesound.org/people/EverydaySounds/sounds/125064/
+downstroke.mp3 · Huge wing flaps for bird, dragon, dinosaur. · 2create · https://freesound.org/people/2create/sounds/670509/
+downstroke.mp3 · Large Wings Flapping - Foley.wav · tothrec2 · https://freesound.org/people/tothrec2/sounds/596541/
+hum.mp3 · Fluorescent Light Hum · deleted_user_7146007 · https://freesound.org/people/deleted_user_7146007/sounds/383657/
+idle.mp3 · truck engine semi trailer idle deep close.flac · kyles · https://freesound.org/people/kyles/sounds/637916/
+
+The Scarecrow · Original synthesized effects
+sole, slam, cloth, servo, cassette, pant and wind. Generated from noise, envelopes and resonators. No recorded voices or samples.
+
 The Scarecrow · Spoken dialogue
 Six synthetic voices generated with Fish Audio (https://fish.audio/).
 Original English and Spanish dialogue, edited and mixed for the game.

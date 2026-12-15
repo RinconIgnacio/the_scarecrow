@@ -4,19 +4,29 @@
 function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const {cube,rod,halo}=farm;
  const lambert=c=>new THREE.MeshLambertMaterial({color:c});
- const black=lambert(0x070707),rust=lambert(0x6a3218),concrete=farm.surface('stone',0x77736b);
+ const black=lambert(0x070707),rust=farm.surface('dirt',0x83432d,1,3,.007),concrete=farm.surface('stone',0x9a8c78);
  const glow=c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.15});
 
  // Drain: a concrete box against the chapel's east wall, a rusted grate, a shaft and the downpipe.
  const drain=new THREE.Group();drain.position.set(-8.3,0,-76);scene.add(drain);
  for(const [x,z,w,d] of [[0,-.55,1.25,.15],[0,.55,1.25,.15],[-.55,0,.15,1.25],[.55,0,.15,1.25]])cube(drain,concrete,x,.13,z,w,.26,d);
- const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,4,12,1,true),new THREE.MeshBasicMaterial({color:0x020202,side:THREE.BackSide}));
- shaft.position.y=-1.9;drain.add(shaft);
- const floor=new THREE.Mesh(new THREE.CircleGeometry(.48,12),new THREE.MeshBasicMaterial({color:0x010101}));
+ const lining=concrete.clone();lining.side=THREE.BackSide;
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,4.06,24,1,true),lining);
+ shaft.position.y=-1.77;drain.add(shaft);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(.5,24),concrete);
  floor.rotation.x=-Math.PI/2;floor.position.y=-3.8;drain.add(floor);
- const grate=new THREE.Group();grate.position.y=.25;drain.add(grate);
- for(let i=-2;i<=2;i++)cube(grate,rust,i*.2,0,0,.05,.04,1.02);
- for(const z of [-.32,.32])cube(grate,rust,0,.02,z,1.02,.03,.05);
+ const rungs=new THREE.Group();drain.add(rungs);rungs.visible=false;
+ for(let i=0;i<9;i++)rod(rungs,rust,[-.21,-.26-i*.4,-.38],[.21,-.26-i*.4,-.38],.022);
+ for(const x of [-.2,.2])rod(rungs,rust,[x,.05,-.39],[x,-3.65,-.39],.016);
+ const grate=new THREE.Group();grate.position.set(0,.25,-.51);drain.add(grate);
+ for(let i=-2;i<=2;i++)cube(grate,rust,i*.2,0,.51,.05,.04,1.02);
+ for(const z of [.19,.83])cube(grate,rust,0,.02,z,1.02,.03,.05);
+ const growth=loadActorModel('assets/churchyard.glb?v=32a').then(({scene})=>{
+  const plant=scene.getObjectByName('Tendrils');
+  plant.material=new THREE.MeshPhongMaterial({vertexColors:true,side:THREE.DoubleSide,shininess:18,specular:0x0a0d08});
+  plant.receiveShadow=true;
+  drain.add(plant)
+ }).catch(()=>{}); // The drain is playable without the decorative mesh.
  rod(drain,rust,[-.62,5,-.2],[-.62,.5,-.2],.08);rod(drain,rust,[-.62,.5,-.2],[-.3,.3,-.15],.08);
 
  // Tyre ruts from behind the chapel across the road and into the east corn.
@@ -33,16 +43,33 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   for(let i=0;i<9;i++)cube(dropped,M.hay,-.9+i*.18,.02,.6-((i*7)%5)*.18,.04,.02,.32).rotation.y=i*.7;
   const strap=new THREE.Mesh(new THREE.TorusGeometry(.045,.008,4,12),black);strap.rotation.x=Math.PI/2;strap.position.y=.03;dropped.add(strap);
   const face=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.01,12),glow(0xb9b2a0));face.position.y=.04;dropped.add(face)}
- // Vehicles stay hidden until a cutscene places them. The tow truck stands in for the black truck:
- // swap `blacktruck.glb` for a better model without touching any cue.
- function vehicle(file,tint){
-  const g=new THREE.Group();g.visible=false;scene.add(g);
-  props.model(file,m=>{
-   if(tint)m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(tint);o.material.shininess=24;o.material.specular?.setHex(0x141414)}});
-   m.rotation.y=Math.PI;g.add(m)});// the CC0 models face +Z
-  return g
- }
- const rival=vehicle('blacktruck',0x0a0a0b);
+ // Vehicles stay hidden until a cutscene places them.
+ const rival=new THREE.Group(),emptyCab=new THREE.Group(),inspect={value:false};
+ rival.visible=emptyCab.visible=false;scene.add(rival);rival.add(emptyCab,farm.truck.shadow.clone());
+ props.model('blacktruck',m=>{
+  m.rotation.y=Math.PI;m.updateMatrixWorld(true);
+  m.traverse(o=>{
+   if(!o.isMesh)return;
+   const mat=o.material=o.material.clone();
+   mat.color.setHex(0x0a0a0b);mat.shininess=24;mat.specular.setHex(0x141414);
+   // The GLB is one sealed shell. Cut just the front pane in truck space on the paused tape.
+   const local=o.matrixWorld.clone();
+   mat.onBeforeCompile=shader=>{
+    shader.uniforms.cabSpace={value:local};shader.uniforms.inspect=inspect;
+    shader.vertexShader='uniform mat4 cabSpace; varying vec3 cab;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+     #include <begin_vertex>
+     cab=(cabSpace*vec4(position,1.)).xyz;`);
+    shader.fragmentShader='uniform bool inspect; varying vec3 cab;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+     #include <clipping_planes_fragment>
+     if(inspect&&cab.z<-.82){
+      float h=cab.y-1.78;
+      vec2 corner=abs(vec2(cab.x,h))-vec2(.607-.19*h,.145);
+      if(length(max(corner,vec2(0.)))<.045)discard;
+     }`)
+   }
+  });
+  rival.add(m)
+ });
  // The group's front is local -Z, like the player's truck. Seen mostly as glare: hot cores in a wide bloom.
  const lights=[-1,1].flatMap(s=>[halo(rival,s*.78,1.05,-2.8,3,0xfff4d8,1),halo(rival,s*.78,1.05,-2.9,6.5,0xffe6b8,.3)]);
  const tails=[-1,1].map(s=>halo(rival,s*.82,1,2.7,1.6,0xff2a12,.9));
@@ -51,9 +78,86 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  function rivalLights(on){for(const h of lights)h.visible=on;for(const h of tails)h.visible=on;if(beam)beam.intensity=on?2.6:0}
  rivalLights(false);
  // Its windows are painted black: matte panels over the model's windshield and cab windows.
- {const paint=new THREE.MeshBasicMaterial({color:0x030303});
-  const w=new THREE.Mesh(new THREE.PlaneGeometry(1,.36),paint);w.position.set(0,1.8,-1.22);w.rotation.set(.61,Math.PI,0);rival.add(w);
-  for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.62,.36),paint);p.position.set(s*.76,1.82,-.72);p.rotation.order='ZYX';p.rotation.set(0,s*Math.PI/2,s*.3);rival.add(p)}}
+ const paint=new THREE.MeshBasicMaterial({color:0x030303});
+ const blind=new THREE.Mesh(new THREE.PlaneGeometry(1,.36),paint);
+ blind.position.set(0,1.8,-1.22);blind.rotation.set(.61,Math.PI,0);rival.add(blind);
+ for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.62,.36),paint);p.position.set(s*.76,1.82,-.72);p.rotation.order='ZYX';p.rotation.set(0,s*Math.PI/2,s*.3);rival.add(p)}
+ function inspectCab(on){inspect.value=emptyCab.visible=on;blind.visible=!on}
+ {
+  const cloth=canvasTex(256,256,g=>{
+   const wear=g.createRadialGradient(126,108,15,127,119,151);
+   wear.addColorStop(0,'#dedad1');wear.addColorStop(.72,'#aaa699');wear.addColorStop(1,'#716e66');
+   g.fillStyle=wear;g.fillRect(0,0,256,256);
+   for(let i=0;i<256;i+=3){
+    g.fillStyle='rgba(30,20,10,.21)';g.fillRect(i,0,1,256);
+    g.fillStyle='rgba(245,229,200,.16)';g.fillRect(0,i,256,1)
+   }
+   for(let i=0;i<2600;i++){
+    g.fillStyle=i%2?'rgba(255,254,231,.23)':'rgba(19,17,16,.3)';
+    g.fillRect(i*65.98%256,i*i*1.39%256,1.3,1.2)
+   }
+   g.strokeStyle='#6b6459';g.lineWidth=2;g.setLineDash([3,2]);
+   g.beginPath();g.moveTo(19,35);g.quadraticCurveTo(120,26,237,35);g.stroke()
+  });
+  const vinyl=new THREE.MeshPhongMaterial({color:0x696258,emissive:0x090807,specular:0x161616,shininess:14,map:cloth});
+  const rubber=new THREE.MeshPhongMaterial({color:0x111313,specular:0x393834,shininess:22});
+  const trim=lambert(0x332f2a);
+  const curve=t=>Math.sign(t)*Math.pow(Math.abs(t),.48);
+  function pad(mat,x,y,z,w,h,d,r){
+   const geo=new THREE.SphereGeometry(1,32,20),{position:p,uv}=geo.attributes;
+   for(let i=0;i<p.count;i++){
+    const u=curve(p.getX(i)),v=curve(p.getY(i));
+    p.setXYZ(i,u*w*.5*(1-r*v),v*h*.5,curve(p.getZ(i))*d*.5);
+    uv.setXY(i,.5-u*.5,.5+v*.5)
+   }
+   geo.computeVertexNormals();
+   const part=new THREE.Mesh(geo,mat);part.position.set(x,y,z);emptyCab.add(part);return part
+  }
+  cube(emptyCab,black,0,1.76,-.21,1.36,.46,.04);
+  for(const x of [-.34,.34]){
+   cube(emptyCab,black,x*2,1.75,-.595,.04,.46,.77);
+   pad(vinyl,x,1.49,-.42,.51,.51,.13,.054).rotation.x=.12;
+   for(const s of [-1,1]){
+    rod(emptyCab,M.metal,[x+s*.078,1.71,-.418],[x+s*.078,1.85,-.418],.011);
+    pad(trim,x+s*.192,1.5,-.47,.088,.44,.09,.037).rotation.x=.12
+   }
+   for(let i=-2;i<=2;i++)rod(emptyCab,trim,[x+i*.057,1.49,-.487],[x+i*.057,1.698,-.462],.003);
+   pad(vinyl,x,1.852,-.417,.287,.148,.12,.042)
+  }
+  pad(rubber,0,1.53,-1.02,1.4,.17,.24,.041);
+  pad(rubber,-.34,1.571,-.999,.37,.15,.18,.05);
+  const wheel=new THREE.Group();wheel.position.set(-.34,1.682,-.811);wheel.rotation.x=-.43;emptyCab.add(wheel);
+  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(.17,.015,10,42),rubber));
+  rod(wheel,rubber,[0,0,-.2],[0,0,.016],.037,.049,16);
+  for(const s of [-1,1])rod(wheel,rubber,[0,0,0],[s*.165,.032,0],.024,.013);
+  rod(wheel,rubber,[0,0,0],[0,-.17,0],.02,.009);
+  rod(emptyCab,black,[0,1.982,-.92],[0,1.9,-.855],.008);
+  pad(black,0,1.899,-.855,.209,.059,.04,.013).rotation.y=.18;
+  // Bow the glass around the cab and leave the reflected sky brightest at the roof.
+  const pane=new THREE.PlaneGeometry(1.43,.41,24,2),v=pane.attributes.position;
+  for(let i=0;i<v.count;i++)v.setZ(i,-1.173+.72*v.getY(i)+.39*v.getX(i)**2);
+  const glass=new THREE.Mesh(pane,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,
+   map:canvasTex(512,160,g=>{
+    g.beginPath();g.moveTo(53,6);g.lineTo(459,6);g.quadraticCurveTo(474,6,477,21);
+    g.lineTo(499,140);g.quadraticCurveTo(502,154,485,154);g.lineTo(27,154);
+    g.quadraticCurveTo(10,154,13,140);g.lineTo(35,21);g.quadraticCurveTo(38,6,53,6);g.clip();
+    const sky=g.createLinearGradient(0,3,20,163);
+    sky.addColorStop(0,'rgba(185,215,221,.45)');sky.addColorStop(.48,'rgba(102,142,154,.15)');sky.addColorStop(1,'rgba(67,83,88,.19)');
+    g.fillStyle=sky;g.fillRect(0,0,512,160);
+    const glint=g.createLinearGradient(40,0,456,113);
+    for(const k of [0,.22,.26,.5,.9,.94,1])glint.addColorStop(k,'rgba(159,194,213,'+([.22,.9].includes(k)?.22:.01)+')');
+    g.fillStyle=glint;g.fillRect(0,0,512,160);
+    g.strokeStyle='rgba(27,33,36,.43)';g.lineWidth=1.4;
+    for(const y of [0,11]){g.beginPath();g.moveTo(0,75+y);g.quadraticCurveTo(145,9+y,426,-12+y);g.stroke()}
+    g.strokeStyle='rgba(9,11,12,.88)';g.lineWidth=4;
+    for(const x of [134,368]){g.beginPath();g.moveTo(x-97,153);g.quadraticCurveTo(x,143,x+92,138);g.stroke()}
+    for(let i=1;i<280;i++){
+     const x=(i*173.67)%512,y=(i*i*31.37)%160;
+     g.fillStyle='rgba(211,221,214,.28)';g.fillRect(x,y,1,1+i%4)
+    }
+   })}));
+  glass.position.y=1.78;emptyCab.add(glass)
+ }
 
  // Nico: a young man in a mustard jacket and a ball cap.
  // Legs and head hang from pivots so the lift cue can carry him limp under the creature.
@@ -114,7 +218,10 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const reyes=figure(lambert(0x6e6248),lambert(0x1c1d1f),'hat');
  // His flashlight, dropped down the drain in the fall scene.
  const torch=new THREE.Group();torch.visible=false;scene.add(torch);
- rod(torch,M.metal,[0,0,-.1],[0,0,.1],.025);halo(torch,0,0,.11,.5,0xfff2c8,.9);
+ rod(torch,M.metal,[0,0,-.115],[0,0,.065],.028);
+ rod(torch,rust,[0,0,.065],[0,0,.115],.034,.05);
+ rod(torch,new THREE.MeshBasicMaterial({color:0xfff4c1}),[0,0,.115],[0,0,.12],.044);
+ halo(torch,0,0,.135,.67,0xffedb2,.95);
 
  const dressed=figure(jacket,denimDark);
  // The crossbar sits at 2.56 m. His shoulders sag between the two wrists.
@@ -128,6 +235,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  victim.visible=waiting.visible=false;scene.add(victim,waiting);
  const carried=figure(lambert(0x596d71),denimDark,null,victim);
  const fallen=figure(lambert(0x764138),denimDark,null,waiting);
+ const elbows=carried.arms.map((arm,i)=>limbPivot(arm,3,i?.03:-.03,-.29,.02));
  carried.visible=fallen.visible=true;
  carried.position.y=-.92;
  // Rotate the fallen figure around the hips and keep the pool level.
@@ -138,18 +246,27 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  fallen.head.rotation.y=.78;fallen.arms[0].rotation.z=-.86;fallen.arms[1].rotation.z=.3;
  fallen.legs[0].rotation.z=-.18;
  // Let the weight settle, then drop feet first through the open drain.
- function lowerBody(t){
-  const bend=THREE.MathUtils.smoothstep(t,0,2.45),fall=Math.max(0,t-2.45);
-  victim.position.set(-7.94-.36*bend,1.24-.29*bend-4.905*fall*fall,-76.13+.13*bend);
-  victim.rotation.set(.1,1.93,-.51*(1-bend),'YXZ');
-  carried.upper.rotation.x=.57-.49*bend;
-  carried.head.rotation.set(.52+.21*bend,-.35,.24-.32*bend);
+ function lowerBody(t,brace,heave){
+  const bend=THREE.MathUtils.smoothstep(t,.18,2.45),fall=Math.min(.7,Math.max(0,t-2.45));
+  const drop=4.905*fall*fall,smooth=THREE.MathUtils.smoothstep;
+  // The shoulders follow the hands. The heavier head and loose sleeves
+  // trail each change of direction, then lift as the support falls away.
+  const swing=smooth(t,-1,.02)-smooth(t,.03,.78),slip=smooth(fall,0,.46);
+  const settle=smooth(t,.4,2.55);
+  victim.position.set(-8.15-.134*bend+.034*heave,1.193-.243*bend-.12*brace+.054*heave-drop,-76.075+.075*bend-.04*brace);
+  victim.rotation.set(.06,1.66+.12*brace-.18*slip,-.09*(1-bend)+.08*slip,'YXZ');
+  carried.upper.rotation.x=.18-.12*bend+.065*brace;
+  carried.head.rotation.set(.52+.19*settle+.1*brace-.13*swing-.24*slip,-.52+.16*swing-.24*slip,.28-.2*settle+.12*slip);
   for(let i=0;i<2;i++){
-   const s=i?1:-1;
-   carried.arms[i].rotation.set(.72-.8*bend,0,.43*(1-bend)+s*(.04+.22*fall));
-   carried.legs[i].rotation.set(s*.18*(1-bend),0,.22*(1-bend))
+   const s=i?1:-1,lag=smooth(t,.24+i*.21,2.39+i*.26);
+   const trail=smooth(fall,.055*i,.37+.18*i);
+   carried.arms[i].rotation.set(.12-.23*lag+.12*brace-.26*swing+.13*s+.23*trail,-s*.17,.22*(1-settle)+s*(.074+.61*trail));
+   elbows[i].rotation.set(-.33+.21*lag-.125*s-.14*swing-.31*trail,0,s*(.09+.1*trail));
+   elbows[i].children[2].rotation.x=.17*s+.21*swing-.29*trail;
+   carried.legs[i].rotation.set(s*.135*(1-settle)-.135*swing+.1*brace+.17*s*trail,s*.09,.18*(1-settle)+s*.06)
   }
   victim.visible=fall<.69;
+  return drop;
  }
  // The chapel bell in the tower's front belfry (the louvres at y 9.7 to 11.2, face z -61.4): a dark
  // opening and a bronze bell that swings side to side when it tolls.
@@ -168,5 +285,5 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const feather=new THREE.Group();cube(feather,black,0,.01,0,.05,.012,.62).rotation.y=-.7;
  const tracks=new THREE.Object3D();
 
- return {bell,drain,grate,rival,rivalLights,reyes,nico,double,watcher,torch,victim,carried,waiting,fallen,pool,lowerBody,dressed,phone,radio,dropped,cloth,feather,tracks};
+ return {bell,drain,growth,grate,rungs,rival,rivalLights,emptyCab,inspectCab,reyes,nico,double,watcher,torch,victim,carried,waiting,fallen,pool,lowerBody,dressed,phone,radio,dropped,cloth,feather,tracks};
 }

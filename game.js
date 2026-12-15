@@ -3,8 +3,23 @@
 const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const put=(o,k,v)=>{if(o[k]!=v)o[k]=v};   // a HUD write only on change; loose: style reads back strings
 const tr=language.translate;
-const night=new URLSearchParams(location.search).has('night');
-$('switchStory').onclick=()=>{
+const params=new URLSearchParams(location.search);
+const journey=document.documentElement.hasAttribute('data-journey');
+const opening=!journey&&(document.documentElement.hasAttribute('data-opening')||params.has('opening'));
+const cinematic=opening||journey;
+const night=!cinematic&&params.has('night');
+if(journey){
+ document.title='The Scarecrow · The Last Harvest';
+ $('switchStory').hidden=true;
+ $('harvestLabel').hidden=false;
+}
+if(opening){
+ document.title='The Scarecrow · Route 9';
+ $('switchStory').hidden=true;
+ $('previewLabel').hidden=false;
+}
+if(!cinematic)$('switchStory').hidden=false;
+if(!cinematic)$('switchStory').onclick=()=>{
  const url=new URL(location.href);
  if(night)url.searchParams.delete('night');else url.searchParams.set('night','1');
  location.assign(url);
@@ -108,7 +123,6 @@ function farmCeiling(x,z){if(insideBus(x,z))return 2.55;if(inPump(x,z))return 3.
 building('casa',-32,30,14,12,3.2,M.white,3.5);
 building('granero',36,-12,18,14,5,M.rust,6);
 building('capilla',-14,-72,10,18,5,M.stone,6.5);
-box(2.4,7,2.4,M.stone,-14,8.5,-62.6,0);{const s=new THREE.Mesh(new THREE.ConeGeometry(1.9,4,4),M.roof);s.position.set(-14,14,-62.6);s.rotation.y=Math.PI/4;s.castShadow=true;scene.add(s);box(.15,1.4,.15,M.dark,-14,16.6,-62.6,0);box(.8,.15,.15,M.dark,-14,16.8,-62.6,0)}
 // furniture
 box(1.6,.85,.9,M.wood,-36,.42,26,1,1);box(1.85,1,.6,M.wood2,-27.6,.5,24.6,1,1);box(.6,.9,.6,M.wood,-34.4,.45,26.9,1,1);
 for(const [x,z] of [[30,-8],[31.3,-8],[30.6,-8.5],[44,-6.5],[44,-8],[40,-17]])box(1.2,.9,1.1,M.hay,x,.45,z,1,1);
@@ -347,13 +361,27 @@ function unlockTitle(event){
 document.addEventListener('click',unlockTitle,true);
 document.addEventListener('keydown',unlockTitle,true);
 function thunder(level){fx('thunder',.43*level)}
+function roomTone(room,cue){
+ if(!sound)return;
+ const quiet=!cut&&(P.hidden||P.dead||P.won||echoes.hushed);
+ const place=quiet?null:Z.id==='crypt'||Z.id==='mill'?Z.id:room?'room':null;
+ sound.space?.(place);
+ if(quiet)sound.background?.(null);
+ else if(cue==='tailgate'||cue==='pass'||cue==='gone')sound.background?.('idle',.13);
+ else if(place==='crypt')sound.background?.('drip',.24);
+ else if(place==='room'&&(Z.id==='diner'||Z.powered))sound.background?.('hum',.052);
+ else if(!room&&Z.farm&&cue!=='freeze')sound.background?.('wind',.105);
+ else sound.background?.(null)
+}
 function weatherAudio(room){
  if(!AC)return;
  const cover=P.dead||P.won?'end':P.hidden?'wardrobe':room?'inside':echoes.hushed?'hush':'open';
- if(shelter!==cover){
-  shelter=cover;
+ const state=cover+Z.id+!!Z.powered+echoes.hushed;
+ if(shelter!==state){
+  shelter=state;
+  roomTone(room);
   sound.filter.frequency.setTargetAtTime(P.hidden?510:room?1350:5200,AC.currentTime,.16);
-  sound.rain.gain.setTargetAtTime(cover==='end'?0:P.hidden?.045:room?.09:echoes.hushed?.012:.15,AC.currentTime,.18);
+  sound.rain.gain.setTargetAtTime(cover==='end'?0:P.hidden?.032:echoes.hushed?.012:Z.id==='crypt'?.021:room?.064:.15,AC.currentTime,.18);
  }
  // The storm is about 580 m away. Its light reaches the farm 1.7 seconds before the sound.
  if(!P.dead&&!P.won&&S.t>=nextThunder){
@@ -376,7 +404,9 @@ function creatureSound(duration,hz,volume){
   }
  }
  const wall=C.y<2.5&&blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z);
- fx(hz===170?'boots'+Math.floor(Math.random()*3):'flap',volume*.78*(wall?WALL_GAIN:1),{pos:soundAt(C.pos,C.y+1.2),muffle:wall,rate:hz===170?.65:1.18})
+ const step=hz===170,gain=volume*(wall?WALL_GAIN:1),pos=soundAt(C.pos,C.y+(step?.18:1.8));
+ fx(step?'boots'+Math.floor(Math.random()*3):'flap',gain*.72,{pos,muffle:wall,rate:step?.65:1.18});
+ fx(step?'sole':'downstroke',gain*(step?.63:.56),{pos,muffle:wall,rate:step?.66:.84,delay:step?.018:.053})
 }
 // Roll once per search, never once per frame. Only count real walking time.
 function searchVoice(dt,moved,air,pd){
@@ -399,7 +429,11 @@ function searchVoice(dt,moved,air,pd){
   C.whistleLeft-=dt;
  }else sound?.whistle(false);
 }
+// Stop a pending decode as well as an already running motor on cut, death or exit.
+let millMotor=null;
 function stopThreat(){
+ shelter=null;sound?.background?.(null);sound?.space?.(null);
+ millMotor?.then(source=>source?.stop());millMotor=null;
  sound?.whistle(false);
  sound?.hunt(false,true);
  C.whistleLeft=0;
@@ -513,7 +547,7 @@ function showModelState(){
  $('switchStory').querySelector('span').textContent=tr(night?'Campaña original':'La última cinta');
  playButton.disabled=modelState==='loading';
  playButton.setAttribute('aria-busy',String(playButton.disabled));
- playButton.querySelector('span').textContent=tr({loading:'Cargando…',ready:night?'Jugar · La última cinta':'Jugar',failed:'Reintentar'}[modelState]);
+ playButton.querySelector('span').textContent=tr({loading:'Cargando…',ready:opening?'Jugar avance':night?'Jugar · La última cinta':'Jugar',failed:'Reintentar'}[modelState]);
  if(modelState==='failed')$('note').textContent=tr('No se pudo cargar el modelo 3D. Recarga la página.');
 }
 // Every way into play waits for the three actor models; after a failed download it reloads the page.
@@ -522,7 +556,7 @@ showModelState();
 // Building joint groups creates random UUIDs. Finish both rigs before gameplay begins.
 const brothers=[story.nico,story.double];
 for(const actor of brothers)poseDouble(actor,'reset');
-const assetsReady=Promise.all([C.ready,hands.ready,capture.ready,dressCast(story)]);
+const assetsReady=Promise.all([C.ready,hands.ready,capture.ready,dressCast(story),story.growth]);
 assetsReady.then(()=>{modelState='ready';showModelState()},error=>{
  console.error(error);
  modelState='failed';showModelState();
@@ -535,16 +569,17 @@ const echoes=buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundA
   subtitle(line,readT(line));return true
  }});
 function reset(first){
+ sound?.clearEffects?.();
  echoes.reset();
  timing.clear();
- doors.reset();hands.reset();C.silhouette(false);predator.reset();
+ doors.reset();hands.reset();predator.reset();
  if(Z.farm)rebuildNav();
  P.airTime=P.altitude=P.vertical=P.land=0;
  for(const w of wards){w.inspected=false;w.anim=0;for(const l of w.leaves)l.hinge.rotation.y=0}
  P.exitWard=null;
  stopThreat();capture.reset();C.wasSearching=false;C.nextWhistle=0;
  crows.reset();
- clearInput();P.bob=P.step=P.sway=0;nextThunder=8.7;shelter=null;
+ clearInput();P.bob=P.step=P.sway=0;lastStep=-1;stepPan=.11;nextBreath=0;nextThunder=8.7;shelter=null;
  for(const mark of marks)mark.time=0;
  cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
  focus=null;clearHud();P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
@@ -653,14 +688,14 @@ function cameraMode(raised,zoom){
 // Optical zoom still works after the mic and night vision lose power.
 function powerDraw(){return (P.nv?1/82:0)+(P.zoom?1/328:0)}
 function drainCamera(dt){
- if(night&&!P.raised&&P.bat<.12)P.bat=Math.min(.12,P.bat+dt*.025);
+ if((night||cinematic)&&!P.raised&&P.bat<.12)P.bat=Math.min(.12,P.bat+dt*.025);
  if(!P.bat)return;
  const before=P.bat;
  P.bat=Math.max(0,P.bat-dt*powerDraw());
  if(before>.2&&P.bat<=.2){fx('switch',.17);fx('switch',.12,{delay:.17})}
  if(!P.bat){
   setNV(false);micLevel=0;fx('switch',.23);
-  if(night)msg(TOUCH?'Baja la cámara con CAM para recuperar carga':'Baja la cámara con Q para recuperar carga',4);
+  if(night||cinematic)msg(TOUCH?'Baja la cámara con CAM para recuperar carga':'Baja la cámara con Q para recuperar carga',4);
   else msg('Batería agotada',2.5);
  }
 }
@@ -685,19 +720,31 @@ function updateTape(dt){
    mark.mesh.visible=active&&P.nv&&!mark.done;
    if(!active){mark.time=0;continue}
   }
-  mark.mesh.material.opacity=mark.done?.15:P.nv?1:.35;
+  if(mark===pocket){
+   if(current()?.id!=='jacket'){mark.time=0;continue}
+  }else mark.mesh.material.opacity=mark.done?.15:P.nv?1:.35;
   if(mark.done)continue;
   const ray=offset.subVectors(at,camera.position),distance=ray.length();
   if(distance>13||ray.normalize().dot(aim)<.978||blocked(P.pos.x,P.pos.z,at.x,at.z)){
    mark.time=0;continue;
   }
-  hint=tr(TOUCH?'Marca · NV + 2×':'Marca · F + Z para grabar');
+  hint=mark===pocket?tr(TOUCH?'Bolsillo · NV + 2×':'Bolsillo · F + Z para grabar'):tr(TOUCH?'Marca · NV + 2×':'Marca · F + Z para grabar');
   if(P.nv&&P.zoom&&P.bat){
+   if(mark===pocket){
+    for(const at of [.12,.36,1.32]){
+     if(mark.time<at&&mark.time+dt>=at){
+      const below=at>1;
+      micLevel=below?1:.55;
+      fx('wood0',below?.31:.15,{rate:below?.51:.83,pos:below?[0,-2,.25]:soundAt(Z.stitch,Z.stitch.y)})
+     }
+    }
+   }
    mark.time+=dt;
    hint='● '+tr('GRABANDO')+'  '+Math.min(100,Math.floor(mark.time/1.65*100))+'%';
    if(mark.time>=1.65){
     mark.done=true;filmed.add(Z.id+':'+marks.indexOf(mark));cpWant=true;P.bat=Math.min(1,P.bat+.25);
     fx('camera',.23);
+    if(mark===pocket)fx('static',.13,{length:.45});
     if(night){
      mark.mesh.visible=false;predator.noise(P.pos,14);
      advance();
@@ -738,10 +785,10 @@ function atGap(range){
 function act(code){if(!S.running||P.dead)return;
  if(code==='Space'&&!P.hidden&&!P.crouch&&!P.airTime&&P.stam>.13){
   P.airTime=.001;P.vertical=6.4;P.stam-=.12;P.runningJump=P.sprint;
-  fx('swish',.16,{rate:1.14});
+  fx('cloth',.17,{rate:1.14,detail:true});
  }
- if(code==='KeyQ'){cameraMode(!P.raised,false);fx('swish',.23)}
- if(code==='KeyZ'){cameraMode(true,!P.zoom);fx('camera',.23)}
+ if(code==='KeyQ'){cameraMode(!P.raised,false);fx('cloth',.23,{rate:P.raised?1.12:.88,detail:true})}
+ if(code==='KeyZ'){cameraMode(true,!P.zoom);fx('servo',.19,{rate:P.zoom?1.12:.82,detail:true})}
  if(code==='KeyF'){cameraMode(true,P.zoom);if(P.bat<=0)msg('Sin batería');else{setNV(!P.nv);fx('switch',.23)}}
  if(code==='KeyC'){
   if(P.airTime||(P.crouch&&atGap(.55)))return;
@@ -751,6 +798,7 @@ function act(code){if(!S.running||P.dead)return;
  if(code==='KeyG')throwBottle()}
 addEventListener('keydown',e=>{
  keys[e.code]=true;
+ if(cut&&e.code==='KeyZ'&&cut.lens){if(!e.repeat)zoomRoad();return}
  if(cut){if(!e.repeat&&['Space','Enter'].includes(e.code)){e.preventDefault();endCut()}return}
  if(!e.repeat&&e.code==='Escape'&&!panel.open&&!chapterMenu.open&&!$('pause').classList.contains('hide')){
   e.preventDefault();begin('pause');return
@@ -760,7 +808,8 @@ addEventListener('keydown',e=>{
  act(e.code);if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('mousedown',()=>mouseDown=true);addEventListener('mouseup',()=>mouseDown=false);
-addEventListener('mousemove',e=>{if(!S.running||P.dead)return;if(document.pointerLockElement||mouseDown){P.yaw-=e.movementX*.000022*aimSensitivity();P.pitch=clamp(P.pitch-e.movementY*lookDirection()*.000022*aimSensitivity(),-1.4,1.4)}});
+addEventListener('mousemove',e=>{if(cut?.lens&&(document.pointerLockElement||mouseDown))panRoad(e.movementX,e.movementY);
+ if(!S.running||P.dead)return;if(document.pointerLockElement||mouseDown){P.yaw-=e.movementX*.000022*aimSensitivity();P.pitch=clamp(P.pitch-e.movementY*lookDirection()*.000022*aimSensitivity(),-1.4,1.4)}});
 function lock(){try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function pauseGame(){
  // Losing focus mid-scene pauses as soon as the scene hands back control.
@@ -797,6 +846,7 @@ if('ontouchstart' in window||navigator.maxTouchPoints>0){const J=$('joy'),K=$('k
  J.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0],b=J.getBoundingClientRect();joy.id=t.identifier;joy.cx=b.left+b.width/2;joy.cy=b.top+b.height/2;joy.x=joy.y=0},{passive:false});
  addEventListener('touchmove',e=>{for(const t of e.changedTouches){
   if(t.identifier===joy.id){let dx=(t.clientX-joy.cx)/R,dy=(t.clientY-joy.cy)/R;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;setK()}
+  else if(t.identifier===look.id&&cut?.lens){panRoad(t.clientX-look.x,t.clientY-look.y);look.x=t.clientX;look.y=t.clientY}
   else if(t.identifier===look.id&&S.running&&!P.dead){P.yaw-=(t.clientX-look.x)*.000055*aimSensitivity();P.pitch=clamp(P.pitch-(t.clientY-look.y)*lookDirection()*.000055*aimSensitivity(),-1.4,1.4);look.x=t.clientX;look.y=t.clientY}}
   if(!(e.target.closest&&e.target.closest('.scr,dialog')))e.preventDefault()},{passive:false});
  for(const ev of ['gesturestart','gesturechange','gestureend','contextmenu','selectstart','dragstart'])addEventListener(ev,e=>{if(TOUCH)e.preventDefault()},{passive:false});
@@ -845,15 +895,19 @@ function pick(){
 }
 // The key in front of a prompt. Touch shows none: the on-screen button is the key.
 const keyTag=(k,hold)=>TOUCH?(hold?tr('Mantén')+' · ':''):'['+(hold?tr('Mantén')+' ':'')+k+'] ';
-function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C.y<1.2&&C.pos.distanceTo(w.front)<2.5)return msg('Está justo afuera.',1.5);hands.hide(false);if(w.leaves.length){P.exitWard=w;w.anim=.92}else w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx('door',.23);return}
+function pickupSound(id){
+ const clip={llaves:'keys',llavero:'keys',correa:'rattle',gasolina:'water1',fuel:'water1',plug:'pipe',torch:'switch',linterna:'switch'}[id];
+ fx(clip||'cloth',.22,{rate:clip==='water1'?.64:1})
+}
+function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C.y<1.2&&C.pos.distanceTo(w.front)<2.5)return msg('Está justo afuera.',1.5);hands.hide(false);if(w.leaves.length){P.exitWard=w;w.anim=.92}else w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx(w.leaves.length?'door':'cloth',.23);return}
  if(!focus?.on||P.busy)return;const o=focus;focus=null;
  if(o.kind==='door'){if(doors.toggle(o,P,P.sprint)){hands.touch(o);predator.noise(o.pos,P.sprint?25:11)}}
- else if(o.kind==='bat'){const gain=Math.min(.4,1-P.bat);if(gain<.01){msg('La batería está llena.',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bat+=gain;hands.react('battery');fx('switch',.23);msg(()=>tr('Batería +{n}%').replace('{n}',Math.round(gain*100)),2)}
- else if(o.kind==='obj'&&o.id==='correa'&&!P.unlocked){msg('La correa está encadenada al altar. El candado necesita una llave.',3.5);fx('lock',.32)}
+ else if(o.kind==='bat'){const gain=Math.min(.4,1-P.bat);if(gain<.01){msg('La batería está llena.',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bat+=gain;hands.react('battery');fx('lock',.16,{rate:1.35});fx('switch',.23,{delay:.18});msg(()=>tr('Batería +{n}%').replace('{n}',Math.round(gain*100)),2)}
+ else if(o.kind==='obj'&&o.id==='correa'&&!P.unlocked){msg('La correa está encadenada al altar. El candado necesita una llave.',3.5);fx('lock',.26);fx('rattle',.24,{delay:.1})}
  else if(o.kind==='padkey'){o.on=false;o.mesh.visible=false;P.unlocked=true;padlock.visible=false;advance();fx('keys',.23);msg('Una llave oxidada sobre una tumba sin nombre. Abre el candado de la capilla.',4)}
- else if(o.kind==='obj'&&chap().harvest){o.on=false;o.mesh.visible=false;P.got[o.id]=1;advance();fx(o.id==='llaves'?'keys':'swish',.23);const n=parts();msg(n<3?()=>tr('Tienes {item}. Algo se movió allá afuera.').replace('{item}',tr(NAMES[o.id])):'Ya tienes todo. Vuelve a la camioneta.',3.5);
+ else if(o.kind==='obj'&&chap().harvest){o.on=false;o.mesh.visible=false;P.got[o.id]=1;advance();pickupSound(o.id);const n=parts();msg(n<3?()=>tr('Tienes {item}. Algo se movió allá afuera.').replace('{item}',tr(NAMES[o.id])):'Ya tienes todo. Vuelve a la camioneta.',3.5);
   if(n<3){alarm();chapter(n)}else play('finale',afterFinale)}   // the last part plays the finale: no alarm to carry into it
- else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;fx('swish',.23);const name=NAMES[o.id]||chap().goals.find(g=>g.ids?.includes(o.id))?.items?.[o.id]?.[1],lamp=o.id==='torch'||o.id==='linterna',got=()=>name?tr('Tienes {item}.').replace('{item}',tr(name)):tr('Lo tienes.');
+ else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;pickupSound(o.id);const name=NAMES[o.id]||chap().goals.find(g=>g.ids?.includes(o.id))?.items?.[o.id]?.[1],lamp=o.id==='torch'||o.id==='linterna',got=()=>name?tr('Tienes {item}.').replace('{item}',tr(name)):tr('Lo tienes.');
   msg(lamp?()=>got()+'  ·  '+tr('La luz te deja ver, y le deja verte. {key} baja la cámara y la apaga.').replace('{key}',TOUCH?'CAM':'[Q]'):got,lamp?5:2.5);advance()}
  else if(o.kind==='use')useGoal(o.id);
  else if(o.kind==='look'){
@@ -870,26 +924,32 @@ function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C
     if(night)predator.noise(o.pos,17)
    }
   }
-  fx('swish',.15);narrate(o.note,6)
+  fx(o.id.endsWith('Tape')?'cassette':'cloth',.16);narrate(o.note,6)
  }
  else if(o.kind==='exit')leave(o);
  else if(o.kind==='bottle'){if(P.bottles>=3){msg('No puedes cargar más botellas',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bottles++;updObj();fx('bottle',.23);if(P.bottles===1)msg('Lanza la botella con G para distraerlo',3.5)}
- else if(o.kind==='tape'){hands.react('tape');o.on=false;o.mesh.visible=false;P.tapes.push(o.id);saveTapes();updObj();fx('camera',.19,{rate:.74});
+ else if(o.kind==='tape'){hands.react('tape');o.on=false;o.mesh.visible=false;P.tapes.push(o.id);saveTapes();updObj();fx('cassette',.26);
   speak(()=>tr('CINTA 06 · PARTE {n}').replace('{n}',o.id+1)+' — '+tr(STORY.tapes[o.id].line),1,0,{voice:STORY.tapes[o.id].line})}
  else if(o.kind==='ward'){const watched=sees(true)&&(C.state==='hunt'||C.aware>=.5);   // judged on the stance before getting in
   o.startEye=camera.position.clone();o.startYaw=P.yaw;o.startPitch=P.pitch;
   if(!o.leaves.length)o.startEye=null;   // v15's glide into the cabinet is for wardrobes; a desk, dumpster or locker keeps the campaign's step back
-  o.anim=o.leaves.length?.92:.74;P.exitWard=null;hands.hide(true);P.airTime=P.altitude=P.vertical=0;P.hidden=o;if(o.used)msg(o.used>1?'Ya revisó este escondite. Si vuelve, lo abre.':'Ya te escondiste aquí. Lo va a recordar.',3);else if(o.inspected)msg('Ya revisó este armario. Puede volver.',3);if(C.state==='search'||C.state==='hunt'||watched)o.used=Math.max(o.used||0,1);$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='none';fx('shut',.23);if(watched){C.sawHide=true;if(C.state!=='hunt'){searchAt(P.pos,10);C.check=o}}}
+  o.anim=o.leaves.length?.92:.74;P.exitWard=null;hands.hide(true);P.airTime=P.altitude=P.vertical=0;P.hidden=o;if(o.used)msg(o.used>1?'Ya revisó este escondite. Si vuelve, lo abre.':'Ya te escondiste aquí. Lo va a recordar.',3);else if(o.inspected)msg('Ya revisó este armario. Puede volver.',3);if(C.state==='search'||C.state==='hunt'||watched)o.used=Math.max(o.used||0,1);$('tbC').classList.remove('act');P.yaw=o.camYaw;P.pitch=0;P.crouch=false;$('slit').style.display='none';fx('cloth',.17,{detail:true});if(o.leaves.length)fx('shut',.23,{delay:.67});else if(Z.id==='station')fx('rattle',.13);if(watched){C.sawHide=true;if(C.state!=='hunt'){searchAt(P.pos,10);C.check=o}}}
  else if(o.kind==='truck'){const miss=['llaves','gasolina','correa'].filter(k=>!P.got[k]);if(chap().harvest&&miss.length)msg(()=>tr('Faltan')+': '+miss.map(k=>tr(NAMES[k])).join(', '),3);else useGoal('truck')}}
 function engine(){fx('engine',.51)}
 function showWin(){document.exitPointerLock?.();
  const m=campaignT/60|0,s=campaignT%60|0;$('winT').textContent=`● ${tr('PRUEBAS')} ${filmed.size}/${MARK_TOTAL} · ${tr('CINTAS')} ${P.tapes.length}/${STORY.tapes.length} · ${m}:${String(s).padStart(2,'0')}`;
- $('winTruth').hidden=night||P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide');
+ if(opening){
+  $('win').querySelector('h1').textContent=tr('FIN DEL AVANCE');
+  $('winStory').textContent=tr('Nico no salió de la casa. ¿Quién llamó desde el maíz?');
+  $('winT').textContent='● REC  '+m+':'+String(s).padStart(2,'0')+'  ·  '+tr('PRUEBAS')+' '+filmed.size;
+ }
+ $('winTruth').hidden=opening||night||P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide');
  store('run',null);tapeRun=null;$('again').focus({preventScroll:true})}
 // The game-over line fits where she was caught.
 const OVER_LINES={field:'La grabación termina en un borrón de alas y dientes.',
  house:'La cámara cae sobre las tablas del piso. Sigue grabando una puerta abierta.',
- crypt:'La cinta termina en la oscuridad del túnel. Lo último que se oye es paja mojada.',
+ crypt:'La linterna rueda debajo de la mesa. Una mano cae junto a la mía.',
+ mill:'Se detiene la cinta. Algo sigue dando vueltas en el molino.',
  station:'La cinta termina sobre el piso de la comisaría. Algo sigue respirando cerca del micrófono.'};
 let deathAt='field';
 function die(){
@@ -953,7 +1013,7 @@ function smash(b){scene.remove(b.mesh);thrown.splice(thrown.indexOf(b),1);
  // The creature looks half a metre back along the throw from the break: the thrower's side of a wall or door,
  // and from over the edge fence, at the fence.
  const s=Math.hypot(b.v.x,b.v.z)||1,at=new THREE.Vector3(clamp(b.at.x-b.v.x/s*.5,-EDGE,EDGE),0,clamp(b.at.z-b.v.z/s*.5,-EDGE,EDGE)),far=clamp(P.pos.distanceTo(at)/40,0,1);
- fx('glass',.54*(1-far*.7));
+ fx('glass',.54*(1-far*.7),{pos:soundAt(b.at,b.at.y)});
  lure(at,b.origin)
 }
 function updateThrows(dt){
@@ -1015,13 +1075,130 @@ const gripR=new THREE.Vector3();
 const cineLamp=new THREE.PointLight(0xc6d2dc,0,13,1.5);scene.add(cineLamp);
 let dawn=false;
 function cineReset(){
+ $('roadLens').hidden=true;
+ story.inspectCab(false);story.nico.speak?.(0);story.reyes.speak?.(0);
  cellar.room.visible=false;echoes.clear();poseDouble(story.nico,'reset',0);
  dawn=false;for(const h of hazards)h.visible=false;
+ if(story.waiting.visible){
+  C.resetPose();C.g.visible=false;
+  C.tor.rotation.order=C.head.rotation.order='XYZ'
+ }
  for(const g of [story.rival,story.reyes,story.nico,story.torch,story.victim,story.waiting,story.dressed])g.visible=false;
- story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
- ditched(false);C.silhouette(false);cineLamp.intensity=0;cineLamp.color.setHex(0xc6d2dc);Z.siren?.forEach(m=>m.emissive.setHex(0));C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;document.body.classList.remove('paused');
+ story.rivalLights(false);story.grate.visible=true;story.grate.rotation.x=0;story.rungs.visible=false;
+ ditched(false);cineLamp.intensity=0;cineLamp.color.setHex(0xc6d2dc);Z.siren?.forEach(m=>m.emissive.setHex(0));C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;document.body.classList.remove('paused');
+}
+function counter(){
+ park(story.nico,-1.37,-.61,.63);
+ story.nico.head.rotation.x=.1;story.nico.arms[0].rotation.x=-.42;story.nico.arms[1].rotation.x=-.21
+}
+function cupTick(dt,t){
+ if(t>=1.69)once('cupHit',()=>fx('cup',.29,{pan:cut.shot.cue==='leftVoice'?-.59:0}))
+}
+function raiseGate(side){
+ const x=Z.points[side].x;
+ Z.open(side);park(story.nico,x,-15.45,0);
+ cineLamp.position.set(x+.68,1.97,-13.95);cineLamp.color.setHex(0xfed0a0);cineLamp.intensity=side==='left'?.21:.52;
+ fx('chain',.32,{rate:.83});fx('clatter',.22,{rate:.59});fx('shut',.24,{delay:1.21,rate:.7})
+}
+// One performance across both angles. His eyes go back to the road before he points.
+function roadside(t){
+ const n=story.nico,ease=THREE.MathUtils.smoothstep;
+ const look=ease(t,.12,1.14)-ease(t,2.55,3.31)+ease(t,3.6,4.29);
+ const point=ease(t,2.5,3.46)-ease(t,5.2,6.68),yielding=ease(t,6.62,7.95);
+ const breath=Math.sin(t*3.5)*.014;
+ n.head.rotation.set(.16-.19*look+.28*yielding+breath,-.63+.77*look-.28*yielding,.09*point);
+ n.upper.rotation.set(.09+.1*point+breath,-.23*point+.11*look,.075*yielding);
+ n.arms[1].rotation.set(-.11-1.13*point,.17*point,.095+.27*point);
+ n.arms[0].rotation.set(-.2+.24*point,0,-.14);
+ const rig=doubleJoints.get(n);
+ rig[1].elbow.rotation.x=-.14-.46*point;
+ rig[0].elbow.rotation.x=-.38+.21*yielding;
+ const pulse=ease(t%1,0,.09)-ease(t%1,.4,.56);
+ cineLamp.position.set(4.94,1.94,80.68);cineLamp.color.setHex(0xffc28c);
+ cineLamp.intensity=.62+.52*pulse;
+ CUES.hazards.tick(0,t)
+}
+// Keep the light in the same palm on either side of the cut. Freeze the
+// release transform before the arm recoils, even when sampling a single frame.
+function drainPose(t){
+ const {nico:n,torch}=story,ease=THREE.MathUtils.smoothstep;
+ const lean=ease(t,.32,2.72),reach=ease(t,2.7,4.27);
+ const slip=Math.max(0,t-5.19),snatch=ease(slip,0,.2)-ease(slip,.24,.84);
+ const brace=ease(slip,.25,1.12),rig=doubleJoints.get(n);
+ n.upper.rotation.set(.17+.68*lean,.08*(1-reach),-.04*(1-reach));
+ n.head.rotation.set(.51-.13*lean+.11*reach+.08*Math.sin(t*3),.29*(1-lean)-.19*reach,.06);
+ n.arms[0].rotation.set(-.42-.98*lean-.18*reach,0,0);
+ rig[0].elbow.rotation.x=-.58-.14*reach;
+ n.arms[1].rotation.set(-.22-.69*lean-.55*brace,0,.12+.26*snatch);
+ rig[1].elbow.rotation.x=-.25-.38*lean+.32*brace;
+ const hand=rig[0].elbow.children[2];
+ hand.getWorldPosition(torch.position);
+ n.upper.rotation.x+=.14*snatch-.12*brace;
+ n.arms[0].rotation.x+=.29*snatch+.38*brace;
+ rig[0].elbow.rotation.x+=.5*snatch-.16*brace;
+ const flight=Math.min(1,slip),bounce=ease(slip,1,1.34);
+ torch.position.y=THREE.MathUtils.lerp(torch.position.y,-3.74,flight*flight)+.09*Math.sin(bounce*Math.PI);
+ torch.position.z+=.08*flight-.13*bounce;
+ torch.rotation.set(1.12+.31*reach+11.14*flight+.31*Math.sin(bounce*Math.PI),-.5*bounce,0);
+ cineLamp.color.setHex(0xffdfaa);
+ cineLamp.position.copy(torch.position);cineLamp.position.y+=.22;
+ cineLamp.intensity=.86+.34*reach-.79*flight+.13*Math.cos(flight*20)
 }
 const CUES={
+ victim:{start(){
+  cineLamp.position.set(22.05,1.98,-21.14);cineLamp.color.setHex(0xb1cfe0);cineLamp.intensity=1.35;
+  fx('water1',.17,{rate:.62});fx('secondBreath',.17,{pos:[0,-1,1]})
+ }},
+ register:{start(){
+  cineLamp.position.set(21.2,1.6,-27.8);cineLamp.intensity=1.65;
+  fx('wood0',.21,{pan:.54});fx('wood0',.2,{pan:.54,delay:.23})
+ }},
+ denim:{start(){
+  Z.items.find(o=>o.id==='jacket').mesh.visible=true;
+  cineLamp.position.set(26.61,1.72,-21.61);cineLamp.intensity=.94;
+  fx('wood0',.31,{pos:[0,-1.8,.72],rate:.54})
+ }},
+ neon:{start(){fx('buzz',.18,{pos:[-2,3,-5]});fx('gravel0',.3);fx('gravel2',.29,{delay:.6});fx('thunder',.08,{rate:.67})}},
+ counter:{start:counter,tick(dt,t){
+  const n=story.nico,k=cut.name==='call'?THREE.MathUtils.smoothstep(t,0,.74):0;
+  n.rotation.y=.63+1.52*k;n.head.rotation.y=-.18+.69*k;
+  n.upper.rotation.x=.064+.014*Math.cos(t*3.2)
+ }},
+ cup:{start(){counter();fx('wood1',.14)},tick(dt,t){
+  cupTick(dt,t);story.nico.head.rotation.x=.34*THREE.MathUtils.smoothstep(t,.51,1.79);
+  story.nico.arms[1].rotation.x=-.39*Math.sin(Math.PI*t/3.45)
+ }},
+ ring:{start(){Z.setRinging(true);fx('payphone',.21,{pan:.47})}},
+ receiver:{start(){counter();fx('switch',.27);fx('static',.13,{length:1.54})}},
+ receiverCopy:{start(){fx('static',.062,{length:3.1})},tick:cupTick},
+ millSiren:{start(){fx('millSiren',.24);fx('generator',.11,{length:4.8,rate:.63})}},
+ tapeLight:{start(){fx('clatter',.11,{pos:[-4,0,-3],rate:.55})}},
+ spool:{start(){Z.playTape(true);fx('cassette',.26);fx('static',.07,{length:4.5})}},
+ third:{start(){fx('wood0',.21);fx('wood0',.19,{delay:.24})},tick(dt,t){
+  if(t>1.51)once('floorAnswer',()=>fx('wood0',.38,{pos:[0,-1,2],rate:.65}))
+ }},
+ millSteps:{start(){Z.playTape(false);fx('lock',.25);fx('boots1',.37,{pos:[3,0,1],rate:.56})}},
+ breaker:{start(){Z.power(false);fx('switch',.33);fx('generator',.26,{rate:.51,length:1.55});fx('shut',.3)}},
+ leftVoice:{start(){fx('static',.07,{length:1.29,pan:-.46})},tick:cupTick},
+ rightVoice:{start(){fx('wood1',.24,{pan:.62})}},
+ raiseLeft:{start(){raiseGate('left')},tick:cupTick},
+ raiseRight:{start(){raiseGate('right')},tick(dt,t){story.nico.head.rotation.x=.38*(1-THREE.MathUtils.smoothstep(t,.71,2.1))}},
+ wrongBrother:{tick(dt,t){poseDouble(story.nico,'contort',t,$('steady').checked||reduced.matches)}},
+ brother:{start(){fx('cup',.24,{pan:-.74})},tick(dt,t){poseDouble(story.nico,'protect',t,$('steady').checked||reduced.matches)}},
+ morning:{start(){dawn=true;fx('rev',.25)},tick:dt=>CUES.drive.tick(dt)},
+  insideVoice:{start(){
+   C.g.visible=false;park(story.nico,-30.4,31.25,-1.18);
+   cineLamp.color.setHex(0xffcb8c);cineLamp.position.set(-31.8,2.2,31.9);cineLamp.intensity=1.38;
+   fx('wood0',.26,{pos:[1,.1,-2]});fx('wood0',.21,{pos:[1,.1,-2],delay:.24})
+  },tick(dt,t){poseDouble(story.nico,'protect',t,$('steady').checked||reduced.matches)}},
+  outsideVoice:{start(){
+   story.nico.visible=false;
+   cineLamp.color.setHex(0xadc3cb);cineLamp.position.set(-24.85,2.4,30);cineLamp.intensity=.84;
+   fx('static',.16,{length:.5});
+  },tick(dt,t){
+   echoes.atWindow(30,Math.max(0,t-1.1),$('steady').checked||reduced.matches);
+   if(t>2.8)once('answer',()=>fx('wood0',.44,{rate:.52,pos:[0,0,-1]}))
+  }},
   ...doubleCues({story,park,cellar,cineLamp,fx,scene,steady:()=>$('steady').checked||reduced.matches}),
  sputter:{start(){ditched(true);for(let i=0;i<3;i++)fx('engine',.35,{length:.49,delay:.3+i*.6,rate:.76})},
   tick(dt,t){head.intensity=t>2.4?0:Math.random()<.35?.35:2.4}},
@@ -1047,41 +1224,93 @@ const CUES={
  ignite:{start(){truckSpeed=0;fx('start',.5);for(const h of tail)h.visible=true},tick(dt,t){head.intensity=t<1.3?(Math.random()<.5?.3:2.6):3}},
  drive:{tick(dt){truckSpeed+=dt*2.4;moveTruck(truckSpeed*dt)}},
  brake:{start(){fx('rev',.3,{rate:.8})},tick(dt){truckSpeed=Math.max(0,truckSpeed-dt*7);moveTruck(truckSpeed*dt)}},
- rec:{start(){story.dressed.visible=true;tape.visible=true;for(const o of inter)if(o.kind==='bat')o.mesh.visible=false},tick(dt,t){recLight.visible=t%1.2<.7}},
+ rec:{start(){if(journey)dawn=true;story.dressed.visible=!journey;tape.visible=true;for(const o of inter)if(o.kind==='bat')o.mesh.visible=false},tick(dt,t){recLight.visible=t%1.2<.7}},
  // Prologue: the black truck rides the bumper, leans on the horn and passes.
  tailgate:{start(){story.rivalLights(true);fx('horn',.42,{delay:1.4});fx('horn',.42,{delay:3.1})},
   tick(dt,t){rivalOnRoad(.8,camera.position.z-17+Math.min(t,3)*1.2)}},
- pass:{start(){story.rivalLights(true);fx('horn',.45);fx('rev',.4)},
-  tick(dt,t){const k=t/5;rivalOnRoad(-2.4,camera.position.z-12+k*k*40)}},
+ pass:{start(){story.rivalLights(true);fx('horn',.35,{pan:-.52});fx('rev',.38,{pan:-.74,delay:1.25})},
+  tick(dt,t){
+   const k=t/5,lane=THREE.MathUtils.smoothstep;
+   rivalOnRoad(.8-3.66*lane(t,0,1.95)+2.46*lane(t,3.35,5),camera.position.z-13.4+6*k+31.4*k*k);
+   if(!$('steady').checked&&!reduced.matches){
+    facing.copy(story.rival.position);facing.y=1.32;
+    facing.z+=.42*Math.sin(t*1.45);
+    camera.lookAt(facing)
+   }
+   if(t>=2.82)once('rush',()=>fx('swish',.34,{rate:.74,pan:-.72}))
+  }},
  gone:{start(){story.rivalLights(true)},tick(dt,t){rivalOnRoad(-.4,camera.position.z+24+t*7)}},
  // Nico's tape, paused on the cab as it rode their bumper: lit by their headlights, windows painted black.
- freeze:{start(){park(story.rival,-1.2,33.3,Math.PI);story.rivalLights(true);cineLamp.position.set(-1.2,1.3,40);cineLamp.intensity=.35;document.body.classList.add('paused');fx('camera',.25,{rate:.6})}},
- // The chapel: a tall figure lowers a body into the drain, then turns its head.
- // The sighting shows only coat and hat: the wings stay folded until later. An ink-black shape, no face
- // or detail: at first it stays a mystery (v17-v18).
- sighting:{start(){park(story.rival,-21,-84,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);wings(0);C.silhouette(true);story.grate.visible=false;story.waiting.visible=true;story.lowerBody(0);cineLamp.position.set(-6.6,2.6,-78);cineLamp.intensity=1.55}},
- feed:{tick(dt,t){const k=Math.min(1,t/4);story.lowerBody(t);C.tor.rotation.x=.107+.5*Math.sin(k*Math.PI)}},
- turn:{start(){story.victim.visible=false},tick(dt,t){C.g.rotation.y=-Math.PI/2-THREE.MathUtils.smoothstep(t,.3,2.2)*2.9;C.head.rotation.x=-.035-.15*Math.min(1,t)}},
+ freeze:{start(){
+   park(story.rival,-1.2,33.3,Math.PI);story.rivalLights(!cinematic);
+   if(cinematic){
+    story.inspectCab(true);
+    cineLamp.position.set(-.6,2.2,35.6);cineLamp.intensity=.4;
+    cut.from.set(-.93,1.86,39);cut.to.copy(cut.from);
+    cut.look.set(-1.12,1.77,34.38);cut.lookTo.copy(cut.look)
+   }else{cineLamp.position.set(-1.2,1.3,40);cineLamp.intensity=.35}
+   document.body.classList.add('paused');fx('cassette',.2,{rate:.87})
+  }},
+ // Window light on the shoulders, then a warmer key as he faces the truck.
+ sighting:{start(){
+   park(story.rival,-21,-84,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);
+   story.grate.visible=false;story.waiting.visible=true;
+   cineLamp.color.setHex(0xffbc83);cineLamp.position.set(-7.93,2.86,-77.63);cineLamp.intensity=1.86
+  },tick(dt,t){chapelPose(C,story,t-cut.shot.dur)}},
+ feed:{tick(dt,t){
+   chapelPose(C,story,t);
+   if(t>2.52)once('cloth',()=>fx('swish',.28,{rate:.68}));
+   if(t>3.34)once('drain',()=>fx('water1',.53,{rate:.63}))
+  }},
+ turn:{tick(dt,t){
+   const light=THREE.MathUtils.smoothstep(t,.55,3.7);
+   cineLamp.position.set(-5.98,2.47,-74.52);
+   cineLamp.intensity=.81+.43*light;
+   chapelPose(C,story,t+5);
+   if(t>1.68)once('plant',()=>fx('boots1',.38,{rate:.67}));
+   if(t>2.36)once('pivot',()=>fx('boots0',.29,{rate:.75}));
+   if(t>2.96)once('heel',()=>fx('boots2',.24,{rate:.63}));
+   if(t>3.91)once('advance',()=>fx('boots1',.48,{rate:.54}))
+  }},
  // The ditch: it comes back and rams them.
  ram:{start(){story.rivalLights(true);fx('horn',.5,{delay:.3});fx('rev',.5)},
   tick(dt,t){rivalOnRoad(.8,camera.position.z-22+Math.min(t/3.4,1)*16.5);
-   if(t>3.4){once('hit',()=>{fx('door',.7,{rate:.6});fx('glass',.5);fx('clatter',.45)});shake(.09*Math.max(0,1-(t-3.4)))}}},
+   if(t>3.4){once('hit',()=>{fx('slam',.65,{rate:.69});fx('glass',.5);fx('clatter',.45)});shake(.09*Math.max(0,1-(t-3.4)))}}},
  // The fall: Nico leans in, drops his flashlight, the grate gives.
- lean:{start(){park(story.nico,-8.1,-77.4,0);story.nico.upper.rotation.x=.75;for(const a of story.nico.arms)a.rotation.x=-1}},
- drop:{start(){CUES.lean.start();story.torch.visible=true},tick(dt,t){const k=Math.min(1,t/1.6);story.torch.position.set(-8-k*.3,1.05-k*k*4.6,-76.7+k*.7);story.torch.rotation.x+=dt*9}},
- fall:{start(){CUES.lean.start();story.grate.visible=false;fx('clatter',.5);fx('door',.5,{rate:.7})},tick(dt,t){shake(.035*Math.max(0,1-t/3))}},
+ lean:{start(){park(story.nico,-7.93,-77.05,0);story.torch.visible=story.rungs.visible=true},
+  tick(dt,t){drainPose(t)}},
+ drop:{tick(dt,t){
+  drainPose(4.5+t);
+  if(t>.69)once('slip',()=>fx('keys',.18,{rate:.87}));
+  if(t>1.69)once('splash',()=>fx('water1',.47,{rate:.65}))
+ }},
+ fall:{tick(dt,t){
+  drainPose(8+t);
+  const give=THREE.MathUtils.smoothstep(t,.36,.96);
+  story.grate.rotation.x=1.62*give+.08*Math.sin(t*19)*give*(1-THREE.MathUtils.smoothstep(t,.96,1.5));
+  if(t>.31)once('break',()=>{sound?.background?.(null);sound?.space?.('crypt');fx('pipe',.4,{pos:[0,-2,-1],rate:.76})});
+  if(t>.86)once('hinge',()=>{fx('chain',.39,{pos:[.5,-1,-1],rate:.81});fx('door',.17,{rate:.7})});
+  if(t>2.19)once('land',()=>{fx('sole',.41,{rate:.68});fx('water0',.42,{rate:.65})});
+  if(!$('steady').checked&&!reduced.matches){
+   const plunge=clamp((t-.77)/1.42,0,1),impact=THREE.MathUtils.smoothstep(t,2.19,2.69);
+   camera.position.lerpVectors(cut.from,cut.to,plunge*plunge);
+   camera.position.y+=.14*Math.sin(impact*Math.PI);
+   camera.lookAt(facing.set(camera.position.x,-3.8,camera.position.z-.12));
+   camera.rotateZ(-.11*give+.25*plunge-.09*impact)
+  }
+ }},
  // Chapter 5: it lands on the roof, rolls off, is hit and stands back up.
  // The cab roof spans z 79 to 80.2 at y 2.28 (the truck parked at z 80); it lands crouched there, claws in the sheet metal.
  roofland:{start(){standAt(2.5,79.6,2.3);crouch(1.6);C.g.position.y=2.28-.45;C.tor.rotation.x=.75;for(const s of ['L','R']){C['a'+s].rotation.x=-.95;C['e'+s].rotation.x=-.55}
-   wings(.8);fx('wings',.55);fx('door',.6,{rate:.55,delay:.35});fx('clatter',.45,{delay:.45})},tick(dt,t){wings(.8-.25*Math.min(1,t/1.5));if(t>.35)shake(.02)}},
+   wings(.8);fx('wings',.55);fx('slam',.55,{rate:.65,delay:.35,pos:[0,2,0]});fx('pipe',.34,{rate:.72,delay:.45,pos:[0,2,0]})},tick(dt,t){wings(.8-.25*Math.min(1,t/1.5));if(t>.35)shake(.02)}},
  // Thrown forward off the cab and over the hood: curled, arms flailing, wings half open, one full roll to the road.
  tumble:{start(){standAt(2.5,79.6,Math.PI);crouch(1.9);C.tor.rotation.x=.8;wings(.3);fx('rev',.3,{rate:.7})},
   tick(dt,t){const k=Math.min(1,t/1.4);C.g.position.set(2.5,1.83*(1-k)+.6*Math.sin(k*Math.PI),79.6-k*6.2);C.g.rotation.x=-(2*Math.PI+1.5)*THREE.MathUtils.smoothstep(k,0,1);
    for(const [s,ph] of [['L',0],['R',2]]){C['a'+s].rotation.x=-1.4+.8*Math.sin(t*9+ph);C['e'+s].rotation.x=-.9+.4*Math.sin(t*7+ph)}
-   if(k===1)once('thud',()=>fx('door',.5,{rate:.5}))}},
+   if(k===1)once('thud',()=>fx('slam',.54,{rate:.72}))}},
  hit:{start(){fx('rev',.5);standAt(2.4,73.4,Math.PI);wings(.2);for(const s of ['L','R']){const sign=s==='L'?-1:1;C['a'+s].rotation.set(-.4,0,sign*1.1);C['e'+s].rotation.x=-.2}},
   tick(dt,t){if(t<.5)moveTruck(dt*4);const k=Math.min(1,t/.6);C.g.position.set(2.4,0,73.4-k*3);C.g.rotation.x=-1.5;
-   if(t>.25)once('thud',()=>{fx('door',.7,{rate:.45});fx('roar',.35)});if(t<1)shake(.04)}},
+   if(t>.25)once('thud',()=>{fx('slam',.63,{rate:.64});fx('roar',.35)});if(t<1)shake(.04)}},
  getup:{start(){standAt(2.4,70.4,2.58);wings(.15);cineLamp.position.set(3.3,2.4,68.9);cineLamp.intensity=1.3},tick(dt,t){const k=THREE.MathUtils.smoothstep(t,.6,3.4);C.g.rotation.x=-1.5*(1-k);
    C.cheekL.rotation.y=.7*k;C.cheekR.rotation.y=-.7*k;C.head.rotation.z=k>.95?.35*Math.sin(t*23):0;if(k>.9)once('roar',()=>fx('roar',.45))}},
  flee:{start(){standAt(2.4,70.4,-Math.PI/2)},tick(dt,t){const moved=dt*3.2;C.pos.x-=moved;C.phase+=moved*2.8;animateCreature(dt,moved,false,false,10);C.g.visible=C.pos.x>-8.6}},// gone into the corn edge
@@ -1109,7 +1338,7 @@ const CUES={
    camera.lookAt(facing.lerp(gripR.set(C.pos.x,C.y-.6,C.pos.z),.8));
    // Storm light catches the pair from the lens side, so they hold between the flashes.
    cineLamp.position.lerpVectors(n.position,camera.position,.2);cineLamp.intensity=2.4}},
- dies:{start(){CUES.lift.start()},tick(dt,t){CUES.lift.tick(dt,6+t*.6);document.body.style.setProperty('--light',String(Math.max(0,1-t/5.2)*$('brightness').value/100))}},
+ dies:{start(){if(journey)fx('millSiren',.16);CUES.lift.start()},tick(dt,t){CUES.lift.tick(dt,6+t*.6);document.body.style.setProperty('--light',String(Math.max(0,1-t/5.2)*$('brightness').value/100))}},
  // Epilogue: dawn, the dressed post.
  emptyPost:{start(){dawn=true;C.g.visible=false;story.nico.visible=false;story.dressed.visible=false;
    cineLamp.position.set(STORY.post.x,2.6,STORY.post.z+.35)},
@@ -1117,14 +1346,30 @@ const CUES={
  dawn:{start(){dawn=true;story.dressed.visible=true;C.g.visible=false}},
  hazards:{tick(dt,t){for(const h of hazards)h.visible=t%1<.5}},
  // Out of the ditched truck, Nico stands at the passenger door.
- stay:{start(){ditched(true);park(story.nico,4.1,79.4,.3)},tick:(dt,t)=>CUES.hazards.tick(dt,t)}
+ stay:{start(){ditched(true);park(story.nico,4.1,79.4,.3)},tick(dt,t){roadside((cut.i===2?0:5)+t)}}
 };
+// Nico can frame the passing truck before handing the tape to Lucía.
+function panRoad(dx,dy){
+ const lens=cut.lens,limit=cut.shot.cue==='freeze'?.085:.38;
+ lens.yaw=clamp(lens.yaw-dx*.0018,-limit,limit);
+ lens.pitch=clamp(lens.pitch-dy*.0018*lookDirection(),-limit*.55,limit*.55)
+}
+function zoomRoad(){
+ if(!cut?.lens)return;
+ const lens=cut.lens;lens.zoom=!lens.zoom;
+ $('roadLens').setAttribute('aria-pressed',String(lens.zoom));fx('servo',.16,{rate:lens.zoom?1.12:.82,detail:true})
+}
+$('roadLens').onclick=zoomRoad;
 function play(name,done){
  echoes.clear();
  shelve();
  stopThreat();predator.cancel();
 const zone=Z.id,stage=STORY.stage[name]||'farm';if(zone!==stage)enterZone(stage);
  cut={name,shots:STORY.scenes[name],i:-1,clock:0,done,zone};
+ if(cinematic&&name==='prologue'){
+  cut.lens={zoom:false,yaw:0,pitch:0};$('roadLens').hidden=false;
+  $('roadLens').setAttribute('aria-pressed','false')
+ }
  setNV(false);S.running=false;clearInput();$('hud').hidden=true;$('tc').classList.remove('on');$('chapter').classList.remove('on');
  document.body.classList.add('cine');beam.intensity=0;camera.fov=48;camera.updateProjectionMatrix();
  nextShot()
@@ -1135,14 +1380,20 @@ function nextShot(){
  }
  const shot=cut.shots[++cut.i];
  wingShadow.hide();renderer.domElement.style.filter='';
- if(!shot)return endCut();
+ if(!shot)return endCut(false);
  Object.assign(cut,{shot,t:0,boomed:false,hit:false,thud:false,roar:false,wing:false,from:V3(shot.from),to:V3(shot.to),look:V3(shot.look),lookTo:V3(shot.lookTo||shot.look)});
  // weather.js strikes when (t+24)%31 reaches 0, so shift the storm clock to land one on cue.
  if(shot.flash!=null)cineOffset=((7-S.t-cut.clock-shot.flash)%31+31)%31;
- if(shot.line)subtitle(shot.line,shot.dur+.4);else dialogue?.stop();
+ if(shot.caption||shot.line)subtitle(shot.caption||shot.line,shot.dur+.4,shot.line||null);else dialogue?.stop();
  // `fov` narrows the lens for a zoomed shot; every other shot uses the cutscene default.
- camera.fov=shot.fov||48;camera.updateProjectionMatrix();
+ if(cut.lens){
+  cut.lens.yaw=cut.lens.pitch=0;
+  if(shot.cue==='freeze')cut.lens.zoom=false;
+  $('roadLens').setAttribute('aria-pressed',String(cut.lens.zoom))
+ }
+ camera.fov=cut.lens&&shot.cue==='freeze'?24:shot.fov||48;camera.updateProjectionMatrix();
  setNV(false);// each shot starts from the zone's own fog and ambient; its cue may change them
+ roomTone(Z.interior&&shot.cue!=='neon',shot.cue);
  CUES[shot.cue]?.start?.();
  tickCut(0)// pose the new shot's camera now, so the frame it starts on is not drawn from the old shot's camera
 }
@@ -1151,11 +1402,24 @@ function tickCut(dt){
  const shot=cut.shot,k=$('steady').checked||reduced.matches?0:THREE.MathUtils.smoothstep(cut.t,0,shot.dur);
  camera.position.lerpVectors(cut.from,cut.to,k);
  camera.lookAt(facing.lerpVectors(cut.look,cut.lookTo,k));
- if(shot.flash!=null&&!cut.boomed&&cut.t>shot.flash+.8){cut.boomed=true;thunder(1)}
+ if(shot.flash!=null&&!cut.boomed&&cut.t>shot.flash+.8){cut.boomed=true;thunder(cinematic&&cut.name==='prologue'?.24:1)}
  CUES[shot.cue]?.tick?.(dt,cut.t);
+ const voice=shot.line||'';
+ if(story.nico.visible)story.nico.speak?.(voice.startsWith('NICO:')?dialogue?.jaw()||0:0);
+ if(story.reyes.visible)story.reyes.speak?.(voice.startsWith('REYES:')?dialogue?.jaw()||0:0);
+ if(cut.lens){
+  const lens=cut.lens,replay=shot.cue==='freeze';
+  if(replay&&cut.t>=2.5&&!lens.used){lens.yaw=lens.pitch=0;zoomRoad()}
+  if(replay&&lens.zoom)lens.used=true;
+  camera.rotateY(lens.yaw);camera.rotateX(lens.pitch);
+  const target=replay?(lens.zoom?13.5:24):(lens.zoom?25:48);
+  camera.fov+=(target-camera.fov)*Math.min(1,dt*9);camera.updateProjectionMatrix()
+ }
  if(cut.t>=shot.dur)nextShot()
 }
-function endCut(){
+function endCut(skipped=true){
+ if(skipped)sound?.clearEffects?.();
+ sound?.background?.(null);sound?.space?.(null);shelter=null;
  dialogue?.stop();
  const scene=cut;cut=null;cineOffset=0;recLight.visible=tape.visible=false;cineReset();wingShadow.hide();renderer.domElement.style.filter='';enterZone(scene.zone);$('brightness').oninput();
  document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;
@@ -1166,6 +1430,7 @@ function resumePlay(){S.running=true;$('hud').hidden=false;if(TOUCH)$('tc').clas
 function afterFinale(){
  const spot=V3([.4,0,46]);
  if(spot.distanceTo(P.pos)<18)spot.set(clamp(P.pos.x+(P.pos.x>0?-26:26),-EDGE,EDGE),0,P.pos.z);
+ C.g.visible=true;   // Skipping the shadow shot bypasses the takeoff that reveals the hunter.
  Object.assign(C,{state:'search',search:14,aware:.5,y:13,fly:true,approach:null});   // v19: it leaves the finale in the air, where the takeoff ended, and comes down on the road
  C.pos.copy(spot);C.pos.z+=9;C.last.copy(spot);C.tgt.copy(spot);C.search=45;C.grace=GRACE;
  resumePlay();chapter(3);msg(night?nightLead():current()?.text||'Vuelve a la camioneta',night?4:3)
@@ -1177,7 +1442,7 @@ function showPage(tapes){
 }
 $('mapTab').onclick=()=>showPage(false);
 $('logTab').onclick=()=>showPage(true);
-const SKETCH_TITLES={crypt:'BAJO LA CAPILLA',station:'COMISARÍA DE SAN ISIDRO'};
+const SKETCH_TITLES={diner:'ÚLTIMA LUZ',mill:'EL MOLINO',crypt:'BAJO LA CAPILLA',station:'COMISARÍA DE SAN ISIDRO'};
 function showLog(){
  $('pauseTime').textContent=timecode(campaignT);
  {const c=chap();$('pauseChapter').textContent=storyTitle(c)}   // the chapter's own title, as Chapters lists it; the beat cards are chapterLabel()
@@ -1201,6 +1466,7 @@ function showLog(){
   :drawZoneSketch($('fieldMap'),P,Z,Z.seen,tr,title,goals);
  const entries=P.tapes.map(i=>STORY.tapes[i].line);
  const found=echoes.saved().map(id=>STORY.finds[id][1]);
+ if(pocket&&filmed.has('crypt:'+zones.crypt.marks.indexOf(pocket)))found.push(pocket.clue);
  if(night){
   for(const mark of marks)if(mark.done)entries.push(mark.clue);
   $('emptyTapes').hidden=!!entries.length;
@@ -1379,10 +1645,11 @@ function siegeResume(){Object.assign(C,{state:'siege',aware:0,check:null,fly:fal
 function siegeHit(){
  const b=boards[C.attack],near=clamp(1-P.pos.distanceTo(b.position)/22,0,1),pos=soundAt(b.position);
  b.rotation[C.attack==='puerta'?'z':'x']=rnd(-.04,.04);
- if(C.knocks>0){C.knocks--;C.st=SIEGE.knockGap;fx('door',.35*near,{rate:.9,pos});if(!C.knocks)siegeGo(siegePick());return}
+ if(C.knocks>0){C.knocks--;C.st=SIEGE.knockGap;fx('wood0',.35*near,{rate:.8,pos});if(!C.knocks)siegeGo(siegePick());return}
  const gap=SIEGE.gap0+(SIEGE.gap1-SIEGE.gap0)*clamp(goalT/current().seconds,0,1),held=P.busy?.id===C.attack,k=planks(b);
  C.st=gap;C.vt+=gap;if(held)C.braced++;else b.hp--;
- fx('door',.6*near+.1,{rate:held?.75:.55,pos});
+ fx('door',.38*near+.08,{rate:held?.75:.55,pos});
+ fx('slam',(.44*near+.08)*(held?.5:1),{rate:held?1.12:.85,pos});
  if(planks(b)<k)fx('clatter',.4*near+.05,{pos});
  if(!b.hp){breakBoard(C.attack);Object.assign(C,{mode:'climb',st:SIEGE.climb});speak('NICO: ¡Arrancó las tablas! ¡Tápala o escóndete!',3,3);return}
  // The last SIEGE.late s it tears at the window beside this one too, every SIEGE.second-th hit (none beside the door):
@@ -1411,6 +1678,11 @@ function cUpdate(dt){
  const items=parts(),pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);let goal=null,speed=0,goalY=0;
  if(dt){const v=(C.gap-pd)/dt;C.closing=Math.abs(v)>20?0:C.closing+(v-C.closing)*Math.min(1,dt);C.gap=pd;C.awayT=Math.max(0,C.awayT-dt)}   // m/s it closes on you, smoothed over about a second; a jump (placed, moved) restarts it
  if(C.state==='wait'){
+  if(C.g.visible&&current()?.id==='walkBack'){
+   if(C.yaw===0&&pd>16&&P.pos.z>C.pos.z)return;
+   C.yaw=lerpA(C.yaw,-Math.PI/2,dt*10);
+   CUES.flee.tick(dt);return
+  }
   // Waiting beside the truck in The Harvest, even after skipping the intro, never triggers a reveal: it comes PASS_DELAY s after you set off.
   if(Z.farm&&chap().harvest&&!items&&Math.hypot(P.pos.x-.4,P.pos.z-75)<PASS_RADIUS)return;
   C.timer-=dt;if(C.timer<0){if(Z.farm)crossing();else appear('roam')}return}
@@ -1538,7 +1810,7 @@ function cUpdate(dt){
    // Heavy, deep wingbeats swelling out of the dark and right over the player's head.
    const v=Math.pow(clamp(1-pd/42,0,1),1.4);
    fx('flap',.95*v,{pan:panAt(C.pos),rate:.78});
-   if(pd<14)fx('flap',.7*v,{pan:panAt(C.pos),rate:.66,delay:.08});
+   if(pd<14)fx('downstroke',.63*v,{pos:soundAt(C.pos,C.y+1.6),rate:.77,delay:.07});
   }else creatureSound(.28,260,.6*Math.pow(clamp(1-pd/60,0,1),2));
  }
  if(unseenPass&&!C.passPeak&&pd<5){C.passPeak=true;fx('flap',1,{rate:.6,pan:panAt(C.pos)})}
@@ -1555,6 +1827,10 @@ function animateCreature(dt,moved,air,see,pd){
  C.lift+=((air?1:0)-C.lift)*blend;
  C.alert+=((C.state==='hunt'?1:.6*C.aware)-C.alert)*blend;
  C.stalk=(C.stalk||0)+(((C.state==='search'&&!air)?1:0)-(C.stalk||0))*blend;
+ // A slower recovery and a short loaded stroke. Keep the sound phase
+ // and dive timing intact as the wing tips trail the shoulder.
+ const stroke=C.phase-.31*sw,flight=C.lift*(1-.84*C.dive);
+ const fold=flight*THREE.MathUtils.smoothstep(Math.cos(stroke),-.37,.92);
  const {lift,alert,stride}=C,step=Math.cos(C.phase-.42)*stride;
  const breach=C.state==='siege'&&C.mode==='climb'&&C.attack!=='puerta';
  const lean=breach?THREE.MathUtils.smoothstep(SIEGE.climb-C.st,.32,2.48):0;
@@ -1566,7 +1842,7 @@ function animateCreature(dt,moved,air,see,pd){
  C.jaw.rotation.x=.008+.022*alert+.007*breath;
  C.tor.rotation.set(.062+.91*lift+(.204+.039*Math.sin(2*C.phase))*alert*(1-lift)+.018*breath,-.158*step+.036*breath,.047*step+.029*lift*sw);
  C.tor.rotation.z+=C.bank+.065*stride*Math.sin(C.phase)*(1-lift);C.tor.rotation.x+=.29*C.dive+.24*C.stalk*(1-lift);
- C.tor.position.set(-.046*step,hip+.008*breath+.065*sw*lift,.017*stride*Math.sin(C.phase*2));
+ C.tor.position.set(-.046*step,hip+.008*breath-.062*flight*Math.sin(stroke-.48),.017*stride*Math.sin(C.phase*2));
  const turn=see?lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),1)-C.yaw:C.state==='search'?.72*Math.sin(S.t*2.5):0;
  C.head.rotation.y+=(clamp(turn,-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
  C.twitch-=dt;
@@ -1601,10 +1877,11 @@ function animateCreature(dt,moved,air,see,pd){
   C['e'+side].rotation.x=-.091-.42*alert-.14*stride*(1-armSwing)-.074*stride*sign*Math.sin(C.phase-.89)-.032*breath;
   // Fold the wrists behind the shoulder blades. The outer membranes
   // follow the downstroke with a delay, then fan out in flight.
-  wing.scale.set(.74+.88*spread-.56*C.dive,.78+.46*spread-.17*C.dive,1);
+  wing.scale.set(.74+.88*spread-.56*C.dive-.24*fold,.78+.46*spread-.17*C.dive-.09*fold,1);
   const assist=.42*alert*stride*(1-lift)*Math.sin(2*C.phase);
-  wing.rotation.set(-.16*lift,sign*(1.28*(1-spread)+.68*C.dive),sign*(-.98*(1-spread)+sw*.53*lift*(1-.84*C.dive)+.032*breath+assist),'YXZ');
-  C['fan'+side].rotation.set(.13*lift,sign*.085*lift,sign*(.28*lift*Math.sin(C.phase-1.17)-.19*C.dive));
+  wing.rotation.set(-.16*lift,sign*(1.28*(1-spread)+.68*C.dive+.24*fold),sign*(-.98*(1-spread)+Math.sin(stroke)*.58*flight+.032*breath+assist),'YXZ');
+  C['fan'+side].rotation.set(.13*lift,sign*(.085*lift+.38*fold),sign*(.33*flight*Math.sin(stroke-.97)-.19*C.dive));
+  C['tip'+side].rotation.z=-sign*(.36+.22*alert+.17*armSwing+.24*lift);
   C['cheek'+side].rotation.y=-sign*.038*alert;
  }
  C.g.position.set(C.pos.x,C.y+(Z.farm&&!C.fly?Hollow.height(C.pos.x,C.pos.z):0),C.pos.z);C.g.rotation.y=C.yaw;
@@ -1622,7 +1899,7 @@ function animateCreature(dt,moved,air,see,pd){
 function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*Math.min(1,t)}
 // ---------- player ----------
 // Surface -> [sample family, level, rate]. Zones name their own surfaces; the farm's are worked out here.
-// No new audio files: stone is the gravel set slowed, straw the grass set, asphalt a thin wet slap of the water set.
+let lastStep=-1,stepPan=.11,nextBreath=0;
 const STEPS={gravel:['gravel',1,1],grass:['grass',1,1],wood:['wood',1,1],water:['water',1,1],
  stone:['gravel',.8,.8],straw:['grass',.85,.9],asphalt:['water',.45,1.15]};
 function footfall(room,corn){
@@ -1634,7 +1911,14 @@ function footfall(room,corn){
  const loud=Z.farm&&Hollow.surface(x,z);
  predator.noise(P.pos,P.land>.95?18:P.crouch?0:P.sprint?24:loud?15:corn?10:7);
  const [sample,level,rate]=STEPS[name]||STEPS.gravel,strength=P.crouch?.052:P.sprint?.21:.13;
- fx(sample+Math.floor(Math.random()*3),strength*2.25*level,{rate:rate*rnd(.91,1.07)});
+ // Rotate variants without adding random draws to the hunter simulation.
+ lastStep=(lastStep+1+Math.floor(Math.random()*2))%3;
+ stepPan=-stepPan;
+ const landing=P.land>.95,pan=landing?0:stepPan,pitch=rnd(.91,1.07);
+ fx(sample+lastStep,strength*2*level,{rate:rate*pitch,pan,detail:true});
+ const hard=name==='stone'||name==='asphalt'||name==='wood';
+ fx('sole',landing?.38:strength*(hard?1.33:.58),{rate:(landing?.76:hard?1.12:.96)*pitch,pan,detail:true});
+ if(landing||P.sprint||corn&&!P.crouch)fx('cloth',landing?.2:corn?.14:.076,{rate:pitch*(corn?.77:1.16),pan:-pan,delay:.048,detail:true});
 }
 // The campaign's hiding view for a spot without doors: the camera steps back from it into the dark.
 function hideView(w){P.sway=0;
@@ -1689,6 +1973,10 @@ function pUpdate(dt){
  // walk = move input (a hold cancels on it); moving and sprint = ground really covered, so pushing a wall is neither
  P.walk=go;P.moving=travel>sp*dt*.5;P.sprint=run&&P.moving;
  if(P.sprint){P.stam-=dt/6;if(P.stam<=0){P.stam=0;P.tired=true}}else{P.stam=Math.min(1,P.stam+dt/9);if(P.stam>.3)P.tired=false}
+ if(P.stam<.46&&S.t>=nextBreath){
+  nextBreath=S.t+1.05+P.stam*1.85;
+  fx('pant',(.46-P.stam)*.37,{rate:.93+(1-P.stam)*.17,detail:true})
+ }
  if(go){
   const stride=P.sprint?1.9:P.crouch?1.05:1.5;
   if(!P.airTime){P.bob+=travel*Math.PI/stride;P.step+=travel/stride}
@@ -1739,7 +2027,7 @@ const farmRoot=new THREE.Group(),farmSky=scene.background;
 // Nico and Reyes stay out of the farm's group: cutscenes stage them in the station too.
 for(const o of [...scene.children])if(![camera,C.g,amb,cineLamp,capture.glow,story.nico,story.reyes].includes(o))farmRoot.add(o);
 scene.add(farmRoot);
-const CAMPAIGN=night?[STORY.night]:STORY.campaign,chapterIndex=id=>CAMPAIGN.findIndex(c=>c.id===id);
+const CAMPAIGN=journey?STORY.journey:opening?STORY.campaign.slice(0,3):night?[STORY.night]:STORY.campaign,chapterIndex=id=>CAMPAIGN.findIndex(c=>c.id===id);
 const goalsFor=zone=>CAMPAIGN.filter(c=>c.zone===zone).flatMap(c=>c.goals);
 const zones={farm:{id:'farm',farm:true,group:farmRoot,cols:[...cols],wards:[...wards],marks:[...marks],ceilingAt:farmCeiling}};
 // A board shows one plank per third of its hits left; barring the door locks it, breaking that board bursts it open.
@@ -1766,8 +2054,11 @@ function addZone(z,id){
  z.marks=(z.marks||[]).map(m=>makeMark(m.x,m.y,m.z,m.yaw,m.clue,z.group));
  for(const i of z.items)pickupHalo(item(i.kind,i.id,i.label,i.mesh,i.x,i.y,i.z,{zone:id,parent:z.group}));
  // A use goal aimed at a named point (a prisoner, a door) gets an invisible item there.
- for(const g of goalsFor(id))if(g.kind==='use'&&g.point&&z.points[g.point]){
-  const p=z.points[g.point];item('use',g.id,g.label||'Hablar',new THREE.Object3D(),p.x,1.2,p.z,{zone:id,parent:z.group})
+ for(const g of goalsFor(id))if(g.kind==='use'&&(g.point||g.choices)){
+  for(const [key,label] of Object.entries(g.choices||{[g.id]:g.label||'Hablar'})){
+   const p=z.points[g.point||key];
+   if(p)item('use',key,label,new THREE.Object3D(),p.x,p.y??1.2,p.z,{zone:id,parent:z.group})
+  }
  }
  zones[id]=z;
 }
@@ -1776,9 +2067,21 @@ for(const [id,build] of [['crypt',typeof buildCrypt==='function'&&buildCrypt],['
  if(build)try{z=build(zoneCtx)}catch(e){console.warn('zone '+id+' failed to build; using the placeholder room',e)}
  addZone(z||buildPlaceholder(zoneCtx,id,goalsFor(id)),id);
 }
+if(journey){
+ addZone(buildDiner(zoneCtx),'diner');
+ const patrol=zones.station.cruiser.clone();
+ patrol.position.set(5.25,-.09,8.42);patrol.rotation.y=1.4;zones.diner.group.add(patrol);
+ addZone(buildMill(zoneCtx),'mill');
+}
+// The sewn pocket uses the same exposure, charge reward and save path as other evidence.
+const pocket=cinematic&&zones.crypt.stitch&&{clue:STORY.finds.busTape[1],mesh:new THREE.Object3D()};
+if(pocket){
+ pocket.mesh.position.copy(zones.crypt.stitch);pocket.mesh.rotation.y=-Math.PI/2;
+ zones.crypt.marks.push(pocket)
+}
 const MARK_TOTAL=night?zones.farm.marks.length:Object.values(zones).reduce((n,z)=>n+z.marks.length,0);
 function syncMarks(){marks.forEach((m,i)=>{
- m.done=filmed.has(Z.id+':'+i);
+ m.time=0;m.done=filmed.has(Z.id+':'+i);
  if(night)m.mesh.visible=false;
 })}
 const reached=new Uint8Array(navCount),spawnD=new Uint16Array(navCount);   // spawnD: BFS distance in half-metre steps, scratch for walkDist and hiddenSpot
@@ -1786,6 +2089,7 @@ const reached=new Uint8Array(navCount),spawnD=new Uint16Array(navCount);   // sp
 function floodReach(){const sp=Z.creature?.spawn||{x:.4,z:70};reached.fill(0);const s=cellIndex(sp.x,sp.z);if(walls[s])return;let head=0,tail=1;queue[0]=s;reached[s]=1;
  while(head<tail){const n=queue[head++];for(const d of steps){const m=n+d;if(!walls[m]&&!reached[m]){reached[m]=1;queue[tail++]=m}}}}
 function enterZone(id){
+ if(cinematic)farm.sunset(0,amb,moon);
  const z=zones[id];Z=z;
  for(const k in zones)zones[k].group.visible=k===id;
  cols.length=0;cols.push(...z.cols);
@@ -1895,7 +2199,10 @@ function wake(mode){
  if(mode!=='off'&&mode!=='wait'&&C.g.visible&&C.state!=='wait'){const need=leadWalk();if(C.state==='hunt'||C.state==='flyby'||!unseen(C.pos)||walkDist(C.pos,need)>=need){C.grace=Math.max(C.grace,GRACE);return}}
  Object.assign(C,{aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,check:null,breakOff:false,hold:0});
  if(mode==='off'||mode==='wait'){
-  Object.assign(C,{state:'wait',timer:mode==='off'?Infinity:chap().harvest?PASS_DELAY:chap().wake??9,y:Z.farm?30:0});C.pos.set(-90,0,20);C.g.visible=false;return   // The Harvest: PASS_DELAY after you leave the truck
+  Object.assign(C,{state:'wait',timer:mode==='off'?Infinity:chap().harvest?PASS_DELAY:chap().wake??9,y:Z.farm?30:0});
+  if(mode==='off'&&current()?.id==='walkBack'&&P.pos.z>68)standAt(1,52,0);
+  else{C.pos.set(-90,0,20);C.g.visible=false}
+  return
  }
  appear(mode);
 }
@@ -1908,14 +2215,14 @@ function appear(mode){
  placeFair(true);C.state='roam';C.tgt=roamPick()
 }
 // ---------- campaign runner ----------
-const ROMAN=['I','II','III','IV','V','VI','VII'];
-let CH=chapterIndex('harvest'),started=null,goalT=0,survShown='',fullT=0,campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0,tapeRun=null,cpWant=false,cpWaitT=0,gateMsgT=0;
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX'];
+let CH=cinematic?0:chapterIndex('harvest'),started=null,goalT=0,survShown='',fullT=0,campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0,tapeRun=null,cpWant=false,cpWaitT=0,gateMsgT=0;
 const CP_GRACE=8,CP_AWARE=.025,CP_WAIT_MAX=15,CP_FAR=20,CP_GROUND=1;
 const chap=()=>CAMPAIGN[CH];
 const gotId=id=>id==='candado'?P.unlocked:!!P.got[id];
 const goalDone=g=>!!P.done?.[g.id];
 const current=()=>chap().goals.find(g=>!goalDone(g));
-const savePrefix=night?'the-scarecrow.night.':'the-scarecrow.';
+const savePrefix=journey?'the-scarecrow.harvest.':opening?'the-scarecrow.opening.':night?'the-scarecrow.night.':'the-scarecrow.';
 const store=(k,v)=>{try{localStorage.setItem(savePrefix+k,JSON.stringify(v))}catch(e){}};
 const stored=(k,v)=>{try{return JSON.parse(localStorage.getItem(savePrefix+k))??v}catch(e){return v}};
 // Tape ids are indexes into STORY.tapes; a stored list that is not an array, or holds anything else, is cleaned up.
@@ -1993,10 +2300,10 @@ function itemFor(id){return inter.find(o=>o.id===id)}
 function goalSpots(g){
  if(!g)return [];
  if(g.kind==='reach'){const p=g.at?{x:g.at[0],z:g.at[1]}:Z.points?.[g.point];return p?[V3([p.x,0,p.z])]:[]}
- const ids=g.kind==='collect'?g.ids.filter(id=>!gotId(id)):['use','obj','exit'].includes(g.kind)&&(g.item||g.id)?[g.item||g.id]:[];
+ const ids=g.choices?Object.keys(g.choices):g.kind==='collect'?g.ids.filter(id=>!gotId(id)):['use','obj','exit'].includes(g.kind)&&(g.item||g.id)?[g.item||g.id]:[];
  return ids.map(itemFor).filter(o=>o?.on).map(o=>o.pos);
 }
-const holdOf=o=>current()?.siege&&boards[o.id]?SIEGE.hold:o.kind==='use'&&goalAt(o.id)===current()?current().hold||0:0;
+const holdOf=o=>current()?.siege&&boards[o.id]?SIEGE.hold:o.kind==='use'&&goalAt(o.id)===current()?current()?.hold||0:0;
 // A use goal's own label shows only while it is the current goal; before that the item's plain label (E gives its `early` line).
 function labelOf(o){
  if(o.kind==='truck'){
@@ -2010,8 +2317,9 @@ function labelOf(o){
  return tr(g&&g===current()&&g.label||o.label);
 }
 // The goal this item or spot serves next: the first unfinished goal that takes it.
-function goalAt(id){return chap().goals.find(g=>!goalDone(g)&&(g.kind==='collect'?g.ids.includes(id)&&!P.got[id]:g.kind==='obj'?g.id===id:g.kind==='use'&&(g.item||g.id)===id))}
+function goalAt(id){return chap().goals.find(g=>!goalDone(g)&&(g.kind==='collect'?g.ids.includes(id)&&!P.got[id]:g.kind==='obj'?g.id===id:g.kind==='use'&&((g.item||g.id)===id||g.choices?.[id])))}
 function resolvable(g){
+ if(g.choices)return Object.keys(g.choices).every(itemFor);
  if(g.kind==='reach')return !!(g.at||Z.points?.[g.point]);
  if(g.kind==='use'||g.kind==='obj')return !!itemFor(g.item||g.id);
  if(g.kind==='collect')return g.ids.every(id=>gotId(id)||itemFor(id)||id==='candado');
@@ -2029,11 +2337,21 @@ function onGoal(g){
  skipping=!resolvable(g);
  if(skipping)console.warn('campaign: no way to finish goal '+g.id+' in zone '+Z.id+'; skipping it');
  if(g.say&&!(night&&marks[3].done))speak(g.say);
+ if(g.id==='jacket'&&pocket&&!pocket.done)msg(TOUCH?'Graba las puntadas del bolsillo · NV + 2×':'Graba las puntadas del bolsillo · F + Z',6);
  const escort=g.nico||night&&marks[3].done;
  story.nico.visible=!!escort&&Z.farm;if(escort&&!story.nico.userData.near)meetNico();
  story.nico.userData.near=!!escort;
+ if(Z.id==='diner'){
+  counter();Z.setRinging(g.id==='phone');
+  if(g.id==='depart')msg('La misma voz. Hasta el ruido de la taza.',5)
+ }
+ if(Z.id==='mill'){
+  replySide=null;Z.playTape(false);Z.power(g.id!=='voice');
+  if(g.id!=='voice')millMotor=fx('generator',.12,{loop:true,rate:.73,pan:.24});
+  if(g.id==='voice')msg('01 · El tintineo de la taza.     02 · La noche que se fue mamá.',8)
+ }
  if(g.creature)wake(g.creature);
- if(g.power!=null)Z.setPower?.(g.power);
+ if(g.power!=null){Z.setPower?.(g.power);if(!g.power)fx('buzz',.22,{rate:.79})}
  // Surviving means it is looking for you right now: from its side, SURV_OFF short of you, never straight onto you.
  if(g.siege)siegeStart();
  else if(g.kind==='survive'&&C.state!=='hunt'){wake('stalk');if(C.state==='flyby')placeFair(true);const d=C.pos.clone().sub(P.pos).setY(0),L=d.length();searchAt(L>SURV_OFF?P.pos.clone().addScaledVector(d,SURV_OFF/L):C.pos.clone(),g.seconds)}
@@ -2066,11 +2384,34 @@ function stepCaptions(dt){
   msg(n.text,Math.max(n.need,n.length))
  }else n.length=subtitle(n.text,n.need,n.voice);
  n.need=Math.max(n.need,n.length)}
-let tollT=0;
+let tollT=0,replySide=null,replyTime=0;
+function listenAtBay(dt){
+ const side=P.pos.x<0?'left':'right',spot=Z.points[side];
+ const near=Math.hypot(P.pos.x-spot.x,P.pos.z-spot.z)<3.3?side:null;
+ if(near!==replySide){
+  if(replySide){dialogue?.stop();subT=0;$('sub').classList.remove('on')}
+  replySide=near;replyTime=0
+ }
+ if(!near)return;
+ if(!replyTime){
+  const shot=STORY.scenes.blackout[side==='left'?2:3];
+  subtitle(shot.caption,shot.dur,shot.line)
+ }
+ if(side==='left'&&replyTime<1.69&&replyTime+dt>=1.69)fx('cup',.29,{pos:soundAt(spot)});
+ replyTime=(replyTime+dt>=6)?0:replyTime+dt
+}
 function stepGoals(dt){
  campaignT+=dt;const g=current();if(!g?.siege||houseHolds())goalT+=dt;if(itemFor('puerta'))boardStep(dt,g);   // the siege clock runs only while the house holds
  if(cpWant){cpWaitT+=dt;if(tapeRun&&cpSafe())cpTake()}
  stepCaptions(dt);
+ if(Z.id==='diner'){
+  const n=story.nico,dx=P.pos.x-n.position.x,dz=P.pos.z-n.position.z;
+  const angle=Math.atan2(dx,dz)-n.rotation.y;
+  n.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*dt*2.7;
+  n.upper.rotation.x=.061+.016*Math.cos(S.t*3);
+  if(g?.id==='phone'&&goalT%4.8<dt)fx('payphone',.22,{pos:soundAt(Z.points.phone)})
+ }
+ if(Z.id==='mill'&&g?.id==='voice')listenAtBay(dt);
  // Two taps close by. The answer comes from below, across the cells,
  // or inside the pickup. Do not schedule sounds past an interruption.
  if(g?.reply&&C.state!=='hunt'){
@@ -2100,7 +2441,7 @@ function stepGoals(dt){
  // Chapter 7: the church bell tolls on its own the whole time.
  if(chap().toll&&!chapterOver){Z.bell&&(Z.bell.rotation.z=.45*Math.sin(campaignT*1.5));if((tollT-=dt)<=0){tollT=4.2;fx('toll',.2)}}if(!g||chapterOver)return;
  if(skipping){if(goalT>1)done(g.id);return}
- if(g.kind==='reach'){const p=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<(g.r||p.r||2)&&!blocked(P.pos.x,P.pos.z,p.x,p.z))done(g.id)}
+ if(g.kind==='reach'){const p=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<(g.r||p.r||2)&&!blocked(P.pos.x,P.pos.z,p.x,p.z))resolveGoal(g)}
  else if(g.kind==='wait'&&goalT>=g.seconds)done(g.id);
  else if(g.kind==='survive'){
   if(!g.siege&&survWhy(g)&&goalT<g.seconds)goalT-=dt;                          // paused, never reset; the siege holds its own clock (T4)
@@ -2113,6 +2454,8 @@ function stepGoals(dt){
     cap=calm&&fullT>=FULL_WAIT&&C.gap>=GONE_FAR;
    if(away||near||cap){
     if(!g.siege){if(C.state==='search')Object.assign(C,{search:0,check:null,wait:0});if(away||near)msg('Se alejó.',2.5)}
+    // The cut ends the repair. A player still holding the boards did not let go early.
+    if(g.siege&&P.busy&&boards[P.busy.id]){P.busy=null;fx('cloth',.13,{detail:true})}
     done(g.id);
     if(near||!away){if(near)placeFair(true,C.gap+Math.max(0,C.closing));Object.assign(C,{state:'roam',aware:0,awayT:AWAY_T});C.tgt=roamPick()}
     return}
@@ -2136,7 +2479,10 @@ function boardStep(dt,g){
  const left=Math.max(0,g.seconds-goalT);
  siegeWhy=C.entry?'':!inHouse(P.pos)?'Vuelve adentro':Object.values(boards).some(b=>!b.hp)?'Tapa lo que rompió':'';
  const key=Math.ceil(left)+siegeWhy;if(key!==siegeKey){siegeKey=key;updObj()}
- if(C.state!=='wait'&&!C.entry&&left<=SIEGE.end){fx('wings',.4);Object.assign(C,{state:'wait',timer:Infinity});C.g.visible=false;speak(g.leave)}
+ if(C.state!=='wait'&&!C.entry&&left<=SIEGE.end){
+  const pos=soundAt(C.pos,3);
+  fx('downstroke',.32,{pos});fx('wings',.32,{pos,delay:.18});
+  Object.assign(C,{state:'wait',timer:Infinity});C.g.visible=false;speak(g.leave)}
 }
 // Why a survive goal's clock is stopped ('' = it runs), and the objective's bar for it.
 const survWhy=g=>C.state==='hunt'?'Te persigue':C.aware?'Te vio':g.hide&&!P.hidden&&!P.crouch?'Escóndete o agáchate':goalT>=g.seconds&&!gone()?'Está cerca':'';
@@ -2144,30 +2490,55 @@ const survBar=g=>{const n=Math.min(10,Math.floor(goalT/g.seconds*10)),w=survWhy(
 // E at a use item finishes the current use goal or one spot of a collect goal. `hold` makes it a timed
 // action: stay facing the spot until it is done (frame() counts it down), walking off cancels it.
 const HALF='Lo dejaste a medias.',HOLD_STEP=.25,HIDE_RANK=['A salvo','Sigue rondando','Está cerca'],HIDE_HOLD=2;
-function holdStart(o,id,hold){P.busy={o,id,left:hold,hold};fx('swish',.12);if(msgT>0&&currentMessage?.()===tr(HALF))clearMsg()}
+function holdStart(o,id,hold){P.busy={o,id,left:hold,hold};fx('cloth',.12,{detail:true});if(msgT>0&&currentMessage?.()===tr(HALF))clearMsg()}
+// An observation or action may have a skippable insert before its checkpoint.
+function resolveGoal(g){
+ if(!g.scene)return done(g.id);
+ Z.setRinging?.(false);
+ if(Z.id==='mill')wake('off');
+ const nv=P.nv;
+ play(g.scene,()=>{
+  camera.fov=Number($('fov').value);camera.updateProjectionMatrix();setNV(nv);
+  resumePlay();done(g.id)
+ })
+}
 function useGoal(id){
  if(id==='puerta'&&!barFrom(P.pos)){P.busy=null;return msg('Párate adentro, frente a la puerta.',2)}   // never lock yourself out
  const sg=current(),sb=boards[id];
  if(sg?.siege&&sb){const o=itemFor(id);if(C.entry||sb.hp>=sb.max)return;   // the spot is off then anyway
   if(P.busy?.o!==o)return holdStart(o,id,SIEGE.hold);
-  P.busy=null;const was=sb.hp;boardUp(id);fx('wood1',.3,{rate:.8});
+  P.busy=null;const was=sb.hp;boardUp(id);fx('slam',.29,{rate:1.12,pos:soundAt(sb.position)});
   if(!was&&C.state==='siege'&&C.attack===id&&C.mode==='climb')siegeGo(siegePick());   // boarded in time: it moves on
   return}
  const g=goalAt(id),o=itemFor(id);
  if(!g||g!==current())return msg(g?.early||'Todavía no.',2.5);
  const spot=g.kind==='collect';
  if(g.hold&&P.busy?.o!==o)return holdStart(o,id,g.hold);
- P.busy=null;fx('swish',.2);
+ P.busy=null;
  if(spot){
   P.got[id]=1;o.on=false;Z.use?.(id);
   const left=g.ids.filter(i=>!P.got[i]).length;
-  narrate(left?g.miss||'Nada aquí.':g.note||g.text,left?2.5:4.5);
+  if(g.id==='board')fx('slam',.32,{rate:1.09});
+  else if(!left&&g.id==='key')fx('keys',.28);
+  else if(!left&&g.id==='bar')fx('pipe',.24);
+  else if(!left&&g.id==='fuse')fx('switch',.25);
+  else pickupSound(id);
+  const miss=g.misses?.[g.ids.length-left-1]||g.miss;
+  narrate(left?miss||'Nada aquí.':g.note||g.text,left?2.5:4.5);
   return advance();
  }
+ if(g.scene){o.on=false;return resolveGoal(g)}
+ if(g.choices){o.on=false;P.bay=id;return done(g.id)}
  if(g.note)narrate(g.note,4);if(Z.use?.(g.id))rebuildZoneNav();if(g.restore)Z.setPower?.(true);
  // A spot no later goal needs stops offering itself (the opened gate, the pried grate).
  if(!chap().goals.some(x=>x!==g&&!goalDone(x)&&x.kind==='use'&&(x.item||x.id)===id))o.on=false;
- return done(g.id);
+ // The last action may load a chapter and clear the old scene's sounds.
+ done(g.id);
+ const action={drain:'rattle',pry:'pipe',gate:'chain',lamp:'buzz',phone:'switch',radio:Z.farm?'switch':'squelch',call:'squelch',
+  breaker:'lock',pull:'generator',generator:'generator',story3:'keys',truck:'door',depart:'door'}[g.id];
+ if(action)fx(action,.25,{rate:g.id==='pull'?.78:1,length:g.id==='pull'?.92:g.id==='generator'?2.3:undefined});
+ if(g.id==='pry')fx('chain',.21,{delay:.24,rate:.76});
+ if(g.id==='gate')fx('lock',.22,{rate:.83});
 }
 function leave(o){
  const g=current();
@@ -2190,6 +2561,15 @@ function chooseVoice(end){
 }
 function finish(){
  P.won=true;weatherAudio();S.running=false;store('chapter',CAMPAIGN.length-1);
+ if(journey){
+  const rescued=P.bay==='right',line=rescued?STORY.night.together:STORY.night.passenger;
+  const scenes=rescued?['openRight','home']:['openLeft','passenger'];
+  if(P.tapes.length===STORY.tapes.length)scenes.push('truth');
+  return playAll(scenes,()=>{
+   $('winStory').textContent=tr(line);showWin();dialogue?.play(line,language.current)
+  })
+ }
+ if(opening)return play('lastCall',showWin);
  if(night){
   const end=ending=>{$('winStory').textContent=tr(STORY.night[ending]);play(ending,()=>{showWin();dialogue?.play(STORY.night[ending],language.current)})};
   if(marks[3].done&&echoes.knows())return play('secondVoice',()=>chooseVoice(end));
@@ -2210,12 +2590,12 @@ function startChapter(i,screen){
 }
 function applyChapter(){
  const c=chap();
- P.done={};P.busy=null;story.nico.userData.near=false;started=null;chapterOver=false;sayQ=[];sayNow=null;
+ P.done={};P.busy=null;P.bay=null;story.nico.userData.near=false;started=null;chapterOver=false;sayQ=[];sayNow=null;
  zones[c.zone].reset?.();enterZone(c.zone);for(const w of wards)w.used=0;
  inter.length=0;
  for(const o of allItems){
   const live=o.zone===c.zone&&!(o.kind==='tape'&&P.tapes.includes(o.id))&&(o.only?o.only.includes(c.id):
-   o.zone==='farm'||!['obj','use'].includes(o.kind)||c.goals.some(g=>g.id===o.id||g.item===o.id||g.ids?.includes(o.id)));
+   o.zone==='farm'||!['obj','use'].includes(o.kind)||c.goals.some(g=>g.id===o.id||g.item===o.id||g.ids?.includes(o.id)||g.choices?.[o.id]));
   o.on=true;o.mesh.visible=live||o.kind==='use';
   if(live)inter.push(o);
  }
@@ -2290,6 +2670,7 @@ function torchNear(){
  return t}
 // Storm, lights and props keep moving during cutscenes too.
 function world(dt,T){
+ story.blink?.(S.t+(cut?cut.clock:0));
  if(C.g.visible)C.detail(camera.position,cut||P.dead||P.zoom?0:TOUCH?16:26);
  if(S.running&&objT>0&&(objT-=dt)<=0)$('obj').classList.remove('on');
  const range=P.nv?91:63;
@@ -2320,12 +2701,17 @@ function world(dt,T){
   }
  }
  moon.position.set(camera.position.x+13,26,camera.position.z-69);moon.target.position.set(camera.position.x,0,camera.position.z);
+ if(cinematic){
+  const light=cut?.name==='prologue'?1-.46*THREE.MathUtils.smoothstep(cut.clock,6,26):
+   cut?.name==='chapelSighting'?.54*(1-THREE.MathUtils.smoothstep(cut.clock,0,10)):0;
+  farm.sunset(light,amb,moon)
+ }
  candle.intensity=1+Math.sin(T*13)*.12+Math.random()*.15;lantern.intensity=.65+Math.sin(T*7)*.08+(Math.random()<.02?-.5:0);
  if(!cut)head.intensity=P.dead?.13:Math.random()<.015?.4:3;
  // Nico waits in the truck with the hazards on through Chapter 1.
  if(!cut)for(const h of hazards)h.visible=chap().id==='chapel'&&T%1<.5;
  }else{
-  Z.update?.(dt,S.t+(cut?cut.clock:0),camera.position);
+  Z.update?.(dt,S.t+(cut?cut.clock:0),camera.position,cinematic&&!cut&&P.nv&&P.zoom&&P.bat>0);
   // The church bell across the street swings through Chapter 7.
   if(Z.bell&&chap().id==='bell'&&!cut){Z.bell.rotation.z=.55*Math.sin(S.t*2.3);if(Math.floor(S.t/2.73)!==Math.floor((S.t-dt)/2.73))fx('toll',.3)}
  }
@@ -2370,7 +2756,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   hb-=dt;if(stress>.15&&hb<0){heart(.29+stress*.63);hb=1.13-stress*.61}
   // Mute ambience at the output. Skipping the random draws would change the hunter’s next move.
   const ambience=echoes.hushed?0:1;
-  crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden)fx('crickets',.056*ambience,{rate:rnd(.94,1.05),length:1.6})}
+  crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden)fx('crickets',Z.farm&&!bAt(P.pos)?.056*ambience:0,{rate:rnd(.94,1.05),length:1.6})}
   // False alarms: now and then a wingbeat or a rustle in the corn from somewhere around you, while it is far away.
   if(!Z.farm)phantom=Math.max(phantom,1);   // false alarms belong to the farm
   phantom-=dt;if(phantom<0){phantom=rnd(25,60);if(C.state!=='hunt'&&C.state!=='wait'&&pd>35&&!P.hidden){const a=rnd(0,6.28),pan=panAt(new THREE.Vector3(P.pos.x+Math.cos(a)*18,0,P.pos.z+Math.sin(a)*18));if(Math.random()<.5)fx('flap',.16*ambience,{rate:.68,pan});else for(let i=0;i<2;i++)fx('grass'+(Math.random()*3|0),.22*ambience,{rate:.7,delay:i*.42,pan})}}

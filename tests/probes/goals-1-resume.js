@@ -1,7 +1,7 @@
 // T1 rules 5, 6, 7 and 10 (findings 1, F4, 19): checkpoints, Rewind, carry-over, against the built code.
 // A: every checkpoint written in a full campaign from Play restores the identical world, twice; every survive goal gets
 // one at its start;
-//    the tape clock never runs back between chapters; the win reads filmed/7 and clears the saved run.
+//    the tape clock never runs back between chapters; the win reads filmed/8 and clears the saved run.
 // B: Rewind after a real death restores bottles, battery, hiding places and taken pick-ups by value; the creature is out.
 // D: no checkpoint while hunted, searched for, or later in a survive goal; a death in ch2 `hide` rewinds to its start.
 // E: ch6 -> ch7 carries bottles and battery; harvest -> wings carries battery and restocks the battery pick-up.
@@ -19,7 +19,7 @@
 const lines=[];const log=t=>lines.push(t);
 const ok=(pass,name,val)=>lines.push((pass?'PASS ':'FAIL ')+name+' :: '+val);
 const realRaf=window.requestAnimationFrame,realRender=renderer.render,realDelta=clock.getDelta,realRandom=Math.random;
-const savedStore={};for(const k of ['chapter','tapes','run'])savedStore[k]=localStorage.getItem('the-scarecrow.'+k);
+const savedStore={};for(const k of ['chapter','tapes','run'])savedStore[k]=localStorage.getItem(savePrefix+k);
 let seed=20261212;Math.random=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/30;
 const tick=(n=1)=>{while(n--)frame()};
@@ -74,15 +74,15 @@ function setup(){
  S.started=S.running=true;
 }
 function restore(){
- try{localStorage.removeItem('the-scarecrow.run')}catch(e){}
+ try{localStorage.removeItem(savePrefix+'run')}catch(e){}
  try{document.querySelector('[data-lang='+lang0+']').click()}catch(e){}
- for(const k in savedStore)try{savedStore[k]==null?localStorage.removeItem('the-scarecrow.'+k):localStorage.setItem('the-scarecrow.'+k,savedStore[k])}catch(e){}
+ for(const k in savedStore)try{savedStore[k]==null?localStorage.removeItem(savePrefix+k):localStorage.setItem(savePrefix+k,savedStore[k])}catch(e){}
  Math.random=realRandom;renderer.render=realRender;clock.getDelta=realDelta;window.requestAnimationFrame=realRaf;S.running=false;
 }
 (async()=>{
 try{
  setup();
- try{localStorage.removeItem('the-scarecrow.chapter');localStorage.removeItem('the-scarecrow.tapes');localStorage.removeItem('the-scarecrow.run')}catch(e){}
+ try{localStorage.removeItem(savePrefix+'chapter');localStorage.removeItem(savePrefix+'tapes');localStorage.removeItem(savePrefix+'run')}catch(e){}
  P.tapes=[];
  let cpCount=0,onTake=null;
  {const real=cpTake;cpTake=function(){real();cpCount++;onTake?.(tapeRun.cp)}}
@@ -134,7 +134,7 @@ try{
  {const want=CAMPAIGN.flatMap(c=>c.goals.filter(g=>g.kind==='survive').map(g=>c.id+'/'+g.id)),got=new Set(survAt.map(t=>t.ch+'/'+t.cp.g));
   ok(want.every(k=>got.has(k)),'A. every survive goal is checkpointed at its start',want.filter(k=>!got.has(k)).join()||'all '+want.length)}
  ok(clockBack===0,'A. the tape clock never runs back between chapters',`${clockBack} backward jumps; tape clock at the win ${campaignT.toFixed(0)} s`);
- ok(MARK_TOTAL===7&&$('winT').textContent.includes(filmed.size+'/'+MARK_TOTAL)&&stored('run',null)===null,'A. the win reads filmed/7 and the saved run is cleared',$('winT').textContent+' ; saved run='+JSON.stringify(stored('run',null)));
+ ok(MARK_TOTAL===8&&$('winT').textContent.includes(filmed.size+'/'+MARK_TOTAL)&&stored('run',null)===null,'A. the win reads filmed/8 and the saved run is cleared',$('winT').textContent+' ; saved run='+JSON.stringify(stored('run',null)));
  $('win').classList.add('hide');P.won=false;onTake=null;
  // ---------- B ----------
  newRun();startChapter(chapterIndex('station'));skipScenes();calm();
@@ -152,7 +152,7 @@ try{
   `checkpoint at '${cp1.g}': ${cp1.bottles} bottles / ${Math.round(cp1.bat*100)}% / hides ${hides1}; at death ${atDeath.bottles} / ${Math.round(atDeath.bat*100)}% / ${atDeath.hides}; after Rewind ${P.bottles} / ${Math.round(P.bat*100)}% / ${wards.map(w=>w.used||0).join('')}, bottle 3 back=${bottles[2].on}, bottles 1-2 and the battery still gone=${!bottles[0].on&&!bottles[1].on&&!bats[0].on}`);
  ok(C.state==='wait'&&!C.g.visible,'B. right after Rewind the creature is out of the world',`state=${C.state} visible=${C.g.visible} timer=${C.timer}`);
  // ---------- C ----------
- {const before=sig(),json=localStorage.getItem('the-scarecrow.run');
+ {const before=sig(),json=localStorage.getItem(savePrefix+'run');
   tapeRun=null;filmed.clear();CH=chapterIndex('harvest');reset(true);applyChapter();   // the boot path of a fresh page
   $('start').classList.remove('hide');$('hud').hidden=true;S.running=S.started=false;showContinue();
   const offered=!$('continue').hidden,label=$('continueAt').textContent;$('continue').click();
@@ -220,7 +220,7 @@ try{
   document.querySelector('[data-lang=es]').click();
   ok(okES&&okEN&&fES==='retry'&&fEN==='retry','H. the game-over line names the checkpoint\'s objective in ES and EN, with REBOBINAR focused',`ES "${es}" focus #${fES}; EN "${en}" focus #${fEN}`);
   // foreign and stale saves
-  const good=JSON.parse(localStorage.getItem('the-scarecrow.run'));let threw='';
+  const good=JSON.parse(localStorage.getItem(savePrefix+'run'));let threw='';
   try{store('run',{...good,ch:'nope'});showContinue()}catch(e){threw=e.message}
   const noneForNope=$('continue').hidden;
   store('run',{...good,cp:{...good.cp,g:'missing'}});showContinue();const shownMissing=!$('continue').hidden;
@@ -228,12 +228,12 @@ try{
   ok(noneForNope&&!threw&&shownMissing&&chap().id===good.ch&&chap().goals.indexOf(current())===0,'H. a save for an unknown chapter shows no Continue and throws nothing; a missing goal resumes at goal 1',
    `ch 'nope': Continue hidden=${noneForNope}${threw?' THREW '+threw:''}; goal 'missing': Continue shown=${shownMissing}, resumed '${chap().id}' at goal ${chap().goals.indexOf(current())+1} '${current().id}'`);
   // the boot path and a blur on the title write nothing
-  calm();tick(2);pauseGame();toTitle();const r0=localStorage.getItem('the-scarecrow.run');
-  CH=chapterIndex('harvest');reset(true);applyChapter();showContinue();focusTitle();const r1=localStorage.getItem('the-scarecrow.run');
-  window.dispatchEvent(new Event('blur'));const r2=localStorage.getItem('the-scarecrow.run');
+  calm();tick(2);pauseGame();toTitle();const r0=localStorage.getItem(savePrefix+'run');
+  CH=chapterIndex('harvest');reset(true);applyChapter();showContinue();focusTitle();const r1=localStorage.getItem(savePrefix+'run');
+  window.dispatchEvent(new Event('blur'));const r2=localStorage.getItem(savePrefix+'run');
   ok(r0&&r0===r1&&r1===r2,'H. loading the page with a run saved, and a blur on the title, leave it byte-identical',`${r0?.length} bytes; boot path ${r0===r1?'same':'CHANGED'}; blur ${r1===r2?'same':'CHANGED'}`)}
  // ---------- I: saves Continue cannot use, and stored tape lists ----------
- {const good=JSON.parse(localStorage.getItem('the-scarecrow.run'));const shown=[];let threw='';
+ {const good=JSON.parse(localStorage.getItem(savePrefix+'run'));const shown=[];let threw='';
   const bad={'v1':{...good,v:1},'cp without pos':{...good,cp:{...good.cp,pos:undefined}},'start pos a string':{...good,start:{...good.start,pos:'1,2,3'}},
    'cp t null':{...good,cp:{...good.cp,t:null}},'start without bat':{...good,start:{...good.start,bat:undefined}},'cp pos with a NaN':{...good,cp:{...good.cp,pos:[1,null,0]}}};
   for(const [k,r] of Object.entries(bad)){try{store('run',r);showContinue();if(!$('continue').hidden)shown.push(k);$('continue').click()}catch(e){threw+=k+': '+e.message+'; '}}
@@ -241,9 +241,9 @@ try{
   ok(!shown.length&&!threw&&goodShown,'I. a v1 save, or one whose checkpoint lacks an array pos or a finite t or bat, offers no Continue and throws nothing',
    `Continue shown for: ${shown.join()||'none'}${threw?'; THREW '+threw:''}; the good save still offers it=${goodShown}`);
   const keep=P.tapes;let tThrew='',a,b,c;
-  try{localStorage.setItem('the-scarecrow.tapes',JSON.stringify({0:1}));loadTapes();a=JSON.stringify(P.tapes);
-   localStorage.setItem('the-scarecrow.tapes',JSON.stringify([1,99,-1,'2',1.5,3,3]));loadTapes();b=JSON.stringify(P.tapes);
-   saveTapes();c=localStorage.getItem('the-scarecrow.tapes');calm();tick(1);pauseGame();showLog()}catch(e){tThrew=e.message}
+  try{localStorage.setItem(savePrefix+'tapes',JSON.stringify({0:1}));loadTapes();a=JSON.stringify(P.tapes);
+   localStorage.setItem(savePrefix+'tapes',JSON.stringify([1,99,-1,'2',1.5,3,3]));loadTapes();b=JSON.stringify(P.tapes);
+   saveTapes();c=localStorage.getItem(savePrefix+'tapes');calm();tick(1);pauseGame();showLog()}catch(e){tThrew=e.message}
   P.tapes=keep;$('resume').click();tick(1);
   ok(!tThrew&&a==='[]'&&b==='[1,3]'&&c==='[1,3]','I. a stored tape list that is not an array, or holds bad ids, loads as the valid tapes only and the pause log draws',
    `object -> ${a}; [1,99,-1,"2",1.5,3,3] -> ${b}, saved back ${c}${tThrew?'; THREW '+tThrew:''}`)}
@@ -260,11 +260,11 @@ try{
  {calm();tick(2);pauseGame();const r=document.querySelector('#pause .restart'),[rl,ra]=r.children;
   r.click();const armedR=!ra.hidden;$('resume').click();const disR=ra.hidden&&!rl.hidden&&S.running;
   ok(armedR&&disR,'K. Reiniciar capítulo armed on the pause screen disarms as soon as the pause closes',`armed ${armedR}; after Reanudar its label is back ${disR}`);
-  pauseGame();toTitle();const run0=localStorage.getItem('the-scarecrow.run'),go=$('go'),[gl,ga]=go.querySelectorAll(':scope>span');
-  go.click();const goArmed=!ga.hidden&&gl.hidden&&!$('start').classList.contains('hide')&&localStorage.getItem('the-scarecrow.run')===run0;const es=ga.textContent;
+  pauseGame();toTitle();const run0=localStorage.getItem(savePrefix+'run'),go=$('go'),[gl,ga]=go.querySelectorAll(':scope>span');
+  go.click();const goArmed=!ga.hidden&&gl.hidden&&!$('start').classList.contains('hide')&&localStorage.getItem(savePrefix+'run')===run0;const es=ga.textContent;
   document.querySelector('[data-lang=en]').click();const en=ga.textContent;document.querySelector('[data-lang=es]').click();
   $('chapters').click();const cb=[...$('chapterList').querySelectorAll('button')].find(b=>!b.disabled),[cl,ca]=cb.querySelectorAll(':scope>span');
-  cb.click();const cbArmed=!ca.hidden&&cl.hidden&&chapterMenu.open&&localStorage.getItem('the-scarecrow.run')===run0;
+  cb.click();const cbArmed=!ca.hidden&&cl.hidden&&chapterMenu.open&&localStorage.getItem(savePrefix+'run')===run0;
   cb.click();skipScenes();const cbStarted=!chapterMenu.open&&S.running;
   pauseGame();toTitle();go.click();go.click();skipScenes();const goStarted=CH===0&&S.running;
   ok(goArmed&&cbArmed&&cbStarted&&goStarted&&es==='Pulsa otra vez: borra la partida'&&en==='Press again: your saved run is erased',

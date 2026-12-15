@@ -22,6 +22,7 @@ function runChecks(){
   tick(3);check(focus===o,'focus '+o.kind+' '+o.id+' actual '+focus?.id);button('E')
  }
  try{
+  CH=chapterIndex('harvest');applyChapter();
   timing.clear();
   for(let i=0;i<130;i++)timing.record(1/10,true);
   timing.record(20,false);timing.record(4,true);timing.show();
@@ -205,7 +206,7 @@ function runChecks(){
   harvest();check(cut?.name==='intro'&&$('hud').hidden,'intro');
   {let shown=false,shadow=false;for(let i=Math.ceil(STORY.scenes.intro.reduce((t,s)=>t+s.dur,0)*30)+8;i--;){tick();shown||=C.g.visible;shadow||=wingShadow.visible}
    check(!shown&&!shadow,'intro never shows the creature or its shadow')}
-  check(!cut&&S.running&&C.state==='wait'&&!C.g.visible&&!C.obscured,'intro ends');
+  check(!cut&&S.running&&C.state==='wait'&&!C.g.visible&&cineLamp.intensity===0&&C.gaze.value.lengthSq()===0,'intro ends');
   harvest();press('KeyE');check(cut?.name==='intro','E does not skip');press('Space');check(!cut&&S.running&&!$('hud').hidden,'skip intro');
   harvest();window.dispatchEvent(new Event('blur'));press('Space');check(!S.running&&!$('pause').classList.contains('hide'),'focus lost in a scene pauses after it');$('pause').classList.add('hide');S.running=true;
   for(const b of blds){
@@ -359,7 +360,7 @@ function runChecks(){
    }
    return false
   }
-  try{localStorage.removeItem('the-scarecrow.chapter');localStorage.removeItem('the-scarecrow.run')}catch(e){}
+  try{localStorage.removeItem(savePrefix+'chapter');localStorage.removeItem(savePrefix+'run')}catch(e){}
   const warned=[],warn=console.warn;console.warn=(...a)=>{warned.push(a.join(' '));warn(...a)};
   P.tapes=[];startChapter(0,'start');check(cut?.name==='prologue','campaign opens on the prologue');
   const seen=[];
@@ -384,10 +385,20 @@ function runChecks(){
   }
   check(seen.join()===CAMPAIGN.map(c=>c.id).join(),'every chapter in order: '+seen.join());
   console.warn=warn;check(!warned.length,'no goal skipped or zone fallback: '+warned.join(' | '));
-  check(P.won&&!$('win').classList.contains('hide')&&$('winTruth').hidden,'campaign ends on the epilogue');
+  check(P.won&&!$('win').classList.contains('hide')&&$('winTruth').hidden,'campaign reaches the end');
+  if(journey)check(P.bay==='right'&&$('winStory').textContent===tr(STORY.night.together),'the memory brings Nico home');
   check(stored('chapter',0)===CAMPAIGN.length-1&&!$('chapters').hidden,'furthest chapter saved');
   $('chapters').onclick();check(chapterMenu.open&&$('chapterList').querySelectorAll('button:not(:disabled)').length===CAMPAIGN.length,'chapter select');chapterMenu.close();
-  $('win').classList.add('hide');P.tapes=STORY.tapes.map((t,i)=>i);CH=CAMPAIGN.length-1;finish();press('Space');
+  $('win').classList.add('hide');P.tapes=STORY.tapes.map((t,i)=>i);CH=CAMPAIGN.length-1;
+  if(journey){
+   startChapter(CH);skipScenes();calm();
+   check(useItem(itemFor('reel'))&&cut?.name==='lastTape','listen at the tape deck');skipScenes();calm();
+   check(useItem(itemFor('relay'))&&cut?.name==='blackout','relay plays two voices');skipScenes();
+   cpTake();cpRestore(savedRun().cp);tick();
+   check(current().id==='voice'&&goalSpots(current()).length===2&&!C.g.visible,'both voices after rewind');
+   check(useItem(itemFor('left'))&&cut?.name==='openLeft','open the other shutter');press('Space');
+   check(cut?.name==='passenger','the passenger ending follows the clink');press('Space')
+  }else{finish();press('Space')}
   check(cut?.name==='truth','truth after all tapes');press('Space');
   check(!cut&&!$('win').classList.contains('hide')&&!$('winTruth').hidden,'win');$('win').classList.add('hide');
   // Rewind returns to the last checkpoint and keeps the tape (T1 rules 5 and 7).
@@ -413,7 +424,7 @@ function runChecks(){
    enterZone(id);check(cols.length===zones[id].cols.length&&!farmRoot.visible&&zones[id].group.visible&&zones[id].roam.length>2&&!zones[id].placeholder,'zone '+id);
   }
   enterZone('farm');check(farmRoot.visible&&cols.length===zones.farm.cols.length,'back to the farm');
-  const words=[...CAMPAIGN.flatMap(c=>[c.title,c.say,...c.goals.flatMap(g=>[g.text,g.say,g.note,g.early,g.label,g.miss,...Object.values(g.items||{}).flat()])]),...allItems.map(o=>o.label),...allItems.map(o=>o.note)].flat().filter(Boolean);
+  const words=[...CAMPAIGN.flatMap(c=>[c.title,c.say,...c.goals.flatMap(g=>[g.text,g.say,g.note,g.early,g.label,g.miss,...(g.misses||[]),...Object.values(g.choices||{}),...Object.values(g.items||{}).flat()])]),...allItems.map(o=>o.label),...allItems.map(o=>o.note)].flat().filter(Boolean);
   document.querySelector('[data-lang=en]').click();const untranslated=words.filter(l=>tr(l)===l);document.querySelector('[data-lang=es]').click();
   check(!untranslated.length,'campaign translated '+untranslated.slice(0,3).join(' | '));
   return (TOUCH?'Touch':'Desktop')+' passed '+checks.length+' checks';

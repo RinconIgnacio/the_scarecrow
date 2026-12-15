@@ -1,13 +1,13 @@
 # Zones and the campaign runner
 
-The campaign (CAMPAIGN.md) needs places that are not on the farm: the crypt under the chapel
-and the town sheriff's station. Each one is a **zone**. Only one zone is live at a time.
+The campaign in [CAMPAIGN.md](CAMPAIGN.md) uses four locations outside the farm.
+The crypt, diner, station and mill each have their own **zone**. Only one zone is live at a time.
 Every zone is built in its own coordinates near the origin, so zones may overlap in space:
 the engine hides the others and swaps the colliders and the creature's nav grid on entry.
 
 ## Zone module contract
 
-A zone is one file (`crypt.js`, `station.js`) defining one global builder:
+A zone is one file (`crypt.js`, `diner.js`, `station.js`, `mill.js`) defining one global builder:
 
 ```js
 function buildCrypt(ctx){ ... return zone }
@@ -58,6 +58,12 @@ can follow; ceilings at least 2.9 m over rooms where the creature walks, door li
 Keep each zone under about 60k triangles and 8 draw-call-heavy lights (2 on touch).
 
 ## Campaign data (story.js)
+
+`STORY.journey` assembles the nine chapters from the existing scenes and the diner and mill scripts. It derives chapter numbers and links from their order. Progress is stored under `the-scarecrow.harvest.`.
+
+A reach or use goal can name a `scene`. Its checkpoint advances when the insert finishes or is skipped. The final use goal maps the two bay points to localized labels in `choices`. Both doors are reachable from the same saved position. The choice commits when the player finishes the hold.
+
+The original chapter format follows.
 
 ```js
 STORY.campaign=[

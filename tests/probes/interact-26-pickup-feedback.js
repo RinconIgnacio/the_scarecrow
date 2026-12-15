@@ -23,7 +23,7 @@ function aimAt(o){
  return false
 }
 // The game's own sound hook, replaced by a recorder (audio never starts without a user gesture anyway).
-const fxCalls=[];sound={play:n=>fxCalls.push(n),whistle(){},hunt(){},leave(){},game(){}};
+const fxCalls=[];sound={async play(n){fxCalls.push(n)},whistle(){},hunt(){},leave(){},game(){}};
 // Press E at the item and report every feedback channel.
 function pickup(o){
  if(!aimAt(o))return null;

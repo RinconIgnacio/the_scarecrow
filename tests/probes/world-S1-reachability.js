@@ -101,6 +101,7 @@ function canUse(o,W,st){
 function canReach(p,r,W){const n=Math.ceil(r/STEP),i0=Math.round((p.x+LIM)/STEP),j0=Math.round((p.z+LIM)/STEP);
  for(let j=j0-n;j<=j0+n;j++)for(let i=i0-n;i<=i0+n;i++){if(i<0||j<0||i>=NX||j>=NX)continue;const k=j*NX+i;if(W[k]&&Math.hypot(gx(k)-p.x,gz(k)-p.z)<r)return true}return false}
 function goalTargets(g){
+ if(g.choices)return Object.keys(g.choices).map(id=>({name:id,o:itemFor(id)}));
  if(g.kind==='reach'){const p=g.at?{x:g.at[0],z:g.at[1]}:Z.points[g.point];return [{name:g.id,p,r:g.r||p.r||2}]}
  if(g.kind==='collect')return g.ids.map(id=>({name:g.id+':'+id,o:inter.find(o=>id==='candado'?o.kind==='padkey':o.id===id)}));
  if(g.kind==='exit')return [{name:g.id,o:inter.find(o=>o.kind==='exit'&&(!g.item||o.id===g.item))}];

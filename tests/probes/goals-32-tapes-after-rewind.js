@@ -10,7 +10,7 @@
 const lines=[];const log=t=>lines.push(t);
 const ok=(pass,name,val)=>lines.push((pass?'PASS ':'FAIL ')+name+' :: '+val);
 const realRaf=window.requestAnimationFrame,realRender=renderer.render,realDelta=clock.getDelta,realRandom=Math.random;
-const savedStore={};for(const k of ['chapter','tapes','run'])savedStore[k]=localStorage.getItem('the-scarecrow.'+k);
+const savedStore={};for(const k of ['chapter','tapes','run'])savedStore[k]=localStorage.getItem(savePrefix+k);
 let seed=20261212;Math.random=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/30;
 const tick=(n=1)=>{while(n--)frame()};
@@ -68,7 +68,7 @@ function setup(){
 }
 function restore(){
  try{document.querySelector('[data-lang='+lang0+']').click()}catch(e){}
- for(const k in savedStore)try{savedStore[k]==null?localStorage.removeItem('the-scarecrow.'+k):localStorage.setItem('the-scarecrow.'+k,savedStore[k])}catch(e){}
+ for(const k in savedStore)try{savedStore[k]==null?localStorage.removeItem(savePrefix+k):localStorage.setItem(savePrefix+k,savedStore[k])}catch(e){}
  Math.random=realRandom;renderer.render=realRender;clock.getDelta=realDelta;window.requestAnimationFrame=realRaf;S.running=false;
 }
 try{
@@ -77,7 +77,7 @@ try{
  const held=()=>P.tapes.slice().sort().join(',');
  const hud=()=>($('obj').textContent.match(/\d+\/\d+\s*$/)||$('obj').textContent.match(/Cintas[^\d]*(\d+\/\d+)/)||[''])[0];
  // --- A: one tape in Chapter 3, then death
- try{localStorage.removeItem('the-scarecrow.tapes')}catch(e){}
+ try{localStorage.removeItem(savePrefix+'tapes')}catch(e){}
  P.tapes=[];startChapter(chapterIndex('house'));skipScenes();calm();
  const tape=inter.find(o=>o.kind==='tape');if(!tape||!useItem(tape))throw Error('no tape to take in house');
  const a0={held:held(),saved:saved()};

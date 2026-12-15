@@ -5,6 +5,9 @@
 const lines=[];const log=t=>lines.push(t);
 const ok=(c,n,v)=>log((c?'PASS ':'FAIL ')+n+' '+v);
 const f2=v=>(+v).toFixed(2),xz=(x,z)=>'('+f2(x)+','+f2(z)+')';
+// The collision sweep runs over 400,000 walks and jumps in one turn.
+// Keep real movement and collisions without queuing all those sounds for one frame.
+initAudio=()=>{};
 window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/30;
 const tick=(n=1)=>{while(n--)frame()};
 const press=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code}));

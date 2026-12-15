@@ -2,11 +2,17 @@
 
 A first-person horror game that runs in the browser, built with **Three.js** and plain JavaScript with local assets and an optional standalone HTML build.
 
-Your truck dies on a dirt road between cornfields. You have no weapons — only a cheap camcorder with night vision and a dying battery. Find the **keys** in the house and the **gas can** in the barn. The **fan belt** is padlocked to the chapel altar, so find the rusty key in the cemetery first. Then get back to the truck without being seen.
+## The Last Harvest
+
+A year after Tomás vanished on Route 9, Lucía and Nico drive past the farm with his camera. A truck overtakes them. On the recording, the driver’s seat is empty.
+
+Press **Play** to follow a single story through the chapel, the drain, the farmhouse, the harvest, the cornfield, Last Light Diner, the station, the bell and the mill. **Continue** returns to the latest checkpoint. **Chapters** unlocks as you play. This build uses its own saves.
 
 > Choose **EN** or **ES** on the title screen or in Settings. Spanish is the default. General, Display and Camera preferences are saved locally when browser storage is available.
 
-The language switch also selects spoken dialogue. Both the browser and standalone game include the same 228 lines in English and Spanish. The six voices were generated with [Fish Audio](https://fish.audio/) and mixed for the game. The English and Spanish tracks have independently timed pauses, with recorded breaths and screams credited in assets/audio-credits.txt. Playback needs no API key.
+The language switch also selects spoken dialogue. Both the browser and standalone game include the same 228 lines in English and Spanish. The six voices were generated with [Fish Audio](https://fish.audio/) and mixed for the game. The two language tracks use separately timed pauses and recorded gasps, breaths and screams. The diner and mill repeat the same take of Nico alongside the cup strike. Playback needs no API key.
+
+With headphones, listen for where a thrown bottle breaks. The hunter’s boots and wings follow its position, even when it moves behind you. Lucía’s own steps grow heavier on hard ground. The buzz of the station lights drops out when the power fails, and the wind outside gives way to dripping water and echoes in the crypt.
 
 ## The creek trail
 
@@ -16,24 +22,13 @@ Inside the house, follow the passage behind the photographs. In the barn, the st
 
 The pump shed and tractor are original Blender models. `tools/hollow_props.py` rebuilds the two GLBs and can save an editable scene. `route9.js` controls the road, `hollow.js` defines the western terrain and field cuts, and `rooms.js` builds the interior passages.
 
-## La última cinta
+## Listening to the evidence
 
-[Play the one-night story](https://rinconignacio.github.io/the_scarecrow/?night=1) or select **La última cinta** on the title screen, then **Jugar**. **Campaña original** returns to the seven chapters. Each story keeps its own save and tape collection. Display, language and control preferences apply to both.
+Aim with the mouse or drag during the drive. Press **Z** or tap **2×** to study the truck. In the crypt, use night vision and zoom together on the repaired jacket pocket before picking up the jacket. Lower the camera with **Q** or **CAM** to recover enough charge to use night vision again.
 
-Lucía finds her younger brother’s truck where Tomás disappeared a year earlier. Walk to the farmhouse and frame the mark on the back wall with night vision and zoom for a moment. On desktop, F and Z toggle those modes. On touch, use NV and 2×. Lowering the camera restores up to 12% emergency power. The hunter can hear the camera.
+At Last Light, go to Nico’s table, then answer the payphone. Pay attention to the sound behind the voice. At the mill, the two doors play their answers again when you approach them. Read the captions if you’re playing silently. Hold the interaction control to commit to one door.
 
-You can leave after repairing the truck. To look for Nico, record the other marks inside the barn and chapel and follow the three flashes after the bell. The pause map and recording log keep track of the clues. Your decision at the truck changes the ending.
-
-### Two voices
-
-Look for a school bus in the corn east of Route 9. Enter through the back and play the tape by the driver's seat. Across the creek, tune the receiver in the pump house. Both recordings make noise the hunter can hear. Rescue Nico with both clues in your log and listen to the radio at the truck. Skipping either recording keeps the two original endings available.
-
-The lookout by the bridge is optional. Approach its ladder when the hunter is away. Watch the farmhouse windows, check the monitor and listen for footsteps after you stop walking.
-
-The two new structures come from `tools/double_props.py`. The six Blender actions in `tools/double_motion.py` drive `mimic.js`. The cast credits and source requirements for `tools/face.py` are in `assets/double-face-CC0.txt`.
-
-## Original campaign
-A year ago Tomás vanished while filming the abandoned Ibarra farm. Lucía and Nico drive Route 9 on the anniversary and run into a black truck with no one at the wheel. The campaign runs seven chapters, starting with **The Chapel**, **The Drain** (tunnels under the chapel), **The House**, **The Harvest** (the original repair-the-truck loop), **The Wings**, **The Station** and **The Bell** (the sheriff's station in town). Cutscenes link them, from the prologue on the road to the epilogue at the post. The title screen's **Chapters** button replays any chapter you have reached; **Rewind** restarts the current chapter.
+The campaign uses the existing farm and actor animations, plus the five clothed adults in `assets/crypt-cast.glb`, the Last Light furnishings and the mill machinery. The Blender export scripts are `tools/crypt_cast.py`, `tools/diner.py` and `tools/mill.py`. The accompanying credit files list the sources.
 
 Tomás hid **five tapes**. Check the tunnels and farm as you explore. The Harvest gives you another chance to collect missing recordings. Each one plays a subtitled recording and adds to the log in the pause menu. Escape with all five for an extra recording after the epilogue. Press Space or Enter, or tap **Skip**, to skip any cutscene.
 
@@ -49,7 +44,7 @@ Tomás hid **five tapes**. Check the tunnels and farm as you explore. The Harves
 - **Fear and memory.** A red pulse means you leave a short, imprecise scent trail outdoors. Crouch, stay still or hide to calm down. The creature searches around the last sighting, checks the nearest wardrobe and any hiding place you used before. It catches you if it saw you get in, or, after a moment's look, if it already looked inside that wardrobe or you hid there twice.
 - **Empty bottles** lie around the farm. Carry up to three and press G (or tap G) to throw one. Breaking glass draws the creature away unless it is watching you. After two distractions it can trace a throw back to its starting point if it saw or heard the launch.
 - **Survival resources** include stamina and a battery shared by night vision and the directional microphone.
-- **Cinematic cutscenes** use the game's own camera, creature, storm and truck, with lightning timed to each shot
+- **Cinematic cutscenes** use the game's own camera, creature, storm and truck, with lightning timed to each shot. The tracking camera follows the overtaking truck and the flashlight drops through a hinged grate. Nico and Reyes blink and move their jaws to the current voice recording
 - **Objective tracker**, hiding spots, pause / game-over / win screens
 - **Desktop and mobile controls**: pointer-lock mouse look on desktop; virtual joystick, swipe-to-look and touch buttons on phones, with lighter rendering settings for mobile GPUs
 - **Camera evidence** with zoom, infrared markings and battery rewards
@@ -89,7 +84,7 @@ The creature has a separate flight sound. Its whistle is rare, fades with distan
 ## Run it
 Run `python -m http.server 3000` in this folder and open http://localhost:3000/. For offline play, run `python bundle.py` and open `The-Scarecrow.html`. See [HANDOFF.md](HANDOFF.md) for PC setup and deployment.
 
-[Play on GitHub Pages](https://rinconignacio.github.io/the_scarecrow/). Pages serves the root of `main`.
+GitHub Pages serves `main`. This development build is separate from that release.
 
 ## Playtesting
 
@@ -97,7 +92,7 @@ From the repository root, `python tests/playtest.py` generates a separate `playt
 
 `python tests/playtest.py pacing.html pacing.js` builds a page that prints each chapter's pacing lower bound instead.
 
-Zones (`crypt.js`, `station.js`) follow the contract in [ZONES.md](ZONES.md). If one is missing or fails to build, the game uses a lit placeholder room from `placeholder.js` so every chapter still plays.
+The four zones outside the farm live in `crypt.js`, `diner.js`, `station.js` and `mill.js`. See [ZONES.md](ZONES.md) for the scene contract.
 
 With the game served locally on port 3000, run `python tests/launch.py` to load the actual character assets, start the game and open the pause map with both input modes. Pass the Pages URL as the first argument to test a deployment. Requires Playwright and Chromium. The repository's agents run the same smoke test in ego lite instead (load the build under a subpath, wait for the three models, start, open the pause map).
 

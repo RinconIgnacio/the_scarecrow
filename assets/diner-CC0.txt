@@ -1,0 +1,5 @@
+Last Light (diner.glb), including the booths, counter, recorder, payphone,
+fuel canopy and procedural atlas, was made in Blender for The Scarecrow.
+Original models and procedural textures released under CC0 1.0.
+Source in tools/diner.py and tools/hollow_props.py. The room also reuses
+the existing scans credited in station-CC0.txt and polyhaven-CC0.txt.

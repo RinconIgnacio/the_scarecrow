@@ -5,6 +5,12 @@
   const lines=Object.values(STORY.scenes).flat().filter(s=>s.line);
   check(lines.every(s=>bank[s.line]&&['es','en'].every(l=>bank[s.line][l][1]<=s.dur)),'All '+lines.length+' cinematic cues fit both languages');
   check(entries.length===228&&entries.every(([,c])=>c.en&&c.es),'Every caption has both language tracks');
+  const mixer=new OfflineAudioContext(2,24000*8,24000),effects=createSoundscape(mixer,mixer.destination);
+  for(const [name,at] of [['cup',0],['cup',1],['payphone',2],['millSiren',4]])await effects.play(name,.29,{delay:at});
+  const recording=(await mixer.startRendering()).getChannelData(0);
+  const energy=(a,b)=>recording.subarray(a*24000,b*24000).reduce((s,v)=>s+v*v,0);
+  check(energy(0,1)>1&&energy(2,3)>1&&energy(4,8)>1,'Audible cup, telephone and mill siren');
+  check(recording.subarray(0,24000).every((v,i)=>v===recording[i+24000]),'Cup strikes match sample for sample');
   const ac=new OfflineAudioContext(2,24000*6,24000);
   let lowest=1,highest=0,seconds=0;
   for(const [text,localized] of entries){

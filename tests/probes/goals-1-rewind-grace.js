@@ -8,7 +8,7 @@
 const lines=[];const log=t=>lines.push(t);
 const ok=(pass,name,val)=>lines.push((pass?'PASS ':'FAIL ')+name+' :: '+val);
 const realRaf=window.requestAnimationFrame,realRender=renderer.render,realDelta=clock.getDelta,realRandom=Math.random;
-const savedStore={};for(const k of ['chapter','tapes','run'])savedStore[k]=localStorage.getItem('the-scarecrow.'+k);
+const savedStore={};for(const k of ['chapter','tapes','run'])savedStore[k]=localStorage.getItem(savePrefix+k);
 let seed=20261212;Math.random=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/30;
 const tick=(n=1)=>{while(n--)frame()};
@@ -63,9 +63,9 @@ function setup(){
  S.started=S.running=true;
 }
 function restore(){
- try{localStorage.removeItem('the-scarecrow.run')}catch(e){}
+ try{localStorage.removeItem(savePrefix+'run')}catch(e){}
  try{document.querySelector('[data-lang='+lang0+']').click()}catch(e){}
- for(const k in savedStore)try{savedStore[k]==null?localStorage.removeItem('the-scarecrow.'+k):localStorage.setItem('the-scarecrow.'+k,savedStore[k])}catch(e){}
+ for(const k in savedStore)try{savedStore[k]==null?localStorage.removeItem(savePrefix+k):localStorage.setItem(savePrefix+k,savedStore[k])}catch(e){}
  Math.random=realRandom;renderer.render=realRender;clock.getDelta=realDelta;window.requestAnimationFrame=realRaf;S.running=false;
 }
 try{

@@ -56,7 +56,10 @@ function buildDoors({scene,farm,blds,P,C,fx,soundAt}){
   d.open=!d.open;d.speed=(d.open?1:-1)/(quick?.34:d.open?.91:.8);
   d.label=d.open?'Cerrar puerta':'Abrir puerta';
   const level=actor===P?.26:.36*clamp(1-P.pos.distanceTo(d.pos)/20,0,1);
-  fx('door',level,{rate:quick?1.27:d.low?1.06:.84,pos:soundAt(d.pos)});
+  const pos=soundAt(d.pos);
+  if(d.open)fx('lock',level*.56,{pos,rate:1.24});
+  fx('door',level,{rate:quick?1.27:d.low?1.06:.84,pos});
+  if(quick)fx('slam',level*.82,{pos,rate:d.low?1.13:.88,delay:.24});
   return true;
  }
  // True when a door finished opening or closing, so the creature's grid can follow its leaves.

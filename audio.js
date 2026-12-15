@@ -5,8 +5,54 @@ function createSoundscape(ac,master){
  bus.gain.value=0;bus.connect(master);
  const weather=ac.createGain();
  rain.gain.value=0;filter.connect(rain).connect(weather).connect(master);
- // Leave the hunter, door hits and whistle at full level.
- function duck(talking){weather.gain.setTargetAtTime(talking?.55:1,ac.currentTime,talking?.06:.32)}
+ // Keep clues, direct impacts and danger cues clear of the dialogue duck.
+ const details=ac.createGain();
+ details.connect(master);
+ function duck(talking){
+  weather.gain.setTargetAtTime(talking?.38:1,ac.currentTime,talking?.045:.32);
+  details.gain.setTargetAtTime(talking?.6:1,ac.currentTime,talking?.035:.23)
+ }
+ // One shared stereo tail. The direct signal retains its bearing. Use local
+ // noise so the room never changes the game's random sequence.
+ const send=ac.createGain(),reverb=ac.createConvolver();
+ send.gain.value=0;send.connect(reverb).connect(weather);
+ function space(place){
+  const wet=place==='crypt'?.39:place==='mill'?.26:place==='room'?.13:0;
+  if(wet&&!reverb.buffer){
+   const hz=ac.sampleRate,ir=ac.createBuffer(2,Math.ceil(.94*hz),hz);
+   let seed=701;
+   for(let side=0;side<2;side++){
+    const data=ir.getChannelData(side);
+    let low=0;
+    for(let i=Math.round((.018+side*.006)*hz);i<data.length;i++){
+     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+     low+=.43*(seed/2147483648-1-low);
+     data[i]=low*Math.exp(-7*i/hz)
+    }
+   }
+   reverb.buffer=ir
+  }
+  send.gain.setTargetAtTime(wet,ac.currentTime,.045)
+ }
+ let bed=null;
+ async function background(name,level){
+  if(name===bed?.name)return;
+  const now=ac.currentTime;
+  if(bed){
+   bed.gain.gain.setTargetAtTime(0,now,.065);
+   bed.source?.stop(now+.42);
+   bed=null
+  }
+  if(!name)return;
+  const entry=bed={name,gain:ac.createGain()};
+  const buffer=await load(name);
+  if(entry!==bed||!buffer)return;
+  const source=entry.source=ac.createBufferSource();
+  source.buffer=buffer;source.loop=true;
+  entry.gain.gain.value=0;
+  entry.gain.gain.setTargetAtTime(level,ac.currentTime,.17);
+  source.connect(entry.gain).connect(weather);source.start()
+ }
  let track=null,wanted=false,loaded=false;
  // The voice on the tape is synthesized once. A separate noise stream keeps it
  // identical across recordings without consuming any of the hunt's randomness.
@@ -60,9 +106,35 @@ function createSoundscape(ac,master){
   if(call)samples.copyWithin(Math.round(.82*hz),0,n);
   return buffer
  }
+ // A spoon bouncing against a cup, a twin-gong ringer, and the mill siren.
+ // Freeze the two cup impacts into one buffer. Its timing gives the copy away.
+ function resonance(name){
+  const hz=24000,ring=name==='payphone',cup=name==='cup';
+  const buffer=ac.createBuffer(1,hz*(ring?1.25:cup?1:4),hz),samples=buffer.getChannelData(0);
+  if(name==='millSiren'){
+   let phase=0;
+   for(let i=0;i<samples.length;i++){
+    const t=i/hz;
+    phase+=Math.PI*2/hz*(192+68*(1-Math.exp(-t*3))-19*Math.max(0,t-1.8)**2);
+    samples[i]=(.49*Math.sin(phase)+.23*Math.sin(phase*2.012)+.09*Math.sin(phase*4.03))*Math.sin(Math.PI*t/4)**2
+   }
+  }else{
+   const partials=ring?[[1,.28,.08],[1.47,.18,.054],[2.54,.14,.044]]:[[1,.49,.146],[1.64,.25,.091],[2.48,.12,.05],[3.17,.08,.03]];
+   for(let n=0;n<(ring?12:2);n++){
+    const at=ring?n*.07:n*.138,f=ring?(n%2?1231:998):1577,start=Math.round(hz*at);
+    for(let i=start;i<samples.length;i++){
+     const t=(i-start)/hz;
+     for(const [ratio,gain,fall] of partials)samples[i]+=(cup&&n?.51:1)*gain*Math.sin(2*Math.PI*f*ratio*t)*Math.exp(-t/fall)
+    }
+   }
+  }
+  return buffer
+ }
  function load(name){
   if(buffers.has(name))return buffers.get(name);
-  if(name==='callLu'||name==='cutCry'||name==='secondBreath'){
+  if(name==='cup'||name==='payphone'||name==='millSiren'){
+   buffers.set(name,Promise.resolve(resonance(name)));
+  }else if(name==='callLu'||name==='cutCry'||name==='secondBreath'){
    buffers.set(name,Promise.resolve(voice(name)));
   }else{
    const url=window.embeddedAudio?.[name]||'assets/audio/'+name+'.mp3';
@@ -80,11 +152,19 @@ function createSoundscape(ac,master){
  const cutoff=(pos,muffle)=>{const rear=Math.max(0,pos[2]/(Math.hypot(pos[0],pos[1],pos[2])||1));return Math.min(muffle?MUFFLE_HZ:OPEN_HZ,OPEN_HZ-(OPEN_HZ-REAR_HZ)*rear)};
  // The game keeps its own distance curves (rolloffFactor 0): the panner only places the sound.
  function panner(){const p=ac.createPanner();p.panningModel='HRTF';p.rolloffFactor=0;return p}
- async function play(name,level,{rate=1,delay=0,pan=0,pos,muffle=false,length,loop=false,target=master}={}){
+ // A skip can land between a cue being requested and its first decode.
+ const playing=new Set();
+ let generation=0;
+ function clearEffects(){
+  generation++;
+  for(const source of playing)source.stop(ac.currentTime+.012);
+  playing.clear()
+ }
+ async function play(name,level,{rate=1,delay=0,pan=0,pos,muffle=false,length,loop=false,target=master,detail=false}={}){
   if(level<.001)return;
-  const when=ac.currentTime+delay;
+  const when=ac.currentTime+delay,ticket=generation;
   const buffer=await load(name);
-  if(!buffer||(!loop&&ac.currentTime-when>.8))return;
+  if(!buffer||(!loop&&(ticket!==generation||ac.currentTime-when>.8)))return;
   const source=ac.createBufferSource(),gain=ac.createGain();
   source.buffer=buffer;source.loop=loop;source.playbackRate.value=rate;
   gain.gain.value=level;source.connect(gain);
@@ -97,8 +177,10 @@ function createSoundscape(ac,master){
    else pan=pos[0]/(Math.hypot(pos[0],pos[1],pos[2])||1);
   }
   if(pan&&ac.createStereoPanner){const stereo=ac.createStereoPanner();stereo.pan.value=Math.min(1,Math.max(-1,pan));out.connect(stereo);out=stereo}
-  out.connect(target);
+  out.connect(detail?details:target);
+  if(!loop&&target===master&&!['cup','payphone','heart','static','secondBreath','callLu','cutCry'].includes(name))out.connect(send);
   const start=Math.max(when,ac.currentTime);
+  if(!loop){playing.add(source);source.onended=()=>playing.delete(source)}
   source.start(start);
   if(length){
    gain.gain.setValueAtTime(level,start+length*.76);
@@ -111,7 +193,7 @@ function createSoundscape(ac,master){
   if(loaded)return;
   loaded=true;
   play('rain',1,{target:filter,loop:true});
-  for(const key of ['engine','flap','music/hunt','whistle','roar','bite2','bite3','bell','thunder','caw','swish'])load(key);
+  for(const key of ['engine','flap','music/hunt','whistle','roar','bite2','bite3','bell','thunder','caw','swish','sole','cloth','downstroke','servo','cassette','slam'])load(key);
  }
  function fade(value,seconds){
   const g=bus.gain,t=ac.currentTime;
@@ -173,9 +255,18 @@ function createSoundscape(ac,master){
   whistling=on;
   if(on){call.level(level,.045);call.position(pos,muffled)}
  }
- return {play,game,music,leave,filter,rain,hunt,whistle,duck};
+ return {play,clearEffects,space,background,game,music,leave,filter,rain,hunt,whistle,duck};
 }
 
+// Sample a short window of the actual take, independent of master volume.
+function jawOpening(buffer,t){
+ const samples=buffer.getChannelData(0),rate=buffer.sampleRate;
+ const first=Math.max(0,Math.floor((t-.025)*rate)),last=Math.min(samples.length,Math.floor((t+.06)*rate));
+ if(last<=first)return 0;
+ let energy=0;
+ for(let i=first;i<last;i++)energy+=samples[i]*samples[i];
+ return THREE.MathUtils.smoothstep(Math.sqrt(energy/(last-first)),.009,.155)
+}
 // The hosted and offline builds share an MP3 bank. Decode the current
 // line on demand. A skip can happen while the previous MP3 is still decoding.
 function createDialogue(ac,master,bank,duck=()=>{}){
@@ -198,9 +289,9 @@ function createDialogue(ac,master,bank,duck=()=>{}){
    const source=ac.createBufferSource(),gain=ac.createGain();
    source.buffer=buffer;source.connect(gain);gain.connect(master);
    source.onended=()=>{if(ticket===revision){active=null;duck(false)}};
-   source.start();active={source,gain};duck(true)
+   source.start();active={source,gain,start:ac.currentTime};duck(true)
   }).catch(()=>{}); // The caption still works if the browser rejects a clip.
   return clip[1]
  }
- return {play,stop}
+ return {play,stop,jaw:()=>active?jawOpening(active.source.buffer,ac.currentTime-active.start):0}
 }

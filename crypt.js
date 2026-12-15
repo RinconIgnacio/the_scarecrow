@@ -1,5 +1,5 @@
 // Chapter 2, The Drain: irrigation tunnels under the Ibarra chapel. The player lands under the
-// drain pipe, crosses a larder of hanging sacks and a chamber of stitched effigies, finds the one
+// drain pipe, crosses a larder of hanging sacks and the burial chamber, finds the one
 // open way at the junction, lights the generator lamp and climbs the root shaft. The farmhouse
 // cellar is a sealed room at the top of that shaft: the 'shaft' exit moves the player to 'cellar'.
 // Local axes: +X east, -Z north. One unit is one metre.
@@ -20,7 +20,7 @@ function buildCrypt(ctx){
   [-1.5,1,-16,-2,3.2,'brick'],    // 1 tunnel north under the chapel yard
   [-6,6,-28,-16,3.4,'stone'],     // 2 larder
   [6,18,-23.5,-21,3.2,'brick'],   // 3 tunnel east
-  [18,28,-30,-14,3.5,'stone'],    // 4 effigy chamber
+  [18,28,-30,-14,3.5,'stone'],    // 4 burial chamber
   [22,24.5,-42,-30,3.2,'brick'],  // 5 tunnel north
   [19,27.5,-50.5,-42,3.4,'stone'],// 6 junction
   [10,19,-47.5,-45,3.2,'brick'],  // 7 west branch, caved in
@@ -65,7 +65,7 @@ function buildCrypt(ctx){
   const load=f=>{const t=new THREE.TextureLoader().load('assets/'+f+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
   return new THREE.MeshPhongMaterial({color,map:load(name),normalMap:load(name+'_n'),shininess:shine,specular:spec})
  }
- const flagstone=scan('crypt_floor_wet_flagstone',0x77706a,80,0x4a4a48);
+ const flagstone=scan('crypt_floor_wet_flagstone',0x88837a,58,0x68757a);
  const finish={
   brick:{tile:1.4,wall:scan('crypt_wall_brick',0xa08a7c,30,0x2a2622),floor:flagstone,ceil:scan('crypt_wall_brick',0x6a5c54,10)},
   stone:{tile:2.4,wall:scan('crypt_wall_stone',0x9a9284,24,0x262420),floor:flagstone,ceil:scan('crypt_wall_block',0x6a655e,10)},
@@ -89,8 +89,8 @@ function buildCrypt(ctx){
   },rep);
   return new THREE.MeshPhongMaterial({color,map,normalMap:n,normalScale:new THREE.Vector2(.6,.6),shininess:4,specular:0x0c0a08})
  }
- const burlap=hessian(0xd8ccb4,'#8f7b5a',2),sackcloth=hessian(0xa89880,'#6e5c44',3);
- const rope=surface('straw',0x8d7a55,1,4,.004),straw=surface('straw',0xb0965c,1,1,.004);
+ const sackcloth=hessian(0xa89880,'#6e5c44',3);
+ const rope=surface('straw',0x8d7a55,1,4,.004);
  const felt=surface('sack',0x2b2724,1,1,.003),thread=plain(0x15110e);
  const iron=new THREE.MeshPhongMaterial({color:0x3a3633,specular:0x4a443c,shininess:24});
  const rusty=new THREE.MeshPhongMaterial({color:0x4d3428,specular:0x2c2016,shininess:12});
@@ -98,38 +98,8 @@ function buildCrypt(ctx){
  const wax=new THREE.MeshLambertMaterial({color:0xd9ceb2,emissive:0x2a1c08});
  const flameMat=new THREE.MeshBasicMaterial({color:0xffb35a});
  const glass=new THREE.MeshPhongMaterial({color:0x4a5a38,specular:0x8a9a80,shininess:60,transparent:true,opacity:.7});
- const puddle=new THREE.MeshPhongMaterial({color:0x1c1f21,specular:0x5a666c,shininess:110,transparent:true,opacity:.55,
-  polygonOffset:true,polygonOffsetFactor:-2});
- // Old clothes: canvas weaves over the scanned trouser fabric for relief, then dust and stains.
- const fabric=surface('trousers',0xb4ab9c,2,2,.004);
- function cloth(draw,tint=0xb4ab9c,rep=3){
-  const m=fabric.clone();m.color=new THREE.Color(tint);
-  m.map=canvasTex(touch?64:128,touch?64:128,(g,w,h)=>{
-   g.scale(w/128,h/128);draw(g);
-   for(let i=0;i<70;i++){g.fillStyle=i%4?'rgba(40,30,20,.13)':'rgba(230,220,190,.1)';
-    g.beginPath();g.arc(rnd(0,128),rnd(0,128),rnd(2,14),0,7);g.fill()}
-  },rep);
-  return m
- }
- const plaid=(a,b,c)=>cloth(g=>{
-  g.fillStyle=a;g.fillRect(0,0,128,128);g.fillStyle=b;
-  for(let k=0;k<128;k+=32){g.fillRect(k,0,14,128);g.fillRect(0,k,128,14)}
-  g.fillStyle=c;for(let k=20;k<128;k+=32){g.fillRect(k,0,2,128);g.fillRect(0,k,128,2)}});
- const gingham=(a,b)=>cloth(g=>{g.fillStyle=a;g.fillRect(0,0,128,128);g.fillStyle=b;
-  for(let k=0;k<128;k+=16){g.fillRect(k,0,8,128);g.fillRect(0,k,128,8)}},0xb4ab9c,4);
- const floral=(a,colors)=>cloth(g=>{g.fillStyle=a;g.fillRect(0,0,128,128);
-  for(let i=0;i<34;i++){const x=rnd(0,128),y=rnd(0,128);g.fillStyle=colors[i%colors.length];
-   for(let p=0;p<5;p++){g.beginPath();g.arc(x+3*Math.cos(p*1.26),y+3*Math.sin(p*1.26),2.2,0,7);g.fill()}
-   g.fillStyle='#d8c890';g.fillRect(x-1,y-1,2,2)}},0xb4ab9c,2);
- const weave=(a,line)=>cloth(g=>{g.fillStyle=a;g.fillRect(0,0,128,128);g.strokeStyle=line;g.lineWidth=1.5;
-  for(let k=-128;k<128;k+=5){g.beginPath();g.moveTo(k,128);g.lineTo(k+128,0);g.stroke()}});
- const shirts=[plaid('#6e1f1a','#2a1512','#c9a060'),plaid('#2f4a3a','#1a2338','#b8a070'),plaid('#7a6236','#3a2a1a','#d8c8a0'),
-  gingham('#d8d0b8','#5a7898'),weave('#9a8a60','#80704a'),weave('#6a7f99','#58687e'),weave('#cfc6b0','#b8ae98')];
- const dresses=[floral('#24304a',['#b8506a','#d8c070']),floral('#8a6a62',['#e0b8b8','#f0e0c0']),gingham('#c8b070','#7a5a2a')];
- const coats=[surface('duster',0x8b8272,1,1,.004),surface('duster',0x68705f,1,1,.004)];
- const trousers=[surface('trousers',0x8f8f98,1,1,.004),surface('trousers',0x6e5c48,1,1,.004)];
- const denim=weave('#3d5778','#2e4562');denim.color.set(0xc8ccd4);
-
+ const puddle=new THREE.MeshPhongMaterial({color:0x182126,emissive:0x05090a,specular:0x97a6ad,shininess:94,
+  normalMap:flagstone.normalMap,normalScale:new THREE.Vector2(.12,.12),transparent:true,opacity:.6,depthWrite:false});
  // ---------- the shell: floor, vaulted ceiling and walls built cell by cell ----------
  const sheets=new Map();
  function sheet(m){if(!sheets.has(m))sheets.set(m,{m,p:[],u:[],idx:[],keys:new Map()});return sheets.get(m)}
@@ -184,6 +154,15 @@ function buildCrypt(ctx){
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(s.p,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(s.u,2));
+  // Dark waterline on the masonry, broken up by damp streaks between stones.
+  if(s.m===finish.brick.wall||s.m===finish.stone.wall){
+   const tint=[];
+   for(let i=0;i<s.p.length;i+=3){
+    const y=s.p[i+1],v=noise(s.p[i],7,s.p[i+2]),k=y===0?.32+.28*v:y<2?.81+.19*v:.64+.23*v;
+    tint.push(k*(y?.99:.72),k,k*(y?1:1.08))
+   }
+   s.m.vertexColors=true;geo.setAttribute('color',new THREE.Float32BufferAttribute(tint,3))
+  }
   geo.setIndex(s.idx);geo.computeVertexNormals();
   group.add(new THREE.Mesh(geo,s.m))
  }
@@ -212,7 +191,7 @@ function buildCrypt(ctx){
   const g=(geo.index?geo.toNonIndexed():geo.clone()).applyMatrix4(matrix);
   if(!bakes.has(m))bakes.set(m,[]);bakes.get(m).push(g)
  }
- const unit={box:new THREE.BoxGeometry(),ball:new THREE.SphereGeometry(1,8,6),
+ const unit={box:new THREE.BoxGeometry(),patch:new THREE.PlaneGeometry(),ball:new THREE.SphereGeometry(1,8,6),
   can:new THREE.CylinderGeometry(1,1,1,touch?7:10),cone:new THREE.ConeGeometry(1,1,4,1,true),
   rock:new THREE.DodecahedronGeometry(1),disc:new THREE.CircleGeometry(1,18)};
  const box=(m,x,y,z,w,h,d,ry=0,rx=0,rz=0,frame)=>put(unit.box,m,frame?frame.clone().multiply(at(x,y,z,ry,rx,rz,w,h,d)):at(x,y,z,ry,rx,rz,w,h,d));
@@ -234,8 +213,9 @@ function buildCrypt(ctx){
   return geo
  }
  function flush(){for(const [m,list] of bakes)group.add(new THREE.Mesh(merge(list),m))}
+ const props=[];
  function place(file,x,y,z,ry=0,s=1){
-  const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(s);group.add(g);
+  const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(s);group.add(g);props.push(g);
   model(file,m=>{m.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=false});g.add(m)});return g
  }
  // A slatted crate. Stacked crates pass y; only floor crates get a collider.
@@ -251,6 +231,7 @@ function buildCrypt(ctx){
  }
  const haloMap=canvasTex(64,64,g=>{const a=g.createRadialGradient(32,32,0,32,32,32);
   for(const [r,v] of [[0,1],[.15,.45],[.45,.1],[1,0]])a.addColorStop(r,'rgba(255,255,255,'+v+')');g.fillStyle=a;g.fillRect(0,0,64,64)});
+ const shadow=new THREE.MeshBasicMaterial({map:haloMap,color:0x040300,transparent:true,opacity:.94,depthWrite:false});
 
  // ---------- the drain pipe: faint storm light and rain from the grate ----------
  function shaft(x,z,bottom,top,m){
@@ -278,8 +259,21 @@ function buildCrypt(ctx){
  for(let i=0;i<4;i++){const r=halo(group,rnd(-.6,.6),.02,rnd(-.6,.6),.3,0x7f98a6,0);r.material.rotation=0;ripples.push(r)}
  // Puddles on the low spots of the floor.
  const puddles=[[0,0,1.5,1.2],[-.3,-7.5,.9,2.2],[.2,-13,.7,.9],[-4,-21,1.2,.8],[11,-22.2,1.6,.7],[23,-26,1.4,1],[23.3,-36,.8,1.8],[23,-46,1.6,1.3],[34,-46.2,2,.7],[43.6,-34,.7,1.4],[45.2,-23,1.5,1.2]];
+ const pool=[26.22,-22.33,1.11,.84];puddles.push(pool,[27.26,-20.34,.83,.59],[22.55,-21.48,1.46,.54],[20.23,-29.06,1.42,.66]);
  for(const [x,z,w,d] of puddles){
-  const p=new THREE.Mesh(unit.disc,puddle);p.rotation.x=-pi/2;p.scale.set(w,d,1);p.position.set(x,.014,z);group.add(p)
+  const geo=unit.disc.clone(),p=geo.attributes.position;
+  for(let i=1;i<p.count;i++){
+   const k=.82+.29*noise(x,z,(i-1)%18);
+   p.setXY(i,p.getX(i)*k,p.getY(i)*k)
+  }
+  put(geo,puddle,at(x,.014,z,0,-pi/2,0,w,d,1))
+ }
+ // The family knock, answered from beneath the flagstones at Tomás's feet.
+ const wake=new THREE.Group();wake.name='wake';wake.position.set(pool[0],.018,pool[1]);group.add(wake);
+ const crest=new THREE.RingGeometry(.965,1,touch?20:32);
+ for(const delay of [.15,.39,1.23]){
+  const ring=new THREE.Mesh(crest,new THREE.MeshBasicMaterial({color:0xb7cbc8,transparent:true,depthWrite:false}));
+  ring.userData.delay=delay;ring.rotation.x=-pi/2;ring.visible=false;wake.add(ring)
  }
 
  // ---------- roots through the ceiling ----------
@@ -309,6 +303,19 @@ function buildCrypt(ctx){
    else root(x,z,rnd(.4,1.3),rnd(.012,.03))
   }
  }
+ // Roots prise the joints apart above the pipe and wind down behind the shelves.
+ for(const [x,z,side] of [[-1.5,-4.7,1],[1,-12.2,-1],[28,-21.3,-1],[28,-23.55,-1],[18,-26.7,1],[45,-31.5,-1]]){
+  let a=new V(x+side*.62,ceilingAt(x+side*.62,z)+.04,z);
+  for(let i=0;i<9;i++){
+   const b=new V(x+side*(.06+.08*noise(x,z,i)),2.6-.33*i,z+.31*Math.sin(i*.94+z));
+   roots.push([a,b,.09-.008*i]);
+   if(i%2===1){
+    const c=b.clone().add(new V(0,-.28,i%4===1?.24:-.24));
+    roots.push([b,c,.024],[c,c.clone().add(new V(-side*.07,-.32,.08)),.012])
+   }
+   a=b
+  }
+ }
  // Thick roots pour down the root shaft and spill into the cellar hole.
  for(let i=0;i<(touch?8:13);i++){
   const a=rnd(0,7),r=rnd(.75,1),x=44+Math.cos(a)*r,z=-24+Math.sin(a)*r;let top=new V(x,9.4,z);
@@ -321,6 +328,23 @@ function buildCrypt(ctx){
   rootMesh.setMatrixAt(i,new THREE.Matrix4().compose(a.clone().lerp(b,.5),q,new V(r,a.distanceTo(b),r)))
  });
  rootMesh.frustumCulled=false;group.add(rootMesh);
+ // The old water main leads out of the drain, held to the brick by heavy couplings.
+ for(const [x,z0,z1,wall] of [[-1.35,-15.65,-2.3,-1.6],[22.15,-41.6,-30.35,21.9],[44.85,-39.6,-28.35,45.1]]){
+  seg(rusty,[x,2.16,z0],[x,2.16,z1],.085,.085,null,8);
+  for(const z of [z0,z1]){
+   put(unit.rock,iron,at(x,2.16,z,0,0,0,.11));
+   seg(rusty,[x,2.16,z],[wall,2.16,z],.085,.085,null,8)
+  }
+  for(let z=z0+.65;z<z1;z+=2.8){
+   seg(iron,[x,2.16,z-.064],[x,2.16,z+.064],.115,.115,null,8);
+   box(rusty,x,2.16,z,.34,.05,.085)
+  }
+ }
+ // A broken valve and a drained outlet just inside the first turn.
+ seg(rusty,[-1.35,2.16,-6.8],[-1.35,.3,-6.8],.076);
+ seg(iron,[-1.35,1.38,-6.8],[-1.22,1.38,-6.8],.025);
+ put(new THREE.TorusGeometry(.138,.014,4,12),rusty,at(-1.22,1.38,-6.8,pi/2));
+ for(const tilt of [.25,1.82])box(iron,-1.22,1.38,-6.8,.021,.26,.018,0,tilt);
 
  // ---------- the larder: wrapped sacks on hooks and chains ----------
  const sackShapes=[1.5,1.65,1.8].map(L=>{
@@ -360,120 +384,231 @@ function buildCrypt(ctx){
  sack(22.8,-58,ceilingAt(22.8,-58),.9,1,true,1.4);sack(23.9,-60.4,ceilingAt(23.9,-60.4),1.1,2,false,1.2);
  crate(5.3,-27.3,.3);crate(-5.3,-16.8,1.1);crate(-5.25,-16.85,.9,.55,.6);
 
- // ---------- the effigy chamber: scarecrows stitched from decades of clothes ----------
+ // ---------- the burial chamber ----------
  const candles=[];
- function candle(x,y,z,h,light){
+ function candle(x,y,z,h,light,brightness=.8){
   put(unit.can,wax,at(x,y+h/2,z,0,0,0,.028,h,.028));
   put(unit.can,wax,at(x,y+.004,z,0,0,0,.07,.008,.07));
   const flame=new THREE.Mesh(unit.cone,flameMat);flame.scale.set(.012,.04,.012);flame.position.set(x,y+h+.025,z);group.add(flame);
   const glow=halo(group,x,y+h+.03,z,.55,0xff9a3a,.55);
   let lamp=null;
   if(light&&!touch){lamp=new THREE.PointLight(0xff9a48,.8,6.5,2);lamp.position.set(x,y+h+.15,z);group.add(lamp)}
-  candles.push({flame,glow,lamp,ph:rnd(0,9)})
+  candles.push({flame,glow,lamp,brightness,ph:rnd(0,9)})
  }
- // Sack heads: a burlap bag stuffed with straw and tied off at the neck. The straw settles low, so the
- // bag bulges at the jaw, its crown sags between the bag's flattened corners, and it slumps to one side.
- // Offsets are absolute (not radius scales) so the corners survive at the crown, where the radius is ~0.
- const sackHeads=[0,1,2].map(v=>{
-  const prof=[[.03,-.17],[.08,-.145],[.14,-.095],[.162,-.03],[.155,.04],[.14,.12],[.11,.165],[.055,.19],[0,.195]];
-  const geo=new THREE.LatheGeometry(prof.map(([r,y])=>new THREE.Vector2(r,y)),touch?7:8).rotateY(pi),pos=geo.attributes.position;// lathe seam to the back
-  for(let i=0;i<pos.count;i++){
-   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),r=Math.hypot(x,z),a=Math.atan2(z,x),top=THREE.MathUtils.smoothstep(y,.04,.19);
-   const c=r<1e-4?0:Math.abs(Math.cos(a))**2,corner=top*c;
-   let k=1+.24*(1-.75*Math.max(0,Math.sin(a))**3)*(noise(Math.round(x*12)+v*11,Math.round(y*12),Math.round(z*12))-.5);// smoother where the face is stitched
-   k*=1-.16*(1-THREE.MathUtils.smoothstep(y,-.17,-.06))*(.5+.5*Math.cos(a*4+v));// pleats gathered at the tie
-   const R=r*k+.018*corner,lean=(v-1)*.03*(y+.17)/.36;
-   pos.setXYZ(i,r<1e-4?lean:Math.cos(a)*R+lean,y+.012*corner-.035*top*(1-c),r<1e-4?0:Math.sin(a)*R*.93-.015*top)
+ // The cast is in room coordinates. The old shelves have no collision
+ // boxes, so keep the walkable floor and every search target unchanged.
+ const cast=new THREE.Group();cast.name='crypt-cast';group.add(cast);
+ model('crypt-cast',root=>{
+  root.traverse(o=>{
+   if(!o.isMesh)return;
+   const m=o.material;
+   if(m.map)m.map.encoding=THREE.LinearEncoding;
+   m.alphaTest=.32;m.side=THREE.DoubleSide;
+   m.specular.setHex(0x050506);
+   o.castShadow=o.receiveShadow=false
+  });
+  for(const actor of [...root.children])cast.add(actor);
+  // The lower shelves are covered, with the same linen in different light.
+  for(const [x,z,ry,w] of [[27.588,-27.8,pi/2,.92],[20.912,-29.588,pi,.99],
+     [18.412,-25.57,pi/2,1],[27.588,-24.55,-pi/2,.96],[24.3,-14.412,0,.93]]){
+   const cover=cast.getObjectByName('Linen').clone();
+   cover.position.set(x,.355,z);cover.rotation.y=ry;cover.scale.x=w;cast.add(cover)
   }
-  geo.computeVertexNormals();
-  // The bag's bottom seam runs over the crown from corner to corner: the vertices on the lathe's x axis.
-  const seam=[];for(let i=0;i<pos.count;i++)if(Math.abs(pos.getZ(i)+.015*THREE.MathUtils.smoothstep(pos.getY(i),.04,.19))<1e-4&&pos.getY(i)>.1)seam.push([pos.getX(i),pos.getY(i)]);
-  geo.userData.seam=seam.sort((p,q)=>p[0]-q[0]).filter((p,k,l)=>!k||p[0]-l[k-1][0]>1e-3);return geo
  });
- // The gathered mouth of the bag hanging below the rope tie.
- const sackNeck=new THREE.CylinderGeometry(.04,.085,.07,6,1,true);
- {const pos=sackNeck.attributes.position;for(let i=0;i<pos.count;i++){const a=Math.atan2(pos.getZ(i),pos.getX(i)),k=1+.22*Math.cos(a*5)*(pos.getY(i)<0?1:0);pos.setX(i,pos.getX(i)*k);pos.setZ(i,pos.getZ(i)*k)}sackNeck.computeVertexNormals()}
- // Local frame: origin on the floor against the wall, +Z out into the room.
- function effigy(wx,wz,ry,n,size=1){
-  const F=at(wx,0,wz,ry+(noise(n,7,1)-.5)*.2,0,(noise(n,8,2)-.5)*.1,size),P=(x,y,z,ryy=0,rx=0,rz=0,sx=1,sy=sx,sz=sx)=>F.clone().multiply(at(x,y,z,ryy,rx,rz,sx,sy,sz));
-  const style=n%3,shirt=shirts[n%shirts.length],cz=.24;
-  box(oldwood,0,1.12,.1,.09,2.24,.09,0,0,0,F);box(oldwood,0,1.53,.12,1.5,.07,.07,0,0,(noise(n,1,2)-.5)*.1,F);
-  // Head: a burlap bag stuffed with straw, stitched shut, sometimes under a hat.
-  const tilt=(noise(n,3,4)-.5)*.6,H=P(0,1.83,cz,0,(noise(n,5,6)-.3)*.25,tilt);
-  const in_=(x,y,z,ryy=0,rx=0,rz=0,sx=1,sy=sx,sz=sx)=>H.clone().multiply(at(x,y,z,ryy,rx,rz,sx,sy,sz));
-  const head=sackHeads[n%3],Hy=in_(0,0,0,(noise(n,9,9)-.5)*.5);put(head,burlap,Hy);
-  // The crown seam, corner to corner: short stitches of coarse thread across it.
-  head.userData.seam.forEach((p,k,l)=>{if(!k)return;const q=l[k-1];put(unit.box,thread,Hy.clone().multiply(at((p[0]+q[0])/2,(p[1]+q[1])/2+.004,-.015,0,0,Math.atan2(p[1]-q[1],p[0]-q[0]),.006,.006,.04)))});
-  // No face: a crooked seam where the sack was cut and sewn shut again, and a patch of other cloth sewn over
-  // a tear, both in uneven hand stitches. Depth follows the bag's profile so they sit on the cloth.
-  const face=y=>.93*(y<-.03?.14+.022*(y+.095)/.065:y<.04?.162-.007*(y+.03)/.07:.155-.015*(y-.04)/.08)-.003;
-  {const x0=(noise(n,4,1)-.5)*.1,lean=(noise(n,4,2)-.5)*.5;
-   for(let k=0;k<7;k++){const y=.1-k*.032,x=x0+lean*(y-.03)+(noise(n,k,5)-.5)*.018;
-    put(unit.box,thread,in_(x,y,face(y)+.002,0,0,(noise(k,n,6)-.5)*.9,.028+noise(n,k,7)*.012,.005,.005))}
-   put(unit.box,burlap,in_(x0+lean*.03,.03,face(.03)-.002,0,0,lean*.15,.008,.22,.008))}
-  {const px=(noise(n,6,1)-.5)*.12,py=(noise(n,6,2)-.5)*.1-.01,w=.06+noise(n,6,3)*.03,h=.05+noise(n,6,4)*.03,r=(noise(n,6,5)-.5)*.5,z=face(py)+.003;
-   put(unit.box,n%3?shirts[(n+3)%shirts.length]:felt,in_(px,py,z,0,0,r,w,h,.004));
-   for(let k=0;k<4;k++){const side=k%2,t=(k<2?-.5:.5);
-    for(let i=0;i<3;i++){const u=(i-1)*.33*(side?h:w),ox=side?t*w:u,oy=side?u:t*h;
-     put(unit.box,thread,in_(px+ox*Math.cos(r)-oy*Math.sin(r),py+ox*Math.sin(r)+oy*Math.cos(r),z+.003,0,0,r+(side?0:pi/2)+(noise(n,k,i)-.5)*.6,.004,.016,.004))}}}
-  if(n%5===0||n%5===3){put(unit.can,felt,in_(0,.2,0,0,0,0,.3,.012,.3));put(unit.can,felt,in_(0,.27,0,0,0,0,.13,.13,.13))}
-  put(sackNeck,burlap,P(0,1.645,cz,(noise(n,2,7)-.5)*2));
-  put(new THREE.TorusGeometry(.052,.013,3,8),rope,P(0,1.67,cz,0,pi/2));
-  for(let i=0;i<3;i++)put(unit.cone,straw,P((i-1)*.03,1.66,cz+.02,0,0,(i-1.5)*.5,.025,.09,.025));
-  // Body: a shirt, a coat or a dress over a straw torso, arms tied along the crossbar.
-  const top=style===1?coats[n%2]:style===2?dresses[n%dresses.length]:shirt;
-  put(unit.can,top,P(0,1.33,cz,0,0,0,.19,.56,.12));
-  put(unit.ball,top,P(0,1.58,cz,0,0,0,.2,.06,.12));
+ // Tag numbers track the belongings left above each body.
+ const tagPaper=number=>new THREE.MeshLambertMaterial({map:canvasTex(128,64,(g,w,h)=>{
+  g.fillStyle='#c7baa0';g.fillRect(0,0,w,h);g.fillStyle='#342e23';g.font='bold 48px monospace';
+  g.fillText(number,28,50);g.fillStyle='#725d49';g.fillRect(8,6,112,2);
+  for(let i=0;i<340;i++)g.fillRect(noise(i,3,9)*w,noise(i,1,7)*h,1,1)
+ })});
+ const paper=plain(0x998d77),leather=surface('duster',0x614332,1,1,.004);
+ // Wallets, watches and wire spectacles stay beside the folded clothes.
+ function effects(F,tag){
+  const P=(...a)=>F.clone().multiply(at(...a));
+  box(leather,-.04,.025,0,.23,.045,.134,-.14,0,0,F);
+  box(paper,-.026,.04,-.006,.21,.009,.142,-.16,0,0,F);
+  box(leather,-.044,.054,0,.223,.016,.141,-.12,0,0,F);
+  box(rusty,.036,.062,.001,.029,.005,.038,-.12,0,0,F);
+  put(unit.patch,tag,P(-.061,.067,.004,-.14,-pi/2,0,.122,.061,1));
   for(const s of [-1,1]){
-   // Sleeves sag off the crossbar; on some the rope has given and one arm hangs.
-   const loose=n%7===3&&s>0,hand=loose?[s*.24,.98,cz+.03]:[s*.64,1.5-noise(n,s,3)*.5,cz-.05];
-   seg(style===2?shirts[(n+2)%shirts.length]:top,[s*.17,1.55,cz],hand,.062,.05,F);
-   const dir=new V(hand[0]-s*.17,hand[1]-1.55,0).normalize();
-   for(let i=0;i<2;i++)put(unit.cone,straw,P(hand[0]+dir.x*.08,hand[1]+dir.y*.08,hand[2],0,(i-.5)*.6,Math.atan2(-dir.x,dir.y),.03,.13,.03));
+   put(new THREE.TorusGeometry(.032,.0028,4,12),iron,P(.206+s*.036,.012,.023,0,-pi/2,0,1,.79,1));
+   seg(iron,[.206+s*.069,.014,.024],[.206+s*.057,.02,-.074],.0026,.002,F)
   }
-  if(style===2){put(new THREE.CylinderGeometry(.17,.33,.86,10,1,true),top,P(0,.66,cz,0,0,0,1,1,.72))}
-  else{
-   if(style===1)put(new THREE.CylinderGeometry(.2,.26,.62,10,1,true),top,P(0,.82,cz,0,0,0,1,1,.66));
-   for(const s of [-1,1]){
-    const tr=trousers[(n+s+2)%2];seg(tr,[s*.08,1.07,cz],[s*.1+(noise(n,s,9)-.5)*.1,.3,cz+.02],.075,.06,F);
-    for(let i=0;i<2;i++)put(unit.cone,straw,P(s*.1+(i-.5)*.03,.25,cz+.02,0,0,pi,.025,.12,.025))
+  box(iron,.206,.015,.024,.021,.006,.004,0,0,0,F);
+  box(felt,-.267,.008,.003,.032,.013,.194,.13,0,0,F);
+  box(rusty,-.277,.014,-.077,.044,.012,.028,.13,0,0,F);
+  put(unit.can,iron,P(-.267,.023,0,0,0,0,.032,.017,.032));
+  put(unit.disc,wax,P(-.267,.032,0,0,-pi/2,0,.026,.026,1));
+  box(thread,-.259,.034,-.007,.004,.002,.022,-.84,0,0,F);
+  box(thread,-.267,.034,.012,.003,.002,.024,0,0,0,F)
+ }
+ function rack(x,z,ry,number){
+  const F=at(x,0,z,ry),P=(...a)=>F.clone().multiply(at(...a));
+  const plank=(mat,x,y,z,w,h,d)=>box(mat,x,y,z,w,h,d,0,0,0,F);
+  for(const s of [-1,1]){
+   for(const depth of [-.306,.31]){
+    plank(rusty,s*1.085,1.013,depth,.048,2.025,.05);
+    for(const y of [.302,1.024,1.692])plank(iron,s*1.085,y,depth,.067,.092,.062)
    }
+   seg(iron,[s*1.078,.718,-.31],[s*1.078,1,.31],.016,.016,F)
   }
-  put(new THREE.TorusGeometry(.17,.014,3,9),rope,P(0,1.08,cz,0,pi/2,0,1,1,.7));
-  // Patches cut from other clothes, stitched on with coarse thread.
-  for(let i=0;i<1+n%3;i++){
-   const px=(noise(n,i,1)-.5)*.2,py=1.18+noise(i,n,2)*.3,w=.07+noise(n,n,i)*.06;
-   put(unit.box,shirts[(n+i+3)%shirts.length],P(px,py,cz+.118,0,0,noise(i,i,n)-.5,w,w,.006));
-   for(const [dx,dy,sw,sh] of [[0,w/2,w,.004],[-w/2,0,.004,w]])
-    put(unit.box,thread,P(px+dx,py+dy,cz+.123,0,0,noise(i,i,n)-.5,sw,sh,.004));
+  for(const y of [.355,1.076,1.74]){
+   for(let i=-1;i<=1;i++)plank(i?oldwood:wood,0,y-.033,i*.237,2.19,.066,.232);
+   plank(rusty,0,y-.058,.353,2.19,.034,.012);
+   if(y<1.2)put(unit.patch,shadow,P(0,y+.004,0,0,-pi/2,0,2.44,.87,1))
+  }
+  put(unit.patch,shadow,P(0,1.08,-.325,0,0,0,3.95,3.6,1));
+  put(unit.patch,shadow,P(0,.02,.02,0,-pi/2,0,3.15,1.61,1));
+  if(number){
+   // A narrow lip for the effects sits in front of the drape.
+   plank(oldwood,.061,1.22,.41,.73,.038,.224);
+   for(const s of [-1,1])seg(rusty,[s*.263,1.02,.33],[s*.263,1.207,.481],.012,.012,F);
+   const tag=tagPaper(number);
+   effects(P(.061,1.239,.419),tag);
+   put(unit.patch,tag,P(-.752,1.021,.365,0,0,0,.184,.089,1));
+   const lamp=new V(-.851,1.076,.266).applyMatrix4(F);
+   candle(lamp.x,lamp.y,lamp.z,.103,false)
+  }
+  for(let i=0;i<(number?3:1);i++){
+   const off=i*.551-.621;
+   box(i?leather:felt,off,1.789,.039,.402,.098,.289,.067*i,0,0,F);
+   box(i?oldwood:leather,off+.015,1.867,.035,.384,.061,.27,-.08,0,0,F);
+   plank(rope,off+.066,1.822,.035,.014,.17,.326)
   }
  }
- const lineup=[];
- for(const z of [-15.4,-17,-18.6,-20.2,-24.4,-26,-27.6,-29.1])lineup.push([18,z,pi/2]);
- for(const z of [-15.4,-17,-18.6,-20.2,-22.4,-24.6,-26.2,-27.8,-29.2])lineup.push([28,z,-pi/2]);
- for(const x of [20.4,22.2,24,25.8])lineup.push([x,-14,pi]);
- for(const x of [19.6,21.1,25.4,26.9])lineup.push([x,-30,0]);
- lineup.forEach(([x,z,ry],n)=>effigy(x,z,ry,n,n===19?.72:1));
- // Tomás's denim jacket hangs on the fifth effigy of the east wall.
+ rack(18.412,-18.6,pi/2,'017');
+ rack(27.588,-27.8,-pi/2,'046');
+ rack(20.912,-29.588,0,'061');
+ rack(18.412,-25.57,pi/2);
+ rack(27.588,-24.55,-pi/2);
+ rack(24.3,-14.412,pi);
+ // A coat hook beside the seated body. The hanger remains after pickup.
+ box(oldwood,27.915,1.769,-22.4,.088,.14,1.03);
+ seg(iron,[27.911,1.745,-22.4],[27.727,1.745,-22.4],.015);
+ seg(iron,[27.727,1.745,-22.4],[27.727,1.807,-22.4],.015);
+ for(const s of [-1,1]){
+  seg(wood,[27.76,1.696,-22.4],[27.76,1.503,-22.4+s*.223],.021);
+  put(unit.can,iron,at(27.863,1.772,-22.4+s*.442,0,0,pi/2,.021,.023,.021))
+ }
+ seg(iron,[27.76,1.696,-22.4],[27.76,1.756,-22.4],.009);
+ seg(wood,[27.76,1.503,-22.623],[27.76,1.503,-22.177],.014);
+ put(unit.patch,shadow,at(27.92,1.294,-22.4,-pi/2,0,0,1.9,2.3,1));
+ put(unit.patch,shadow,at(27.264,.025,-20.6,-pi/2,-pi/2,0,1.91,1.96,1));
+ // Worn indigo twill, pale along the raised folds.
+ const denim=surface('trousers',0xb2becc,2,2,.004);denim.side=THREE.DoubleSide;
+ denim.map=canvasTex(256,256,g=>{
+  const fade=g.createLinearGradient(0,0,0,256);
+  for(const [u,tint] of [[0,'#36516e'],[.14,'#6687a0'],[.6,'#486884'],[.88,'#3e5c76'],[1,'#293443']])fade.addColorStop(u,tint);
+  g.fillStyle=fade;g.fillRect(0,0,256,256);
+  for(let i=-256;i<256;i+=3){
+   g.strokeStyle='rgba(15,24,43,.34)';g.beginPath();g.moveTo(i,256);g.lineTo(i+256,0);g.stroke()
+  }
+  for(let i=0;i<8500;i++){
+   g.fillStyle=i%3?'rgba(15,28,40,.17)':'rgba(234,233,219,.28)';
+   g.fillRect(noise(i,3,8)*256,noise(i,1,2)*256,1,noise(i,8,1)*4)
+  }
+ });
  const jacket=new THREE.Group();jacket.rotation.y=-pi/2;
- {
-  const j=new THREE.Mesh(new THREE.CylinderGeometry(.215,.19,.6,12,1,true),denim);j.scale.z=.68;jacket.add(j);
-  const collar=new THREE.Mesh(new THREE.TorusGeometry(.12,.035,5,12),denim);collar.rotation.x=pi/2;collar.position.y=.29;collar.scale.set(1.1,.8,1);jacket.add(collar);
-  for(const s of [-1,1]){
-   const sl=new THREE.Mesh(new THREE.CylinderGeometry(.06,.075,.48,8,1,true),denim);sl.position.set(s*.42,.2,-.04);sl.rotation.z=s*(pi/2+.08);jacket.add(sl);
-   const pocket=new THREE.Mesh(new THREE.BoxGeometry(.09,.08,.01),denim);pocket.position.set(s*.08,.12,.15);jacket.add(pocket)
-  }
-  const brass=new THREE.MeshLambertMaterial({color:0xb08a3a,emissive:0xb08a3a,emissiveIntensity:.15});
-  for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.006,8),brass);b.rotation.x=pi/2;b.position.set(.012,.2-i*.11,.152);jacket.add(b)}
+ const embroidery=new THREE.MeshLambertMaterial({color:0xc4b594,emissive:0xffefd0,emissiveIntensity:.03});
+ const stitches=[];
+ // A hand-mended split across the pocket. Keep the exposure point on the thread.
+ for(let i=-4;i<=4;i++){
+  const x=.009*i,y=.47*x+.002*Math.sin(i*2);
+  stitches.push(unit.patch.toNonIndexed().applyMatrix4(at(x,y,0,0,0,.22+.23*Math.cos(i),.003,.014+.003*Math.sin(i),1)))
  }
- // A sewing bench in the middle: spools, cut cloth and an unfinished head.
+ const mark=new THREE.Mesh(merge(stitches),embroidery);
+ mark.name='stitch';mark.position.set(.09,.106,.162);jacket.add(mark);
+ const ribbon=new THREE.Mesh(new THREE.PlaneGeometry(.103,.026),new THREE.MeshLambertMaterial({
+  map:canvasTex(256,64,(g,w,h)=>{
+   g.fillStyle='#ada383';g.fillRect(0,0,w,h);
+   g.fillStyle='#26242a';g.font='italic bold 49px serif';g.fillText('T. Ibarra',28,48);
+   for(let k=0;k<2;k++)for(let i=3;i<w-6;i+=10){g.fillStyle='#6d6654';g.fillRect(i,k?58:4,5,2)}
+  })
+ }));
+ ribbon.position.set(-.09,.111,.163);ribbon.rotation.z=.045;jacket.add(ribbon);
+ {
+  const panels=[],trim=[],lining=[];
+  // A loose, empty shell around the sloping hanger. Each ring narrows
+  // down the sleeves, bunches at the elbows, then falls into the cuff.
+  function drape(s){
+   const g=new THREE.CylinderGeometry(1,1,1,s?12:22,18,true),p=g.attributes.position;
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i),t=.5-p.getY(i),z=p.getZ(i),a=Math.atan2(z,x);
+    const ripple=.006*Math.sin(5*a+3*t)+.004*Math.cos(9*a+7*t);
+    if(s){
+     const shoulder=THREE.MathUtils.smoothstep(t,0,.115);
+     const radius=.022+shoulder*(.057-.028*t)+ripple+.006*Math.sin(t*41+a*2)*Math.sin(pi*t);
+     p.setXYZ(i,s*(.189+.079*Math.sin(t*2.5)+t*s*.018)+x*radius,
+       .247-(.63-.028*s)*t+.01*Math.sin(a*2+12*t),.055+z*radius-.087*t+.018*Math.sin(4*t+s))
+    }else{
+     const neck=1-THREE.MathUtils.smoothstep(t,0,.17);
+     const chest=.213-.135*neck-.019*Math.sin(4*t)+ripple;
+     const front=.091+.035*Math.cos(t*5)-neck*.047;
+     p.setXYZ(i,x*chest,.322-.68*t-.024*x+.014*Math.sin(3*a)*t,
+       .024+z*(front+ripple)+.008*Math.sin(7*x+14*t))
+    }
+   }
+   g.computeVertexNormals();panels.push(g.toNonIndexed())
+  }
+  drape(0);
+  for(const s of [-1,1]){
+   drape(s);
+   const collar=new THREE.PlaneGeometry(.102,.144,2,2);
+   const p=collar.attributes.position;
+   for(let i=0;i<p.count;i++){
+    const t=.5-p.getY(i)/.144;
+    p.setXYZ(i,s*(.088+p.getX(i)-.045*t*t),.342-.143*t+s*.006,.047+.112*t+.026*Math.sin(pi*t))
+   }
+   collar.computeVertexNormals();panels.push(collar.toNonIndexed());
+   panels.push(new THREE.BoxGeometry(.105,.111,.012).translate(s*.09,.108,.151).toNonIndexed());
+   panels.push(new THREE.BoxGeometry(.115,.033,.013).rotateZ(-s*.054).translate(s*.09,.159,.157).toNonIndexed());
+   for(const k of [-1,1])trim.push(unit.patch.toNonIndexed().applyMatrix4(at(s*.09+k*.048,.104,.158,0,0,0,.0018,.095,1)));
+   trim.push(unit.patch.toNonIndexed().applyMatrix4(at(s*.09,.057,.158,0,0,0,.099,.0018,1)));
+   lining.push(unit.patch.toNonIndexed().applyMatrix4(at(s*.09,.139,.158,0,0,0,.102,.01,1)))
+  }
+  lining.push(unit.patch.toNonIndexed().applyMatrix4(at(.09,.106,.16,0,0,.44,.09,.006,1)));
+  // Faded centre placket and small pewter snaps follow the fabric.
+  const seam=new THREE.PlaneGeometry(.033,.561,1,16);
+  const placket=t=>.028+.091+.035*Math.cos(t*5)+.008*Math.sin(14*t);
+  const p=seam.attributes.position;
+  for(let i=0;i<p.count;i++){
+   const y=p.getY(i)-.064,t=(.322-y)/.68;
+   p.setXYZ(i,p.getX(i)+.004*Math.sin(9*t),y,placket(t))
+  }
+  seam.computeVertexNormals();panels.push(seam.toNonIndexed());
+  for(let i=0;i<6;i++){
+   const y=.176-i*.097,t=(.322-y)/.68;
+   trim.push(new THREE.CylinderGeometry(.008,.008,.004,8).rotateX(pi/2).translate(.004*Math.sin(9*t),y,placket(t)+.003).toNonIndexed())
+  }
+  jacket.add(new THREE.Mesh(merge(panels),denim),new THREE.Mesh(merge(trim),plain(0x887e68)),new THREE.Mesh(merge(lining),thread))
+ }
+ // A body on the centre table, still in work clothes.
  box(oldwood,23,.84,-22,2.2,.06,.9);
  for(const [x,z] of [[-1,-.38],[1,-.38],[-1,.38],[1,.38]])box(oldwood,23+x,.41,-22+z,.07,.82,.07);
- for(let i=0;i<7;i++){const x=22.2+i*.13;put(unit.can,i%2?wood:shirts[i%shirts.length],at(x,.91,-22.25,0,0,0,.028,.07,.028))}
- for(let i=0;i<5;i++)box(shirts[(i+2)%shirts.length],23.5+rnd(-.05,.05),.9+i*.035,-21.85,.42,.035,.32,rnd(-.2,.2));
- put(sackHeads[1],burlap,at(22.62,1.0,-21.8,0,.3,1.45));
+ put(unit.patch,shadow,at(23,.874,-22,0,-pi/2,0,2.82,.91,1));
+ effects(at(23.29,.875,-22.32,.02),tagPaper('074'));
+ // A snapshot with one sibling cut out, like the family pictures upstairs.
+ const print=canvasTex(128,144,g=>{
+  g.fillStyle='#d6cbab';g.fillRect(0,0,128,144);
+  const sky=g.createLinearGradient(0,8,0,119);
+  sky.addColorStop(0,'#817967');sky.addColorStop(.64,'#c3a671');sky.addColorStop(.66,'#564935');sky.addColorStop(1,'#281f15');
+  g.fillStyle=sky;g.fillRect(7,7,114,112);
+  for(const [x,y] of [[30,53],[99,64],[64,42]]){
+   g.fillStyle=x===64?'#17110b':'#3e3025';
+   g.beginPath();g.arc(x,y,12,0,7);g.fill();
+   g.beginPath();g.moveTo(x-16,119);g.lineTo(x-15,y+17);g.lineTo(x,y+9);g.lineTo(x+15,y+17);g.lineTo(x+17,119);g.fill()
+  }
+  g.fillStyle='#584128';g.font='italic 15px serif';g.fillText('2014',79,137);
+  for(let i=0;i<300;i++){g.fillStyle='rgba(237,221,178,.21)';g.fillRect(noise(i,2,3)*128,noise(i,4,2)*144,2,1)}
+ });
+ put(unit.patch,new THREE.MeshLambertMaterial({map:print}),at(23.16,.88,-21.658,1.31,-pi/2,0,.21,.236,1));
+ put(unit.patch,shadow,at(23,.011,-22,0,-pi/2,0,4.2,2.35,1));
  block(21.85,24.15,-22.5,-21.5,true);
- candle(23.9,.87,-22.3,.09,true);
+ candle(23.9,.87,-22.3,.09,false);
+ candle(22.107,.87,-21.666,.127,true,.48);
+ candle(22.041,.87,-21.775,.059,false);
+ const reflected=new THREE.PointLight(0x98bfd8,.49,8.3,1.7);
+ reflected.position.set(24.5,2.42,-22.68);group.add(reflected);
  for(const [x,z,h] of [[27.4,-22.95,.12],[27.55,-21.85,.06],[27.3,-23.3,.04]])candle(x,0,z,h,h===.12);
 
  // ---------- the junction: three ways on, two of them shut ----------
@@ -585,13 +720,16 @@ function buildCrypt(ctx){
   {kind:'obj',id:'torch',label:'Recoger la linterna',x:.7,y:.04,z:-.9,mesh:torchMesh()},
   {kind:'obj',id:'bidon',label:'Tomar el bidón',x:23.25,y:0,z:-60.6,mesh:fuelCan()},
   {kind:'use',id:'gate',label:'Abrir el candado',x:23.25,y:1.25,z:-53.6,mesh:new THREE.Object3D()},
-  {kind:'use',id:'muneco1',label:'Revisar el espantapájaros',x:18.6,y:1.3,z:-18.6,mesh:new THREE.Object3D()},
-  {kind:'use',id:'muneco2',label:'Revisar el espantapájaros',x:27.4,y:1.3,z:-27.8,mesh:new THREE.Object3D()},
-  {kind:'use',id:'muneco3',label:'Revisar el espantapájaros',x:21.1,y:1.3,z:-29.4,mesh:new THREE.Object3D()},
+  {kind:'use',id:'muneco1',label:'Revisar las pertenencias',x:18.6,y:1.3,z:-18.6,mesh:new THREE.Object3D()},
+  {kind:'use',id:'muneco2',label:'Revisar las pertenencias',x:27.4,y:1.3,z:-27.8,mesh:new THREE.Object3D()},
+  {kind:'use',id:'muneco3',label:'Revisar las pertenencias',x:21.1,y:1.3,z:-29.4,mesh:new THREE.Object3D()},
   {kind:'use',id:'lamp',label:'Arrancar el generador',x:46.4,y:.95,z:-50.25,mesh:cord},
   {kind:'exit',id:'shaft',label:'Trepar por las raíces',x:44,y:1.2,z:-24.5,mesh:new THREE.Object3D()},
   {kind:'exit',id:'upstairs',label:'Subir a la casa',x:61.2,y:.9,z:-21.7,mesh:new THREE.Object3D()}
  ];
+ const coat=items.find(i=>i.id==='jacket');
+ jacket.position.set(coat.x,coat.y,coat.z);
+ const stitch=mark.getWorldPosition(new V());
  let lit=false;
  function light(on){
   lit=on;work.intensity=on?1.6:0;if(deep)deep.intensity=on?.7:0;
@@ -599,7 +737,7 @@ function buildCrypt(ctx){
  }
  const rainArr=rainGeo.attributes.position;
  return {
-  id:'crypt',group,cols,
+  id:'crypt',group,cols,stitch,
   bounds:{x0:X0,x1:X0+NX*G,z0:Z0,z1:Z0+NZ*G},
   interior:true,
   fog:{color:0x050606,density:.11},
@@ -622,23 +760,36 @@ function buildCrypt(ctx){
   // A new attempt at the chapter: gate shut and locked, lamp dark.
   reset(){light(false);gateOpen=gateT=0;gate.rotation.y=0;gate.lock.visible=true;if(!cols.includes(gateCol))cols.push(gateCol)},
   get lit(){return lit},
-  update(dt,t){
+  update(dt,t,eye,filming=false){
+   if(eye){
+    cast.visible=eye.x>8&&eye.x<37&&eye.z>-39&&eye.z<-5;
+    if(cast.visible)for(const o of cast.children)o.visible=o.position.distanceToSquared(eye)<(touch?121:169);
+    // The tunnel turns keep the cave-in and barrels out of sight from the shelves.
+    for(const o of props)o.visible=o.position.distanceToSquared(eye)<18*18
+   }
+   embroidery.emissiveIntensity=filming?1.05+.22*Math.sin(t*5):.03;
+   for(let i=0;i<wake.children.length;i++){
+    const r=wake.children[i],p=(t%5.4-r.userData.delay)/.77;
+    r.visible=p>=0&&p<1;
+    if(r.visible){const radius=.07+.57*p;r.scale.set(radius,radius,1);r.material.opacity=(i===2?.67:.39)*(1-p)}
+   }
    if(gateOpen&&gateT<1){gateT=Math.min(1,gateT+dt*.6);gate.rotation.y=1.75*THREE.MathUtils.smoothstep(gateT,0,1);gate.lock.visible=false}
    for(const s of sacks){
+    if(eye)s.pivot.visible=s.pivot.position.distanceToSquared(eye)<17*17;
     s.pivot.rotation.z=s.amp*Math.sin(t*s.f+s.ph);s.pivot.rotation.x=s.amp*.7*Math.sin(t*s.f*.83+s.ph*2);
     if(s.twist)s.pivot.rotation.y+=dt*.25*Math.sin(t*.3)
    }
    for(const c of candles){
     let k=.78+.14*Math.sin(t*11+c.ph)*Math.sin(t*6.7+c.ph*2)+.08*(Math.random()-.5);
     if(Math.sin(t*.31+c.ph)>.95)k*=.35;// guttering
-    c.flame.scale.y=.04*k;c.glow.material.opacity=.5*k;if(c.lamp)c.lamp.intensity=.8*k
+    c.flame.scale.y=.04*k;c.glow.material.opacity=.5*k;if(c.lamp)c.lamp.intensity=c.brightness*k
    }
    for(let i=0;i<drops;i++){
     let y=rainArr.getY(i*2)-rainSpeed[i]*dt;if(y<0)y+=8;
     rainArr.setY(i*2,y);rainArr.setY(i*2+1,y+.22);rainArr.setX(i*2+1,rainArr.getX(i*2));rainArr.setZ(i*2+1,rainArr.getZ(i*2))
    }
    rainArr.needsUpdate=true;
-   for(const [i,r] of ripples.entries()){const p=(t*.9+i/4)%1;r.scale.set(.1+p*.5,.1+p*.5,1);r.material.opacity=.35*(1-p)}
+   for(let i=0;i<ripples.length;i++){const r=ripples[i],p=(t*.9+i/4)%1;r.scale.set(.1+p*.5,.1+p*.5,1);r.material.opacity=.35*(1-p)}
    if(lit){const k=.92+.08*Math.sin(t*41)*Math.sin(t*3.1)-(Math.sin(t*.7)>.97?.5:0);work.intensity=1.6*k;if(deep)deep.intensity=.7*k}
   }
  }

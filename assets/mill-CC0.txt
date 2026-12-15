@@ -1,0 +1,5 @@
+The grain separator, tape machine, spools, relay cabinet, shutters and lockers
+in mill.glb were made in Blender for The Scarecrow. Original meshes and
+procedural weathering from tools/mill.py and tools/hollow_props.py. No external
+source meshes or images. The room uses the existing CC0 wall and floor scans
+credited in station-CC0.txt and polyhaven-CC0.txt.

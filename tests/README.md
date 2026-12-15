@@ -41,6 +41,16 @@ tests/probe.sh tests/pacing.js               # each chapter's pacing lower bound
 
 `python3 tests/playtest.py out.html [script.js]` still writes the same page to a file, to open by hand.
 
+## The Last Harvest
+
+The shipped HTML selects the nine-chapter route even when it is opened with an old preview or night query. The runner removes the campaign marker for the two archived scripts below.
+
+Run `tests/probe.sh tests/probes/last-harvest.js both` to check the single menu, chapter sequence, captions, booth and telephone, switching voices after a rewind, and both shutters and endings. `tests/probe.sh tests/checks.js both` simulates reaching the objectives and using the controls with the hunter held off. The survival and navigation probes test the hunter separately. `tests/probes.sh crypt-cast diner mill voices-playback` checks the geometry, paths and audio, including the recurring cup sound.
+
+## Archived Route 9 preview
+
+`tests/probe.sh tests/probes/opening.js both` runs the three-chapter preview on desktop and touch. The runner adds `?opening=1` for this probe and `?night=1` for `tests/night.js`. Verify the standalone build also works with no query and that adding `?night=1` to that build still shows a single story. Try the zoom before the cab close-up, skip it, film the pocket, rewind and play again after the last call.
+
 ## La última cinta
 
 Build with `python3 tests/playtest.py night.html night.js` and serve `night.html?night=1` on a disposable local origin in ego lite. Run once with a mouse and once with a coarse pointer and touch events. The opening uses the live hunter. The interaction checks then park it and move the player beside the targets to isolate recording, rewind, both exits and campaign save isolation. Use the regular checks on a fresh origin without the query for the original campaign.

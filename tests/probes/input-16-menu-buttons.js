@@ -55,7 +55,7 @@ try{
  click('#coverToggle (cover animation)',$('coverToggle'));click('#coverToggle again',$('coverToggle'));
  click('#musicToggle',$('musicToggle'));click('#musicToggle again',$('musicToggle'));
  click('EN',document.querySelector('#start [data-lang=en]'));click('ES',document.querySelector('#start [data-lang=es]'));
- log(`   #chapters hidden=${$('chapters').hidden} with saved chapter=${savedStore['the-scarecrow.chapter']??null}`);
+ log(`   #chapters hidden=${$('chapters').hidden} with saved chapter=${savedStore[savePrefix+'chapter']??null}`);
  if(!(stored('chapter',0)>0))T(getComputedStyle($('chapters')).display==='none','title: Capítulos is not shown before chapter II is unlocked (F17)',`chapter=${stored('chapter',0)}, hidden=${$('chapters').hidden}, display=${getComputedStyle($('chapters')).display}`);
  click('#how',$('how'));seen=list('CONTROLS page (from title)',panel,panel);allReach.push(...seen.map(s=>['controls',s]));
  click('← Volver',panel.querySelector('form button:not(#defaults)'));

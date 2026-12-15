@@ -85,12 +85,12 @@ try{
   total++;
   // The goal still completes from the clear cell nearest the spot.
   const completesClear=()=>{clear.sort((a,b)=>a.d-b.d);const s=clear[0];if(!s)return ok(false,`ch${c.chapter} ${c.id}/${g.id}: has a clear cell in range`,'none');
-   P.hidden=null;P.pos.set(s.x,0,s.z);tick(2);const fired=chap()!==c||goalDone(g);
+   P.hidden=null;P.pos.set(s.x,0,s.z);tick(2);if(g.scene&&cut?.name===g.scene)skipScenes();const fired=chap()!==c||goalDone(g);
    ok(fired,`ch${c.chapter} ${c.id}/${g.id} "${g.text}": still completes from a clear cell inside its radius`,`stood at (${s.x},${s.z}), ${s.d.toFixed(1)} m from the spot: completed=${fired}`);skipScenes()};
   if(!behind.length){log(`ok   ch${c.chapter} ${c.id}/${g.id} r=${r} at (${p.x},${p.z})${room?' inside '+room.name:''}: all ${cells} walkable cells in range have a clear line to the spot`);completesClear();continue}
   behind.sort((a,b)=>b.d-a.d);const s=behind[0];
   P.hidden=null;P.pos.set(s.x,0,s.z);const before=current().id;tick(2);
-  const fired=chap()!==c||goalDone(g);if(fired)through++;
+  const fired=chap()!==c||goalDone(g)||!!g.scene&&cut?.name===g.scene;if(fired)through++;
   ok(!fired,`ch${c.chapter} ${c.id}/${g.id} "${g.text}": does not complete from behind a wall`,
    `r=${r} m around (${p.x},${p.z})${room?' inside '+room.name:''}; ${behind.length} of ${cells} walkable cells in range are behind a wall; stood at (${s.x},${s.z})${Z.farm?(bAt(s)?' inside '+bAt(s).name:' outdoors'):''}, ${s.d.toFixed(1)} m away with a wall between: goal '${before}' completed=${fired}`);
   skipScenes();

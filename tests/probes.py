@@ -54,10 +54,13 @@ def plan(script, modes=None):
 
 class Page(BaseHTTPRequestHandler):
     def do_GET(self):
-        run = runs.get(unquote(self.path.strip('/')))
+        run = runs.get(unquote(self.path.partition('?')[0].strip('/')))
         if not run:
             return self.send_error(404)
         start, middle, end = self.server.parts
+        # Archived routes have probes with chapter indices from before the diner.
+        if run['script'].stem in ('night', 'opening'):
+            start = start.replace(b' data-journey', b'')
         # The probe runs once the actor models are in, as a player can only press Play then.
         body = [start, (HOOK + (FINETOUCH if run['mode'] == 'finetouch' else '')).encode(), middle, AFTER_MODELS[0], run['script'].read_bytes(), AFTER_MODELS[1], end]
         self.send_response(200)
@@ -90,6 +93,8 @@ def judge(run, waivers):
         return dict(run, text='', passed=0, lost=[], waived=[], status='ERROR not run')
     # Each run gets an origin of its own (http://<n>.localhost), so no two share localStorage.
     env = dict(SPACE=run['space'], url=f"http://r{run['n']}.localhost:{run['port']}/{quote(run['id'])}", **{k: run[k] for k in ('mode', 'w', 'h', 'timeout')})
+    if run['script'].name in ('opening.js', 'night.js'):
+        env['url'] += '?' + run['script'].stem + '=1'
     answer = re.search(r'^@@RUN (.*)$', ego(f'const env = {json.dumps(env)};\n' + (here / 'run-page.js').read_text(encoding='utf8'), run['timeout'] + 90), re.M)
     got = json.loads(answer[1]) if answer else {'error': 'ego lite gave no answer'}
     text = got.get('text', '')

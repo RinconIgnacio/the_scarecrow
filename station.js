@@ -552,7 +552,7 @@ function buildStation(ctx){
   creature:{spawn:{x:-11.5,z:-33.5},flight:false},
   roofs,ceilingAt,
   surfaceAt(x,z){return roofs.some(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1)?'wood':puddles.some(([px,pz,w,d])=>((x-px)/w)**2+((z-pz)/d)**2<1)?'water':'asphalt'},
-  bell,prisoner,cruiser:car,siren,setPower,lights,
+  bell,prisoner,cruiser:car,siren,setPower,lights,get powered(){return power},
   update(dt,t,eye){
    rainTime.value=t;if(dome)dome.position.copy(eye);
    torso.scale.y=1+.02*Math.sin(t*1.1);

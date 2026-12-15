@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · La última cosecha
+
+La campaña completa recorre nueve capítulos desde la Ruta 9 hasta el molino. El menú ofrece una partida con sus propias partidas guardadas. Se conservan los idiomas y las voces. Los nuevos efectos acompañan la persecución, la caída y el asedio. El cazador aparece al volver a la capilla y sigue visible si se salta la campana.
+
+Las 160 ejecuciones pasaron tras repetir la prueba de colisiones por separado. Hubo 2421 comprobaciones positivas y 44 excepciones anteriores. Se verificaron 411 comprobaciones de campaña por modalidad en escritorio y con controles táctiles emulados.
+
 ## 15 de diciembre de 2026 · Interpretación de las voces
 
 La actualización conserva la campaña y la partida de una noche. En assets/voices.js se editaron 113 frases por idioma, con pausas distintas en inglés y español. Lucía grita cuando cede la reja y Nico cuando lo levantan. Los cinco efectos CC0 están acreditados en assets/audio-credits.txt. El código de carga de index.html pide la versión f4203595. Las grabaciones de trabajo siguen fuera del repositorio.
