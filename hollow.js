@@ -87,8 +87,14 @@ function buildHollow({scene,farm,props,cols,camera,touch,dSeg}){
     float w=sin(p.y*22.+a*2.+flow*2.)*.45+sin(p.x*17.+a*4.-flow)*.24;
     vec3 n=normalize(vec3(a*.046,1.,w*.28));
     float sky=pow(1.-max(dot(n,v),0.),3.);
-    float l=pow(max(dot(reflect(-v,n),normalize(vec3(.18,.32,-.93))),0.),36.);
+    vec3 r=reflect(-v,n);
+    float l=pow(max(dot(r,normalize(vec3(.18,.32,-.93))),0.),36.);
+    vec3 lamp=vec3(-61.,2.48,29.09)-world;
+    float amber=pow(max(dot(r,normalize(lamp)),0.),23.)/(1.+dot(lamp,lamp)*.03);
     vec3 col=mix(vec3(.025,.063,.058),vec3(.19,.31,.37),sky*.84)+l*vec3(.4,.54,.65);
+    col*=.78+.13*sin(p.x*2.+sin(p.y*.34))+.07*sin(p.x*5.+w);
+    col*=.52+.48*smoothstep(1.2,2.8,abs(p.y-30.));
+    col+=amber*vec3(.98,.48,.12);
     gl_FragColor=vec4(mix(col,mist,1.-exp(-d*d*density*density)),1.);
    }`
  });
@@ -128,14 +134,14 @@ function buildHollow({scene,farm,props,cols,camera,touch,dSeg}){
   return farm.halo(parent,x,y,z,3.9,0xff973a,.75)
  }
  lamp(grove,pole,2.48,29.09);
- const doorway=lamp(pump,0,2.84,3.16);
+ const lantern=new THREE.Group();pump.add(lantern);lamp(lantern,0,2.84,3.16);
  // Both lanterns share a light. Keep the pool on the nearest one to limit shader variants.
- const glow=new THREE.PointLight(0xff963c,0,10,1.35);grove.add(glow);
+ const glow=new THREE.PointLight(0xff963c,0,10,1.35);scene.add(glow);
  const bark=farm.surface('boards',0x453d31,1,3);
  const leaf=new THREE.MeshLambertMaterial({map:new THREE.TextureLoader().load('assets/crown.webp'),alphaTest:.41,side:THREE.DoubleSide,color:0x566457});
  const matrix=new THREE.Object3D(),logs=[],crowns=[],stones=[],rushes=[];
  function add(batch,x,y,z,w,h,d,rx,ry,rz){
-  matrix.position.set(x,y,z);matrix.rotation.set(rx,ry,rz);matrix.scale.set(w,h,d);matrix.updateMatrix();
+  matrix.position.set(x,y,z);matrix.rotation.set(rx,ry,rz,'YXZ');matrix.scale.set(w,h,d);matrix.updateMatrix();
   batch.push(matrix.matrix.clone())
  }
  function batch(geo,mat,items,cast=false){
@@ -156,11 +162,16 @@ function buildHollow({scene,farm,props,cols,camera,touch,dSeg}){
   add(logs,x,y+h*.5-.2,z,r,h+.6,r,0,rand()*6,.06*(rand()-.5));
   for(let j=0;j<5;j++){
    const a=j*2.4+x,l=1.6+rand()*2.3;
+   // A fork below the crown, angled out from the end of the main bough.
+   if(j<3){
+    const b=a+.8;
+    add(logs,x+Math.sin(a)*l*.71+Math.sin(b)*.34,y+h*(.4+j*.105)+l*.17+.39,z+Math.cos(a)*l*.71+Math.cos(b)*.34,.18*r,1.2,.18*r,.68,b,0)
+   }
    add(logs,x+Math.sin(a)*l*.42,y+h*(.4+j*.105),z+Math.cos(a)*l*.42,.38*r,l,.38*r,1.03,a,0);
    if(j>1&&rand()>.14)add(crowns,x+Math.sin(a)*l*.8,y+h*(.52+j*.105),z+Math.cos(a)*l*.8,7,6,1,-.45,a,rand())
   }
  }
- batch(new THREE.CylinderGeometry(.42,1,1,7),bark,logs,true);
+ batch(new THREE.CylinderGeometry(.42,1,1,7,1,true),bark,logs,true);
  batch(new THREE.PlaneGeometry(1,1),leaf,crowns);
  for(let i=0;i<(touch?300:600);i++){
   const z=-68+rand()*125,x=creek(z)+(rand()<.5?-1:1)*(2.1+rand()*3.8),y=bed(x,z);
@@ -173,28 +184,39 @@ function buildHollow({scene,farm,props,cols,camera,touch,dSeg}){
  batch(new THREE.IcosahedronGeometry(1,0),farm.surface('stone',0x736e63),stones);
  batch(new THREE.ConeGeometry(1,1,3),new THREE.MeshLambertMaterial({color:0x766a40}),rushes);
  let echo=false,shut=false,blackout=-10;
- return function update(t,play,steady,emit){
+ return function update(t,play,steady,emit,watcher){
   const {x,z}=camera.position;
   tractor.visible=Math.hypot(x-51,z-35)<63;
   pump.visible=Math.hypot(x+73,z-8)<72;
-  grove.visible=x<15&&z<115;
-  if(!grove.visible)return;
+  grove.visible=Math.hypot(Math.max(0,x+43),Math.max(0,z-53,-79-z))<43;
+  watcher.visible=false;
+  if(!grove.visible){glow.intensity=0;echo=shut=false;return}
   ripple.uniforms.flow.value=t;ripple.uniforms.density.value=scene.fog.density;
   const near=Math.hypot(x+73,z-11);
   if(play&&Hollow.surface(x,z)==='wood'&&!echo){
    echo=true;
    emit('wood1',.23,-49,30,.65,.55);emit('wood0',.2,-51,30,.63,1.18);emit('wood2',.16,-53,30,.6,1.79)
   }
-  if(play&&near<9&&!shut){
+  if(play&&near<9&&z>11&&!shut){
    shut=true;blackout=t;
    emit('shut',.44,-73,5,.74,0);emit('swish',.24,-73,6,.55,.44)
   }
-  if(near>21)shut=false;
+  if(near>21||t<blackout)shut=false;
   if(Math.hypot(x+55,z-30)>26)echo=false;
   const dark=shut&&t-blackout<3.2;
-  doorway.visible=!dark;
+  lantern.visible=!dark;
+  // A second set of footsteps has arrived first. Retreat behind the jamb before the player enters.
+  const age=t-blackout;
+  if(play&&dark&&z>10.9&&age<1.65){
+   const retreat=Math.min(1,Math.max(0,(age-.88)/.77,(14-z)/3));
+   watcher.visible=true;
+   watcher.position.set(-73+2.2*retreat*retreat,0,4.42);
+   watcher.head.rotation.z=steady?0:-.53*Math.min(1,age*2);
+   watcher.upper.rotation.z=-.16*retreat
+  }
   const shed=near<13;
   glow.position.set(shed?-73:pole,shed?2.66:2.38,shed?11.72:29.45);
-  glow.intensity=shed&&dark?0:3.4+(steady?0:.14*Math.sin(t*6));
+  const fade=Math.min(1,Math.abs(near-13)/2);
+  glow.intensity=shed&&dark?0:fade*(3.4+(steady?0:.14*Math.sin(t*6)));
  }
 }

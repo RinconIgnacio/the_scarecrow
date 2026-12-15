@@ -265,6 +265,7 @@ const language=(()=>{
   'Lo dejaste a medias.':'You left it half done.',
   'Cargando…':'Loading…','Jugar':'Play','Reintentar':'Retry',
   'No se pudo cargar el modelo 3D. Recarga la página.':'3D model failed to load. Reload this page.',
+  'Leer el registro':'Read the logbook','La última firma es la mía. Nunca había entrado aquí.':'The last signature is mine. I’ve never been in here before.',
   'Caseta':'Pump shed','Puente':'Bridge','Se dibuja al explorar':'Drawn as you explore',
   'GRANJA IBARRA':'IBARRA FARM','RUTA 9':'ROUTE 9','Camioneta':'Truck',
   'Mapa de la granja':'Farm map','Cámara':'Camera','Pausa y mapa':'Pause and map',

@@ -3,7 +3,20 @@
 function buildGrass({scene,camera,touch,rnd,bare}){
  const time={value:0};
  const size=8,reach=touch?26:40,per=touch?220:520;
- const positions=[],colors=[];
+ // A blade ends in a single tip. Only nearby blades need a bend halfway up.
+ function bladeMesh(){
+  const geo=new THREE.BufferGeometry(),positions=[],colors=[];
+  return {geo,add(at,points){
+   for(const [t,side] of points){
+    positions.push(...at(t,side));colors.push(.07+.36*t,.07+.32*t,.04+.17*t)
+   }
+  },finish(){
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+   geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+   geo.computeVertexNormals()
+  }}
+ }
+ const close=bladeMesh(),far=bladeMesh();
  for(let b=0;b<9;b++){
   const a=b*2.51+rnd(-.3,.3),h=rnd(.16,.46),lean=rnd(.05,.2),w=rnd(.009,.017);
   const ox=rnd(-.11,.11),oz=rnd(-.11,.11),ca=Math.cos(a),sa=Math.sin(a);
@@ -11,18 +24,10 @@ function buildGrass({scene,camera,touch,rnd,bare}){
    const half=w*(1-t)*s,bend=lean*t*t;
    return [ox+ca*bend-sa*half,h*t,oz+sa*bend+ca*half]
   };
-  const shade=t=>[.07+.36*t,.07+.32*t,.04+.17*t];
-  for(let k=0;k<2;k++){
-   const t=k/2,u=(k+1)/2;
-   for(const [p,s] of [[t,-1],[t,1],[u,1],[t,-1],[u,1],[u,-1]]){
-    positions.push(...at(p,s));colors.push(...shade(p))
-   }
-  }
+  close.add(at,[[0,-1],[0,1],[.5,1],[0,-1],[.5,1],[.5,-1],[.5,-1],[.5,1],[1,0]]);
+  far.add(at,[[0,-1],[0,1],[1,0]])
  }
- const geo=new THREE.BufferGeometry();
- geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
- geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
- geo.computeVertexNormals();
+ close.finish();far.finish();
  const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
  mat.onBeforeCompile=shader=>{
   shader.uniforms.wind=time;
@@ -42,7 +47,7 @@ function buildGrass({scene,camera,touch,rnd,bare}){
    if(!bare(a,b))pts.push([a,b]);
   }
   if(!pts.length)continue;
-  const m=new THREE.InstancedMesh(geo,mat,pts.length);
+  const m=new THREE.InstancedMesh(close.geo,mat,pts.length);
   pts.forEach(([a,b],i)=>{
    o.position.set(a,Hollow.height(a,b),b);o.rotation.set(0,rnd(0,6.28),0);o.scale.setScalar(rnd(.7,1.35));
    o.updateMatrix();m.setMatrixAt(i,o.matrix);
@@ -61,7 +66,10 @@ function buildGrass({scene,camera,touch,rnd,bare}){
    sphere.center.copy(c.center);
    c.m.visible=d<reach&&frustum.intersectsSphere(sphere);
    // Near cells draw every clump, far cells a quarter.
-   if(c.m.visible)c.m.count=Math.ceil(c.full*(d<reach*.45?1:.25))
+   if(c.m.visible){
+    c.m.geometry=d<10?close.geo:far.geo;
+    c.m.count=Math.ceil(c.full*(d<reach*.45?1:.25))
+   }
   }
  }
  return {cells,update}

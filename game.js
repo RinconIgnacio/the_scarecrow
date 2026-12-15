@@ -55,6 +55,7 @@ const wallFree=(x,z,r,p)=>!cols.some(o=>!o.low&&!(o.gap&&p===P.pos&&P.crouch)&&(
 function collide(p,r){
  if(Z.farm)doors?.collide(p,r);
  for(const c of cols){
+  if(p.x<c.x0-r||p.x>c.x1+r||p.z<c.z0-r||p.z>c.z1+r)continue;
   if(c.low&&p===P.pos&&c.top!=null&&P.altitude>=c.top)continue;
   if(c.gap&&p===P.pos&&P.crouch)continue;
   const nx=clamp(p.x,c.x0,c.x1),nz=clamp(p.z,c.z0,c.z1),dx=p.x-nx,dz=p.z-nz,d2=dx*dx+dz*dz;
@@ -123,7 +124,10 @@ const paths=[...Hollow.paths,...Hollow.trails];
 const updateHollow=buildHollow({scene,farm,props,cols,camera,touch:LOWGFX,dSeg});
 const updateRooms=buildRooms({scene,cols,farm,M,canvasTex,touch:LOWGFX});
 const clears=[[51,35,5.6],[55,40,4.5],[30,-62,4],[-50,80,4],[70.4,-97.4,3]];
-function dSeg(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az;const t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(ax+dx*t-px,az+dz*t-pz)}
+// All path queries are proximity checks, up to 2.8 m for the treeline.
+function dSeg(px,pz,ax,az,bx,bz){
+ if(px<Math.min(ax,bx)-3||px>Math.max(ax,bx)+3||pz<Math.min(az,bz)-3||pz>Math.max(az,bz)+3)return Infinity;
+ const dx=bx-ax,dz=bz-az;const t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(ax+dx*t-px,az+dz*t-pz)}
 const cornAt=(x,z)=>Math.abs(x-roadX(z))>4.75&&fields.some(f=>Hollow.planted(f,x,z))&&!paths.some(p=>dSeg(x,z,...p)<1.4)&&!clears.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]);
 const updateCrops=farm.crops(fields,cornAt);
 // ---------- lights inside ----------
@@ -203,7 +207,7 @@ spot('banca','Revisar las bancas',-16.2,.75,-70.5,'chapel');spot('pila','Revisar
 spot('caja','Revisar la caja de herramientas',44,1.2,-15,'house');spot('molino','Revisar la caja del molino',17.6,1,47.2,'house');spot('guantera','Revisar la guantera',.6,1.1,79.3,'house');
 // The siege (T4): hits per board, the hit rhythm, the visit and climb timers, the knocks, when it leaves, its walk, the hold.
 const SIEGE={hpWindow:7,hpDoor:9,gap0:1.3,gap1:1,visit:6,visitDoor:6.5,braced:2,wind:.8,climb:4,inSearch:15,
- doorEvery:3,knocks:3,knockGap:1.6,end:9,walk:2.6,hold:2.5,late:30,second:4,shift:2};
+ doorEvery:3,knocks:3,knockGap:1.6,end:9,walk:2.6,hold:2.5,late:26,second:4,shift:3};
 let siegeWhy='',siegeKey='';   // the siege objective line (updObj runs before the siege block is reached)
 const boards={};
 // id, label, spot x, z, side window, the stand point outside (ox, oz), Nico's call for that opening
@@ -220,6 +224,24 @@ for(const [id,label,x,z,side,ox,oz,call] of [['puerta','Atrancar la puerta',-32,
 for(const [id,label,note,x,y,z] of [['fotos','Mirar las fotos','Tomás, Nico y yo en la feria del 2014. Alguien recortó a Tomás de todas las demás.',-25.5,1.6,26.5],
  ['cuarto','Mirar el cuarto de Tomás','Su cama hecha. Un mapa de la Ruta 9 con cinco cruces rojas. La última está en esta granja.',-37.5,1,25]])
  Object.assign(item('look',id,label,new THREE.Object3D(),x,y,z,{only:['house']}),{note});
+// An optional page by the north exit. The last row is in Lucía’s own hand.
+{
+ const sheet=canvasTex(256,320,g=>{
+  g.fillStyle='#d5b884';g.fillRect(0,0,256,320);
+  g.fillStyle='#46362b';g.font='bold 21px monospace';g.fillText('IBARRA   /   Nº 9',18,37);
+  g.fillRect(13,51,228,3);g.fillRect(91,54,2,230);
+  g.font='italic 23px serif';
+  for(let i=0;i<7;i++){
+   const y=83+i*32;g.fillRect(13,y+6,228,1);
+   g.fillText(i===6?'23:47':'0'+(i+1)+':00',19,y);
+   g.fillText(i===6?'Lucía':i===5?'Tomás':'—',106,y)
+  }
+  g.strokeStyle='#79210f';g.lineWidth=5;g.beginPath();g.ellipse(138,267,48,19,-.1,0,7);g.stroke()
+ });
+ const page=new THREE.Mesh(new THREE.PlaneGeometry(.43,.54),new THREE.MeshLambertMaterial({map:sheet,emissive:0x231908}));
+ page.rotation.z=.08;
+ Object.assign(item('look','registro','Leer el registro',page,-70.58,1.45,5.27),{note:'La última firma es la mía. Nunca había entrado aquí.'})
+}
 // Chapter 5: Nico's flashlight blinks from the corn.
 // It glows through the leaves (no depth test), the way a torch reads through tall corn at night.
 const blinker=farm.halo(scene,0,3.1,0,5,0xfff2c8,.9);blinker.material.depthTest=false;blinker.renderOrder=5;blinker.visible=false;
@@ -1278,9 +1300,11 @@ function siegePick(){
  return w.reduce((a,b)=>P.pos.distanceTo(boards[b].out)>P.pos.distanceTo(boards[a].out)?b:a);   // the farthest one
 }
 function siegeStart(){
+ // A flyby directly above the house is still outside the boarded door.
+ const inside=!C.fly&&C.y<3&&inHouse(C.pos);
  Object.assign(C,{aware:0,fly:false,approach:null,sawHide:false,check:null,stuck:0,y:0,visits:0,entry:null,
   attack:'puerta',mode:'hit',knocks:SIEGE.knocks,st:SIEGE.wind+1,vt:0,braced:0,side:0});
- if(inHouse(C.pos)){C.entry='puerta';searchAt(C.pos,SIEGE.inSearch);return}   // it was already in: search, then out
+ if(inside){C.entry='puerta';searchAt(C.pos,SIEGE.inSearch);return}   // it was already in: search, then out
  C.state='siege';C.pos.copy(boards.puerta.out);C.g.visible=true;   // behind the shut door: never in view
 }
 function siegeResume(){Object.assign(C,{state:'siege',aware:0,check:null,fly:false,approach:null});if(!C.entry)siegeGo(siegePick())}
@@ -1400,7 +1424,7 @@ function cUpdate(dt){
    }
    if(C.approach)goal=C.approach;
    let landing=(!goal||C.pos.distanceTo(goal)<5)&&flightHeight(null,0)===0;
-   const at=goal||C.pos;if(landing&&C.state!=='hunt'&&!current()?.siege&&Math.hypot(at.x-P.pos.x,at.z-P.pos.z)<LAND_MIN){C.tgt=awayPick();goal=C.tgt;landing=false}   // only a hunt lands next to you; a search walks back in
+   const at=goal||C.pos;if(landing&&C.state!=='hunt'&&!current()?.siege&&Math.min(pd,Math.hypot(at.x-P.pos.x,at.z-P.pos.z))<LAND_MIN){C.tgt=awayPick();goal=C.tgt;landing=false}   // only a hunt lands next to you; a search walks back in
    goalY=landing?0:8;
    if(landing&&C.y<.6){C.fly=false;C.stuck=0;C.approach=null;if(C.state!=='hunt'){C.grace=Math.max(C.grace,LAND_GRACE);C.aware=Math.min(C.aware,GRACE_AWARE)}}
   }
@@ -1761,7 +1785,7 @@ function hiddenSpot(){
  const spots=goalSpots(g).sort((a,b)=>a.distanceTo(P.pos)-b.distanceTo(P.pos));
  let s=walkableCell(h?.front||spots[0]||P.pos);if(!reached[s])s=pc;
  const tail=flood8(s),need=(spawnD[pc]||1)+need0*2;
- for(let k=0;k<tail;k++){const n=queue[k];if(spawnD[n]<need)continue;const c=cellPoint(n);if(c.distanceTo(P.pos)>=SPAWN_FAR&&unseen(c))return c}
+ for(let k=0;k<tail;k++){const n=queue[k];if(spawnD[n]<need)continue;const c=cellPoint(n);if(c.distanceTo(P.pos)>=(Z.farm?SPAWN_MIN:SPAWN_FAR)&&unseen(c))return c}
  for(let k=tail-1;k>=0;k--){const c=cellPoint(queue[k]);if(c.distanceTo(P.pos)>=SPAWN_MIN&&unseen(c))return c}
  const sp=Z.creature?.spawn||{x:clamp(P.pos.x+(P.pos.x>0?-30:30),-EDGE,EDGE),z:P.pos.z};return V3([sp.x,0,sp.z])}
 // The placement rule: asleep, flying, out of the world, or unseen and too close: moved to hiddenSpot(). Always a grace.
@@ -2160,8 +2184,8 @@ function world(dt,T){
  farm.dawn.value=+dawn;
  if(dawn){scene.fog.color.setRGB(.36,.33,.32);moon.intensity=1.25}
  else scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
- updateHollow(S.t,S.running&&!cut&&!P.dead&&!P.won,steady,fieldSound);
- updateRooms(S.t,camera.position,steady);
+ updateHollow(S.t,S.running&&!cut&&!P.dead&&!P.won,steady,fieldSound,story.watcher);
+ updateRooms(S.t,camera.position,steady,S.running&&!cut&&!P.dead&&!P.won,fieldSound);
  updateCrops();grass.update(S.t+cineOffset);
  props.update(S.t+cineOffset,camera.position,range);cullScenery(range);
  // Fog hides distant detail. Door physics and pickup state remain active at all distances.

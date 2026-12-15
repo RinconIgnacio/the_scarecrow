@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · Señales en la caseta
+
+En hollow.js, storyprops.js y weather.js hay niebla sobre el agua, reflejo de la lámpara y una figura en la puerta. game.js y language.js añaden una hoja del registro en los dos idiomas. En rooms.js un golpe sacude un solo saco. El movimiento reducido deja los sacos quietos. La hierba usa menos triángulos a distancia. Se evita que un vuelo sobre la casa se convierta en una entrada durante el asedio.
+
+Pruebas locales en ego lite. El asedio abrió fuera las 125 veces en cada modo. El barrido de colisiones pasó en las tres zonas. El vuelo de La cosecha aterrizó a un mínimo de 25,3 m. La última cinta alcanzó ambos finales con escritorio y tacto simulado. La prueba hollow pasó en ambos modos tras añadir el registro. Falta confirmar la batería completa de esta revisión. No se ha publicado.
+
 ## 15 de diciembre de 2026 · El arroyo
 
 100x/hollow parte de 196a709. route9.js define la curva. hollow.js comparte el cauce, el relieve y las sendas con la cámara, el maíz y el mapa. La caseta y el tractor proceden de tools/hollow_props.py. rooms.js añade pasos en la casa y el granero. Los puntos de guardado y las metas se mantienen. Se probó el paso del puente y de la caseta con ambos radios de colisión. La primera prueba de Las alas descubrió que faltaba maíz al encontrar a Nico. El arroyo termina ahora antes de ese punto. En revisión local, sin publicar.

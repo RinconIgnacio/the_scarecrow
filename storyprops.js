@@ -103,6 +103,10 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
    ball(head,felt,0,.338,.005,.014,.008,.014,6,3);ball(head,hair,0,.245,-.112,.028,.022,.01,8,4);cube(head,shade,0,.232,-.114,.06,.008,.008)}// button, the strap gap and its band
   g.visible=false;scene.add(g);return Object.assign(g,{upper,arms,legs,head})
  }
+ // Seen only against the light through the far door of the pump house.
+ const watcher=figure(black,black,'hat');
+ watcher.traverse(o=>{if(o.isMesh){o.material=black;o.castShadow=false}});
+ watcher.scale.set(1.08,1.18,1.08);
  const nico=figure(jacket,denimDark,'cap');
  // Deputy Reyes, for the chapter 6 intro: khaki uniform shirt, dark trousers, a campaign hat.
  const reyes=figure(lambert(0x6e6248),lambert(0x1c1d1f),'hat');
@@ -175,5 +179,5 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const feather=new THREE.Group();cube(feather,black,0,.01,0,.05,.012,.62).rotation.y=-.7;
  const tracks=new THREE.Object3D();
 
- return {bell,drain,grate,rival,rivalLights,reyes,nico,torch,sack,dressed,phone,radio,dropped,cloth,feather,tracks};
+ return {bell,drain,grate,rival,rivalLights,reyes,nico,watcher,torch,sack,dressed,phone,radio,dropped,cloth,feather,tracks};
 }

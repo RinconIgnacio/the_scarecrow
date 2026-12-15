@@ -158,7 +158,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
   scene.add(patch);patches.push(patch)
  }
  // A band of wind-blown mist hugs the road. One draw for all the wisps.
- const layers=touch?16:31;
+ const layers=touch?16:31,bankLayers=touch?7:14;
  const mist=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({
   uniforms,transparent:true,depthWrite:false,
   vertexShader:`varying vec2 st;varying vec3 world;
@@ -183,13 +183,19 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
     fog*=smoothstep(.05,.74,world.y)*smoothstep(.28,1.36,n);
     gl_FragColor=vec4(vec3(.38,.49,.56)+flash*.28,fog*.32);
    }`
- }),layers);
+ }),layers+bankLayers);
  for(let i=0;i<layers;i++){
   pose.rotation.set(0,0,0);
   pose.position.set(rnd(-6,6),.9,-109+i*218/layers);
   pose.position.x+=roadX(pose.position.z);
   pose.scale.set(rnd(22,36),rnd(2.5,4.8),1);
   pose.updateMatrix();mist.setMatrixAt(i,pose.matrix)
+ }
+ for(let i=0;i<bankLayers;i++){
+  const z=-61+108*i/bankLayers;
+  pose.position.set(Hollow.creek(z)-5+6*Math.sin(i*3.74),.52,z);
+  pose.scale.set(26,2.8+1.3*Math.cos(i),1);
+  pose.updateMatrix();mist.setMatrixAt(layers+i,pose.matrix)
  }
  mist.frustumCulled=false;mist.renderOrder=2;scene.add(mist);
  // Visible scattering below a lamp. Its vertical axis stays fixed as the player turns.

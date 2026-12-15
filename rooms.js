@@ -174,15 +174,23 @@ function buildRooms({scene,cols,farm,M,canvasTex,touch}){
   plank(bulb,x,y+.06,z,.093,.14,.093);
   farm.halo(scene,x,y+.02,z,.94,0xff9d49,.61);
  }
- return (t,eye,steady=false)=>{
+ let struck=-10,armed=true;
+ return (t,eye,steady,playing,emit)=>{
   bob.visible=Math.abs(eye.x+37)<18&&Math.abs(eye.z-35)<17;
   if(bob.visible)bob.rotation.z=steady?0:.148*Math.sin(t*3.93);
   bags.visible=Math.abs(eye.x-31)<20&&Math.abs(eye.z+11)<20;
+  if(!bags.visible||t<struck)armed=true;
   if(!bags.visible)return;
+  if(playing&&armed&&Math.hypot(eye.x-31.52,eye.z+11.23)<5.8){
+   struck=t;armed=false;
+   emit('clatter',.3,31.52,-11.23,.65,0)
+  }
+  const age=t-struck;
+  const jerk=age>=0&&age<3?.33*Math.sin(age*7)*Math.exp(-age*1.6):0;
   for(let i=0;i<hanging.length;i++){
    const hook=hanging[i];
    const u=t-i*.24,wind=.18+.82*Math.pow(Math.max(0,Math.sin(u*.46)),7);
-   hook.rotation.z=steady?0:wind*.118*Math.sin(2.1*u);
+   hook.rotation.z=steady?0:wind*.118*Math.sin(2.1*u)+(i===1?jerk:0);
    hook.rotation.y=steady?0:wind*.37*Math.sin(1.67*u);
   }
  };
