@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · Verificación de la capilla en color
+
+Versión jugable 6a3c693 en codex/red-harvest con la guía de main 462fa1f. Se abrió la copia portátil y se reprodujo la primera aparición con subtítulos en escritorio y en táctil emulado. La versión privada incluye el montaje de 19 segundos en inglés y español, una comparación sincronizada y un archivo de Blender con las 465 muestras del gesto y un decorado simplificado. No se añadieron recursos de películas ni se modificaron las voces.
+
+Se repitió la prueba de audio que no respondió en el primer intento. Pasó por separado y se repitió la batería completa. Resultado final de tests/probes.sh, 132 de 132 ejecuciones correctas, 1949 comprobaciones aprobadas, 44 excepciones anteriores y ningún error. tests/checks.js y tests/night.js dieron 391 y 57 aciertos respectivamente por modo. tests/pacing.js mantuvo el mínimo de 24,9 minutos. Blender 5.3.1 volvió a abrir el archivo con 16 imágenes empaquetadas y 26 articulaciones. Los dos vídeos se decodificaron completos. Falta probar en un teléfono físico. Sin cambios en la web pública.
+
 ## 15 de diciembre de 2026 · El cazador a la luz de la ventana
 
 En codex/red-harvest, creature.js conserva las dos superficies originales, da al cuero y las membranas tonos distintos y articula nudillos, mandíbula y mirada. game.js ilumina los planos del desagüe, devuelve la luz y los huesos a su estado anterior al saltar y ajusta la recuperación del aleteo sin tocar el rumbo. En storyprops.js y mimic.js los codos y muñecas siguen al cuerpo con retardo. face.js y assets/double-face.glb cargan la ropa de trabajo con costuras y barro de tools/face.py y tools/harvest.py. Se actualizan las versiones de caché en index.html. Mismo montaje y audio.
