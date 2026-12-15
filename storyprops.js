@@ -55,7 +55,28 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  rivalLights(false);
  // Its windows are painted black: matte panels over the model's windshield and cab windows.
  {const paint=new THREE.MeshBasicMaterial({color:0x030303});
-  const w=new THREE.Mesh(new THREE.PlaneGeometry(1,.36),paint);w.position.set(0,1.8,-1.22);w.rotation.set(.61,Math.PI,0);rival.add(w);
+  // A rubbed patch of black paint reads only in Nico's paused exposure.
+  const glass=canvasTex(768,256,g=>{
+   const wash=g.createLinearGradient(0,0,0,256);
+   wash.addColorStop(0,'#100e0d');wash.addColorStop(.47,'#a99679');wash.addColorStop(1,'#221e1a');
+   g.fillStyle=wash;g.fillRect(0,0,768,256);
+   g.fillStyle='#131211';
+   for(const x of [164,577]){
+    g.beginPath();g.roundRect(x-74,55,148,122,32);g.fill();
+    g.beginPath();g.roundRect(x-115,142,230,150,40);g.fill();
+   }
+   g.fillRect(361,0,22,256);g.fillRect(0,224,768,32);
+   g.strokeStyle='#080808';g.lineWidth=18;
+   g.beginPath();g.ellipse(571,211,102,73,0,0,Math.PI*2);g.moveTo(474,193);g.lineTo(571,216);g.lineTo(668,193);g.stroke();
+   g.strokeStyle='#84715b';g.lineWidth=4;g.beginPath();g.ellipse(571,211,111,82,0,3.5,6);g.stroke();
+   const edge=g.createRadialGradient(558,126,12,552,126,300);
+   edge.addColorStop(0,'#03030322');edge.addColorStop(1,'#030303');g.fillStyle=edge;g.fillRect(0,0,768,256);
+   for(let i=0;i<1600;i++){
+    g.fillStyle=i%3?'#09090926':'#dddac813';
+    g.fillRect(i*73%768,i*i%257,1+i%3,4+i%33)
+   }
+  });
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(1,.36),new THREE.MeshBasicMaterial({map:glass}));w.position.set(0,1.8,-1.22);w.rotation.set(.61,Math.PI,0);rival.add(w);
   for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.62,.36),paint);p.position.set(s*.76,1.82,-.72);p.rotation.order='ZYX';p.rotation.set(0,s*Math.PI/2,s*.3);rival.add(p)}}
 
  // Nico: a young man in a mustard jacket and a ball cap.

@@ -10,3 +10,4 @@ assets/audio/squelch.mp3 <- sounds/sfx_radio_squelch_short.ogg | Walkie-talkie e
 assets/audio/static.mp3 <- sounds/sfx_radio_static_loop.ogg | AM radio noise | LukaCafuka | CC0 1.0 | https://freesound.org/people/LukaCafuka/sounds/759967/ | 59 KB | mono ogg | loop region
 assets/audio/generator.mp3 <- sounds/sfx_generator_start.ogg | Honda Generator Start-Up. | Skybonator | CC0 1.0 | https://freesound.org/people/Skybonator/sounds/709272/ | 95 KB | mono ogg
 assets/audio/clatter.mp3 <- sounds/sfx_pipe_metal_echo_clatter.ogg | Clattering of metal parts in an echoing space | fthgurdy | CC0 1.0 | https://freesound.org/people/fthgurdy/sounds/342110/ | 62 KB | mono ogg
+farm_pickup_cab.glb | Road pickup interior and glazing | Original Blender model and atlas | CC0 1.0

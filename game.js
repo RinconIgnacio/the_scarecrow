@@ -550,7 +550,7 @@ function reset(first){
  focus=null;clearHud();P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:PASS_DELAY,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(30,50),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0,bank:0,dive:0,unseen:false,pv:new THREE.Vector3(),pp:new THREE.Vector3()});
- C.g.visible=false;wingShadow.hide();cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
+ cab.visible=false;moon.color.setHex(0xa2d7f0);C.g.visible=false;wingShadow.hide();cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
 function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
 function timecode(seconds){
@@ -1013,9 +1013,19 @@ const once=(key,fn)=>{if(!cut[key]){cut[key]=true;fn()}};
 const gripR=new THREE.Vector3();
 // One light for interiors staged in cutscenes; dark otherwise.
 const cineLamp=new THREE.PointLight(0xc6d2dc,0,13,1.5);scene.add(cineLamp);
+// Nico pans independently of the road-aligned cabin. Keep its glass out of playback.
+const cab=new THREE.Group();cab.visible=false;scene.add(cab);
+props.model('farm_pickup_cab',m=>{
+ m.traverse(o=>{if(o.isMesh){
+  o.castShadow=false;
+  if(o.material.transparent){o.material.depthWrite=false;o.material.shininess=65}
+ }});
+ cab.add(m)
+});
 let dawn=false;
 function cineReset(){
  cellar.room.visible=false;echoes.clear();poseDouble(story.nico,'reset',0);
+ cab.visible=false;moon.color.setHex(0xa2d7f0);
  dawn=false;for(const h of hazards)h.visible=false;
  for(const g of [story.rival,story.reyes,story.nico,story.torch,story.victim,story.waiting,story.dressed])g.visible=false;
  story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
@@ -1059,7 +1069,7 @@ const CUES={
   tick(dt,t){const k=t/5;rivalOnRoad(-2.4,camera.position.z-12+k*k*40)}},
  gone:{start(){story.rivalLights(true)},tick(dt,t){rivalOnRoad(-.4,camera.position.z+24+t*7)}},
  // Nico's tape, paused on the cab as it rode their bumper: lit by their headlights, windows painted black.
- freeze:{start(){park(story.rival,-1.2,33.3,Math.PI);story.rivalLights(true);cineLamp.position.set(-1.2,1.3,40);cineLamp.intensity=.35;document.body.classList.add('paused');fx('camera',.25,{rate:.6})}},
+ freeze:{start(){park(story.rival,-1.2,33.3,Math.PI);story.rivalLights(false);cineLamp.position.set(-1,2.3,37);cineLamp.intensity=1.65;document.body.classList.add('paused');fx('camera',.25,{rate:.6})}},
  // The chapel. Keep the wings folded and the face hidden in the window light.
  sighting:{start(){
    park(story.rival,-21,-84,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);C.silhouette(true);
@@ -1167,6 +1177,12 @@ function tickCut(dt){
  const shot=cut.shot,k=$('steady').checked||reduced.matches?0:THREE.MathUtils.smoothstep(cut.t,0,shot.dur);
  camera.position.lerpVectors(cut.from,cut.to,k);
  camera.lookAt(facing.lerpVectors(cut.look,cut.lookTo,k));
+ cab.visible=cut.name==='prologue'&&shot.cue!=='freeze';
+ if(cab.visible){
+  cab.position.copy(camera.position);
+  if(!$('steady').checked&&!reduced.matches)cab.position.y+=.005*Math.sin(cut.clock*13)+.003*Math.sin(cut.clock*23);
+  cineLamp.position.copy(camera.position);cineLamp.intensity=.46
+ }
  if(shot.flash!=null&&!cut.boomed&&cut.t>shot.flash+.8){cut.boomed=true;thunder(1)}
  CUES[shot.cue]?.tick?.(dt,cut.t);
  if(cut.t>=shot.dur)nextShot()
@@ -2305,6 +2321,7 @@ function torchNear(){
   if(n>=0&&n<t&&n<=Math.min(Math.max(a,b),Math.max(u,v)))t=n}
  return t}
 // Storm, lights and props keep moving during cutscenes too.
+const dayMist=new THREE.Color(.38,.34,.30),daySky=new THREE.Color(0xffedcc),daySun=new THREE.Color(0xffdc99);
 function world(dt,T){
  if(C.g.visible)C.detail(camera.position,cut||P.dead||P.zoom?0:TOUCH?16:26);
  if(S.running&&objT>0&&(objT-=dt)<=0)$('obj').classList.remove('on');
@@ -2318,6 +2335,15 @@ function world(dt,T){
  farm.dawn.value=+dawn;
  if(dawn){scene.fog.color.setRGB(.36,.33,.32);moon.intensity=1.25}
  else scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
+ // Late light belongs only to the opening drive. The ditch hands back the night.
+ const dusk=cut?.name==='prologue'?1-.56*THREE.MathUtils.smoothstep(cut.clock,5,26):
+  cut?.name==='chapelSighting'?.44*(1-THREE.MathUtils.smoothstep(cut.clock,0,15.5)):0;
+ if(dusk){
+  farm.dawn.value=dusk;
+  scene.fog.color.lerp(dayMist,dusk);scene.fog.density=.032-.014*dusk;
+  amb.color.setHex(0x92b9d0).lerp(daySky,dusk);amb.intensity=.63+.92*dusk;
+  moon.color.setHex(0xa2d7f0).lerp(daySun,dusk);moon.intensity+=1.28*dusk
+ }
  updateHollow(S.t,S.running&&!cut&&!P.dead&&!P.won,steady,fieldSound,story.watcher);
  echoes.lights(S.t,steady);
  updatePlaces(S.t,camera.position,steady,S.running&&!cut&&!P.dead&&!P.won,echoes.monitor);
