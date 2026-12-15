@@ -187,7 +187,7 @@ const STORY={
   ],
   chapelSighting:[
    {dur:6,from:[1.6,1.35,-84.5],to:[1.2,1.35,-79],look:[-12,6.5,-70],lookTo:[-12,4,-76],fov:52,cue:'sighting',flash:2,line:'La capilla de los Ibarra. La camioneta negra está detrás.'},
-   {dur:5,from:[-2.6,2.2,-83.2],to:[-2.8,2.2,-82.6],look:[-8,1.1,-76.2],lookTo:[-8,1,-76.2],fov:30,cue:'feed',line:'Algo alto, de abrigo y sombrero, mete un bulto en el desagüe.'},
+   {dur:5,from:[-5.85,2.18,-81.3],to:[-6.1,2.32,-80.8],look:[-8,1.1,-76.2],lookTo:[-8,.55,-76.2],fov:32,cue:'feed',line:'Algo alto, de abrigo y sombrero, deja caer un cuerpo por el desagüe.'},
    {dur:4.5,from:[1.1,1.9,-74.8],to:[1,1.85,-74.6],look:[-7.6,1.9,-76],lookTo:[-7.4,2.2,-76],fov:22,cue:'turn',line:'Se detiene. Gira la cabeza hacia nosotros.'},
    {dur:3.5,from:[.8,1.3,-74],to:[.8,1.3,-60],look:[.6,1.2,-30],lookTo:[.6,1.2,-20],line:'NICO: Arranca, Lu. ¡Arranca!'}
   ],
@@ -323,6 +323,7 @@ STORY.scenes.below=[
 STORY.scenes.passenger=[
  {...ignition,cue:'boardTruck',line:'NICO: Lu. Apaga la radio.'},
  {...road,line:'En el retrovisor vi mi propia cara.'},
- {dur:3.25,from:[-2,1.59,73],to:[-2,1.28,73.1],look:[-2,1.29,77],lookTo:[-1.4,.41,75.5],cue:'mirror',line:'LUCÍA (radio): Sube. No mires atrás.'}
+ {dur:.96,from:[-1.69,1.63,76.17],to:[-1.73,1.63,76.28],look:[-1.96,1.66,76.91],lookTo:[-1.96,1.69,76.91],fov:36,cue:'grin'},
+ {dur:2.29,from:[-2,1.59,73],to:[-2,1.28,73.1],look:[-2,1.29,77],lookTo:[-1.4,.41,75.5],cue:'mirror',line:'LUCÍA (radio): Sube. No mires atrás.'}
 ];
 }

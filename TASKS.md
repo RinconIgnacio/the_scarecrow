@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026. Cosecha roja en codex/red-harvest. Reparto y primer plano verificados en el juego. Pendientes batería completa, escena editable, copia portátil y prueba física de teléfono.
+
 - 15 de diciembre de 2026. Dos voces terminado en local. Verificación de 125 ejecuciones en HANDOFF.md. Queda pendiente la prueba física de tacto y auriculares. Sin publicar.
 
 - 15 de diciembre de 2026. Vista local del arroyo terminada en 100x/hollow. Verificación en HANDOFF.md. Pendiente una prueba en teléfono físico. Sin publicar.

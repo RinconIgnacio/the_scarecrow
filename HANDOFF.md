@@ -1,3 +1,11 @@
+## 15 de diciembre de 2026 · Cosecha roja · codex/red-harvest
+
+Parte de Dos voces (4d0b385). El doble tiene mandíbula deformada, dientes, puntadas y cuencas negras. En el final del pasajero se ve de cerca durante los primeros 0,96 s de la misma toma de 3,25 s. Nico conserva su rostro. Reyes lleva uniforme y los dos cuerpos de la capilla comparten ropa y articulaciones, con poses y colores propios. En el poste cuelga una figura humana con la chaqueta de Nico. Se conservan el cazador, las manos y las animaciones.
+
+tools/face.py y tools/harvest.py generan assets/double-face.glb desde Cast.blend, el reparto adulto CC0 guardado fuera del repositorio. face.js viste las figuras de storyprops.js. game.js controla el desagüe y la limpieza de la escena. story.js, language.js y echoes.js coordinan las tomas. index.html actualiza las versiones. Créditos en assets/double-face-CC0.txt.
+
+tests/probes/harvest-cast.js falló antes en cuatro puntos. Pasan 11 comprobaciones por modo en escritorio y táctil emulado, incluidas la posición de los ojos, la caída y la limpieza al saltar. En las capturas de ego lite se corrigieron las manchas que quedaban debajo de la piel y las mangas de la ropa de trabajo. Pendientes la batería completa y la copia portátil. Sin cambios en main ni en el sitio público.
+
 ## 15 de diciembre de 2026 · Dos voces, versión local
 
 En game.js el retiro al terminar el escondite intenta aumentar la distancia al jugador antes de mostrar «Se alejó». En la comisaría, una prueba reproducía una aparición a 24,2 m tras estar a 28,4 m. La búsqueda conserva un destino oculto y alcanzable. La prueba del capítulo 7 cede el control al navegador entre estrategias sin modificar las 8 semillas, la entrada, los fotogramas ni los criterios.

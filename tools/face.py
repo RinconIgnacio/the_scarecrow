@@ -9,11 +9,15 @@ import bpy
 import bmesh
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).parent))
+import harvest
+
 source = sys.argv[sys.argv.index('--') + 1]
 target = Path(__file__).resolve().parents[1] / 'assets' / 'double-face.glb'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 with bpy.data.libraries.load(source) as (_, keep):
-    keep.objects = ['head', 'brows', 'baseball', 'seams', 'jacket', 'gussets', 'armL']
+    keep.objects = ['head', 'brows', 'baseball', 'seams', 'jacket', 'gussets', 'armL',
+                    'upper', 'uniform', 'officerHat', 'whiskers', 'collar', 'legR', 'legL']
 for obj in keep.objects:
     bpy.context.scene.collection.objects.link(obj)
     obj.hide_set(False)
@@ -68,6 +72,17 @@ sleeve('sleeve', .29, .03, [
 sleeve('forearm', .27, .022, [
     (-.05,0),(-.037,.043),(.005,.062),(.04,.067),(.06,.063),(.076,.068),
     (.16,.06),(.212,.051),(.223,.056),(.237,.049),(.24,.05),(.27,.049),(.27,0)])
+# A less saturated cloth swatch for the deputy and both work shirts.
+for name in ['sleeve', 'forearm']:
+    shirt = bpy.data.objects[name].copy()
+    shirt.data = shirt.data.copy()
+    shirt.name = 'cotton'+name
+    for loop in shirt.data.uv_layers.active.data:
+        loop.uv.y += .125
+    bpy.context.scene.collection.objects.link(shirt)
+harvest.mimic()
+harvest.bindings()
+harvest.stains()
 bpy.context.view_layer.update()
 bpy.ops.export_scene.gltf(filepath=str(target), export_format='GLB', export_vertex_color='ACTIVE',
                           export_animations=False, export_skins=False)

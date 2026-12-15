@@ -413,7 +413,7 @@ const language=(()=>{
   'Sin placa. Las ventanas pintadas de negro.':'No plates. The windows painted black.',
   'NICO: Lo grabé. Pausa... Mira. No hay nadie al volante.':'NICO: I got it on tape. Pause... Look. There’s nobody at the wheel.',
   'La capilla de los Ibarra. La camioneta negra está detrás.':'The Ibarra chapel. The black truck is parked behind it.',
-  'Algo alto, de abrigo y sombrero, mete un bulto en el desagüe.':'Something tall, in a coat and hat, feeds a bundle into the drain.',
+  'Algo alto, de abrigo y sombrero, deja caer un cuerpo por el desagüe.':'Something tall, in a coat and hat, drops a body into the drain.',
   'Se detiene. Gira la cabeza hacia nosotros.':'It stops. It turns its head toward us.',
   'NICO: Arranca, Lu. ¡Arranca!':'NICO: Drive, Lu. Drive!',
   'Los faros vuelven. Vienen directo.':'The headlights come back. Straight at us.',

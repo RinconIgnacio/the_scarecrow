@@ -1,6 +1,6 @@
 // Farm pieces the campaign adds: the chapel drain, the black truck, Deputy Reyes,
 // Nico's silhouette, the farmhouse phone and CB radio, the barn fuse, the chapel-yard evidence
-// and the dressed post for the epilogue. Every mesh is built here; game.js decides when it shows.
+// and the dressed post for the epilogue. game.js decides when each figure shows.
 function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const {cube,rod,halo}=farm;
  const lambert=c=>new THREE.MeshLambertMaterial({color:c});
@@ -67,8 +67,8 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   g.setLineDash([]);for(let i=0;i<6;i++){g.fillStyle='rgba(20,12,2,.7)';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*2,Math.random()*3,0,7);g.fill()}
  },2)}),denimDark=lambert(0x101318);
  // People: lathes and rounded limbs on the pivots the cues move (hips, shoulders, head), about 3k triangles each.
- // Natural skin with a modelled face; the brim or hat and the scene's light put it in shadow. `top` is 'cap' (Nico) or 'hat' (Reyes).
- function figure(coat,trousers,top){
+ // Natural skin with a modelled face; the brim or hat and the scene's light put it in shadow. `top` is 'cap' (Nico) or 'hat' (Reyes), absent for the victims.
+ function figure(coat,trousers,top,parent=scene){
   const g=new THREE.Group(),upper=new THREE.Group();upper.position.y=.92;g.add(upper);
   const skin=lambert(top==='hat'?0x8a5e44:0x9c6c4e),hair=lambert(0x17110d),boot=lambert(0x241a12),shirt=lambert(0x222427),felt=lambert(top==='hat'?0x4a3e2c:0x4a1e1a),shade=lambert(0x2a1810);
   const ball=(p,m,x,y,z,sx,sy,sz,w=10,h=8)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,w,h),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o};
@@ -99,9 +99,9 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   ball(head,hair,0,.15,-.07,.07,.05,.045,8,5);// the nape, under the cap's back
   if(top==='hat'){const brim=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.014,16),felt);brim.position.set(0,.3,.01);head.add(brim);
    rod(head,felt,[0,.3,.01],[0,.4,.01],.1,.075,12);ball(head,hair,0,.162,.118,.034,.01,.012,8,4)}
-  else{ball(head,felt,0,.27,.005,.112,.07,.118,14,7);ball(head,felt,0,.255,.105,.09,.012,.075,12,4);// crown, then the brim
+  else if(top==='cap'){ball(head,felt,0,.27,.005,.112,.07,.118,14,7);ball(head,felt,0,.255,.105,.09,.012,.075,12,4);// crown, then the brim
    ball(head,felt,0,.338,.005,.014,.008,.014,6,3);ball(head,hair,0,.245,-.112,.028,.022,.01,8,4);cube(head,shade,0,.232,-.114,.06,.008,.008)}// button, the strap gap and its band
-  g.visible=false;scene.add(g);return Object.assign(g,{upper,arms,legs,head})
+  g.visible=false;parent.add(g);return Object.assign(g,{upper,arms,legs,head})
  }
  // Seen only against the light through the far door of the pump house.
  const watcher=figure(black,black,'hat');
@@ -116,53 +116,40 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const torch=new THREE.Group();torch.visible=false;scene.add(torch);
  rod(torch,M.metal,[0,0,-.1],[0,0,.1],.025);halo(torch,0,0,.11,.5,0xfff2c8,.9);
 
- // The wrapped bundle the figure feeds into the drain.
- const sack=new THREE.Group();sack.visible=false;scene.add(sack);
- cube(sack,M.hay,0,0,0,.45,.9,.4).rotation.z=.2;rod(sack,black,[-.2,.3,0],[.2,.34,0],.02);
+ const dressed=figure(jacket,denimDark);
+ // The crossbar sits at 2.56 m. His shoulders sag between the two wrists.
+ dressed.position.set(0,.965,-.22);dressed.rotation.y=Math.PI;
+ dressed.head.rotation.set(.73,-.29,.24);
+ dressed.arms[0].rotation.z=-1.56;dressed.arms[1].rotation.z=1.72;
+ dressed.legs[0].rotation.set(.14,0,.07);dressed.legs[1].rotation.set(-.07,0,-.12);
+ for(const s of [-1,1])rod(dressed,M.dark,[s*.78,1.58+.048*s,-.24],[s*.78,1.58+.048*s,.04],.014);
 
- // The scarecrow on the empty post at dawn, wearing Nico's jacket. Local -Z faces the epilogue camera.
- // Crossbar runs y 2.62 at x -1.25 to 2.5 at x 1.25; the post top is at y 3.4.
- const dressed=new THREE.Group();dressed.visible=false;
- const barY=x=>2.56-.048*x,seg=touch?10:16;
- // Body: an open-fronted tube shaped neck, shoulders, chest and hem, with fold ripples and a sagging, uneven hem.
- {const geo=new THREE.CylinderGeometry(1,1,1,seg,touch?6:9,true,Math.PI+.35,2*Math.PI-.7),pos=geo.attributes.position;
-  for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i)+.5,z=pos.getZ(i),a=Math.atan2(x,z);// y 0 hem, 1 collar
-   const r=y>.86?.13+(1-y)/.14*.17:.3-.06*Math.min(1,(.86-y)/.3)+.03*(1-Math.min(1,y/.25));
-   const fold=1+.1*Math.sin(a*6+y*3)*(1-y*.6)+.04*Math.sin(a*13-y*7);
-   const lapel=Math.PI-Math.abs(a)<.75&&y>.5&&y<.88?1.18:1;// the open front's edges turn out as lapels
-   pos.setXYZ(i,x*r*fold*lapel*(y>.86?1:1.05),1.72+y*.98-(y<.1?.05*(1+Math.sin(a*3)):0)-.04*Math.sin(a)*(1-y),z*r*fold*.58)}
-  geo.computeVertexNormals();dressed.add(new THREE.Mesh(geo,jacket))}
- // Collar turned up around the back of the neck.
- {const c=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,5,seg,Math.PI*1.5),jacket);c.rotation.set(Math.PI/2,0,Math.PI*1.25);c.position.y=2.69;c.scale.set(1.05,.62,1.6);dressed.add(c);
-  // Straw stuffing fills the open front around the post.
-  rod(dressed,M.hay,[0,1.78,0],[0,2.62,0],.16,.12)}
- // Empty sleeves hung over the crossbar: flattened, wrinkled, the cuffs flopping down past the bar's end.
- for(const s2 of [-1,1]){
-  const curve=new THREE.CatmullRomCurve3([[.24,2.62],[.5,barY(s2*.5)+.01],[.82,barY(s2*.82)],[1.0,barY(s2)-.1],[1.06,barY(s2)-.34]].map(([x,y])=>new THREE.Vector3(s2*x,y,.01)));
-  const n=touch?10:18,rs=touch?6:8,geo=new THREE.TubeGeometry(curve,n,.1,rs,false),pos=geo.attributes.position,c=new THREE.Vector3();
-  for(let i=0;i<=n;i++){curve.getPointAt(i/n,c);const u=i/n;
-   for(let j=0;j<=rs;j++){const k=i*(rs+1)+j,x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k);
-    const w=(1-.25*u)*(1+.1*Math.sin(u*37+j*1.7)+.06*Math.sin(u*13));// taper to the cuff, crumpled
-    const dy=(y-c.y)*w,hang=dy<0?1.6:1;pos.setXYZ(k,c.x+(x-c.x)*w,c.y+dy*hang,c.z+(z-c.z)*w*.75)}}
-  geo.computeVertexNormals();dressed.add(new THREE.Mesh(geo,jacket));
-  for(let t=0;t<3;t++)rod(dressed,M.hay,[s2*1.06,barY(s2)-.4,.01],[s2*(1.04+.05*(t-1)),barY(s2)-.55-.04*t,.03*(t-1)],.02,.004);
- }
- // Straw spilling from the hem and two thin bundles for legs.
- for(let t=0;t<7;t++){const a=Math.PI*.15+t*.25;rod(dressed,M.hay,[Math.sin(a)*.25,1.72,Math.cos(a)*.15],[Math.sin(a)*.29,1.52-.06*(t%3),Math.cos(a)*.17],.022,.004)}
- for(const s2 of [-1,1])rod(dressed,M.hay,[s2*.1,1.7,0],[s2*.14,1.05,-.02],.045,.015);
- // Head: a worn sack pulled over the post top, bulging low, tied at the neck with the mouth of the bag hanging.
- {const prof=[[.05,-.24],[.12,-.2],[.2,-.1],[.215,0],[.2,.1],[.16,.19],[.09,.25],[0,.27]];
-  const geo=new THREE.LatheGeometry(prof.map(([r,y])=>new THREE.Vector2(r,y)),seg).rotateY(Math.PI),pos=geo.attributes.position;
-  for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),a=Math.atan2(z,x),top=THREE.MathUtils.smoothstep(y,.12,.27);
-   const k=1+.08*Math.sin(a*3+y*9)+.07*Math.sin(a*5-y*4)+.3*top*Math.abs(Math.cos(a))**8;
-   pos.setXYZ(i,x*k,y-.05*top*(1-Math.abs(Math.cos(a))**4),z*k*.9)}
-  geo.computeVertexNormals();
-  const head=new THREE.Mesh(geo,farm.surface('sack',0xb8a68a,1,1,.02));head.position.set(0,3.16,0);head.rotation.set(.12,0,.1);dressed.add(head);
-  const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.06,.13,.1,seg,1,true),head.material);skirt.material.side=THREE.DoubleSide;skirt.position.set(0,2.88,0);dressed.add(skirt);
-  const tie=new THREE.Mesh(new THREE.TorusGeometry(.07,.016,4,10),M.dark);tie.rotation.x=Math.PI/2;tie.position.y=2.93;dressed.add(tie);
-  // Stitched eyes and mouth on the -Z face, coarse dark thread.
-  for(const s2 of [-1,1])for(const r of [-.8,.8])cube(head,black,s2*.075,.04,-.2,.09,.014,.014).rotation.z=r;
-  for(let k=-2;k<=2;k++)cube(head,black,k*.035,-.08,-.2,.012,.045,.012);cube(head,black,0,-.08,-.203,.16,.01,.01);
+ const victim=new THREE.Group(),waiting=new THREE.Group(),pool=new THREE.Group();
+ victim.visible=waiting.visible=false;scene.add(victim,waiting);
+ const carried=figure(lambert(0x596d71),denimDark,null,victim);
+ const fallen=figure(lambert(0x764138),denimDark,null,waiting);
+ carried.visible=fallen.visible=true;
+ carried.position.y=-.92;
+ // Rotate the fallen figure around the hips and keep the pool level.
+ waiting.position.set(-7.95,.18,-77.31);
+ fallen.rotation.set(-Math.PI/2,.16,-.94,'YXZ');
+ fallen.position.set(0,-.92,0).applyQuaternion(fallen.quaternion);
+ waiting.add(pool);pool.position.set(.44,-.168,-.39);
+ fallen.head.rotation.y=.78;fallen.arms[0].rotation.z=-.86;fallen.arms[1].rotation.z=.3;
+ fallen.legs[0].rotation.z=-.18;
+ // Let the weight settle, then drop feet first through the open drain.
+ function lowerBody(t){
+  const bend=THREE.MathUtils.smoothstep(t,0,2.45),fall=Math.max(0,t-2.45);
+  victim.position.set(-7.94-.36*bend,1.24-.29*bend-4.905*fall*fall,-76.13+.13*bend);
+  victim.rotation.set(.1,1.93,-.51*(1-bend),'YXZ');
+  carried.upper.rotation.x=.57-.49*bend;
+  carried.head.rotation.set(.52+.21*bend,-.35,.24-.32*bend);
+  for(let i=0;i<2;i++){
+   const s=i?1:-1;
+   carried.arms[i].rotation.set(.72-.8*bend,0,.43*(1-bend)+s*(.04+.22*fall));
+   carried.legs[i].rotation.set(s*.18*(1-bend),0,.22*(1-bend))
+  }
+  victim.visible=fall<.69;
  }
  // The chapel bell in the tower's front belfry (the louvres at y 9.7 to 11.2, face z -61.4): a dark
  // opening and a bronze bell that swings side to side when it tolls.
@@ -181,5 +168,5 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const feather=new THREE.Group();cube(feather,black,0,.01,0,.05,.012,.62).rotation.y=-.7;
  const tracks=new THREE.Object3D();
 
- return {bell,drain,grate,rival,rivalLights,reyes,nico,double,watcher,torch,sack,dressed,phone,radio,dropped,cloth,feather,tracks};
+ return {bell,drain,grate,rival,rivalLights,reyes,nico,double,watcher,torch,victim,carried,waiting,fallen,pool,lowerBody,dressed,phone,radio,dropped,cloth,feather,tracks};
 }

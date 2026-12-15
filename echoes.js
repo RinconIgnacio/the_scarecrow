@@ -213,6 +213,7 @@ function doubleCues({story,park,cellar,cineLamp,fx,scene,steady}){
    tick(dt,t){cellar.update(t,steady())}},
   rescue:{start(){park(n,-.6,-1,.15);n.position.y=cellar.room.position.y;fx('secondBreath',.28);light(.57,-17.79,-.05)},
    tick(dt,t){cellar.update(t+2.6,steady());poseDouble(n,'protect',t,steady())}},
-  mirror:{start(){light(-1,1.56,75.4);fx('cutCry',.25,{delay:1.52})},tick(dt,t){copy(t,-2,77,2.79)}}
+  grin:{start(){light(-1.52,1.83,76.53);cineLamp.intensity=.46},tick(dt,t){copy(t,-2,77,2.79)}},
+  mirror:{start(){light(-1,1.56,75.4);fx('cutCry',.25,{delay:.56})},tick(dt,t){copy(t+.96,-2,77,2.79)}}
  }
 }
