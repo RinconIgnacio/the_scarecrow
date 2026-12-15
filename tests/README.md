@@ -40,3 +40,7 @@ tests/probe.sh tests/pacing.js               # each chapter's pacing lower bound
 ```
 
 `python3 tests/playtest.py out.html [script.js]` still writes the same page to a file, to open by hand.
+
+## La última cinta
+
+Build with `python3 tests/playtest.py night.html night.js` and serve `night.html?night=1` on a disposable local origin in ego lite. Run once with a mouse and once with a coarse pointer and touch events. The opening uses the live hunter. The interaction checks then park it and move the player beside the targets to isolate recording, rewind, both exits and campaign save isolation. Use the regular checks on a fresh origin without the query for the original campaign.
