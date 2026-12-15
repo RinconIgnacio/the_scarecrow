@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · El cazador a la luz de la ventana
+
+En codex/red-harvest, creature.js conserva las dos superficies originales, da al cuero y las membranas tonos distintos y articula nudillos, mandíbula y mirada. game.js ilumina los planos del desagüe, devuelve la luz y los huesos a su estado anterior al saltar y ajusta la recuperación del aleteo sin tocar el rumbo. En storyprops.js y mimic.js los codos y muñecas siguen al cuerpo con retardo. face.js y assets/double-face.glb cargan la ropa de trabajo con costuras y barro de tools/face.py y tools/harvest.py. Se actualizan las versiones de caché en index.html. Mismo montaje y audio.
+
+Las pruebas añadidas fallaban antes de los cambios. Ahora pasan las 21 comprobaciones de tests/probes/chapel-motion.js y las 391 de tests/checks.js por modo. Revisados el giro y ocho fases del vuelo en el juego. Falta cerrar la batería completa y comprobar la copia portátil. No se ha publicado en la web.
+
 ## 15 de diciembre de 2026 · Dirección de la capilla
 
 Se integra la guía de montaje de 462fa1f en la rama de desarrollo. El primer encuentro conserva los cortes y diálogos de la campaña. En la prueba de referencia de la capilla faltan las texturas, la articulación de los codos, la reacción de la mandíbula y una luz cálida en ambos modos. El siguiente pase se centra en estos detalles.

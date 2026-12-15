@@ -170,7 +170,13 @@ def complexion(obj, injured):
             paint(np.maximum(0,fine+.46*grain-1.42)*spot(a,b,22,29)*2,[.115,.007,.005])
     blend=np.clip((-y-36)/24,0,1)[:,None]
     rgba[front,:3] += (np.clip(rgb,0,1)-rgba[front,:3])*blend
-    image=bpy.data.images.new(material.name,width=size,height=size,alpha=False)
+    bake_color(material, rgba)
+    assert sum(f.material_index==3 for f in mesh.polygons)>1000
+
+
+def bake_color(material, rgba):
+    height,width = rgba.shape[:2]
+    image=bpy.data.images.new(material.name,width=width,height=height,alpha=False)
     image.pixels.foreach_set(rgba.ravel())
     # The glTF exporter otherwise stores generated opaque images as PNGs.
     with TemporaryDirectory() as directory:
@@ -186,7 +192,43 @@ def complexion(obj, injured):
     node.image=image
     shader=next(n for n in tree.nodes if n.type=='BSDF_PRINCIPLED')
     tree.links.new(node.outputs[0],shader.inputs[0])
-    assert sum(f.material_index==3 for f in mesh.polygons)>1000
+
+
+def workwear():
+    """One continuous piece of twill from shoulder to cuff, shared by both outfits."""
+    rng = np.random.default_rng(724)
+    size = 448
+    v,u = np.mgrid[:size,:size].astype('f')/(size-1)
+    angle = u*tau
+    grit = rng.normal(0,1,u.shape)
+    weave = np.sin(157*angle+773*v) + np.cos(83*angle-508*v)
+    dirt = np.zeros_like(u)
+    for frequency in (3,7,17,32,74):
+        phase = rng.uniform(0,tau)
+        dirt += np.sin(angle*frequency+phase+np.sin(v*frequency*4))*np.cos(8*frequency*v+phase)
+    # Dark compressed fabric beneath the arm, elbow folds, and damp cuffs.
+    shade = .53 + .031*weave + .04*grit + .043*dirt
+    shade -= .14*np.exp(-((v-.54-.024*np.sin(angle*2))/.095)**2)
+    shade[v>.914] *= .67
+    grime = np.clip(.64+1.7*(v-.97)+dirt*.18+grit*.08,0,.85)
+    shade *= 1-.65*grime
+    # Raised flat-felled seam, twin rows of stitches and a tarnished snap.
+    seam = u-.118-.026*np.sin(4*v)
+    shade -= .18*np.exp(-(seam/.009)**2)
+    shade += .10*np.exp(-((seam-.014)/.007)**2)
+    shoulder = v-.152-.035*np.cos(angle)
+    shade -= .17*np.exp(-(shoulder/.013)**2)
+    for edge,along in [(seam-.011,v),(seam+.014,v),(v-.924,u),(v-.959,u),(shoulder-.009,u)]:
+        shade += np.where((abs(edge)<.0027)&(np.cos(along*58*tau)>.06),.26,0)
+    pin = np.hypot((u-.178)*.72,v-.943)
+    shade[pin<.016] = .041
+    shade[pin<.011] = .39
+    shade[(pin<.009)&(v<.941)] = .64
+    rgba = np.ones((size,size,4),'f')
+    rgba[:,:,:3] = np.clip(shade[:,:,None]*(1-grime[:,:,None]*[.03,.23,.38]),.013,.95)
+    mat = surface('Work twill',(1,1,1),.87)
+    bake_color(mat, rgba)
+    return mat
 
 
 def mimic():

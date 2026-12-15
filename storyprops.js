@@ -131,6 +131,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  victim.visible=waiting.visible=false;scene.add(victim,waiting);
  const carried=figure(lambert(0x596d71),denimDark,null,victim);
  const fallen=figure(lambert(0x764138),denimDark,null,waiting);
+ const elbows=carried.arms.map((arm,i)=>limbPivot(arm,3,i?.03:-.03,-.29,.02));
  carried.visible=fallen.visible=true;
  carried.position.y=-.92;
  // Rotate the fallen figure around the hips and keep the pool level.
@@ -143,15 +144,22 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  // Let the weight settle, then drop feet first through the open drain.
  function lowerBody(t,brace,heave){
   const bend=THREE.MathUtils.smoothstep(t,.18,2.45),fall=Math.min(.7,Math.max(0,t-2.45));
-  const drop=4.905*fall*fall;
-  victim.position.set(-8.16-.14*bend+.034*heave,1.22-.27*bend-.12*brace+.054*heave-drop,-76.075+.075*bend-.04*brace);
-  victim.rotation.set(.06,1.66+.12*brace,-.09*(1-bend),'YXZ');
-  carried.upper.rotation.x=.16-.10*bend+.07*brace;
-  carried.head.rotation.set(.61+.16*bend,-.54,.32-.28*bend);
+  const drop=4.905*fall*fall,smooth=THREE.MathUtils.smoothstep;
+  // The shoulders follow the hands. The heavier head and loose sleeves
+  // trail each change of direction, then lift as the support falls away.
+  const swing=smooth(t,-1,.02)-smooth(t,.03,.78),slip=smooth(fall,0,.46);
+  const settle=smooth(t,.4,2.55);
+  victim.position.set(-8.15-.134*bend+.034*heave,1.193-.243*bend-.12*brace+.054*heave-drop,-76.075+.075*bend-.04*brace);
+  victim.rotation.set(.06,1.66+.12*brace-.18*slip,-.09*(1-bend)+.08*slip,'YXZ');
+  carried.upper.rotation.x=.18-.12*bend+.065*brace;
+  carried.head.rotation.set(.52+.19*settle+.1*brace-.13*swing-.24*slip,-.52+.16*swing-.24*slip,.28-.2*settle+.12*slip);
   for(let i=0;i<2;i++){
-   const s=i?1:-1;
-   carried.arms[i].rotation.set(.4-.48*bend+.11*Math.sin(3*t+i),0,.22*(1-bend)+s*(.04+.48*fall));
-   carried.legs[i].rotation.set(s*.18*(1-bend)+.1*Math.sin(3*t+i)*(1-bend),0,.22*(1-bend))
+   const s=i?1:-1,lag=smooth(t,.24+i*.21,2.39+i*.26);
+   const trail=smooth(fall,.055*i,.37+.18*i);
+   carried.arms[i].rotation.set(.12-.23*lag+.12*brace-.26*swing+.13*s+.23*trail,-s*.17,.22*(1-settle)+s*(.074+.61*trail));
+   elbows[i].rotation.set(-.33+.21*lag-.125*s-.14*swing-.31*trail,0,s*(.09+.1*trail));
+   elbows[i].children[2].rotation.x=.17*s+.21*swing-.29*trail;
+   carried.legs[i].rotation.set(s*.135*(1-settle)-.135*swing+.1*brace+.17*s*trail,s*.09,.18*(1-settle)+s*.06)
   }
   victim.visible=fall<.69;
   return drop;

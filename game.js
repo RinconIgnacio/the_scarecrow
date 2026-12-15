@@ -537,7 +537,7 @@ const echoes=buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundA
 function reset(first){
  echoes.reset();
  timing.clear();
- doors.reset();hands.reset();C.silhouette(false);predator.reset();
+ doors.reset();hands.reset();predator.reset();
  if(Z.farm)rebuildNav();
  P.airTime=P.altitude=P.vertical=P.land=0;
  for(const w of wards){w.inspected=false;w.anim=0;for(const l of w.leaves)l.hinge.rotation.y=0}
@@ -1017,13 +1017,13 @@ let dawn=false;
 function cineReset(){
  cellar.room.visible=false;echoes.clear();poseDouble(story.nico,'reset',0);
  dawn=false;for(const h of hazards)h.visible=false;
- for(const g of [story.rival,story.reyes,story.nico,story.torch,story.victim,story.waiting,story.dressed])g.visible=false;
- story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
- if(C.obscured){
+ if(story.waiting.visible){
   C.resetPose();C.g.visible=false;
   C.tor.rotation.order=C.head.rotation.order='XYZ'
  }
- ditched(false);C.silhouette(false);cineLamp.intensity=0;cineLamp.color.setHex(0xc6d2dc);Z.siren?.forEach(m=>m.emissive.setHex(0));C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;document.body.classList.remove('paused');
+ for(const g of [story.rival,story.reyes,story.nico,story.torch,story.victim,story.waiting,story.dressed])g.visible=false;
+ story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
+ ditched(false);cineLamp.intensity=0;cineLamp.color.setHex(0xc6d2dc);Z.siren?.forEach(m=>m.emissive.setHex(0));C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;document.body.classList.remove('paused');
 }
 const CUES={
   ...doubleCues({story,park,cellar,cineLamp,fx,scene,steady:()=>$('steady').checked||reduced.matches}),
@@ -1060,11 +1060,11 @@ const CUES={
  gone:{start(){story.rivalLights(true)},tick(dt,t){rivalOnRoad(-.4,camera.position.z+24+t*7)}},
  // Nico's tape, paused on the cab as it rode their bumper: lit by their headlights, windows painted black.
  freeze:{start(){park(story.rival,-1.2,33.3,Math.PI);story.rivalLights(true);cineLamp.position.set(-1.2,1.3,40);cineLamp.intensity=.35;document.body.classList.add('paused');fx('camera',.25,{rate:.6})}},
- // The chapel. Keep the wings folded and the face hidden in the window light.
+ // Window light on the shoulders, then a warmer key as he faces the truck.
  sighting:{start(){
-   park(story.rival,-21,-84,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);C.silhouette(true);
+   park(story.rival,-21,-84,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);
    story.grate.visible=false;story.waiting.visible=true;
-   cineLamp.position.set(-6.6,2.6,-78);cineLamp.intensity=1.55
+   cineLamp.color.setHex(0xffbc83);cineLamp.position.set(-7.93,2.86,-77.63);cineLamp.intensity=1.86
   },tick(dt,t){chapelPose(C,story,t-cut.shot.dur)}},
  feed:{tick(dt,t){
    chapelPose(C,story,t);
@@ -1072,6 +1072,9 @@ const CUES={
    if(t>3.34)once('drain',()=>fx('water1',.53,{rate:.63}))
   }},
  turn:{tick(dt,t){
+   const light=THREE.MathUtils.smoothstep(t,.55,3.7);
+   cineLamp.position.set(-5.98,2.47,-74.52);
+   cineLamp.intensity=.81+.43*light;
    chapelPose(C,story,t+5);
    if(t>1.68)once('plant',()=>fx('boots1',.38,{rate:.67}));
    if(t>2.36)once('pivot',()=>fx('boots0',.29,{rate:.75}));
@@ -1571,6 +1574,10 @@ function animateCreature(dt,moved,air,see,pd){
  C.lift+=((air?1:0)-C.lift)*blend;
  C.alert+=((C.state==='hunt'?1:.6*C.aware)-C.alert)*blend;
  C.stalk=(C.stalk||0)+(((C.state==='search'&&!air)?1:0)-(C.stalk||0))*blend;
+ // A slower recovery and a short loaded stroke. Keep the sound phase
+ // and dive timing intact as the wing tips trail the shoulder.
+ const stroke=C.phase-.31*sw,flight=C.lift*(1-.84*C.dive);
+ const fold=flight*THREE.MathUtils.smoothstep(Math.cos(stroke),-.37,.92);
  const {lift,alert,stride}=C,step=Math.cos(C.phase-.42)*stride;
  const breach=C.state==='siege'&&C.mode==='climb'&&C.attack!=='puerta';
  const lean=breach?THREE.MathUtils.smoothstep(SIEGE.climb-C.st,.32,2.48):0;
@@ -1582,7 +1589,7 @@ function animateCreature(dt,moved,air,see,pd){
  C.jaw.rotation.x=.008+.022*alert+.007*breath;
  C.tor.rotation.set(.062+.91*lift+(.204+.039*Math.sin(2*C.phase))*alert*(1-lift)+.018*breath,-.158*step+.036*breath,.047*step+.029*lift*sw);
  C.tor.rotation.z+=C.bank+.065*stride*Math.sin(C.phase)*(1-lift);C.tor.rotation.x+=.29*C.dive+.24*C.stalk*(1-lift);
- C.tor.position.set(-.046*step,hip+.008*breath+.065*sw*lift,.017*stride*Math.sin(C.phase*2));
+ C.tor.position.set(-.046*step,hip+.008*breath-.062*flight*Math.sin(stroke-.48),.017*stride*Math.sin(C.phase*2));
  const turn=see?lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),1)-C.yaw:C.state==='search'?.72*Math.sin(S.t*2.5):0;
  C.head.rotation.y+=(clamp(turn,-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
  C.twitch-=dt;
@@ -1617,10 +1624,11 @@ function animateCreature(dt,moved,air,see,pd){
   C['e'+side].rotation.x=-.091-.42*alert-.14*stride*(1-armSwing)-.074*stride*sign*Math.sin(C.phase-.89)-.032*breath;
   // Fold the wrists behind the shoulder blades. The outer membranes
   // follow the downstroke with a delay, then fan out in flight.
-  wing.scale.set(.74+.88*spread-.56*C.dive,.78+.46*spread-.17*C.dive,1);
+  wing.scale.set(.74+.88*spread-.56*C.dive-.24*fold,.78+.46*spread-.17*C.dive-.09*fold,1);
   const assist=.42*alert*stride*(1-lift)*Math.sin(2*C.phase);
-  wing.rotation.set(-.16*lift,sign*(1.28*(1-spread)+.68*C.dive),sign*(-.98*(1-spread)+sw*.53*lift*(1-.84*C.dive)+.032*breath+assist),'YXZ');
-  C['fan'+side].rotation.set(.13*lift,sign*.085*lift,sign*(.28*lift*Math.sin(C.phase-1.17)-.19*C.dive));
+  wing.rotation.set(-.16*lift,sign*(1.28*(1-spread)+.68*C.dive+.24*fold),sign*(-.98*(1-spread)+Math.sin(stroke)*.58*flight+.032*breath+assist),'YXZ');
+  C['fan'+side].rotation.set(.13*lift,sign*(.085*lift+.38*fold),sign*(.33*flight*Math.sin(stroke-.97)-.19*C.dive));
+  C['tip'+side].rotation.z=-sign*(.36+.22*alert+.17*armSwing+.24*lift);
   C['cheek'+side].rotation.y=-sign*.038*alert;
  }
  C.g.position.set(C.pos.x,C.y+(Z.farm&&!C.fly?Hollow.height(C.pos.x,C.pos.z):0),C.pos.z);C.g.rotation.y=C.yaw;

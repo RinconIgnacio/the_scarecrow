@@ -94,6 +94,41 @@ worn_canvas('jacket', (.62,.68,.87))
 worn_canvas('uniform', (.57,.62,.7))
 
 
+for name in ('upper', 'legL', 'legR', 'hand'):
+    mesh = bpy.data.objects[name].data
+    colors = mesh.color_attributes.active_color
+    if name=='upper':
+        for v in mesh.vertices:
+            x,y,z = v.co
+            # Fold the edges of the old sleeve openings under the shoulder.
+            armhole = min(1,max(0,(abs(x)-.136)/.065))*min(1,max(0,(z-.39)/.08))
+            v.co.z -= armhole*.036
+            v.co.y *= 1-.42*armhole
+            # Cover the waist as the torso bends forward.
+            hem = max(0,1-(z-.08)/.13)
+            v.co.z -= .08*hem
+            v.co.x *= 1+.09*hem
+            v.co.y += .004*sin(113*z+23*x)+.003*sin(76*z-35*x)
+    for loop in mesh.loops:
+        x,y,z = mesh.vertices[loop.vertex_index].co
+        grain = sin(85*x+157*z)*sin(147*y+77*z)
+        if name=='upper':
+            damp = .55*exp(-((x-.055)/.138)**2-((z-.46)/.19)**2) if y<-.05 else 0
+            mud = max(0, .56-4*z+.12*grain)
+        elif name=='hand':
+            damp = .2*exp(-((z-.058)/.02)**2)
+            mud = max(0,.09-6*z+.14*grain)
+        else:
+            damp = .32*exp(-((z+.45+.027*sin(45*x))/.082)**2)
+            mud = max(0, -2.8*(z+.61)+.15*grain)
+        color = colors.data[loop.index].color
+        for n,k in enumerate((.62,.85,.96)):
+            color[n] *= max(.14,1-damp-mud*k+.085*grain)
+
+
+twill = harvest.workwear()
+
+
 def sleeve(name, length, width, rings):
     # Each ring gives distance along the limb, radius and depth of the fold.
     faces, points, light = [], [], []
@@ -118,16 +153,17 @@ def sleeve(name, length, width, rings):
                 faces.append((a0-count, b0-count, b0, a0))
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(points, [], faces)
-    mesh.materials.append(bpy.data.objects['jacket'].data.materials[0])
+    mesh.materials.append(twill)
     uv = mesh.uv_layers.new()
     for poly in mesh.polygons:
         poly.use_smooth = True
         j, i = divmod(poly.index, count)
         for index, (u,v) in zip(poly.loop_indices, [(i,j),(i+1,j),(i+1,j+1),(i,j+1)]):
-            uv.data[index].uv = (.004+.117*u/count, .129+.117*v/(len(rings)-1))
+            d = rings[v][0]+(.29 if name=='forearm' else 0)
+            uv.data[index].uv = (u/count, (d+.04)/.625)
     colors = mesh.color_attributes.new(name='Patina', domain='POINT', type='BYTE_COLOR')
     for i, shade in enumerate(light):
-        colors.data[i].color = (.73*shade,.79*shade,.9*shade,1)
+        colors.data[i].color = (.93*shade,.49*shade,.112*shade,1)
     bpy.context.scene.collection.objects.link(bpy.data.objects.new(name,mesh))
 
 
@@ -144,13 +180,14 @@ sleeve('forearm', .27, .022, [
     (.19,.052,-.004),(.201,.052,.007),(.218,.051,-.005),(.229,.049,.004),
     (.238,.047,-.005),(.24,.046,.001),(.261,.045,0),(.269,.046,.002),
     (.272,.045,-.001),(.272,.029,0)])
-# A less saturated cloth swatch for the deputy and both work shirts.
+# A cool, washed grey for the work shirts and deputy.
 for name in ['sleeve', 'forearm']:
     shirt = bpy.data.objects[name].copy()
     shirt.data = shirt.data.copy()
     shirt.name = 'cotton'+name
-    for loop in shirt.data.uv_layers.active.data:
-        loop.uv.y += .125
+    for color in shirt.data.color_attributes.active_color.data:
+        shade = color.color[0]
+        color.color = (.44*shade,.49*shade,.57*shade,1)
     bpy.context.scene.collection.objects.link(shirt)
 harvest.mimic()
 harvest.bindings()

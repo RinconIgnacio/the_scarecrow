@@ -1,7 +1,7 @@
 // The figures retain their original animated joints and playable fallback meshes.
 async function dressCast(story){
  let source;
- try{source=(await loadActorModel('assets/double-face.glb?v=27c')).scene}
+ try{source=(await loadActorModel('assets/double-face.glb?v=29a')).scene}
  catch(error){console.warn('Could not load the cast model',error);return false}
  source.traverse(o=>{
   if(!o.isMesh)return;
@@ -37,7 +37,7 @@ async function dressCast(story){
   if(coat==='upper')actor.upper.add(part('collar'),part('soaked'));
   if(fake||actor===story.dressed)actor.upper.add(part('bib'));
   actor.arms.forEach((arm,i)=>{
-   // poseDouble moves the lower sleeve and hand under an elbow before loading.
+   // Some poses already have a joint for the lower sleeve and hand.
    const elbow=arm.children.find(o=>o.isGroup),side=i?1:-1;
    const lower=elbow?elbow.children[0]:arm.children[3];
    const palm=elbow?elbow.children[2]:arm.children[5];
@@ -56,7 +56,7 @@ async function dressCast(story){
    (elbow?elbow.children[1]:arm.children[4]).visible=false;
    replace(palm,'hand',skin,-side);
    (elbow?elbow.children[3]:arm.children[6]).visible=false;
-   if(!elbow){
+   if(!actor.legs[i].children.some(o=>o.isGroup)){
     const leg=actor.legs[i];
     leg.clear();leg.add(part(i?'legR':'legL'))
    }

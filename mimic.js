@@ -83,26 +83,27 @@ const doubleMotions={
  ],
 };
 
+function limbPivot(parent,start,x,y,z){
+ const joint=new THREE.Group();
+ joint.position.set(x,y,z);
+ for(const mesh of parent.children.slice(start)){
+  mesh.position.sub(joint.position);joint.add(mesh)
+ }
+ parent.add(joint);
+ return joint
+}
+
 // The existing cap figure has rigid limbs. Reparent its lower segments at their
 // modelled joints once, leaving the director in charge of the root transform.
 const doubleJoints=new WeakMap();
 function poseDouble(figure,action,seconds=0,steady=false){
  let rig=doubleJoints.get(figure);
  if(!rig){
-  function pivot(parent,start,x,y,z){
-   const joint=new THREE.Group();
-   joint.position.set(x,y,z);
-   for(const mesh of parent.children.slice(start)){
-    mesh.position.sub(joint.position);joint.add(mesh)
-   }
-   parent.add(joint);
-   return joint
-  }
   rig=figure.legs.map((leg,i)=>{
    const side=i?1:-1,arm=figure.arms[i];
-   const elbow=pivot(arm,3,side*.03,-.29,.02);
-   const knee=pivot(leg,2,side*.015,-.46,.02);
-   const ankle=pivot(knee,1,side*.01,-.36,-.02);
+   const elbow=limbPivot(arm,3,side*.03,-.29,.02);
+   const knee=limbPivot(leg,2,side*.015,-.46,.02);
+   const ankle=limbPivot(knee,1,side*.01,-.36,-.02);
    return {side,arm,elbow,leg,knee,ankle}
   });
   doubleJoints.set(figure,rig)

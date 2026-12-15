@@ -205,7 +205,7 @@ function runChecks(){
   harvest();check(cut?.name==='intro'&&$('hud').hidden,'intro');
   {let shown=false,shadow=false;for(let i=Math.ceil(STORY.scenes.intro.reduce((t,s)=>t+s.dur,0)*30)+8;i--;){tick();shown||=C.g.visible;shadow||=wingShadow.visible}
    check(!shown&&!shadow,'intro never shows the creature or its shadow')}
-  check(!cut&&S.running&&C.state==='wait'&&!C.g.visible&&!C.obscured,'intro ends');
+  check(!cut&&S.running&&C.state==='wait'&&!C.g.visible&&cineLamp.intensity===0&&C.gaze.value.lengthSq()===0,'intro ends');
   harvest();press('KeyE');check(cut?.name==='intro','E does not skip');press('Space');check(!cut&&S.running&&!$('hud').hidden,'skip intro');
   harvest();window.dispatchEvent(new Event('blur'));press('Space');check(!S.running&&!$('pause').classList.contains('hide'),'focus lost in a scene pauses after it');$('pause').classList.add('hide');S.running=true;
   for(const b of blds){
