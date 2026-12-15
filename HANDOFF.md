@@ -1,3 +1,11 @@
+## 15 de diciembre de 2026 · Cosecha roja verificada
+
+Código y modelos en aeda1e9, rama codex/red-harvest. El primer pase de .audit/full.tsv completó 124 de 127 ejecuciones. Una pestaña se perdió en la prueba de idioma, la exploración de paredes agotó 180 s y falló un límite de calentamiento durante el render de Blender. Sin cambiar el juego ni los límites se repitieron los tres casos por separado. Pasaron los seis tamaños de idioma, nueve comprobaciones de paredes y las diez de calentamiento en dos intentos consecutivos. El peor fotograma de los 1888 de la introducción tardó 29,5 ms en .audit/warmup.log. El consolidado .audit/verified.tsv indica el origen de cada fila, con 1871 comprobaciones aprobadas y las 44 exenciones previas.
+
+Escritorio y táctil emulado pasaron 391 comprobaciones de campaña y 57 de la noche por modo. Mínimo calculado de 24,9 minutos. Se abrió el archivo local en ambas modalidades y se inició cada historia con una copia idéntica en orígenes locales aislados para conservar las partidas. Pruebas en .audit/checks.log, night-0.log, night-1.log, pacing.log, offline.log y start.log.
+
+Fuera del repositorio están The-Scarecrow-Red-Harvest.html en builds y Red Harvest.blend, Red Harvest Models.zip, Red Harvest.mp4 y tres imágenes en shots/red-harvest. Se reabrió la escena con 137 objetos y 11 imágenes integradas. Blender importó las cinco figuras y la biblioteca del juego. Los GLB individuales incluyen pivotes de objeto. El movimiento se ejecuta en el juego. El vídeo de 315 fotogramas utiliza una mezcla propia de sonidos CC0. Falta probar un teléfono físico. Sin integración en main ni despliegue.
+
 ## 15 de diciembre de 2026 · Cosecha roja · codex/red-harvest
 
 Parte de Dos voces (4d0b385). El doble tiene mandíbula deformada, dientes, puntadas y cuencas negras. En el final del pasajero se ve de cerca durante los primeros 0,96 s de la misma toma de 3,25 s. Nico conserva su rostro. Reyes lleva uniforme y los dos cuerpos de la capilla comparten ropa y articulaciones, con poses y colores propios. En el poste cuelga una figura humana con la chaqueta de Nico. Se conservan el cazador, las manos y las animaciones.

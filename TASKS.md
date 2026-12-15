@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026. Cosecha roja verificada en codex/red-harvest. Pasaron las 127 ejecuciones después de tres repeticiones. Escena de Blender, modelos, vídeo y copia portátil verificados. Pendiente la prueba física de teléfono. Sin despliegue.
+
 - 15 de diciembre de 2026. Cosecha roja en codex/red-harvest. Reparto y primer plano verificados en el juego. Pendientes batería completa, escena editable, copia portátil y prueba física de teléfono.
 
 - 15 de diciembre de 2026. Dos voces terminado en local. Verificación de 125 ejecuciones en HANDOFF.md. Queda pendiente la prueba física de tacto y auriculares. Sin publicar.
