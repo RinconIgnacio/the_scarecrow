@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026. Voces en curso en codex/voiced. Revisar los tiempos, las tomas y el juego sin banco y con banco privado.
+
 - 15 de diciembre de 2026. Dos voces terminado en local. Verificación de 125 ejecuciones en HANDOFF.md. Queda pendiente la prueba física de tacto y auriculares. Sin publicar.
 
 - 15 de diciembre de 2026. Vista local del arroyo terminada en 100x/hollow. Verificación en HANDOFF.md. Pendiente una prueba en teléfono físico. Sin publicar.

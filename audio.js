@@ -3,7 +3,10 @@ function createSoundscape(ac,master){
  const buffers=new Map();
  const bus=ac.createGain(),rain=ac.createGain(),filter=ac.createBiquadFilter();
  bus.gain.value=0;bus.connect(master);
- rain.gain.value=0;filter.connect(rain).connect(master);
+ const weather=ac.createGain();
+ rain.gain.value=0;filter.connect(rain).connect(weather).connect(master);
+ // Leave the hunter, door hits and whistle at full level.
+ function duck(talking){weather.gain.setTargetAtTime(talking?.55:1,ac.currentTime,talking?.06:.32)}
  let track=null,wanted=false,loaded=false;
  // The voice on the tape is synthesized once. A separate noise stream keeps it
  // identical across recordings without consuming any of the hunt's randomness.
@@ -170,5 +173,34 @@ function createSoundscape(ac,master){
   whistling=on;
   if(on){call.level(level,.045);call.position(pos,muffled)}
  }
- return {play,game,music,leave,filter,rain,hunt,whistle};
+ return {play,game,music,leave,filter,rain,hunt,whistle,duck};
+}
+
+// Only the private offline edition supplies recordings. Decode the current
+// line on demand. A skip can happen while the previous MP3 is still decoding.
+function createDialogue(ac,master,bank,duck=()=>{}){
+ let revision=0,active=null;
+ function stop(){
+  revision++;
+  if(!active)return;
+  active.gain.gain.setTargetAtTime(0,ac.currentTime,.009);
+  active.source.stop(ac.currentTime+.05);
+  active=null;duck(false)
+ }
+ function play(line,locale){
+  stop();
+  const clip=bank[line]?.[locale];
+  if(!clip)return 0;
+  const ticket=revision;
+  const bytes=Uint8Array.from(atob(clip[0]),ch=>ch.charCodeAt(0));
+  ac.decodeAudioData(bytes.buffer).then(buffer=>{
+   if(ticket!==revision)return;
+   const source=ac.createBufferSource(),gain=ac.createGain();
+   source.buffer=buffer;source.connect(gain);gain.connect(master);
+   source.onended=()=>{if(ticket===revision){active=null;duck(false)}};
+   source.start();active={source,gain};duck(true)
+  }).catch(()=>{}); // The caption still works if the browser rejects a clip.
+  return clip[1]
+ }
+ return {play,stop}
 }

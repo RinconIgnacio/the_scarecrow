@@ -95,10 +95,15 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
   }else if(kind==='breath')at('secondBreath',x,z,.34,.82);
   else if(kind==='cry')at('cutCry',x,z,.2,.9);
   else if(kind==='radio'){fx('static',.13,{length:.76});at('callLu',x,z,.27,.81,.46);caption('NICO: Lu, sigo abajo.')}
-  else whisper(x,z)
+  else if(!STORY.aftervoices[kind])whisper(x,z)
  }
  function animate(t,still){
   const b=beat,a=t-b.t,{kind,x,z}=b;
+  // Let the knocks, footsteps or splash happen first. Never queue a
+  // location's voice for later when the player has already left.
+  if(!b.answered&&STORY.aftervoices[kind]&&a>(kind==='roof'?2.65:1.24)){
+   b.answered=true;caption(STORY.aftervoices[kind])
+  }
   if(kind==='window'){
    show(-24.09,z,'window',a,still,-Math.PI/2);
    shadow.visible=true;shadow.position.set(-25.245,1.48+.34*Math.min(1,a*.68),z+.105);

@@ -1,3 +1,7 @@
+## 15 de diciembre de 2026 · Let the family knock come back from the wrong side of the wall
+
+story.js y language.js suman 24 réplicas en ambos idiomas. echoes.js las sitúa después de los ruidos de la ventana, techo, arroyo, bus y bosque. audio.js, game.js e index.html reproducen una pista por subtítulo si hay un banco local. Las voces quedan fuera de git. La prueba tests/probes/voices.js falló antes del cambio y después pasaron las siete comprobaciones por modo. Pendientes mezcla, edición portátil y batería completa.
+
 ## 15 de diciembre de 2026 · Dos voces, versión local
 
 En game.js el retiro al terminar el escondite intenta aumentar la distancia al jugador antes de mostrar «Se alejó». En la comisaría, una prueba reproducía una aparición a 24,2 m tras estar a 28,4 m. La búsqueda conserva un destino oculto y alcanzable. La prueba del capítulo 7 cede el control al navegador entre estrategias sin modificar las 8 semillas, la entrada, los fotogramas ni los criterios.

@@ -23,7 +23,7 @@ const STORY={
    intro:['prologue','chapelSighting','ditch'],creature:'off',
    goals:[
     {id:'walkBack',kind:'reach',at:[-4,-62],r:7,text:'Vuelve a pie a la capilla',
-     say:['NICO (radio): Dejo las intermitentes. Si te pierdes, búscalas.','NICO (radio): ¿Lu? Dime algo cada tanto, ¿sí?','NICO (radio): Cuando éramos chicos, Tomás decía que la capilla tenía un sótano. Nunca le creí.']},
+     say:['NICO (radio): Dejo las intermitentes. Si te pierdes, búscalas.','NICO (radio): ¿Lu? Dime algo cada tanto, ¿sí?','LUCÍA: Si se corta, como en casa. Dos golpes en la pared.','NICO (radio): Y yo doy el último.','NICO (radio): Cuando éramos chicos, Tomás decía que la capilla tenía un sótano. Nunca le creí.']},
     {id:'ruts',kind:'reach',at:[70,-97],r:5,text:'Sigue las huellas de la camioneta hacia el maíz',
      say:['La camioneta ya no está. Las huellas cruzan el camino y se meten al maíz.','NICO (radio): ¿Lo vas a seguir? Lu, no.','LUCÍA: Solo hasta donde terminen las huellas.']},
     {id:'reloj',kind:'obj',text:'Revisa lo que dejó caer',
@@ -50,7 +50,7 @@ const STORY={
     {id:'larder',kind:'reach',point:'larder',text:'Sigue el túnel bajo el patio',
      say:'LUCÍA: Estoy bien. Creo. El túnel sigue hacia el norte.'},
     {id:'effigies',kind:'reach',point:'effigies',text:'Cruza la despensa hacia el este',
-     say:['Ganchos, costales, ropa de décadas. Alguien guarda todo esto.','NICO (desde arriba): Te oigo por las rejillas. Sigue hablando.']},
+     say:['Ganchos, costales, ropa de décadas. Alguien guarda todo esto.','NICO (desde arriba): Te oigo por las rejillas. Sigue hablando.','LUCÍA: ¿Oíste mis dos golpes?','NICO (desde arriba): Sí. Lu… el tercero vino de abajo.']},
     {id:'jacket',kind:'obj',text:'Revisa los espantapájaros cosidos',
      say:'Camisas, vestidos, chaquetas. Cosidos a mano. Uno lleva mezclilla.'},
     {id:'junction',kind:'reach',point:'junction',text:'Busca una salida en el cruce',
@@ -78,7 +78,7 @@ const STORY={
      say:'NICO: Papá tenía una radio de onda corta. En la repisa del fondo.'},
     {id:'fuse',kind:'collect',ids:['caja','molino','guantera'],hold:2.5,text:'Busca un fusible',
      miss:'Aquí no hay.',note:'Un fusible de vidrio. Sirve.',
-     say:['NICO: Papá guardaba fusibles en el granero. O en el molino. O en la camioneta, no sé.','NICO: Yo me quedo aquí. Si veo algo, grito.']},
+     say:['NICO: Papá guardaba fusibles en el granero. O en el molino. O en la camioneta, no sé.','NICO: Yo me quedo aquí. Si veo algo, grito.','NICO: Lu, si oyes dos golpes, no abras.','LUCÍA: ¿Cómo sé que eres tú?','NICO: Voy a estar gritando.']},
     {id:'call',kind:'use',item:'radio',label:'Pedir ayuda por la radio',text:'Pide ayuda por la radio',early:'La radio no enciende sin fusible.',
      note:'Canal nueve. Estática. Repito el nombre de la granja.',say:'Tengo el fusible. Vuelvo a la casa, a la radio.'},
     {id:'board',kind:'collect',ids:['puerta','oeste1','oeste2','este','este2','este3'],hold:3,creature:'stalk',text:'Atranca la puerta y las ventanas',
@@ -97,7 +97,7 @@ const STORY={
     {id:'parts',kind:'collect',ids:['llaves','gasolina','candado','correa'],text:'Repara la camioneta',
      items:{llaves:['Casa','las llaves'],gasolina:['Granero','el bidón de gasolina'],candado:['Cementerio','la llave del candado'],correa:['Capilla','la correa del ventilador']}},
     {id:'lie',kind:'survive',seconds:45,hide:true,text:'Escóndete hasta que deje el camino',
-     say:['Sabe lo que vine a llevarme. Se queda en el camino, entre la camioneta y yo.','No me muevo. Cuento sus pasos.']},
+     say:['Sabe lo que vine a llevarme. Se queda en el camino, entre la camioneta y yo.','No me muevo. Cuento sus pasos.','Oigo dos golpes. Vienen de la camioneta.','Me muerdo los nudillos para no contestar.']},
     {id:'truck',kind:'use',text:'Vuelve a la camioneta',early:'Todavía no. Sigue en el camino.'}
    ],
    outro:'ending',next:'wings'},
@@ -114,7 +114,7 @@ const STORY={
     {id:'hide',kind:'survive',seconds:70,hide:true,nico:true,text:'Quédense agachados hasta que se aleje',
      say:['NICO: Aquí. Agáchate. Está dando vueltas.','NICO: Quieta. No corras.']},
     {id:'camp',kind:'reach',at:[-46.5,75.5],r:4,nico:true,text:'Vuelve al camino por el campamento viejo',
-     say:'NICO: Por aquí acampaba Tomás. Antes de la Ruta 9.'},
+     say:['NICO: Por aquí acampaba Tomás. Antes de la Ruta 9.','LUCÍA: ¿Quién te enseñó lo de los golpes?','NICO: Tú, Lu. La noche que se fue mamá.']},
     {id:'truck',kind:'use',nico:true,text:'Vuelve a la camioneta con Nico',early:'Todavía no. Está justo encima.',say:'NICO: Ahora. Corre a la camioneta.'}
    ],
    outro:'roof',next:'station'},
@@ -123,7 +123,7 @@ const STORY={
     {id:'prisoner',kind:'use',point:'cells',label:'Hablar con el preso',text:'Habla con el preso de las celdas',
      note:'«Yo lo vi en el 79. Tráiganme mis cigarros y les cuento el resto.»',say:'REYES: Siéntense. Nadie más les va a creer esto. Él sí.'},
     {id:'cigarros',kind:'obj',text:'Busca los cigarros del preso en el archivo',
-     say:'PRESO: Reyes me los quitó. Una cajetilla roja, en el archivo.'},
+     say:['PRESO: Reyes me los quitó. Una cajetilla roja, en el archivo.','PRESO: Dos golpes en los barrotes. Así empezó anoche.','LUCÍA: ¿Le contestó?','PRESO: La celda de al lado. Lleva once años vacía.']},
     {id:'story2',kind:'use',item:'prisoner',label:'Darle los cigarros',text:'Llévale los cigarros al preso',
      note:'«Lo ataron al poste de los Ibarra. Yo tenía doce años. Yo traje la soga.»'},
     {id:'radio',kind:'use',hold:3,text:'Llama a la policía estatal por la radio',
@@ -153,7 +153,7 @@ const STORY={
     {id:'flee',kind:'reach',point:'passage',chase:true,text:'Huye por el pasillo lateral',say:['Prende el generador. Al otro lado de la calle, la campana empieza a sonar.','Viene detrás de mí.']},
     {id:'church',kind:'reach',point:'bell',chase:true,text:'Cruza la calle hacia la campana',say:'La campana suena sola. Nadie en la torre.'},
     {id:'west',kind:'reach',point:'west',chase:true,text:'Corre calle abajo, lejos de la comisaría',say:'Me sigue por los techos. La campana no para.'},
-    {id:'street',kind:'survive',seconds:50,text:'Piérdelo en la calle',say:'No dejes que te vea volver.'},
+    {id:'street',kind:'survive',seconds:50,text:'Piérdelo en la calle',say:['No dejes que te vea volver.','REYES (radio): Ibarra. Hay dos chicos en la sala.','LUCÍA: Pregúntele a Nico lo de los golpes.','REYES (radio): Ya les pregunté.']},
     {id:'front',kind:'reach',point:'office',text:'Vuelve a entrar por la puerta principal',say:'Nico sigue en la sala de interrogatorios.'},
     {id:'nico',kind:'reach',point:'interview',text:'Llega a la sala de interrogatorios'}
    ],
@@ -262,7 +262,7 @@ STORY.night={
  ...harvest, chapter:1,title:'LA ÚLTIMA CINTA',intro:'return',outro:null,next:null,say:null,
  goals:[
   {id:'film',kind:'film',text:'Graba la marca en la casa con visión nocturna y zoom',
-   say:['TOMÁS (cinta): Lu, en la pared del fondo de la casa. A simple vista no se ve.','La casa está a la izquierda del camino. La marqué en el mapa.']},
+   say:['TOMÁS (cinta): Lu, en la pared del fondo de la casa. A simple vista no se ve.','La casa está a la izquierda del camino. La marqué en el mapa.','TOMÁS (cinta): Dos golpes. Luego uno. Hasta dormido lo reconozco.','TOMÁS (cinta): Anoche lo dio alguien del otro lado de mi almohada.']},
   harvest.goals.find(g=>g.id==='parts'),
   {id:'truck',kind:'use',text:'Busca a Nico o arranca la camioneta',say:'NICO (radio): ¡Lu! Estoy en el maíz. ¿Me oyes?'}
  ],
@@ -326,3 +326,12 @@ STORY.scenes.passenger=[
  {dur:3.25,from:[-2,1.59,73],to:[-2,1.28,73.1],look:[-2,1.29,77],lookTo:[-1.4,.41,75.5],cue:'mirror',line:'LUCÍA (radio): Sube. No mires atrás.'}
 ];
 }
+
+// One answer per location, only in a lull between objectives.
+STORY.aftervoices={
+ window:'LUCÍA (afuera): Nico, soy yo. Déjame entrar.',
+ roof:'NICO (arriba): Lu, no hay techo de este lado.',
+ water:'TOMÁS: No respires. Se guía por las burbujas.',
+ bus:'NICO (susurro): El asiento a tu lado sigue caliente.',
+ woods:'LUCÍA (lejos): Nico, ya la encontré.'
+};

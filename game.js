@@ -299,7 +299,7 @@ C.g.scale.setScalar(creatureScale);
 buildCreature(C);
 const capture=createCapture(C,scene,farm);
 // ---------- audio ----------
-let AC=null,master,sound,shelter,nextThunder;
+let AC=null,master,sound,dialogue,shelter,nextThunder;
 function initAudio(){
  if(AC)return;
  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
@@ -309,6 +309,7 @@ function initAudio(){
  limiter.threshold.value=-10;limiter.knee.value=8;limiter.ratio.value=8;
  master.connect(limiter).connect(AC.destination);
  sound=createSoundscape(AC,master);
+ if(window.tapeVoices)dialogue=createDialogue(AC,master,window.tapeVoices,sound.duck);
 }
 const fx=(name,level,options)=>sound?.play(name,level,options);
 // A sound's place around the ears: x right, y up, z behind (the Web Audio listener faces -z and never moves).
@@ -529,7 +530,7 @@ assetsReady.then(()=>{modelState='ready';showModelState()},error=>{
 assetsReady.then(()=>{if(!S.started&&document.activeElement===document.body)focusTitle()});   // Play was disabled while loading: give it focus now
 
 const echoes=buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx,
- caption:line=>{if(!sayNow&&subT<=0)subtitle(line,3.4)}});
+ caption:line=>{if(!sayNow&&subT<=0&&!sayQ.length)subtitle(line,readT(line))}});
 function reset(first){
  echoes.reset();
  timing.clear();
@@ -568,7 +569,14 @@ let msgT=0,currentMessage;
 // Chapter starts, Rewind, Restart, Continue and the title begin with an empty message line and no caption, shown or queued.
 function clearMsg(){msgT=0;currentMessage=null;const m=$('msg');m.style.transition='none';m.style.opacity=0;m.textContent='';m.offsetWidth;m.style.transition=''}
 function clearHud(){
+ dialogue?.stop();
  clearMsg();subT=0;sayQ=[];sayNow=null;$('sub').classList.remove('on');$('sub').textContent=''}
+// A spoken discovery gets the caption lane so the next objective waits
+// for it. Ordinary interaction hints stay on their own message line.
+function narrate(text,seconds){
+ if(dialogue&&window.tapeVoices[text])speak(text,1,seconds);
+ else msg(text,seconds)
+}
 function msg(t,s=3){
  currentMessage=typeof t==='function'?t:()=>tr(t);
  $('msg').textContent=currentMessage();$('msg').style.opacity=1;msgT=s}
@@ -693,7 +701,8 @@ function updateTape(dt){
      if(mark===marks[3]){blinker.visible=false;meetNico()}
      speak(mark.clue,1,readT(mark.clue));
      msg(nightLead(),4);
-    }else msg(()=>(mark.clue?tr(mark.clue)+'  ·  ':'')+tr('Batería +25%'),5);
+    }else if(dialogue&&mark.clue){speak(mark.clue,1,5);msg('Batería +25%',3)}
+    else msg(()=>(mark.clue?tr(mark.clue)+'  ·  ':'')+tr('Batería +25%'),5);
     hint=tr('Prueba')+' '+marks.filter(m=>m.done).length+'/'+marks.length;
    }
   }else mark.time=0;
@@ -858,12 +867,12 @@ function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C
     if(night)predator.noise(o.pos,17)
    }
   }
-  fx('swish',.15);msg(o.note,6)
+  fx('swish',.15);narrate(o.note,6)
  }
  else if(o.kind==='exit')leave(o);
  else if(o.kind==='bottle'){if(P.bottles>=3){msg('No puedes cargar más botellas',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bottles++;updObj();fx('bottle',.23);if(P.bottles===1)msg('Lanza la botella con G para distraerlo',3.5)}
  else if(o.kind==='tape'){hands.react('tape');o.on=false;o.mesh.visible=false;P.tapes.push(o.id);saveTapes();updObj();fx('camera',.19,{rate:.74});
-  speak(()=>tr('CINTA 06 · PARTE {n}').replace('{n}',o.id+1)+' — '+tr(STORY.tapes[o.id].line),1)}
+  speak(()=>tr('CINTA 06 · PARTE {n}').replace('{n}',o.id+1)+' — '+tr(STORY.tapes[o.id].line),1,0,STORY.tapes[o.id].line)}
  else if(o.kind==='ward'){const watched=sees(true)&&(C.state==='hunt'||C.aware>=.5);   // judged on the stance before getting in
   o.startEye=camera.position.clone();o.startYaw=P.yaw;o.startPitch=P.pitch;
   if(!o.leaves.length)o.startEye=null;   // v15's glide into the cabinet is for wardrobes; a desk, dumpster or locker keeps the campaign's step back
@@ -881,6 +890,7 @@ const OVER_LINES={field:'La grabación termina en un borrón de alas y dientes.'
  station:'La cinta termina sobre el piso de la comisaría. Algo sigue respirando cerca del micrófono.'};
 let deathAt='field';
 function die(){
+ dialogue?.stop();
  echoes.clear();
  predator.cancel();
  deathAt=Z.farm?(bAt(P.pos)?'house':'field'):Z.id;
@@ -954,7 +964,13 @@ function updateThrows(dt){
 // the HUD gives way to letterbox bars and any skip key ends the scene.
 let cut=null,away=false,cineOffset=0,subT=0,currentSub,truckSpeed=0;
 const V3=a=>new THREE.Vector3(...a);
-function subtitle(text,s){currentSub=typeof text==='function'?text:()=>tr(text);$('sub').textContent=currentSub();$('sub').classList.add('on');subT=s}
+function subtitle(text,s,line=text){
+ currentSub=typeof text==='function'?text:()=>tr(text);
+ $('sub').textContent=currentSub();$('sub').classList.add('on');
+ const length=dialogue?.play(line,language.current)||0;
+ subT=Math.max(s,length);
+ return length
+}
 function card(number,title){
  const el=$('chapter');
  el.innerHTML=`<small>${tr(number)}</small><b>${tr(title)}</b>`;
@@ -1120,7 +1136,7 @@ function nextShot(){
  Object.assign(cut,{shot,t:0,boomed:false,hit:false,thud:false,roar:false,wing:false,from:V3(shot.from),to:V3(shot.to),look:V3(shot.look),lookTo:V3(shot.lookTo||shot.look)});
  // weather.js strikes when (t+24)%31 reaches 0, so shift the storm clock to land one on cue.
  if(shot.flash!=null)cineOffset=((7-S.t-cut.clock-shot.flash)%31+31)%31;
- if(shot.line)subtitle(shot.line,shot.dur+.4);
+ if(shot.line)subtitle(shot.line,shot.dur+.4);else dialogue?.stop();
  // `fov` narrows the lens for a zoomed shot; every other shot uses the cutscene default.
  camera.fov=shot.fov||48;camera.updateProjectionMatrix();
  setNV(false);// each shot starts from the zone's own fog and ambient; its cue may change them
@@ -1137,6 +1153,7 @@ function tickCut(dt){
  if(cut.t>=shot.dur)nextShot()
 }
 function endCut(){
+ dialogue?.stop();
  const scene=cut;cut=null;cineOffset=0;recLight.visible=tape.visible=false;cineReset();wingShadow.hide();renderer.domElement.style.filter='';enterZone(scene.zone);$('brightness').oninput();
  document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;
  scene.done()
@@ -1704,6 +1721,7 @@ function dateStamp(){
 }
 let dstr=dateStamp();
 document.addEventListener('localechange',()=>{
+ dialogue?.stop();
  showModelState();
  dstr=dateStamp();updObj();showContinue();
  if(msgT>0)$('msg').textContent=currentMessage();
@@ -2021,24 +2039,27 @@ function onGoal(g){
 // Higher pri goes first and cuts in; s is a fixed time, 0 = reading time from the text.
 const SUB_CPS=15,SUB_BASE=1,SUB_MIN=2,SUB_FAST=20,SUB_GAP=.3,TAPE_MIN=9;
 const readT=(t,quick)=>{const n=(typeof t==='function'?t():tr(t)).length;return quick?Math.max(SUB_MIN,n/SUB_FAST):Math.max(SUB_MIN,SUB_BASE+n/SUB_CPS)};
-function speak(lines,pri=0,s=0){
+function speak(lines,pri=0,s=0,voice){
  sayGen++;
- for(const text of [].concat(lines)){const i=sayQ.findIndex(q=>q.pri<pri);sayQ.splice(i<0?sayQ.length:i,0,{text,pri,s,gen:sayGen})}
+ for(const text of [].concat(lines)){const i=sayQ.findIndex(q=>q.pri<pri);sayQ.splice(i<0?sayQ.length:i,0,{text,pri,s,voice,gen:sayGen})}
  if(sayNow&&pri>sayNow.pri)shelve();
  if(!sayNow&&!cut)stepCaptions(0)}
 // Take the line off screen; it returns to the front of its priority unless it was already read.
-function shelve(){const c=sayNow;sayNow=null;subT=0;$('sub').classList.remove('on');
+function shelve(){
+ dialogue?.stop();
+ const c=sayNow;sayNow=null;subT=0;$('sub').classList.remove('on');
  if(c&&(c.pri===1||c.t<readT(c.text,true))){const i=sayQ.findIndex(q=>q.pri<=c.pri);sayQ.splice(i<0?sayQ.length:i,0,c)}}
 function stepCaptions(dt){
  const c=sayNow;
  if(c){c.t+=dt;
   // A newer objective is waiting: finish this one at the quick pace.
-  const need=c.pri===0&&sayQ.some(q=>q.gen>c.gen)?Math.min(c.need,readT(c.text,true)):c.need;
+  const need=c.pri===0&&sayQ.some(q=>q.gen>c.gen)?Math.min(c.need,Math.max(c.length,readT(c.text,true))):c.need;
   if(c.t<need+SUB_GAP){if(c.t>=need&&subT>0){subT=0;$('sub').classList.remove('on')}return}
   sayNow=null}
  const n=sayQ.shift();if(!n)return;
  sayNow=n;n.t=0;n.need=n.s||(n.pri===1?Math.max(TAPE_MIN,readT(n.text)):readT(n.text));
- subtitle(n.text,n.need)}
+ n.length=subtitle(n.text,n.need,n.voice);
+ n.need=Math.max(n.need,n.length)}
 let tollT=0;
 function stepGoals(dt){
  campaignT+=dt;const g=current();if(!g?.siege||houseHolds())goalT+=dt;if(itemFor('puerta'))boardStep(dt,g);   // the siege clock runs only while the house holds
@@ -2121,10 +2142,10 @@ function useGoal(id){
  if(spot){
   P.got[id]=1;o.on=false;Z.use?.(id);
   const left=g.ids.filter(i=>!P.got[i]).length;
-  msg(left?g.miss||'Nada aquí.':g.note||g.text,left?2.5:4.5);
+  narrate(left?g.miss||'Nada aquí.':g.note||g.text,left?2.5:4.5);
   return advance();
  }
- if(g.note)msg(g.note,4);if(Z.use?.(g.id))rebuildZoneNav();if(g.restore)Z.setPower?.(true);
+ if(g.note)narrate(g.note,4);if(Z.use?.(g.id))rebuildZoneNav();if(g.restore)Z.setPower?.(true);
  // A spot no later goal needs stops offering itself (the opened gate, the pried grate).
  if(!chap().goals.some(x=>x!==g&&!goalDone(x)&&x.kind==='use'&&(x.item||x.id)===id))o.on=false;
  return done(g.id);
@@ -2151,7 +2172,7 @@ function chooseVoice(end){
 function finish(){
  P.won=true;weatherAudio();S.running=false;store('chapter',CAMPAIGN.length-1);
  if(night){
-  const end=ending=>{$('winStory').textContent=tr(STORY.night[ending]);play(ending,showWin)};
+  const end=ending=>{$('winStory').textContent=tr(STORY.night[ending]);play(ending,()=>{showWin();dialogue?.play(STORY.night[ending],language.current)})};
   if(marks[3].done&&echoes.knows())return play('secondVoice',()=>chooseVoice(end));
   return end(marks[3].done?'together':'alone');
  }
@@ -2233,7 +2254,7 @@ function afterIntro(){
  const c=chap();
  if(Z.id!==c.zone)enterZone(c.zone);
  place(spawnPoint(c));wake(c.creature||'off');resumePlay();
- card(...chapterLabel());if(c.say)msg(c.say,4);
+ card(...chapterLabel());if(c.say)narrate(c.say,4);
  advance();
  tapeRun={v:2,ch:c.id,start:{...cpSnap(),opening:true}};tapeRun.cp=tapeRun.start;cpWant=false;store('run',tapeRun);   // always: a chapter always has a checkpoint
 }
