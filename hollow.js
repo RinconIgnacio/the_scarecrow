@@ -147,7 +147,7 @@ function buildHollow({scene,farm,props,cols,camera,touch,dSeg}){
  function batch(geo,mat,items,cast=false){
   const m=new THREE.InstancedMesh(geo,mat,items.length);
   items.forEach((v,i)=>m.setMatrixAt(i,v));m.castShadow=cast;m.receiveShadow=true;m.frustumCulled=false;
-  grove.add(m)
+  grove.add(m);return m
  }
  const trunks=[[-65,34],[-68,26],[-75,31],[-79,18],[-66,14],[-81,3],[-85,22],[-78,-6],[-68,-17],[-61,-31],[-43,-39],[-49,22],[-46,37],[-46,16],[-47,4]];
  for(let i=0;i<(touch?70:120);i++){
@@ -181,14 +181,16 @@ function buildHollow({scene,farm,props,cols,camera,touch,dSeg}){
   if(y<-.5)continue;
   for(let j=0;j<5;j++)add(rushes,x+rand()*.4,y+.22,z+rand()*.4,.027,.5+rand()*.68,.027,rand()-.5,rand()*6,rand()-.5)
  }
- batch(new THREE.IcosahedronGeometry(1,0),farm.surface('stone',0x736e63),stones);
- batch(new THREE.ConeGeometry(1,1,3),new THREE.MeshLambertMaterial({color:0x766a40}),rushes);
+ const rocks=batch(new THREE.IcosahedronGeometry(1,0),farm.surface('stone',0x736e63),stones);
+ const reeds=batch(new THREE.ConeGeometry(1,1,3),new THREE.MeshLambertMaterial({color:0x766a40}),rushes);
  let echo=false,shut=false,blackout=-10;
  return function update(t,play,steady,emit,watcher){
   const {x,z}=camera.position;
   tractor.visible=Math.hypot(x-51,z-35)<63;
   pump.visible=Math.hypot(x+73,z-8)<72;
-  grove.visible=Math.hypot(Math.max(0,x+43),Math.max(0,z-53,-79-z))<43;
+  const distance=Math.hypot(Math.max(0,x+43),Math.max(0,z-53,-79-z));
+  grove.visible=distance<1.8/scene.fog.density;
+  rocks.visible=reeds.visible=distance<1/scene.fog.density;
   watcher.visible=false;
   if(!grove.visible){glow.intensity=0;echo=shut=false;return}
   ripple.uniforms.flow.value=t;ripple.uniforms.density.value=scene.fog.density;

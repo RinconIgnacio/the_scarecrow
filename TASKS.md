@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026. Vista local del arroyo terminada en 100x/hollow. Verificación en HANDOFF.md. Pendiente una prueba en teléfono físico. Sin publicar.
+
 - 15 de diciembre de 2026. Resueltos el vuelo sobre la casa y el coste de la hierba. En curso la repetición de las pruebas y la verificación visual del HTML portátil.
 
 - 15 de diciembre de 2026. Arroyo y bosque en 100x/hollow. Comprobar las dos historias, el asedio, la entrada del cazador, el mapa y los límites de rendimiento antes de publicar.

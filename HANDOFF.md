@@ -1,3 +1,11 @@
+## 15 de diciembre de 2026 · Vista local lista
+
+En props.js y hollow.js se ocultan objetos pequeños según la densidad de la niebla. Se conservan los detalles de cerca. Las cuatro situaciones de la granja entran en los límites de dibujo sin modificar presupuestos ni exenciones. README.md y DESIGN.md describen las rutas y la lectura del mapa.
+
+Ego lite, escritorio y táctil simulado. En cada modo pasaron 391 comprobaciones de campaña y 27 de La última cinta. Los cuatro recorridos con el cazador en La cosecha llegaron a la camioneta en cada modo. Los objetivos de los siete capítulos siguen conectados. En la batería completa pasaron 123 de 124 ejecuciones y una agotó los 180 segundos. La repetición aparte de creature-NEW-4-bell-flight-unsurvivable pasó las dos comprobaciones. Quedan 44 exenciones previas. Informes en .audit/verified.tsv y .audit/verified-retry.tsv.
+
+El HTML autónomo se abrió desde disco. La galería y la escena editable se guardaron fuera de Git. La prueba de tacto fue emulada. No se publicó ni se integró en main.
+
 ## 15 de diciembre de 2026 · Señales en la caseta
 
 En hollow.js, storyprops.js y weather.js hay niebla sobre el agua, reflejo de la lámpara y una figura en la puerta. game.js y language.js añaden una hoja del registro en los dos idiomas. En rooms.js un golpe sacude un solo saco. El movimiento reducido deja los sacos quietos. La hierba usa menos triángulos a distancia. Se evita que un vuelo sobre la casa se convierta en una entrada durante el asedio.

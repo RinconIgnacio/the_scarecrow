@@ -30,7 +30,9 @@ function buildProps({scene,cols}){
  // The porch rocking chair moves on its own.
  const rocker=put('rocker',-34.9,36.9,{yaw:.35,size:.4});
  return {model,update(t,eye,range){
-  for(const g of groups)g.visible=g.position.distanceToSquared(eye)<range*range;
+  // Small scanned props vanish in the mist well before the buildings do.
+  const reach=Math.min(range,1.18/scene.fog.density);
+  for(const g of groups)g.visible=g.position.distanceToSquared(eye)<reach*reach;
   rocker.rotation.x=.07*Math.sin(t*1.4)*Math.max(0,Math.sin(t*.21))
  }}
 }

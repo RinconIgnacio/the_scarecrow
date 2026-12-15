@@ -6,6 +6,14 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 
 > Choose **EN** or **ES** on the title screen or in Settings. Spanish is the default. General, Display and Camera preferences are saved locally when browser storage is available.
 
+## The creek trail
+
+Follow Route 9 to the farmhouse. Head west around the house to the lantern on the timber bridge. The trail forks on the far bank. The short path goes through the pump shed. The longer one climbs through the trees toward the cemetery. The planks and the water carry the sound of footsteps farther than the grass. Crouch to cross quietly.
+
+Inside the house, follow the passage behind the photographs. In the barn, the stalls give you a second path around the central aisle. The farm map shows the trails from the start. In the tunnels and the station, the map fills in as you walk.
+
+The pump shed and tractor are original Blender models. `tools/hollow_props.py` rebuilds the two GLBs and can save an editable scene. `route9.js` controls the road, `hollow.js` defines the western terrain and field cuts, and `rooms.js` builds the interior passages.
+
 ## La última cinta
 
 [Play the one-night story](https://rinconignacio.github.io/the_scarecrow/?night=1) or select **La última cinta** on the title screen, then **Jugar**. **Campaña original** returns to the seven chapters. Each story keeps its own save and tape collection. Display, language and control preferences apply to both.

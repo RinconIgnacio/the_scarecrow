@@ -24,6 +24,12 @@ Use the poster's orange for recording and active actions. Reserve phosphor green
 
 The storm should help the player read the road. Let the sky reflect in the wheel ruts and keep the wind pump visible above the corn. Muffle rain under cover. Keep the flash off for reduced motion.
 
+## Farm at night
+
+Keep the truck, chapel and story entrances on level ground. The road curves between them. A player should be able to follow the warm lamps from the farmhouse to the creek, then lose sight of the road beyond the bridge. Use the open shed doors to frame the cold light behind them. Leave time for the player to notice movement there.
+
+The paper map uses the same curves, corn edges and trail cuts as the world. Keep the red pencil for the player and objectives. In the crypt and station, draw the passages the player has visited and leave unexplored paper bare.
+
 ## Typography
 
 Lacquer carries the title, Anton the actions, Barlow Condensed the instructions and Share Tech Mono the instruments. Use the bundled fonts.
