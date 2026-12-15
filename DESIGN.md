@@ -30,6 +30,12 @@ Keep the truck, chapel and story entrances on level ground. The road curves betw
 
 The paper map uses the same curves, corn edges and trail cuts as the world. Keep the red pencil for the player and objectives. In the crypt and station, draw the passages the player has visited and leave unexplored paper bare.
 
+## Two voices
+
+Give the player a familiar silhouette before the movement goes wrong. The same cap, face and jacket belong to both figures. A hand covers Nico’s mouth when he hears himself on the radio. The copy holds his gaze while its weight shifts to its hands.
+
+Keep the bus aisle open and the west trail legible. The tower offers a brief view across the fields. The receiver and the cassette are audible to the hunter in the one-night story. During a hunt or siege, let the real threat take priority over the copy. Keep the family’s knock pattern in the subtitles so that the decision works without sound.
+
 ## Typography
 
 Lacquer carries the title, Anton the actions, Barlow Condensed the instructions and Share Tech Mono the instruments. Use the bundled fonts.

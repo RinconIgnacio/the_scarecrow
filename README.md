@@ -22,6 +22,14 @@ Lucía finds her younger brother’s truck where Tomás disappeared a year earli
 
 You can leave after repairing the truck. To look for Nico, record the other marks inside the barn and chapel and follow the three flashes after the bell. The pause map and recording log keep track of the clues. Your decision at the truck changes the ending.
 
+### Two voices
+
+Look for a school bus in the corn east of Route 9. Enter through the back and play the tape by the driver's seat. Across the creek, tune the receiver in the pump house. Both recordings make noise the hunter can hear. Rescue Nico with both clues in your log and listen to the radio at the truck. Skipping either recording keeps the two original endings available.
+
+The lookout by the bridge is optional. Approach its ladder when the hunter is away. Watch the farmhouse windows, check the monitor and listen for footsteps after you stop walking.
+
+The two new structures come from `tools/double_props.py`. The six Blender actions in `tools/double_motion.py` drive `mimic.js`. The cast credits and source requirements for `tools/face.py` are in `assets/double-face-CC0.txt`.
+
 ## Original campaign
 A year ago Tomás vanished while filming the abandoned Ibarra farm. Lucía and Nico drive Route 9 on the anniversary and run into a black truck with no one at the wheel. The campaign runs seven chapters, starting with **The Chapel**, **The Drain** (tunnels under the chapel), **The House**, **The Harvest** (the original repair-the-truck loop), **The Wings**, **The Station** and **The Bell** (the sheriff's station in town). Cutscenes link them, from the prologue on the road to the epilogue at the post. The title screen's **Chapters** button replays any chapter you have reached; **Rewind** restarts the current chapter.
 

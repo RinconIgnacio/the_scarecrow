@@ -192,6 +192,7 @@ function doubleCues({story,park,cellar,cineLamp,fx,scene,steady}){
  const n=story.nico,d=story.double;
  const knocks=()=>{for(const delay of [.15,.39,1.23])fx('wood0',.27,{delay,rate:.77})};
  function light(x,y,z){cineLamp.position.set(x,y,z);cineLamp.intensity=.86}
+ function beside(){park(n,-1.72,77.25,2.95);light(-1.05,2.1,75.9);cineLamp.intensity=.39}
  function copy(t,x,z,yaw){
   const a=Math.max(0,t-2.05);
   park(d,x+Math.sin(yaw)*a*3.2,z+Math.cos(yaw)*a*3.2,yaw);
@@ -203,7 +204,8 @@ function doubleCues({story,park,cellar,cineLamp,fx,scene,steady}){
   ladder:{start(){for(const delay of [0,.48,.96,1.44,1.92])fx('boots0',.21,{delay,rate:.81})}},
   farVoice:{start(){scene.fog.density=.011;park(d,-2,77,-1.98);fx('callLu',.23);light(-4,2.8,76);cineLamp.intensity=.42}},
   farDrop:{start(){scene.fog.density=.009;fx('swish',.35,{delay:1.4,rate:.48})},tick(dt,t){copy(t,-2,77,-2.47)}},
-  silence:{start(){park(n,-1.72,77.25,2.95);light(-1.05,2.1,75.9);cineLamp.intensity=.39;fx('static',.15,{length:.84})},
+  beside:{start:beside},
+  silence:{start(){beside();fx('static',.15,{length:.84})},
    tick(dt,t){poseDouble(n,'protect',t,steady())}},
   code:{start(){n.visible=false;light(-70.8,2.1,8.3);fx('static',.13);knocks();fx('callLu',.33,{delay:1.65})}},
   under:{start(){light(-73,1.8,8.7);knocks()}},

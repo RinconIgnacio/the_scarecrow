@@ -518,7 +518,10 @@ function showModelState(){
 // Every way into play waits for the three actor models; after a failed download it reloads the page.
 function modelsReady(){if(modelState==='failed')location.reload();return modelState==='ready'}
 showModelState();
-const assetsReady=Promise.all([C.ready,hands.ready,capture.ready,dressBrothers([story.nico,story.double])]);
+// Building joint groups creates random UUIDs. Finish both rigs before gameplay begins.
+const brothers=[story.nico,story.double];
+for(const actor of brothers)poseDouble(actor,'reset');
+const assetsReady=Promise.all([C.ready,hands.ready,capture.ready,dressBrothers(brothers)]);
 assetsReady.then(()=>{modelState='ready';showModelState()},error=>{
  console.error(error);
  modelState='failed';showModelState();
@@ -1184,8 +1187,8 @@ function showLog(){
   $('tapeCount').textContent=entries.length+'/'+(STORY.tapes.length+marks.length);
  }
  if(found.length){
-  entries.push(...found);$('emptyTapes').hidden=true;
-  $('tapeCount').textContent=entries.length+'/'+(STORY.tapes.length+(night?marks.length:0)+Object.keys(STORY.finds).length-1)
+  // Optional discoveries are readable here but never count toward Tomás’s tapes.
+  entries.push(...found);$('emptyTapes').hidden=true
  }
  $('log').innerHTML=entries.map(line=>`<li>${tr(line)}</li>`).join('');
  $('logWrap').hidden=!entries.length
@@ -2315,10 +2318,12 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   const stress=Math.max(P.fear,danger*.76);
   if(Z.farm&&S.running&&!cut)echoes.step(S.t,dt,stress,!!current()?.siege,$('steady').checked||reduced.matches,chap().id);
   hb-=dt;if(stress>.15&&hb<0){heart(.29+stress*.63);hb=1.13-stress*.61}
-  crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden&&!echoes.hushed)fx('crickets',.056,{rate:rnd(.94,1.05),length:1.6})}
+  // Mute ambience at the output. Skipping the random draws would change the hunter’s next move.
+  const ambience=echoes.hushed?0:1;
+  crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden)fx('crickets',.056*ambience,{rate:rnd(.94,1.05),length:1.6})}
   // False alarms: now and then a wingbeat or a rustle in the corn from somewhere around you, while it is far away.
   if(!Z.farm)phantom=Math.max(phantom,1);   // false alarms belong to the farm
-  phantom-=dt;if(phantom<0){phantom=rnd(25,60);if(C.state!=='hunt'&&C.state!=='wait'&&pd>35&&!P.hidden&&!echoes.hushed){const a=rnd(0,6.28),pan=panAt(new THREE.Vector3(P.pos.x+Math.cos(a)*18,0,P.pos.z+Math.sin(a)*18));if(Math.random()<.5)fx('flap',.16,{rate:.68,pan});else for(let i=0;i<2;i++)fx('grass'+(Math.random()*3|0),.22,{rate:.7,delay:i*.42,pan})}}
+  phantom-=dt;if(phantom<0){phantom=rnd(25,60);if(C.state!=='hunt'&&C.state!=='wait'&&pd>35&&!P.hidden){const a=rnd(0,6.28),pan=panAt(new THREE.Vector3(P.pos.x+Math.cos(a)*18,0,P.pos.z+Math.sin(a)*18));if(Math.random()<.5)fx('flap',.16*ambience,{rate:.68,pan});else for(let i=0;i<2;i++)fx('grass'+(Math.random()*3|0),.22*ambience,{rate:.7,delay:i*.42,pan})}}
   if(danger>.3&&!P.hidden&&!$('steady').checked){camera.position.x+=rnd(-1,1)*.012*danger;camera.position.y+=rnd(-1,1)*.012*danger}
   put($('stamfill').style,'width',Math.round(P.stam*100)+'%');put($('stam').style,'opacity',P.stam<.99?1:0)}
  else if(P.dead){

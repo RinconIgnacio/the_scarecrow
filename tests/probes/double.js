@@ -8,7 +8,15 @@
     check(Array.from({length:33},(_,i)=>walk(19,34-i*.25,r)&&!cornAt(19,34-i*.25)).every(Boolean),'the bus aisle is open at radius '+r);
     check(!walk(20,28,r)&&!walk(-74,43,r),'solid seats and tower at radius '+r)
    }
-   const voice=story.double;
+   const voice=story.double,random=Math.random;
+   let draws=0;
+   try{
+    Math.random=()=>{draws++;return random()};
+    for(const actor of [voice,story.nico]){
+     poseDouble(actor,'stalk',.1);poseDouble(actor,'reset')
+    }
+   }finally{Math.random=random}
+   check(!draws,'the first appearance does not consume the hunter’s random sequence');
    P.pos.set(-28,0,30);P.yaw=-Math.PI/2;C.state='wait';
    echoes.reset();
    for(const t of [10,11])echoes.step(t,.03,0,false,false,'chapel');
@@ -22,6 +30,13 @@
     check(cellar.room.visible&&story.nico.visible&&Math.abs(story.nico.position.y-cellar.room.position.y)<.01,'Nico stands on the cellar floor');
     endCut();check(!cellar.room.visible&&!story.nico.visible,'skipping removes the cellar and cast')
    }
+   play('together',()=>{});tickCut(1.4);
+   const target=story.nico.head.getWorldPosition(new THREE.Vector3()).sub(camera.position);
+   const distance=target.length();
+   farm.truck.updateWorldMatrix(true,true);
+   const sight=new THREE.Raycaster(camera.position,target.normalize(),0,distance);
+   sight.camera=camera;check(!sight.intersectObject(farm.truck,true).some(hit=>hit.object.isMesh&&hit.object.visible),'the pickup does not hide Nico on the original rescue route');
+   endCut();
    Object.assign(C,{state:'siege',mode:'climb',attack:'este',yaw:-Math.PI/2,st:.45});
    C.pos.copy(boards.este.out);animateCreature(.1,0,false,false,5);
    check(C.g.position.x<C.pos.x-.5&&C.pos.equals(boards.este.out),'the hunter leans into the breach without moving its hitbox');
@@ -35,7 +50,10 @@
     check(valid,'finite joint transforms during '+action)
    }
    echoes.reset();check(!echoes.knows(),'the mystery starts unsolved');
-   echoes.read('busTape');check(!echoes.knows(),'one witness alone is inconclusive');
+   showLog();const tapeCount=$('tapeCount').textContent;
+   echoes.read('busTape');showLog();
+   check($('tapeCount').textContent===tapeCount&&$('log').textContent.includes(tr(STORY.finds.busTape[1])),'evidence does not change the campaign tape total');
+   check(!echoes.knows(),'one witness alone is inconclusive');
    echoes.read('pumpTape');check(echoes.knows(),'the two recordings unlock the new decision');
    const saved=cpSnap();echoes.reset(saved.echoes);check(echoes.knows(),'rewind keeps both recordings');
    echoes.reset();check(!echoes.knows()&&!voice.visible,'restart removes evidence and the double');

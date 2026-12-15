@@ -276,7 +276,6 @@ const doubleJoints=new WeakMap();
 function poseDouble(figure,action,seconds=0,steady=false){
  let rig=doubleJoints.get(figure);
  if(!rig){
-  if(action==='reset')return;
   function pivot(parent,start,x,y,z){
    const joint=new THREE.Group();
    joint.position.set(x,y,z);

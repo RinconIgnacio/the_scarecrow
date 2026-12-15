@@ -4,7 +4,7 @@
 // are real: the bot stands at the spot, faces it and holds E (the #tbE button on touch), so P.busy is the game's own.
 // Players move in straight lines inside the open room (not real input), as in the prototype.
 // Run: tests/probe.sh stealth-T4-siege   (RUN.tsv: desktop and touch, row 15)
-{
+(async()=>{
 const lines=[];const log=t=>lines.push(t);
 const check=(ok,name,val)=>lines.push((ok?'PASS ':'FAIL ')+name+' '+val);
 const info=(name,val)=>lines.push('INFO '+name+' '+val);
@@ -169,7 +169,12 @@ try{
   info('table '+name,'completed '+done.length+'/10, killed '+died.length+'/10'+(died.length?' at median '+f1(T[key].med)+' s ('+f1(Math.min(...died.map(r=>r.dead)))+'-'+f1(Math.max(...died.map(r=>r.dead)))+')':'')+
    '; first hit '+f1(median(out.map(r=>r.firstHit)))+' s, first break '+f1(median(out.map(r=>r.firstBreak)))+' s, breaks '+out.reduce((n,r)=>n+r.breaks,0)+', entries '+out.reduce((n,r)=>n+r.entries,0)+', re-boards '+out.reduce((n,r)=>n+r.reboards,0)+', repairs median '+median(out.map(r=>r.repairs))+', visits median '+median(out.map(r=>r.visits))+(noSiege.length?'; '+noSiege.length+' did not reach the siege: '+noSiege.map(r=>r.setupFailed).join(', '):''));
   return out}
- for(const b of B)batch(...b);
+ // Let the browser answer the runner between seeded batches. Each siege
+ // still runs synchronously at 30 Hz, with the same input and seed.
+ for(const b of B){
+  batch(...b);
+  await new Promise(resolve=>setTimeout(resolve,0))
+ }
  // Rule 13: stepping out (the crawl gap) pauses the clock with "Vuelve adentro"; back in, it runs again.
  {const OUT=siege(801,r=>{const t=S.t-r.t0;if(t<1)centre();else if(t>20&&t<26)P.pos.set(-32,0,20);else if(t>=26&&t<27)centre();if(t>40)return 'stop'});
   info('outside for 6 s at 20 s into the siege',(OUT.dead!=null?'killed at '+f1(OUT.dead)+' s':'alive')+', goalT '+f1(OUT.goalT)+' at '+f1(40)+' s')}
@@ -255,4 +260,4 @@ try{
   info('idle deaths have at least 4 clatters before them',T.idle.out.filter(r=>r.dead!=null&&r.clatterBefore>=4).length+'/'+T.idle.died)}
 }catch(e){lines.push('PROBE ERROR '+e.stack)}
 const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);
-}
+})();

@@ -288,7 +288,7 @@ STORY.scenes.alone=[
  {...STORY.scenes.epilogue[2],cue:'dawn',line:'A las seis vuelvo con la policía.'}
 ];
 STORY.scenes.together=[
- {dur:4,from:[.6,1.5,76],to:[1.1,1.5,76.5],look:[3.8,1.35,79],cue:'stay',line:'NICO: Eran tres destellos. Así nos llamaba él para cenar.'},
+ {dur:4,from:[-1.1,1.5,74.1],to:[-1.6,1.49,74.75],look:[-1.72,1.52,77.25],cue:'beside',line:'NICO: Eran tres destellos. Así nos llamaba él para cenar.'},
  {...ignition,cue:'boardTruck',line:'LUCÍA: Sube. No mires atrás.'},
  {...road,line:'En el espejo solo veo maíz.'},
  {...STORY.scenes.epilogue[2],cue:'emptyPost',line:'En la pantalla, tres destellos junto al poste.'}
@@ -308,7 +308,7 @@ STORY.night.passenger='A los cinco kilómetros me pidió que repitiera mi nombre
 STORY.scenes.lookout=[
  {dur:2.4,from:[-74,1.56,46.3],to:[-74,7.52,46.3],look:[-74,6,43],lookTo:[-74,8,43],cue:'ladder'},
  {dur:3.1,from:[-71.4,7.59,44.6],to:[-71.3,7.45,44.6],look:[0,1,80],cue:'farVoice',line:'LUCÍA: ¿Quién está junto a mi camioneta?'},
- {dur:4.4,from:[-6,1.7,73.7],to:[-5.9,1.6,73.7],look:[-2,1,77],lookTo:[-3.75,.65,74.4],fov:34,cue:'farDrop',line:'Lo vi bajar a cuatro patas. Llevaba la gorra de Nico.'}
+ {dur:3.1,from:[-6,1.7,73.7],to:[-5.9,1.6,73.7],look:[-2,1,77],lookTo:[-3.75,.65,74.4],fov:34,cue:'farDrop',line:'Lo vi bajar a cuatro patas. Llevaba la gorra de Nico.'}
 ];
 STORY.scenes.secondVoice=[
  {dur:3.3,from:[-1.1,1.5,74.1],to:[-1.6,1.49,74.75],look:[-1.72,1.52,77.25],cue:'silence',line:'NICO: Lu. Apaga la radio.'},
@@ -323,6 +323,6 @@ STORY.scenes.below=[
 STORY.scenes.passenger=[
  {...ignition,cue:'boardTruck',line:'NICO: Lu. Apaga la radio.'},
  {...road,line:'En el retrovisor vi mi propia cara.'},
- {dur:4.5,from:[-2,1.59,73],to:[-2,1.28,74],look:[-2,1.29,77],cue:'mirror',line:'LUCÍA (radio): Sube. No mires atrás.'}
+ {dur:3.25,from:[-2,1.59,73],to:[-2,1.28,73.1],look:[-2,1.29,77],lookTo:[-1.4,.41,75.5],cue:'mirror',line:'LUCÍA (radio): Sube. No mires atrás.'}
 ];
 }

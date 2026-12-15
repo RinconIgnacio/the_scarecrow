@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · Dos voces, verificación de juego
+
+game.js mantiene fijo el número de cintas y prepara los dos esqueletos antes de jugar. Ahora el silencio cambia el volumen sin alterar la serie aleatoria del cazador. En story.js y echoes.js se ve a Nico en el final anterior sin que el capó lo oculte. tests/probes/stealth-T4-siege.js deja que el navegador responda entre grupos de partidas. Conserva semillas, pasos, reglas y umbrales.
+
+Se reprodujeron el fallo de visibilidad, el del contador, el consumo de azar y el cambio de duración del asedio. En la versión corregida pasaron las 28 pruebas de double, las 391 de campaña y las 57 de los cuatro finales por modo. La ruta real de La cosecha repitió el mismo resultado dos veces con las mismas semillas, dos escapes y dos capturas por modo, sin bloqueos. El HTML abre las dos historias desde disco. La galería carga doce imágenes. Falta el resultado global de .audit/shipping.tsv tras dos fallos de asedio y dos de tiempos en el pase previo.
+
 ## 15 de diciembre de 2026 · Dos voces, segundo pase
 
 El rostro, la ropa y las manos de Nico y la copia salen del reparto CC0 en tools/face.py. La pose de miedo de mimic.js le tapa la boca. En story.js y echoes.js se ve al doble junto a la camioneta y la señal lleva a una sala bajo la caseta (cellar.js). El cazador se asoma por la ventana antes de entrar en el asedio. La colisión cambia al terminar la cuenta original. En la noche, reproducir una voz hace ruido en el aparato.
