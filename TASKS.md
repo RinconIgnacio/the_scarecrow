@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026. Voces terminado en local y verificado con Cosecha roja. Ver HANDOFF.md. Antes de una publicación revisar derechos del audio, escuchar las tomas y probar en un teléfono físico.
+
 - 15 de diciembre de 2026. La rama de voces ya contiene Cosecha roja. Comprobar la versión combinada y cerrar el ensayo privado.
 
 - 15 de diciembre de 2026. CAM 09 y golpes situados en codex/voiced. Pendientes las últimas tomas, verificación del banco, suite completa y copia privada.

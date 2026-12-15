@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · Verify the bilingual campaign and all four endings offline
+
+Versión del juego f7a2b0c, rama codex/voiced. La copia privada The-Scarecrow-Voices.html contiene 228 líneas por idioma, seis voces y 25 intervenciones nuevas. Los archivos originales y la mezcla quedan fuera de git. La edición normal usa subtítulos y los efectos originales. Se comprobaron las dos entradas de la copia local sin solicitudes externas, los 456 audios en Web Audio, 64 planos con voz y el estéreo del monitor. Se revisaron capturas de portada, carretera, monitor, ventana, capilla, espejo, derrota y rebobinado.
+
+La batería combinada dio 128 de 129 ejecuciones. El cliente de world-S2 no respondió y se cerró después de superar en solitario las nueve comprobaciones. .audit/verified.tsv reúne 129 ejecuciones verificadas, 1884 aciertos y 44 exenciones anteriores. En el archivo privado se superaron las 391 pruebas de campaña y 57 de la noche por modo, con cuatro escapes por modo y 24,9 minutos de recorrido mínimo. Se usaron escritorio y táctil emulado. Quedan una prueba física en teléfono y una escucha humana completa. Sin publicación ni cambios en main.
+
 ## 15 de diciembre de 2026 · Match the chapel narration and mirror reveal to the Red Harvest cast
 
 Se integra 1959072 en codex/voiced con el reparto y los créditos de Cosecha roja. Se conservan los dos historiales, las etiquetas de caché 26b y los golpes. La nueva frase del desagüe dura 4,65 s en español y 4,54 s en inglés. Caben en el plano de 5 s, y las dos voces del espejo caben en 2,29 s. Antes de la integración pasaron 127 ejecuciones, 391 controles de campaña y cuatro rutas por modo. En curso la batería combinada y revisión del archivo final. No se incluye audio privado.
