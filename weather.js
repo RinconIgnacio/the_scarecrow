@@ -56,18 +56,21 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
  const ground=mesh(scene,new THREE.PlaneGeometry(280,280),surface('soil',0x948a7c,90));
  ground.rotation.x=-Math.PI/2;ground.castShadow=false;
  const roadMat=surface('tracks',0xd6d1c6,1,26,.012);
+ const lampPosition=new THREE.Vector3(roadX(46)-4.32,5.58,46);
  roadMat.specular.setHex(0x1c2429);roadMat.shininess=19;
  roadMat.transparent=true;
  roadMat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uniforms);
-  shader.vertexShader='varying vec3 lane;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  shader.uniforms.lampPosition={value:lampPosition};
+  shader.vertexShader='varying vec3 lane; varying float across;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
+   across=(uv.x-.5)*7.1;
    lane=(modelMatrix*vec4(transformed,1.)).xyz;`);
-  shader.fragmentShader=skyCode+'varying vec3 lane;\n'+shader.fragmentShader.replace('#include <envmap_fragment>',`
+  shader.fragmentShader=skyCode+'varying vec3 lane; varying float across; uniform vec3 lampPosition;\n'+shader.fragmentShader.replace('#include <envmap_fragment>',`
    vec2 st=lane.xz;
    vec2 variation=texture2D(grain,st*vec2(.009,.0027)).rg;
    float grit=texture2D(grain,st*.054).r;
-   float track=abs(abs(st.x)-1.18+.18*(variation.x-.5));
+   float track=abs(abs(across)-1.18+.18*(variation.x-.5));
    float wet=1.-smoothstep(.1,.35,track+.17*grit+.5*(variation.y-.6));
    float water=wet*smoothstep(.29,.66,variation.x);
    vec2 ripple=texture2D(grain,st*.027+vec2(.0,stormTime*.024)).rg-.5;
@@ -76,13 +79,16 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
    float fresnel=.14+.78*pow(1.-abs(view.y),3.);
    outgoingLight*=.77+.29*variation.y-.31*water;
    outgoingLight+=stormColor(reflected)*fresnel*(.095+1.14*water);
-   vec3 toLamp=vec3(-4.32,5.58,46.)-lane;
+   vec3 toLamp=lampPosition-lane;
    float glint=pow(max(dot(reflected,normalize(toLamp)),0.),46.);
    outgoingLight+=vec3(1.,.49,.15)*glint*(.11+water)*min(1.,122./dot(toLamp,toLamp));
-   diffuseColor.a=1.-smoothstep(2.45,3.46,abs(st.x)+.32*grit+.35*variation.x);
+   diffuseColor.a=1.-smoothstep(2.45,3.46,abs(across)+.32*grit+.35*variation.x);
   `)
  };
- const road=mesh(scene,new THREE.PlaneGeometry(7.1,260),roadMat,0,.018,0);
+ // The dirt texture and water use the original UVs. Only the roadbed bends.
+ const bed=new THREE.PlaneGeometry(7.1,260,1,260),verticesRoad=bed.attributes.position;
+ for(let i=0;i<verticesRoad.count;i++)verticesRoad.setX(i,verticesRoad.getX(i)+roadX(-verticesRoad.getY(i)));
+ const road=mesh(scene,bed,roadMat,0,.018,0);
  road.rotation.x=-Math.PI/2;road.castShadow=false;
  // World-space slanted drops wrap around the moving camera in a single draw.
  const rainGeo=new THREE.BufferGeometry(),seeds=[],ends=[];
@@ -99,7 +105,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
  const rain=new THREE.LineSegments(rainGeo,new THREE.ShaderMaterial({
   uniforms:{...uniforms,roofs:{value:roofs}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
   vertexShader:`attribute float tip; varying float alpha; uniform float stormTime,flash;
-   uniform vec4 roofs[3];
+   uniform vec4 roofs[4];
    void main(){
     vec3 box=vec3(26.,11.,26.);
     vec3 velocity=vec3(1.6,-10.-position.y*.34,.45);
@@ -108,7 +114,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
     drop+=velocity*tip*(.012+.0006*position.x);
     vec3 world=drop+cameraPosition;
     bool inside=false;
-    for(int i=0;i<3;i++){
+    for(int i=0;i<4;i++){
      inside=inside||all(lessThan(abs(world.xz-roofs[i].xy),roofs[i].zw));
     }
     alpha=(inside||world.y<0.)?0.:(.15+flash*.2)*smoothstep(.45,1.65,dist)*(1.-smoothstep(4.,13.,dist))*(1.-tip*.85);
@@ -139,12 +145,13 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
  const pose=new THREE.Object3D(),patches=[];
  for(let z=-120;z<120;z+=20){
   const geo=grassGeo.clone();
-  geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.3,0),14);
+  geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.3,0),16);
   const patch=new THREE.InstancedMesh(geo,grassMat,touch?190:360);
   patch.position.z=z+10;patch.frustumCulled=true;patch.receiveShadow=true;
   for(let i=0;i<patch.count;i++){
    const side=i%2?1:-1;
    pose.position.set(side*(3.05+Math.pow(Math.random(),1.45)*4.98),0,rnd(-10,10));
+   pose.position.x+=roadX(patch.position.z+pose.position.z);
    pose.scale.setScalar(rnd(.38,1.36));pose.rotation.y=rnd(0,Math.PI);
    pose.updateMatrix();patch.setMatrixAt(i,pose.matrix)
   }
@@ -180,6 +187,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
  for(let i=0;i<layers;i++){
   pose.rotation.set(0,0,0);
   pose.position.set(rnd(-6,6),.9,-109+i*218/layers);
+  pose.position.x+=roadX(pose.position.z);
   pose.scale.set(rnd(22,36),rnd(2.5,4.8),1);
   pose.updateMatrix();mist.setMatrixAt(i,pose.matrix)
  }
@@ -225,5 +233,5 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
   flash.value=steady?0:Math.exp(-age*4)*Math.min(1,age*20);
   return flash.value
  }
- return {time,dawn:uniforms.dawn,sky,ground,road,update,shelter,lampMist}
+ return {time,dawn:uniforms.dawn,sky,ground,road,update,shelter,lampMist,lampPosition}
 }

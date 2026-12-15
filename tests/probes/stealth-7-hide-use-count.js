@@ -32,6 +32,7 @@ try{
  function chapterStart(id){startChapter(chapterIndex(id));skipScenes();need(!cut&&S.running&&chap().id===id&&!P.dead,'chapter '+id+' running');C.timer=1e9}
  // ===== Finding 7: a hiding place is "used" on every entry, even when nothing is hunting =====
  // Chapter 3 (the house, creature off at the start). Every hide and exit is a real E keydown.
+ // Watch down the east aisle at the same distances. The photo wall blocks the old diagonal.
  const W=()=>wards[0];                                  // the house wardrobe
  // Stand in front of the hiding place and look at it. Other items nearby can take the prompt
  // (see the NEW focus probe), so try a few spots until the hiding place itself is in focus.
@@ -71,7 +72,7 @@ try{
  // It stands 8 m away inside the house, facing the player, clear line. `aware` is its suspicion (hunt at 1).
  function watcher(state,aware){const o=W();need(face(o),'wardrobe in focus');
   Object.assign(C,{state,y:0,fly:false,aware,wait:1e9,flyT:1e9,lost:0,sawHide:false});C.g.visible=true;
-  C.pos.set(P.pos.x-8,0,P.pos.z+2.5);const b=C.pos.clone();collide(b,.45);need(b.distanceTo(C.pos)<1e-6,'creature spot free');C.tgt.copy(C.pos);C.last.copy(P.pos);
+  C.pos.set(P.pos.x-.8,0,P.pos.z+8.34);const b=C.pos.clone();collide(b,.45);need(b.distanceTo(C.pos)<1e-6,'creature spot free');C.tgt.copy(C.pos);C.last.copy(P.pos);
   C.yaw=Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z);need(sees(),'it sees the player before the hide');}
  start();watcher('hunt',1);press('KeyE');need(P.hidden===W(),'hidden');const sawHunt=C.sawHide,tH=wait(20);
  info('hide-while-hunted-and-watched','sawHide='+sawHunt+'; '+(P.dead?'killed in the wardrobe after '+f2(tH)+'s':'alive after 20 s'));

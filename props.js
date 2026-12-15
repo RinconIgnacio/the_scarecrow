@@ -6,7 +6,7 @@ function buildProps({scene,cols}){
   cache[file]=cache[file]||new Promise(ok=>loader.load('assets/'+file+'.glb',gltf=>{
    // Match the scene's Phong lighting; PBR materials glow without an environment map.
    gltf.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;
-    o.material=new THREE.MeshPhongMaterial({map:m.map,normalMap:m.normalMap,normalScale:m.normalScale,
+    o.material=new THREE.MeshPhongMaterial({map:m.map,vertexColors:m.vertexColors,normalMap:m.normalMap,normalScale:m.normalScale,
      transparent:m.transparent,opacity:m.opacity,side:m.side,shininess:m.metalness>.5?30:8,specular:m.metalness>.5?0x2a2620:0x111111});
     o.castShadow=o.receiveShadow=true});ok(gltf.scene)
   }));

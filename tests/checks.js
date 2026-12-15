@@ -226,7 +226,7 @@ function runChecks(){
   }
   const m4=new THREE.Matrix4();let stray=0,blades=0;
   for(const c of grass.cells)for(let i=0;i<c.full;i++){c.m.getMatrixAt(i,m4);const x=m4.elements[12],z=m4.elements[14];blades++;
-   if(Math.abs(x)<2.4||blds.some(b=>Math.abs(x-b.cx)<b.w/2&&Math.abs(z-b.cz)<b.d/2))stray++}
+   if(Math.abs(x-roadX(z))<2.4||Hollow.surface(x,z)||inPump(x,z)||blds.some(b=>Math.abs(x-b.cx)<b.w/2&&Math.abs(z-b.cz)<b.d/2))stray++}
   check(blades>50000&&!stray,'grass stays off the road and floors '+blades);
   // Real rig loading and the visual assets are checked before simulating the loop.
   check(C.g.children.filter(m=>m.isSkinnedMesh).length===2,'creature body and facial surface bound');

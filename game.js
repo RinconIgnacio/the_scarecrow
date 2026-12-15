@@ -96,9 +96,11 @@ function building(name,cx,cz,w,d,h,mat,rise){const t=.3,door=2.2,sw=(w-door)/2;
  box(w,.2,d,M.wood2,cx,h,cz,0);
 
  const b={name,cx,cz,w,d,h,rise,dIn:new THREE.Vector3(cx,0,cz+d/2-1.4),dOut:new THREE.Vector3(cx,0,cz+d/2+1.8)};farm.decorateBuilding(b,h,rise);blds.push(b);return b}
-const bAt=p=>!Z.farm?null:blds.find(b=>Math.abs(p.x-b.cx)<b.w/2&&Math.abs(p.z-b.cz)<b.d/2)||null;
+const pumpHouse={name:'pump',cx:-73,cz:8,w:8,d:6,height:9,dIn:new THREE.Vector3(-73,0,9.5),dOut:new THREE.Vector3(-73,0,13)};
+const inPump=(x,z)=>Math.abs(x-pumpHouse.cx)<4&&Math.abs(z-pumpHouse.cz)<3;
+const bAt=p=>!Z.farm?null:inPump(p.x,p.z)?pumpHouse:blds.find(b=>Math.abs(p.x-b.cx)<b.w/2&&Math.abs(p.z-b.cz)<b.d/2)||null;
 // The lowest thing over (x,z) on the farm: a front door lintel (2.6 m), else a building's ceiling; Infinity outside.
-function farmCeiling(x,z){for(const b of blds){const dx=Math.abs(x-b.cx),dz=z-b.cz;
+function farmCeiling(x,z){if(inPump(x,z))return 3.1;for(const b of blds){const dx=Math.abs(x-b.cx),dz=z-b.cz;
  if(dx<1.2&&Math.abs(dz-b.d/2)<.25)return 2.6;if(dx<b.w/2+.15&&Math.abs(dz)<b.d/2+.15)return b.h}return Infinity}
 building('casa',-32,30,14,12,3.2,M.white,3.5);
 building('granero',36,-12,18,14,5,M.rust,6);
@@ -117,11 +119,12 @@ for(let i=0;i<14;i++){
 
 // ---------- corn ----------
 const fields=[[8,92,10,104],[8,92,-104,-26],[-92,-8,-50,16],[-92,-8,50,104]];
-// The black truck flattened the east corn along its ruts (storyprops.js route) and stopped where the sack fell.
-const paths=[[8,40,60,40],[60,40,55,74],[-8,-10,-60,-10],[-60,-10,-62,-42],[8,-62,50,-62],[-8,74,-50,80],[8,-92.2,14,-93],[14,-93,38,-90],[38,-90,56,-96],[56,-96,70,-97.5]];
-const clears=[[55,40,4.5],[30,-62,4],[-50,80,4],[70.4,-97.4,3]];
+const paths=[...Hollow.paths,...Hollow.trails];
+const updateHollow=buildHollow({scene,farm,props,cols,camera,touch:LOWGFX,dSeg});
+const updateRooms=buildRooms({scene,cols,farm,M,canvasTex,touch:LOWGFX});
+const clears=[[51,35,5.6],[55,40,4.5],[30,-62,4],[-50,80,4],[70.4,-97.4,3]];
 function dSeg(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az;const t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(ax+dx*t-px,az+dz*t-pz)}
-const cornAt=(x,z)=>fields.some(f=>x>f[0]&&x<f[1]&&z>f[2]&&z<f[3])&&!paths.some(p=>dSeg(x,z,...p)<1.4)&&!clears.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]);
+const cornAt=(x,z)=>Math.abs(x-roadX(z))>4.75&&fields.some(f=>Hollow.planted(f,x,z))&&!paths.some(p=>dSeg(x,z,...p)<1.4)&&!clears.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]);
 const updateCrops=farm.crops(fields,cornAt);
 // ---------- lights inside ----------
 const candle=new THREE.PointLight(0xff9a40,1.1,10,1.6);candle.position.set(-14,1.5,-79.6);scene.add(candle);
@@ -133,7 +136,7 @@ const crows=createCrows(scene,blds,flushCrow);
 const wingShadow=createWingShadow(scene);
 // The farm's first crossing (crossing()) is never seen: only its wingbeat and the shadow of its
 // spread wings sweeping the ground under the player.
-const grass=buildGrass({scene,camera,touch:LOWGFX,rnd,bare:(x,z)=>Math.abs(x)<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
+const grass=buildGrass({scene,camera,touch:LOWGFX,rnd,bare:(x,z)=>Hollow.surface(x,z)||inPump(x,z)||Math.abs(x-roadX(z))<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
  blds.some(b=>Math.abs(x-b.cx)<b.w/2+.4&&Math.abs(z-b.cz)<b.d/2+.4)||cols.some(c=>x>c.x0-.15&&x<c.x1+.15&&z>c.z0-.15&&z<c.z1+.15)});
 // ---------- interactables ----------
 // Each interactable belongs to one zone; `only` limits a farm item to some chapters.
@@ -200,7 +203,7 @@ spot('banca','Revisar las bancas',-16.2,.75,-70.5,'chapel');spot('pila','Revisar
 spot('caja','Revisar la caja de herramientas',44,1.2,-15,'house');spot('molino','Revisar la caja del molino',17.6,1,47.2,'house');spot('guantera','Revisar la guantera',.6,1.1,79.3,'house');
 // The siege (T4): hits per board, the hit rhythm, the visit and climb timers, the knocks, when it leaves, its walk, the hold.
 const SIEGE={hpWindow:7,hpDoor:9,gap0:1.3,gap1:1,visit:6,visitDoor:6.5,braced:2,wind:.8,climb:4,inSearch:15,
- doorEvery:3,knocks:3,knockGap:1.6,end:9,walk:2.6,hold:2.5,late:30,second:3,shift:2};
+ doorEvery:3,knocks:3,knockGap:1.6,end:9,walk:2.6,hold:2.5,late:30,second:4,shift:2};
 let siegeWhy='',siegeKey='';   // the siege objective line (updObj runs before the siege block is reached)
 const boards={};
 // id, label, spot x, z, side window, the stand point outside (ox, oz), Nico's call for that opening
@@ -276,6 +279,7 @@ function panAt(pos){
  const x=pos.x-P.pos.x,z=pos.z-P.pos.z;
  return (Math.cos(P.yaw)*x-Math.sin(P.yaw)*z)/Math.max(1,Math.hypot(x,z));
 }
+function fieldSound(name,volume,x,z,rate,delay){fx(name,volume,{pos:soundAt({x,z}),rate,delay})}
 function soundAt(p,h=1.6){const x=p.x-P.pos.x,z=p.z-P.pos.z,c=Math.cos(P.yaw),s=Math.sin(P.yaw);return [c*x-s*z,h-camera.position.y,s*x+c*z]}
 // A creature cue through a wall: the search whistle's wall factor, for every cue.
 const WALL_GAIN=.38;
@@ -862,7 +866,7 @@ function lure(at,origin=null){
 }
 // What a bottle cannot pass at (x,y,z), coming from a: the ground, the map edge, a ceiling or roof from its underside up,
 // a wall up to its top (a wall without `top` is full height), a farm door leaf.
-const bottleStops=(a,x,y,z)=>y<=.05||Math.abs(x)>=118||Math.abs(z)>=118||y>=ceiling(x,z)
+const bottleStops=(a,x,y,z)=>y<=.05+(Z.farm?Math.max(-.315,Hollow.height(x,z)):0)||Math.abs(x)>=118||Math.abs(z)>=118||y>=ceiling(x,z)
  ||cols.some(c=>!c.low&&y<(c.top??Infinity)&&x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1)
  ||!!(Z.farm&&y<2.6&&doors.blocks(a.x,a.z,x,z));
 // Moves a bottle to `to` in steps of at most 0.05 m (half the thinnest wall). True when something stopped it: the bottle
@@ -924,6 +928,7 @@ function wings(k){
  for(const side of ['L','R']){const sign=side==='L'?-1:1;
   C['w'+side].scale.set(.74+.88*k,.78+.46*k,1);C['w'+side].rotation.set(0,sign*1.28*(1-k),-sign*.98*(1-k),'YXZ')}
 }
+function rivalOnRoad(x,z){park(story.rival,x+roadX(z),z,Math.PI+Math.atan(roadX(z+.5)-roadX(z-.5)))}
 function park(g,x,z,yaw){g.position.set(x,0,z);g.rotation.set(0,yaw,0);g.visible=true}
 const shake=(k)=>{camera.position.x+=rnd(-1,1)*k;camera.position.y+=rnd(-1,1)*k};
 const once=(key,fn)=>{if(!cut[key]){cut[key]=true;fn()}};
@@ -965,10 +970,10 @@ const CUES={
  rec:{start(){story.dressed.visible=true;tape.visible=true;for(const o of inter)if(o.kind==='bat')o.mesh.visible=false},tick(dt,t){recLight.visible=t%1.2<.7}},
  // Prologue: the black truck rides the bumper, leans on the horn and passes.
  tailgate:{start(){story.rivalLights(true);fx('horn',.42,{delay:1.4});fx('horn',.42,{delay:3.1})},
-  tick(dt,t){park(story.rival,.8,camera.position.z-17+Math.min(t,3)*1.2,Math.PI)}},
+  tick(dt,t){rivalOnRoad(.8,camera.position.z-17+Math.min(t,3)*1.2)}},
  pass:{start(){story.rivalLights(true);fx('horn',.45);fx('rev',.4)},
-  tick(dt,t){const k=t/5;park(story.rival,-2.4,camera.position.z-12+k*k*40,Math.PI)}},
- gone:{start(){story.rivalLights(true)},tick(dt,t){park(story.rival,-.4,camera.position.z+24+t*7,Math.PI)}},
+  tick(dt,t){const k=t/5;rivalOnRoad(-2.4,camera.position.z-12+k*k*40)}},
+ gone:{start(){story.rivalLights(true)},tick(dt,t){rivalOnRoad(-.4,camera.position.z+24+t*7)}},
  // Nico's tape, paused on the cab as it rode their bumper: lit by their headlights, windows painted black.
  freeze:{start(){park(story.rival,-1.2,33.3,Math.PI);story.rivalLights(true);cineLamp.position.set(-1.2,1.3,40);cineLamp.intensity=.35;document.body.classList.add('paused');fx('camera',.25,{rate:.6})}},
  // The chapel: a tall figure feeds a bundle into the drain, then turns its head.
@@ -979,7 +984,7 @@ const CUES={
  turn:{tick(dt,t){C.g.rotation.y=-Math.PI/2-THREE.MathUtils.smoothstep(t,.3,2.2)*2.9;C.head.rotation.x=-.035-.15*Math.min(1,t)}},
  // The ditch: it comes back and rams them.
  ram:{start(){story.rivalLights(true);fx('horn',.5,{delay:.3});fx('rev',.5)},
-  tick(dt,t){park(story.rival,.8,camera.position.z-22+Math.min(t/3.4,1)*16.5,Math.PI);
+  tick(dt,t){rivalOnRoad(.8,camera.position.z-22+Math.min(t/3.4,1)*16.5);
    if(t>3.4){once('hit',()=>{fx('door',.7,{rate:.6});fx('glass',.5);fx('clatter',.45)});shake(.09*Math.max(0,1-(t-3.4)))}}},
  // The fall: Nico leans in, drops his flashlight, the grate gives.
  lean:{start(){park(story.nico,-8.1,-77.4,0);story.nico.upper.rotation.x=.75;for(const a of story.nico.arms)a.rotation.x=-1}},
@@ -1096,7 +1101,7 @@ function showLog(){
  $('emptyTapes').hidden=!!P.tapes.length||!inter.some(o=>o.kind==='tape'&&o.on);
  $('emptyTapes').textContent=tr(night?'Las cintas de Tomás están repartidas por la granja.':'Tomás escondió sus cintas donde grababa. En este capítulo hay una.');
  const goals=chap().harvest?[]:goalSpots(current()),title=SKETCH_TITLES[Z.id];
- const repairs=chap().harvest&&(!night||current()?.id==='parts');
+ const repairs=!!chap().harvest&&(!night||current()?.id==='parts');
  if(night){
   if(!marks[0].done)goals.push(marks[0].mesh.position);
   else if(parts()===3){
@@ -1208,6 +1213,7 @@ function nav(goal){
 // Start climbing before reaching the expanded roof line. Land outside
 // the front entrance and resume pathfinding on foot.
 const airObstacles=[
+ pumpHouse,
  ...blds.map(b=>({...b,height:b.name==='capilla'?20:b.name==='granero'?16:10})),
  {cx:24,cz:1,w:16,d:7,height:24,dOut:new THREE.Vector3(24,0,7)},
  {cx:16,cz:49,w:5,d:2,height:17,dOut:new THREE.Vector3(16,0,53)}
@@ -1333,7 +1339,9 @@ function cUpdate(dt){
   else if(clue)searchAt(clue.point,8,clue.kind);
  }
  if(C.state==='flyby'){goal=C.to;speed=C.firstPass?PASS_SPEED:14;goalY=C.firstPass?PASS_HEIGHT:15;C.fly=true;if(C.firstPass)C.g.visible=false;
-  if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){if(C.firstPass)C.g.visible=true;C.state='roam';C.tgt=awayPick();C.flyT=rnd(30,55)}}   // it lands on ahead, never back over you
+  if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){if(C.firstPass)C.g.visible=true;C.state='roam';C.tgt=awayPick();
+   if(C.firstPass&&Math.abs(P.pos.x)<8)C.tgt.set(-66,0,16);
+   C.flyT=rnd(30,55)}}   // it lands on ahead, never back over you
  else{
   if(C.state!=='hunt'){
    if(see){if(!C.aware)fx('roar',.12,{rate:.5,length:.9,pos:soundAt(C.pos,C.y+1.2)});   // it noticed you
@@ -1378,7 +1386,7 @@ function cUpdate(dt){
    }
    if(pd>40&&!C.fly&&see&&!bAt(C.pos)&&canFly())C.fly=true}
   // The dive (predator.js): a telegraphed strike on the farm, warned a second ahead, that a sidestep dodges. Never in a siege or a chase leg.
-  if(Z.farm&&!current()?.siege&&!current()?.chase&&!C.breakOff){
+  if(Z.farm&&!C.hold&&!current()?.siege&&!current()?.chase&&!C.breakOff){
    pass=predator.attack(dt,see,pd);
   }else if(predator.locked)predator.cancel();
   if(pass){goal=pass.goal;speed=pass.speed;goalY=pass.height}
@@ -1505,7 +1513,7 @@ function animateCreature(dt,moved,air,see,pd){
   C['fan'+side].rotation.set(.13*lift,sign*.085*lift,sign*(.28*lift*Math.sin(C.phase-1.17)-.19*C.dive));
   C['cheek'+side].rotation.y=-sign*.038*alert;
  }
- C.g.position.set(C.pos.x,C.y,C.pos.z);C.g.rotation.y=C.yaw}
+ C.g.position.set(C.pos.x,C.y+(Z.farm&&!C.fly?Hollow.height(C.pos.x,C.pos.z):0),C.pos.z);C.g.rotation.y=C.yaw}
 function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*Math.min(1,t)}
 // ---------- player ----------
 // Surface -> [sample family, level, rate]. Zones name their own surfaces; the farm's are worked out here.
@@ -1513,11 +1521,13 @@ function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Ma
 const STEPS={gravel:['gravel',1,1],grass:['grass',1,1],wood:['wood',1,1],water:['water',1,1],
  stone:['gravel',.8,.8],straw:['grass',.85,.9],asphalt:['water',.45,1.15]};
 function footfall(room,corn){
- predator.noise(P.pos,P.land>.95?18:P.crouch?0:P.sprint?24:corn?10:7);
- const x=P.pos.x,z=P.pos.z,road=Math.abs(x)<2.4,
+
+ const x=P.pos.x,z=P.pos.z,road=Math.abs(x-roadX(z))<2.4,
   name=!Z.farm?Z.surfaceAt?.(x,z)||(room?'stone':'gravel')
-   :room?(room.name==='capilla'?'straw':'wood'):corn?'grass':road&&Math.abs(Math.abs(x)-1.15)<.47?'water'
-   :road||paths.some(p=>dSeg(x,z,...p)<.9)?'gravel':'grass';
+   :Hollow.surface(x,z)??(room?(room.name==='capilla'?'straw':'wood'):corn?'grass':road&&Math.abs(Math.abs(x-roadX(z))-1.15)<.47?'water'
+   :road||paths.some(p=>dSeg(x,z,...p)<.9)?'gravel':'grass');
+ const loud=Z.farm&&Hollow.surface(x,z);
+ predator.noise(P.pos,P.land>.95?18:P.crouch?0:P.sprint?24:loud?15:corn?10:7);
  const [sample,level,rate]=STEPS[name]||STEPS.gravel,strength=P.crouch?.052:P.sprint?.21:.13;
  fx(sample+Math.floor(Math.random()*3),strength*2.25*level,{rate:rate*rnd(.91,1.07)});
 }
@@ -1586,7 +1596,7 @@ function pUpdate(dt){
  const steady=$('steady').checked||reduced.matches;
  const lateral=steady?0:Math.sin(P.bob)*P.sway*.63;
  const rise=steady?0:-Math.cos(2*P.bob)*P.sway+.004*Math.sin(S.t*2.1);
- camera.position.set(P.pos.x+rt.x*lateral,P.eye+rise+P.altitude-(steady?0:P.land*.095),P.pos.z+rt.z*lateral);
+ camera.position.set(P.pos.x+rt.x*lateral,P.eye+rise+P.altitude+(Z.farm?Hollow.height(P.pos.x,P.pos.z):0)-(steady?0:P.land*.095),P.pos.z+rt.z*lateral);
  if(P.exitWard&&P.pos.distanceTo(P.exitWard.front)>1.45)P.exitWard=null;
  if(P.exitWard){
   const w=P.exitWard,t=1-w.anim/.92;
@@ -1689,7 +1699,7 @@ function enterZone(id){
 const canFly=()=>Z.farm;
 function rebuildZoneNav(){cols.length=0;cols.push(...Z.cols);rebuildNav(Z.farm?null:Z.bounds);floodReach()}
 // The pause sketch of a zone fills in the floor and walls she has passed within SKETCH_R, never through a wall.
-const SKETCH_R=3;
+const SKETCH_R=5;
 function reveal(){
  const seen=Z.seen||(Z.seen=new Uint8Array(navCount)),c=cellIndex(P.pos.x,P.pos.z),r=SKETCH_R*2;
  if(Z.seenFrom===c)return;Z.seenFrom=c;   // the walled cells in reach were tested from this cell already: test again only after a step
@@ -1951,7 +1961,7 @@ function stepGoals(dt){
  else if(g?.blink)blinker.position.set(g.at[0],2.2,g.at[1]);
  // Nico keeps a step behind her while they move together.
  if((g?.nico||night&&marks[3].done)&&Z.farm){const n=story.nico.position,dx=P.pos.x-n.x,dz=P.pos.z-n.z,d=Math.hypot(dx,dz);
-  if(d>1.6){const k=(d-1.6)/d*Math.min(1,dt*3);n.x+=dx*k;n.z+=dz*k}story.nico.rotation.y=Math.atan2(dx,dz)}
+  if(d>1.6){const k=(d-1.6)/d*Math.min(1,dt*3);n.x+=dx*k;n.z+=dz*k}n.y=Hollow.height(n.x,n.z);story.nico.rotation.y=Math.atan2(dx,dz)}
  // Chapter 7: the church bell tolls on its own the whole time.
  if(chap().toll&&!chapterOver){Z.bell&&(Z.bell.rotation.z=.45*Math.sin(campaignT*1.5));if((tollT-=dt)<=0){tollT=4.2;fx('toll',.2)}}if(!g||chapterOver)return;
  if(skipping){if(goalT>1)done(g.id);return}
@@ -2144,11 +2154,14 @@ function world(dt,T){
  if(Z.farm){
  // it flushes them as it passes: an omen
  crows.update(dt,cut||P.dead||P.won?null:P,S.t,!cut&&C.g.visible&&C.state!=='wait'?C.pos:null);
- const flash=farm.update(S.t+cineOffset+(cut?cut.clock:0),$('steady').checked||reduced.matches);
+ const steady=$('steady').checked||reduced.matches;
+ const flash=farm.update(S.t+cineOffset+(cut?cut.clock:0),steady);
  moon.intensity=.79+flash*1.65;
  farm.dawn.value=+dawn;
  if(dawn){scene.fog.color.setRGB(.36,.33,.32);moon.intensity=1.25}
  else scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
+ updateHollow(S.t,S.running&&!cut&&!P.dead&&!P.won,steady,fieldSound);
+ updateRooms(S.t,camera.position,steady);
  updateCrops();grass.update(S.t+cineOffset);
  props.update(S.t+cineOffset,camera.position,range);cullScenery(range);
  // Fog hides distant detail. Door physics and pickup state remain active at all distances.

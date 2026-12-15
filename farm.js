@@ -66,8 +66,8 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   groves.get(key).push(...branches);
   cols.push({x0:x-.23,x1:x+.23,z0:z-.23,z1:z+.23});
  }
- for(const [x,z] of [[-26,-82],[-4,-84],[-30,-58],[-22,40],[-44,22],[22,-2],[52,-24],[10,92],[-12,96],[-5,-30],[14,-40],[6.5,53],[-7,63],[-6,4],[7,26],[-10,43],[12,8],[-6,-56]])tree(x,z,rnd(3,5));
- // The road (|x| < 3.55) runs on out of the farm north and south: the belt leaves it clear.
+ for(const [x,z] of [[-26,-82],[-4,-84],[-30,-58],[-22,40],[-44,22],[22,-2],[52,-24],[10,92],[-12,96],[-7.5,-30],[14,-40],[7.2,53],[-7,63],[-6,4],[7,26],[-10,43],[12,8],[-6,-56]])tree(Math.abs(x)<=10?x+roadX(z):x,z,rnd(3,5));
+ // The road runs on out of the farm north and south: the belt leaves it clear.
  for(let i=-110;i<118;i+=9)for(const s of [-1,1]){tree(Math.abs(i)<6?Math.sign(i)*6.5:i,s*rnd(109,117),rnd(3,7));tree(s*rnd(109,117),i+4.5,rnd(3,7))}
  // The farm ends at a rail fence just inside that tree belt. Its inner face holds a player (radius .35) to +-105 m,
  // where the creature's world ends (EDGE in game.js). The road leaves north and south through an open gateway
@@ -101,15 +101,18 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   geometry.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());
   grove.frustumCulled=grove.castShadow=true;scene.add(grove)
  }
+ const poleX=z=>roadX(z)-(z===-32?7:6);
  for(let z=-110;z<=110;z+=26){
-  rod(scene,wood,[-6,0,z],[-6,8,z],.16,.11);
-  cols.push({x0:-6.15,x1:-5.85,z0:z-.15,z1:z+.15});
-  cube(scene,wood,-6,7.6,z,2,.15,.15);
+  const pole=poleX(z);
+  rod(scene,wood,[pole,0,z],[pole,8,z],.16,.11);
+  cols.push({x0:pole-.15,x1:pole+.15,z0:z-.15,z1:z+.15});
+  cube(scene,wood,pole,7.6,z,2,.15,.15);
   for(const dx of [-.86,-.5,.5,.86]){
-   const x=-6+dx;
+   const x=pole+dx;
    rod(scene,iron,[x,7.6,z],[x,7.91,z],.07);
    if(z<98){
-    const path=new THREE.QuadraticBezierCurve3(new V(x,7.9,z),new V(x,5.7,z+13),new V(x,7.9,z+26));
+    const next=poleX(z+26)+dx;
+    const path=new THREE.QuadraticBezierCurve3(new V(x,7.9,z),new V((x+next)*.5,5.7,z+13),new V(next,7.9,z+26));
     mesh(scene,new THREE.TubeGeometry(path,12,.021,4),tar).castShadow=false;
    }
   }
@@ -154,23 +157,28 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   blade.updateMatrix();vanes.setMatrixAt(i*2+1,blade.matrix)
  }
  rotor.add(vanes);oval(rotor,iron,0,0,.07,.28,.28,.21);
- const lampPost=group(scene,-6,5.9,46);
+ const lampPost=group(scene,poleX(46),5.9,46);
  rod(lampPost,iron,[0,0,0],[1.68,.28,0],.053);
  rod(lampPost,iron,[1.68,.28,0],[1.68,-.1,0],.038);
  mesh(lampPost,new THREE.ConeGeometry(.43,.3,14),iron,1.68,-.13,0);
  oval(lampPost,lamp,1.68,-.32,0,.17,.11,.17);
  halo(lampPost,1.68,-.38,0,6,0xffab51,.9);
- weather.lampMist(-4.32,5.58,46);
+ weather.lampMist(...weather.lampPosition.toArray());
  const sodium=new THREE.PointLight(0xff8e39,4.4,13,1.4);
  sodium.position.set(1.68,-.58,0);lampPost.add(sodium);
  // Crooked fence runs leave openings at the field paths.
- for(const [x,z,count] of [[-4.9,51,6],[5.4,45,10],[-5.2,-45,7],[5.3,-52,7],[-5.3,-84,4],[5.3,13,5]]){
+ for(const [offset,z,count] of [[-4.9,51,6],[5.4,45,10],[-5.2,-45,7],[5.3,-52,7],[-5.3,-84,4],[5.7,13,5]]){
   for(let i=0;i<=count;i++){
-   const p=z+i*3;
+   const p=z+i*3,x=offset+roadX(p);
    cube(scene,wood,x,.62,p,.17,1.3,.16).rotation.z=rnd(-.13,.13);
-   if(i<count)for(const y of [.44,1])cube(scene,trim,x+.07,y,p+1.5,.075,.135,3.07).rotation.x=rnd(-.035,.035);
+   if(i===count)break;
+   const end=offset+roadX(p+3),dx=end-x;
+   for(const y of [.44,1]){
+    const rail=cube(scene,trim,x+.07+dx*.5,y,p+1.5,.075,.135,Math.hypot(dx,3)+.07);
+    rail.rotation.set(rnd(-.035,.035),Math.atan2(dx,3),0,'YXZ')
+   }
+   cols.push({x0:Math.min(x,end)-.09,x1:Math.max(x,end)+.09,z0:p-.1,z1:p+3.1,low:1});
   }
-  cols.push({x0:x-.09,x1:x+.09,z0:z-.1,z1:z+count*3+.1,low:1});
  }
  function sign(x,z,text){
   const p=group(scene,x,0,z);
@@ -189,7 +197,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
   label.rotation.z=-.015;p.rotation.z=.065;p.rotation.y=-Math.sign(x)*.22;
   cols.push({x0:x-.1,x1:x+.1,z0:z-.1,z1:z+.1,low:1});
  }
- sign(-3.8,42,'← CASA');sign(4,4,'GRANERO →');sign(-3.8,-53,'← CAPILLA');
+ sign(roadX(42)-6.1,42,'← CASA');sign(roadX(4)+4,4,'GRANERO →');sign(roadX(-53)-4.4,-53,'← CAPILLA');
  // Truck: the body is a CC0 model placed by props.js; the ground shadow and the one working headlamp stay here.
  const truck=group(scene,2.5,0,80);
  const shade=new THREE.MeshBasicMaterial({map:haloMap,color:0x000000,transparent:true,opacity:.98,depthWrite:false});
@@ -543,7 +551,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    if(!pts.length)continue;
    const m=new THREE.InstancedMesh(far,dry,pts.length);
    pts.forEach(([a,b],i)=>{
-    o.position.set(a,0,b);o.rotation.set(rnd(-.08,.08),rnd(0,pi),rnd(-.08,.08));
+    o.position.set(a,Hollow.height(a,b),b);o.rotation.set(rnd(-.08,.08),rnd(0,pi),rnd(-.08,.08));
     o.scale.set(1,rnd(.76,1.13),1);o.updateMatrix();m.setMatrixAt(i,o.matrix);
    });
    m.frustumCulled=false;m.receiveShadow=true;scene.add(m);
@@ -628,5 +636,5 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    }
   };
  }
- return {dawn:weather.dawn,sky,batchScenery,head,beam,crops,decorateBuilding,surface,update,halo,cube,rod,wood,trim,brass,truck};
+ return {dawn:weather.dawn,sky,ground,shelter:weather.shelter,batchScenery,head,beam,crops,decorateBuilding,surface,update,halo,cube,rod,wood,trim,brass,truck};
 }

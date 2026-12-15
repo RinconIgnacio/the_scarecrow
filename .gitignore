@@ -20,3 +20,6 @@ route.html
 *.psk
 *.blend
 *.blend[0-9]*
+
+/.audit/
+/tests/__pycache__/

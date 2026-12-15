@@ -63,11 +63,12 @@ function buildValley({scene,camera,cols,canvasTex,touch},crowns,time){
  function drift(x,z,size){
   for(let n=0;n<(touch?3:5);n++){
    const w=range(.7,1.45)*size;
-   herbs.push([x+range(-.66,.66),-.025,z+range(-.7,.7),w,w*range(.46,.8),range(0,Math.PI),range(-.13,.13),range(.68,1.22)])
+   const a=x+range(-.66,.66),b=z+range(-.7,.7);
+   herbs.push([a,Hollow.height(a,b)-.025,b,w,w*range(.46,.8),range(0,Math.PI),range(-.13,.13),range(.68,1.22)])
   }
  }
  for(let z=-106;z<109;z+=1.65)for(const s of [-1,1]){
-  drift(s*range(3.5,6.5),z,range(.6,1.33))
+  drift(roadX(z)+s*range(3.5,6.5),z,range(.6,1.33))
  }
  for(const [x,z,w,d] of [[-32,30,14,12],[36,-12,18,14],[-14,-72,10,18]]){
   for(const s of [-1,1]){
@@ -84,8 +85,8 @@ function buildValley({scene,camera,cols,canvasTex,touch},crowns,time){
    g.fillStyle='#ffffff';g.fillRect(0,0,1024,1024);
    g.translate(512,512);g.scale(4,4);
    g.lineCap='round';
-   for(const [x,z,tx,tz] of [[0,39,-32,38],[0,6,36,-2],[0,-53,-14,-61],[-14,-61,-26,-59]]){
-    g.beginPath();g.moveTo(x,z);g.quadraticCurveTo(tx*.7,z+1,tx,tz);
+   for(const [x,z,tx,tz] of [[roadX(39),39,-32,38],[roadX(6),6,36,-2],[roadX(-53),-53,-14,-61],[-14,-61,-26,-59],...Hollow.paths,...Hollow.trails]){
+    g.beginPath();g.moveTo(x,z);g.lineTo(tx,tz);
     for(let w=4;w>=1;w-=.35){g.lineWidth=w;g.strokeStyle='rgba(108,87,64,.075)';g.stroke()}
    }
    for(const c of cols){

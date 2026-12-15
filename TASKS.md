@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026. Arroyo y bosque en 100x/hollow. Comprobar las dos historias, el asedio, la entrada del cazador, el mapa y los límites de rendimiento antes de publicar.
+
 # La última cinta · 14 de diciembre de 2026
 
 - Primera versión en codex/one-night. Partida nueva en ?night=1 sin sustituir la campaña de siete capítulos. Detalles, cambios y pruebas en HANDOFF.md.

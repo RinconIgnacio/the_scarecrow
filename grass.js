@@ -44,7 +44,7 @@ function buildGrass({scene,camera,touch,rnd,bare}){
   if(!pts.length)continue;
   const m=new THREE.InstancedMesh(geo,mat,pts.length);
   pts.forEach(([a,b],i)=>{
-   o.position.set(a,0,b);o.rotation.set(0,rnd(0,6.28),0);o.scale.setScalar(rnd(.7,1.35));
+   o.position.set(a,Hollow.height(a,b),b);o.rotation.set(0,rnd(0,6.28),0);o.scale.setScalar(rnd(.7,1.35));
    o.updateMatrix();m.setMatrixAt(i,o.matrix);
    // Each clump is a little greener, drier or darker than its neighbours.
    const dry=rnd(.7,1.15);tint.setRGB(dry*rnd(.92,1.05),dry*rnd(.95,1.12),dry*rnd(.8,1));m.setColorAt(i,tint)

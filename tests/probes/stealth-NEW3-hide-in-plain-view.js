@@ -33,6 +33,7 @@ try{
  // ===== NEW 3: hiding in plain view goes unnoticed unless the chase has already started =====
  // The creature stands inside the house looking straight at the player, clear line, suspicion almost full.
  // The player presses E on the wardrobe. Every hide is a real E keydown.
+ // Watch down the east aisle at the same distances. The photo wall blocks the old diagonal.
  const W=()=>wards[0];
  function face(o){const f=o.front.clone().sub(V3([o.pos.x,0,o.pos.z])).normalize();
   for(const [r,s] of [[1.1,0],[1.2,-.5],[1.2,.5],[.95,-.9],[.95,.9],[1.5,0],[1.5,-.6],[1.5,.6]]){
@@ -48,10 +49,10 @@ try{
   const d=Math.hypot(dx,dz),a=C.aware;press('KeyE');need(P.hidden===W(),'hidden');
   let reacted=C.sawHide,f=0;while(f<600&&!P.dead){tick();f++;reacted=reacted||C.sawHide||C.state==='hunt'||C.check===W()}
   return {d,a,reacted:reacted||P.dead,dead:P.dead,t:f*DT,state:C.state,after:C.aware}}
- const hunt=watched('hunt',1,-8,2.5);
+ const hunt=watched('hunt',1,-.8,8.34);
  need(hunt.dead,'control: seen hiding during a chase is fatal');
  check(hunt.dead,'control-hiding-in-view-during-a-chase-is-found','killed in the wardrobe '+f2(hunt.t)+'s after hiding ('+f2(hunt.d)+' m away)');
- for(const [name,state,dx,dz] of [['roaming-8m','roam',-8,2.5],['roaming-3m','roam',-2.2,2.2],['searching-8m','search',-8,2.5]]){
+ for(const [name,state,dx,dz] of [['roaming-8m','roam',-.8,8.34],['roaming-3m','roam',-.45,3.08],['searching-8m','search',-.8,8.34]]){
   const r=watched(state,.82,dx,dz);
   check(r.reacted,'hiding-in-plain-view-is-noticed-'+name,'suspicion '+f2(r.a)+' of 1, '+f2(r.d)+' m away, looking at the player as the door shut: '+(r.reacted?(r.dead?'found and killed after '+f2(r.t)+'s':'it reacted'):'it never came; alive after 20 s, state '+r.state+', suspicion '+f2(r.after)));
  }

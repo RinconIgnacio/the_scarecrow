@@ -1,3 +1,7 @@
+## 15 de diciembre de 2026 · El arroyo
+
+100x/hollow parte de 196a709. route9.js define la curva. hollow.js comparte el cauce, el relieve y las sendas con la cámara, el maíz y el mapa. La caseta y el tractor proceden de tools/hollow_props.py. rooms.js añade pasos en la casa y el granero. Los puntos de guardado y las metas se mantienen. Se probó el paso del puente y de la caseta con ambos radios de colisión. La primera prueba de Las alas descubrió que faltaba maíz al encontrar a Nico. El arroyo termina ahora antes de ese punto. En revisión local, sin publicar.
+
 # La última cinta · 14 de diciembre de 2026
 
 Rama codex/one-night desde 0712f31. La campaña original sigue en la raíz. El botón La última cinta abre ?night=1. En esta historia se recorre la granja en una sola noche. Los datos de partida, capítulo y cintas se guardan en the-scarecrow.night.*. Los ajustes se comparten. Se conservan los modelos y los archivos de arte.

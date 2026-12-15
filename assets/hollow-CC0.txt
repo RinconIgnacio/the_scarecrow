@@ -1,0 +1,1 @@
+The pump house (pumphouse.glb) and tractor (harrow.glb), including their texture atlas, were created for The Scarecrow in Blender. No external source images or meshes. Generator in tools/hollow_props.py.
