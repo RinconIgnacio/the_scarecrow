@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · La primera aparición en la capilla
+
+En creature.js se anima la carga con las dos manos, la flexión de piernas, el retroceso, la reacción al ruido y el giro con tres apoyos y un paso hacia la camioneta. La mirada precede al giro de hombros. El abrigo y las alas plegadas acompañan la respiración. Se comparte con capture.js el cálculo del alcance sin estirar los huesos. storyprops.js acompasa el peso y la caída. Se despejó el desagüe de flores en valley.js y se oscureció el fondo. story.js acerca la cámara y game.js coordina las pisadas, el agua, el agarre y la limpieza al saltar. Caché 28a en index.html. Se mantienen las voces y los tiempos.
+
+La versión anterior falló en seis comprobaciones iniciales por modo en tests/probes/chapel-motion.js. Se revisó la escena en el motor, se separaron el sombrero y la cabeza y se corrigió la lectura de la postura del fotograma anterior. Pasan las 13 comprobaciones finales en escritorio y táctil emulado. Falta concluir la batería general.
+
 ## 15 de diciembre de 2026 · Verificación de las caras de 4b96b9d
 
 Tras reimportar los tres rostros en Blender, el desnivel entre los ojos es inferior a 0,08 mm. En Nico y su doble, los cortes de la nariz y los labios se desvían 0,5 mm del eje y el del mentón queda centrado. Se comprobaron la escena con sus texturas integradas y los seis archivos GLB. El modelo del juego, el del paquete local y el del HTML autónomo coinciden byte a byte.

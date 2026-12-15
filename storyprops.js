@@ -14,6 +14,9 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  shaft.position.y=-1.9;drain.add(shaft);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(.48,12),new THREE.MeshBasicMaterial({color:0x010101}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-3.8;drain.add(floor);
+ // The farm's continuous ground plane crosses the shaft. Put its shadow
+ // just above the soil, below the grate and within the concrete lip.
+ cube(drain,black,0,.061,0,.96,.12,.96);
  const grate=new THREE.Group();grate.position.y=.25;drain.add(grate);
  for(let i=-2;i<=2;i++)cube(grate,rust,i*.2,0,0,.05,.04,1.02);
  for(const z of [-.32,.32])cube(grate,rust,0,.02,z,1.02,.03,.05);
@@ -138,18 +141,20 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  fallen.head.rotation.y=.78;fallen.arms[0].rotation.z=-.86;fallen.arms[1].rotation.z=.3;
  fallen.legs[0].rotation.z=-.18;
  // Let the weight settle, then drop feet first through the open drain.
- function lowerBody(t){
-  const bend=THREE.MathUtils.smoothstep(t,0,2.45),fall=Math.max(0,t-2.45);
-  victim.position.set(-7.94-.36*bend,1.24-.29*bend-4.905*fall*fall,-76.13+.13*bend);
-  victim.rotation.set(.1,1.93,-.51*(1-bend),'YXZ');
-  carried.upper.rotation.x=.57-.49*bend;
-  carried.head.rotation.set(.52+.21*bend,-.35,.24-.32*bend);
+ function lowerBody(t,brace,heave){
+  const bend=THREE.MathUtils.smoothstep(t,.18,2.45),fall=Math.min(.7,Math.max(0,t-2.45));
+  const drop=4.905*fall*fall;
+  victim.position.set(-8.16-.14*bend+.034*heave,1.22-.27*bend-.12*brace+.054*heave-drop,-76.075+.075*bend-.04*brace);
+  victim.rotation.set(.06,1.66+.12*brace,-.09*(1-bend),'YXZ');
+  carried.upper.rotation.x=.16-.10*bend+.07*brace;
+  carried.head.rotation.set(.61+.16*bend,-.54,.32-.28*bend);
   for(let i=0;i<2;i++){
    const s=i?1:-1;
-   carried.arms[i].rotation.set(.72-.8*bend,0,.43*(1-bend)+s*(.04+.22*fall));
-   carried.legs[i].rotation.set(s*.18*(1-bend),0,.22*(1-bend))
+   carried.arms[i].rotation.set(.4-.48*bend+.11*Math.sin(3*t+i),0,.22*(1-bend)+s*(.04+.48*fall));
+   carried.legs[i].rotation.set(s*.18*(1-bend)+.1*Math.sin(3*t+i)*(1-bend),0,.22*(1-bend))
   }
   victim.visible=fall<.69;
+  return drop;
  }
  // The chapel bell in the tower's front belfry (the louvres at y 9.7 to 11.2, face z -61.4): a dark
  // opening and a bronze bell that swings side to side when it tolls.

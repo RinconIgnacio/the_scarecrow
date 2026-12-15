@@ -1,0 +1,40 @@
+{
+ const lines=[],check=(ok,label)=>lines.push((ok?'PASS ':'FAIL ')+label);
+ const sample=t=>{
+  cut.t=t;tickCut(0);C.g.updateMatrixWorld(true);
+  return {head:C.head.rotation.y,hip:C.g.rotation.y,spine:C.tor.rotation.x,
+          hand:C.clawL.getWorldPosition(new THREE.Vector3()),boot:C.bootR.getWorldPosition(new THREE.Vector3())}
+ };
+ const attached=()=>[-1,1].every(sign=>{
+  const side=sign<0?'L':'R';
+  story.carried.upper.updateWorldMatrix(true,false);
+  const target=story.carried.upper.localToWorld(new THREE.Vector3(-sign*.21,.49,.05));
+  C['e'+side].updateWorldMatrix(true,false);
+  const grip=C['claw'+side].position.clone().add(new THREE.Vector3(sign*.021,-.093,.036));
+  return C['e'+side].localToWorld(grip).distanceTo(target)<.005
+ });
+ play('chapelSighting',()=>{});
+ check(attached(),'both hands are on the shoulders on the very first frame');
+ const open=sample(.1),load=sample(3.3),carry=sample(6-.001);
+ check(Math.abs(load.spine-open.spine)>.04&&open.hand.distanceTo(load.hand)>.04,'the first wide shot shows a shift under the weight');
+ nextShot();
+ check(carry.hand.distanceTo(sample(0).hand)<.005,'no jump across the first cut');
+ const start=sample(.2),low=sample(2.4);
+ check(attached(),'both hands still touch at the lip of the drain');
+ check(start.hand.distanceTo(low.hand)>.24&&story.victim.visible,'lower the grip to the drain');
+ check(start.boot.distanceTo(low.boot)<.01,'the planted boot holds through the bend');
+ sample(3.3);
+ check(!story.victim.visible&&story.waiting.visible,'the body falls through before the reaction');
+ const listen=sample(4.999);
+ nextShot();
+ const still=sample(0),look=sample(.7),step=sample(1.36);
+ sample(3);const before=C.bootL.getWorldPosition(new THREE.Vector3()),end=sample(4.3);
+ check(C.bootL.getWorldPosition(new THREE.Vector3()).x>before.x+.32,'a deliberate step towards the truck');
+ check(listen.hand.distanceTo(still.hand)<.006,'carry the release into the turn');
+ check(Math.abs(look.head-still.head)>.5&&Math.abs(look.hip-still.hip)<.1,'the head turns before the hips');
+ check(step.boot.y>still.boot.y+.025,'the pivot lifts the moving boot');
+ check(Math.cos(end.hip+end.head-1.41)>.95&&C.obscured,'the silhouette finishes facing the truck');
+ endCut();
+ check(!C.obscured&&!story.victim.visible&&!story.waiting.visible&&Math.abs(C.eL.rotation.y)<.01,'clear the chapel pose after a skip');
+ const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre)
+}

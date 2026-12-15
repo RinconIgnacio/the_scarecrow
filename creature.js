@@ -57,7 +57,15 @@ function buildCreature(C){
   }
  };
  C.resetPose();
- const ink=new THREE.MeshBasicMaterial({color:0x040609,skinning:true,side:THREE.DoubleSide});
+ C.grasp=(side,target)=>{
+  const sign=side==='L'?-1:1,arm=C['a'+side],elbow=C['e'+side];
+  const wrist=C['claw'+side].position.clone().add(new THREE.Vector3(sign*.021,-.093,.036));
+  C.tor.updateWorldMatrix(true,false);
+  const delta=C.tor.worldToLocal(target.clone()).sub(arm.position);
+  solveLimb(arm,elbow,wrist,delta,new THREE.Vector3(sign,.12,-.18));
+  return wrist
+ };
+ const ink=new THREE.MeshPhongMaterial({color:0x111419,specular:0x090d11,shininess:12,skinning:true,side:THREE.DoubleSide});
  const surfaces=[];
  C.silhouette=on=>{
   for(const [mesh,material] of surfaces)mesh.material=on?ink:material;
@@ -107,4 +115,82 @@ function buildCreature(C){
   far.boundingSphere=full.boundingSphere;
   return true;
  }).catch(()=>false);
+}
+
+// Two links in parent space. The pole keeps the elbow or knee on the
+// intended side of the bend. Clamp the distance instead of stretching bones.
+function solveLimb(arm,elbow,wrist,delta,bend){
+  const a=elbow.position.length(),b=wrist.length();
+  const d=THREE.MathUtils.clamp(delta.length(),Math.abs(a-b)+.001,a+b-.001);
+  delta.normalize();
+  const along=(d*d+a*a-b*b)/(2*d);
+  bend.addScaledVector(delta,-bend.dot(delta)).normalize();
+  const joint=bend.multiplyScalar(Math.sqrt(Math.max(0,a*a-along*along))).addScaledVector(delta,along);
+  arm.quaternion.setFromUnitVectors(elbow.position.clone().normalize(),joint.clone().normalize());
+  const tip=delta.multiplyScalar(d).sub(joint).applyQuaternion(arm.quaternion.clone().invert());
+  elbow.quaternion.setFromUnitVectors(wrist.clone().normalize(),tip.normalize());
+}
+
+// Chapel blocking in seconds relative to the cut to the drain. Sample the
+// same motion on either side of each edit, even on a slow frame or a skip.
+function chapelPose(C,story,t){
+ const V=THREE.Vector3,smooth=THREE.MathUtils.smoothstep;
+ const beat=(a,b)=>smooth(t,a,b),breath=Math.sin(2.7*t+.34);
+ const brace=beat(-5.7,-3.2)-beat(-2.9,-.6),heave=beat(-1.25,-.3)-beat(.06,.65);
+ const lower=beat(.18,2.45),drop=beat(2.45,2.82),rise=beat(3.02,4.53);
+ const push=lower-rise,recoil=drop-beat(2.85,3.57);
+ const listen=beat(3.96,4.46)-beat(5.66,6.7);
+ const first=beat(5.95,6.71),second=beat(6.6,7.39),last=beat(7.34,7.98);
+ const pivot=.97*first+1.18*second+.83*last;
+ // A final half step towards the truck, starting with the weight on the right.
+ const advance=beat(8.14,8.93),plant=Math.sin(Math.PI*advance),weight=beat(8.22,9.35);
+ const twist=.32*beat(4.16,5.45)+.48*beat(5.47,6.2)-.66*beat(6.25,7.89)-.14*beat(7.86,8.43);
+ const swing=Math.sin(Math.PI*first)-Math.sin(Math.PI*second)+.65*Math.sin(Math.PI*last);
+ const lean=.173+.072*brace-.103*heave+.239*push+.183*recoil-.073*rise+.066*weight+.018*breath;
+ const hip=1.115-.089*brace+.014*heave-.155*push-.044*recoil-.052*Math.abs(swing)-.045*plant-.03*weight;
+ const shift=-.055*swing+.038*brace+.061*plant-.027*weight,forward=-.094*push+.226*weight;
+ C.g.rotation.y=-Math.PI/2+pivot;
+ C.tor.position.set(shift,hip,forward);
+ C.tor.rotation.set(lean,twist-.13*brace,.077*brace+.055*swing-.094*push,'YXZ');
+ C.coat.rotation.set(-.8*lean+.05*Math.sin(t*3),-.38*twist,.085*swing);
+ // Stop mid-rise at the sound, then let the brim lead the shoulders.
+ const glance=1.07*beat(5.27,5.77)+.16*beat(5.8,6.45)-.79*beat(6.5,7.32)-.44*beat(7.28,7.88);
+ const stare=beat(7.43,8.5);
+ C.head.rotation.set(-.61*lean+.24*(1-rise)-.16*listen+.048*stare+.023*breath,
+  glance+.16*listen+.25*(1-drop)+.15*brace,.11*brace-.14*listen+.115*stare,'YXZ');
+ C.hat.rotation.x=-.046+.027*Math.sin(3*t-.5)-.09*recoil;
+ C.jaw.rotation.x=.03+.018*breath+.055*recoil;
+ const fall=story.lowerBody(t,brace,heave);
+ const release=beat(2.45,3.13);
+ if(t<3.31)story.carried.upper.updateWorldMatrix(true,false);
+ for(const side of ['L','R']){
+  const sign=side==='L'?-1:1;
+  // Alternate the loaded leg. Each ankle stays in world space until its step.
+  const step=sign>0?1.52*first+1.46*last:2.98*second;
+  const lift=sign>0?Math.sin(Math.PI*first)+.7*Math.sin(Math.PI*last):Math.sin(Math.PI*second)+.86*plant;
+  const angle=step-pivot;
+  const ankle=new V(sign*.228,.145+.127*lift,-.035+(sign<0?.49*advance:0)).applyAxisAngle(new V(0,1,0),angle);
+  const thigh=C['l'+side],shin=C['k'+side],boot=C['boot'+side];
+  thigh.position.set(sign*.12844+shift,hip,forward);
+  solveLimb(thigh,shin,boot.position,ankle.sub(thigh.position),new V(sign*.22,0,1));
+  boot.quaternion.copy(thigh.quaternion).multiply(shin.quaternion).invert()
+   .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.2*lift,angle,0,'YXZ')));
+  const arm=C['a'+side],elbow=C['e'+side],claw=C['claw'+side];
+  const reach=sign>0?beat(2.48,3.31):release;
+  const drag=Math.sin(5.6*t+sign)*.068+sign*(.29*swing-.24*plant-.12*weight);
+  arm.rotation.set(-.16+drag-.55*push,sign*(.22*twist-.12),sign*(-.27+.09*push));
+  elbow.rotation.set(-.23-.08*breath-.29*listen,0,0);
+  claw.rotation.set(-.16*(1-reach)+.15*recoil,0,-sign*(.06+.12*listen+.1*recoil));
+  if(reach<1){
+   const shoulder=arm.quaternion.clone(),forearm=elbow.quaternion.clone();
+   const target=story.carried.upper.localToWorld(new V(-sign*.21,.49,.05));
+   target.y+=fall;
+   C.grasp(side,target);
+   arm.quaternion.slerp(shoulder,reach);
+   elbow.quaternion.slerp(forearm,reach);
+  }
+  // The folded membranes and coat lag the shoulders by a fraction of a step.
+  C['w'+side].rotation.set(-.14*lean,sign*(1.43-.08*recoil),sign*(-1.06+.036*breath+.08*swing),'YXZ');
+  C['fan'+side].rotation.z=sign*(.08*Math.sin(t*2.4-.7)+.17*recoil);
+ }
 }

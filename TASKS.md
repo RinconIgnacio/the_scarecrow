@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026 · Animada la primera aparición junto al desagüe en codex/red-harvest. Pruebas de agarre, continuidad, giro y reinicio correctas en dos modos. En curso la batería general.
+
 - 15 de diciembre de 2026 · Verificación de 4b96b9d terminada. Las 130 ejecuciones pasan tras repetir la prueba de calentamiento, con las 44 excepciones previas. Falta probar en teléfono físico.
 
 - 15 de diciembre de 2026 · Alineados los tres rostros en la malla y ajustada la mirada del doble. Pasaron 20 pruebas por modo en escritorio y táctil emulado. Pendiente la verificación general.

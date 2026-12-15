@@ -64,7 +64,9 @@ function buildValley({scene,camera,cols,canvasTex,touch},crowns,time){
   for(let n=0;n<(touch?3:5);n++){
    const w=range(.7,1.45)*size;
    const a=x+range(-.66,.66),b=z+range(-.7,.7);
-   herbs.push([a,Hollow.height(a,b)-.025,b,w,w*range(.46,.8),range(0,Math.PI),range(-.13,.13),range(.68,1.22)])
+   const card=[a,Hollow.height(a,b)-.025,b,w,w*range(.46,.8),range(0,Math.PI),range(-.13,.13),range(.68,1.22)];
+   // Clear the opening without reseeding the rest of the meadow.
+   if(Math.abs(a+8.3)>1.45||Math.abs(b+76.47)>1.97)herbs.push(card)
   }
  }
  for(let z=-106;z<109;z+=1.65)for(const s of [-1,1]){
