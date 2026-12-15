@@ -1,7 +1,7 @@
 // The figures retain their original animated joints and playable fallback meshes.
 async function dressCast(story){
  let source;
- try{source=(await loadActorModel('assets/double-face.glb?v=27a')).scene}
+ try{source=(await loadActorModel('assets/double-face.glb?v=27b')).scene}
  catch(error){console.warn('Could not load the cast model',error);return false}
  source.traverse(o=>{
   if(!o.isMesh)return;
@@ -11,10 +11,10 @@ async function dressCast(story){
    name,map,vertexColors:!!o.geometry.attributes.color,side:THREE.DoubleSide,
    color:name==='Eyes'?0x72645b:skin?0xffe0cd:color,alphaTest:name==='Hair'?.32:blood?.4:0,
    shininess:blood?30:skin?28:name==='Eyes'?95:6,
-   specular:blood?0x160909:skin?0x0c0907:name==='Eyes'?0x070706:0x030303,
+   specular:blood?0x0b0706:skin?0x0c0907:name==='Eyes'?0x0b0a09:0x030303,
    polygonOffset:blood,polygonOffsetFactor:-1,polygonOffsetUnits:-1
   });
-  if(blood)o.material.color.setRGB(.78,.53,.55);
+  if(blood)o.material.color.setRGB(.65,.54,.51);
   o.receiveShadow=true
  });
  function part(name,tint){
@@ -28,8 +28,8 @@ async function dressCast(story){
  function dress(actor,coat,sleeves,skin,hat){
   const fake=actor===story.double;
   actor.head.clear();
-  actor.head.add(part(fake?'hollow':actor===story.reyes?'deputy':'head',skin),part('mouth'));
-  if(hat)actor.head.add(part(hat,hat==='baseball'?0x987f72:0xcaad94));
+  actor.head.add(part(fake?'hollow':actor===story.reyes?'deputy':'head',skin),part('mouth'),part('lashes'));
+  if(hat)actor.head.add(part(hat,hat==='baseball'?0xb09986:0xcaad94));
   if(fake)actor.head.add(part('stitches'));
   else if(!hat)actor.head.add(part('temple'));
   for(const o of actor.upper.children.slice())if(o.isMesh)actor.upper.remove(o);
@@ -64,7 +64,7 @@ async function dressCast(story){
  }
  dress(story.nico,'jacket',0xc6ac9c,0xffe0cd,'baseball');
  dress(story.double,'jacket',0xa99488,0xd2d3cf,'baseball');
- dress(story.reyes,'uniform',0xe1decf,0xe5bb99,'officerHat');
+ dress(story.reyes,'uniform',0xa29883,0xe5bb99,'officerHat');
  story.reyes.head.scale.set(1.07,1.04,1.04);
  story.reyes.scale.set(1.105,1.03,1.07);
  dress(story.dressed,'jacket',0xb9988a,0xbda89d);

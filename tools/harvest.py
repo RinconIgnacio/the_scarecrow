@@ -200,7 +200,29 @@ def mimic():
     add('mouth',[v.co[:] for v in palate.verts],[[v.index for v in face.verts] for face in palate.faces],
         surface('Inside',(.006,.001,.001),.98))
     palate.free()
+    # The torso has its own neck ring. Taper its top inside the moving jaw.
+    seams = bpy.data.objects['seams'].data
+    patina=seams.color_attributes.new(name='Occlusion',domain='POINT',type='BYTE_COLOR')
+    for v in seams.vertices:
+        x,y,z=v.co
+        shade=1
+        if z>.5:
+            taper=max(0,min(1,(z-.635)/.106))
+            v.co=(x*(1-.71*taper),y*(1-.65*taper),z-.04*taper)
+            shade=.39-.17*taper
+        patina.data[v.index].color=(shade,shade,shade,1)
     head = bpy.data.objects['head']
+    mesh=head.data
+    for j in mesh.loops:
+        x,y,z=mesh.vertices[j.vertex_index].co
+        neck=min(1,max(0,(.04-z)/.065))*min(1,max(0,(y+.10)/.045))
+        if neck:
+            color=mesh.color_attributes['Color'].data[j.index]
+            color.color=(*(c*(1-.59*neck) for c in color.color[:3]),1)
+    for v in mesh.vertices:
+        x,y,z=v.co
+        taper=min(1,max(0,-z/.078))*min(1,max(0,(y+.09)/.03))
+        v.co=(x*(1-.48*taper),y*(1-.36*taper),z+.014*taper)
     copy = head.copy()
     copy.data = head.data.copy()
     copy.name = 'hollow'
@@ -238,6 +260,18 @@ def mimic():
     bm.from_mesh(copy.data)
     tree = BVHTree.FromBMesh(bm)
     bm.free()
+    # The lash line sits on the upper lid. Keep both irises unobstructed.
+    rng=np.random.default_rng(731)
+    lashes=[]
+    for side,cx,cz in [(-1,-.022,.128),(1,.048,.132)]:
+        for d in np.linspace(-.011,.011,24):
+            x=cx+side*d
+            z=cz+.0052-.0038*(d/.012)**2
+            hit=tree.ray_cast((x,-.4,z),(0,1,0))[0]
+            size=rng.uniform(.0021,.0047)
+            lashes.append([(hit+Vector((side*k*.0016,-size*k-.0004,k*k*.0013)),r)
+                           for k,r in [(0,.00022),(.56,.00016),(1,.00003)]])
+    cord('lashes',lashes,surface('Lashes',(.016,.008,.006),.84),3)
     sutures=[]
     for x,lean in [(.042,-.002),(.048,.002),(.054,-.003),(.063,-.002)]:
         z=.05+.54*(x-.044)+.0013*sin(x*580)

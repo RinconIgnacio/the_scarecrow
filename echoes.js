@@ -206,7 +206,12 @@ function doubleCues({story,park,cellar,cineLamp,fx,scene,steady}){
  function copy(t,x,z,yaw){
   const a=Math.max(0,t-2.05);
   park(d,x+Math.sin(yaw)*a*3.2,z+Math.cos(yaw)*a*3.2,yaw);
-  if(t<1.4)poseDouble(d,'contort',t,steady());
+  if(t<1.4){
+   poseDouble(d,'contort',t,steady());
+   // Hold the gaze in the mirror, then release into the existing fall.
+   const release=THREE.MathUtils.smoothstep(t,.96,1.4);
+   d.head.rotation.z*=.29+.71*release
+  }
   else if(t<2.05)poseDouble(d,'drop',t-1.4,steady());
   else poseDouble(d,'crawl',a,steady())
  }

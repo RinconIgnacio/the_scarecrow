@@ -1,3 +1,7 @@
+## 15 de diciembre de 2026 · La mirada en el espejo
+
+Se limita la inclinación de la cabeza durante los 0,96 s del primer plano. El cambio se desvanece antes de la caída y conserva las señales sonoras. Se ajustó el cuello bajo la barbilla, la línea de las pestañas, la tela y las manchas del pecho. Archivos en tools/harvest.py, assets/double-face.glb, face.js, echoes.js e index.html. La prueba de ángulo falló a los 0,9 s. Pasaron las 17 comprobaciones por modo tras el ajuste en tests/probes/harvest-cast.js. En curso la verificación con la versión pública del audio.
+
 ## 15 de diciembre de 2026 · Rostros y ropa
 
 codex/red-harvest parte de 76be731 con los cambios de guion y monitor de codex/voiced. tools/harvest.py conserva los ojos y los labios humanos. Piel con sombras, barba, contusión y sangre en coordenadas UV. Cuatro puntos siguen el corte de la mejilla. Reyes usa su propia mandíbula. tools/face.py ajusta el hombro, las mangas y la gorra lisa. assets/double-face.glb incluye todas las piezas, face.js mantiene los pivotes de juego y echoes.js cambia la iluminación de la toma. Créditos y versiones en assets/double-face-CC0.txt e index.html.

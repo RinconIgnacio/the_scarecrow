@@ -16,6 +16,7 @@
   play('passenger',()=>{});nextShot();nextShot();
   for(const t of [0,.47,.9]){
    cut.t=t;tickCut(0);camera.updateMatrixWorld();story.double.updateWorldMatrix(true,true);
+   check(Math.abs(story.double.head.rotation.z)<.44,'restrained neck angle during the close-up at '+t+' s');
    const eyes=story.double.head.localToWorld(new THREE.Vector3(.013,.13,.11)).project(camera);
    check(story.double.visible&&Math.abs(eyes.x)<.7&&Math.abs(eyes.y)<.8&&Math.abs(eyes.z)<1,'the eye line is in the mirror shot at '+t+' s')
   }
