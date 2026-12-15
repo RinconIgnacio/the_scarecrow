@@ -206,7 +206,12 @@ function doubleCues({story,park,cellar,cineLamp,fx,scene,steady}){
  function copy(t,x,z,yaw){
   const a=Math.max(0,t-2.05);
   park(d,x+Math.sin(yaw)*a*3.2,z+Math.cos(yaw)*a*3.2,yaw);
-  if(t<1.4)poseDouble(d,'contort',t,steady());
+  if(t<1.4){
+   poseDouble(d,'contort',t,steady());
+   // Hold the gaze in the mirror, then release into the existing fall.
+   const release=THREE.MathUtils.smoothstep(t,.96,1.4);
+   d.head.rotation.z*=.065+.935*release
+  }
   else if(t<2.05)poseDouble(d,'drop',t-1.4,steady());
   else poseDouble(d,'crawl',a,steady())
  }
@@ -223,7 +228,7 @@ function doubleCues({story,park,cellar,cineLamp,fx,scene,steady}){
    tick(dt,t){cellar.update(t,steady())}},
   rescue:{start(){park(n,-.6,-1,.15);n.position.y=cellar.room.position.y;fx('secondBreath',.28);light(.57,-17.79,-.05)},
    tick(dt,t){cellar.update(t+2.6,steady());poseDouble(n,'protect',t,steady())}},
-  grin:{start(){light(-1.52,1.83,76.53);cineLamp.intensity=.46},tick(dt,t){copy(t,-2,77,2.79)}},
+  grin:{start(){light(-1.23,1.68,76.64);cineLamp.intensity=.58},tick(dt,t){copy(t,-2,77,2.79)}},
   mirror:{start(){light(-1,1.56,75.4);fx('cutCry',.25,{delay:.56})},tick(dt,t){copy(t+.96,-2,77,2.79)}}
  }
 }

@@ -1,3 +1,19 @@
+- 15 dic · P0. Integración de main 462fa1f y Red Harvest 497a9f7. Comparación del índice con Red Harvest antes de esta nota solo difiere en docs/CINEMATIC_STORYLINE.md. Siguen P1 y P2, sin primeros planos del cazador. Pruebas de juego pendientes.
+
+- 15 de diciembre de 2026 · Capilla verificada con sonido, gesto y salida a la carretera. 132 ejecuciones correctas, 44 excepciones previas. En rama de desarrollo, sin publicar en main.
+
+- 15 de diciembre de 2026 · Animada la primera aparición junto al desagüe en codex/red-harvest. Pruebas de agarre, continuidad, giro y reinicio correctas en dos modos. En curso la batería general.
+
+- 15 de diciembre de 2026 · Verificación de 4b96b9d terminada. Las 130 ejecuciones pasan tras repetir la prueba de calentamiento, con las 44 excepciones previas. Falta probar en teléfono físico.
+
+- 15 de diciembre de 2026 · Alineados los tres rostros en la malla y ajustada la mirada del doble. Pasaron 20 pruebas por modo en escritorio y táctil emulado. Pendiente la verificación general.
+
+- 15 de diciembre de 2026. Verificar el archivo portátil y los planos de los personajes junto con el banco bilingüe de 2af1233.
+
+- 15 de diciembre de 2026. Se corrigió la unión del cuello durante el giro. Incorporar las voces ya publicadas en codex/voiced y comprobar la versión combinada.
+
+- 15 de diciembre de 2026. Rostros humanos y ropa de trabajo en codex/red-harvest. Verificado el primer plano en escritorio y la posición en táctil simulado. En curso movimiento y prueba final.
+
 - 15 de diciembre de 2026. El juego web y el HTML portátil comparten las 456 voces aprobadas. Verificar la batería completa y el sitio público en ambas modalidades al publicar.
 
 - 15 de diciembre de 2026. Voces terminado en local y verificado con Cosecha roja. Ver HANDOFF.md. Antes de una publicación revisar derechos del audio, escuchar las tomas y probar en un teléfono físico.

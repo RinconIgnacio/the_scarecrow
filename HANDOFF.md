@@ -1,3 +1,43 @@
+- 15 dic · P0. Integración de main 462fa1f y Red Harvest 497a9f7. Comparación del índice con Red Harvest antes de esta nota solo difiere en docs/CINEMATIC_STORYLINE.md. Siguen P1 y P2, sin primeros planos del cazador. Pruebas de juego pendientes.
+
+## 15 de diciembre de 2026 · Sonido y verificación de la capilla
+
+En game.js el abrigo suena al soltar los hombros. Se sustituyó el efecto de radio por el roce de tela y se actualizó index.html a 28b. tests/probes/chapel-motion.js verifica el trueno, el roce, el agua y los cuatro apoyos en ese orden. tests/probes/RUN.tsv ejecuta la prueba en escritorio y táctil. Se vieron la carga, la reacción y la salida en la campaña desde la portada a 1440 × 810 y 844 × 390. Vídeo local de 19 s con las dos pistas de voz y comparación sincronizada con 3a8444f.
+
+Una prueba del reloj de cintas no respondió en la primera ronda. Pasó al repetirla y en la batería completa final. Las 132 ejecuciones finales pasaron con 1935 aciertos, 0 fallos, 0 errores y las mismas 44 excepciones. Por modo pasaron 14 comprobaciones de movimiento, 391 de campaña y 57 de la noche. Ritmo mínimo de 24,9 min. Táctil emulado. Quedan la prueba en teléfono físico y la decisión de publicación.
+
+## 15 de diciembre de 2026 · La primera aparición en la capilla
+
+En creature.js se anima la carga con las dos manos, la flexión de piernas, el retroceso, la reacción al ruido y el giro con tres apoyos y un paso hacia la camioneta. La mirada precede al giro de hombros. El abrigo y las alas plegadas acompañan la respiración. Se comparte con capture.js el cálculo del alcance sin estirar los huesos. storyprops.js acompasa el peso y la caída. Se despejó el desagüe de flores en valley.js y se oscureció el fondo. story.js acerca la cámara y game.js coordina las pisadas, el agua, el agarre y la limpieza al saltar. Caché 28a en index.html. Se mantienen las voces y los tiempos.
+
+La versión anterior falló en seis comprobaciones iniciales por modo en tests/probes/chapel-motion.js. Se revisó la escena en el motor, se separaron el sombrero y la cabeza y se corrigió la lectura de la postura del fotograma anterior. Pasan las 13 comprobaciones finales en escritorio y táctil emulado. Falta concluir la batería general.
+
+## 15 de diciembre de 2026 · Verificación de las caras de 4b96b9d
+
+Tras reimportar los tres rostros en Blender, el desnivel entre los ojos es inferior a 0,08 mm. En Nico y su doble, los cortes de la nariz y los labios se desvían 0,5 mm del eje y el del mentón queda centrado. Se comprobaron la escena con sus texturas integradas y los seis archivos GLB. El modelo del juego, el del paquete local y el del HTML autónomo coinciden byte a byte.
+
+La batería inicial dio 1906 aciertos, 1 fallo durante el render y 44 excepciones ya documentadas. perf-NEW-2-warmup pasó las 10 mediciones al repetirlo por separado. Resultado combinado de 130 ejecuciones, 1907 aciertos y 44 excepciones. Pasaron por modo 391 comprobaciones de campaña, 57 de la noche y 20 del reparto. Ritmo mínimo de 24,9 minutos. Probado en escritorio y con entrada táctil emulada. La actualización está en la rama de desarrollo.
+
+## 15 de diciembre de 2026 · Alineación de las caras
+
+La malla compartida conservaba parte del giro del viajero. El ojo derecho estaba más alto y la nariz y los labios se desplazaban hacia un lado. tools/harvest.py neutraliza el giro por secciones y centra los ojos, nariz, boca y mentón antes de animar. La misma corrección se aplica a la herida, el pelo y las pestañas. Se ajustaron visera y cejas. El doble mira de frente hasta la caída. Versiones 27c de face.js, echoes.js y assets/double-face.glb.
+
+La prueba en tests/probes/harvest-cast.js detectó la desviación en los tres modelos y la inclinación a 0,9 s. Tras exportar de Blender pasaron las 20 comprobaciones en cada modo. Revisados de frente, de tres cuartos y de perfil. Sigue en curso la batería general.
+
+## 15 de diciembre de 2026 · Reparto con las voces publicadas
+
+Se conserva el banco de 2af1233 de codex/voiced y los retratos de fb7a1b8. index.html usa las versiones 26c para el audio y el motor, 27b para el reparto y los planos. Se mantienen las notas de ambas ramas. Las grabaciones de referencia y los originales permanecen fuera de git. Pruebas finales en curso en esta rama de desarrollo.
+
+## 15 de diciembre de 2026 · La mirada en el espejo
+
+Se limita la inclinación de la cabeza durante los 0,96 s del primer plano. El cambio se desvanece antes de la caída y conserva las señales sonoras. Se ajustó el cuello bajo la barbilla, la línea de las pestañas, la tela y las manchas del pecho. Archivos en tools/harvest.py, assets/double-face.glb, face.js, echoes.js e index.html. La prueba de ángulo falló a los 0,9 s. Pasaron las 17 comprobaciones por modo tras el ajuste en tests/probes/harvest-cast.js. En curso la verificación con la versión pública del audio.
+
+## 15 de diciembre de 2026 · Rostros y ropa
+
+codex/red-harvest parte de 76be731 con los cambios de guion y monitor de codex/voiced. tools/harvest.py conserva los ojos y los labios humanos. Piel con sombras, barba, contusión y sangre en coordenadas UV. Cuatro puntos siguen el corte de la mejilla. Reyes usa su propia mandíbula. tools/face.py ajusta el hombro, las mangas y la gorra lisa. assets/double-face.glb incluye todas las piezas, face.js mantiene los pivotes de juego y echoes.js cambia la iluminación de la toma. Créditos y versiones en assets/double-face-CC0.txt e index.html.
+
+Cuatro fallos en el modelo anterior. En el actual pasaron las 14 pruebas de tests/probes/harvest-cast.js por modo. Vistas en ego lite de la capilla, el poste, el rescate y el primer plano. Se corrigieron el brillo excesivo de los ojos y la luz que pasaba por los labios. Quedan el cuello, el movimiento del doble, la escena privada y la batería completa. La publicación de voces y el sitio en vivo se gestionan en otra sesión.
+
 ## 15 de diciembre de 2026 · Voces en el juego web
 
 El usuario autorizó publicar las mezclas y confirmó los derechos de redistribución. assets/voices.js contiene las 456 pistas finales en MP3 y sus duraciones. index.html carga el mismo banco que integra bundle.py. El crédito de Fish Audio aparece en README.md y assets/audio-credits.txt. Las referencias de voz, tomas originales, credenciales y archivos de trabajo se conservan fuera del repositorio.

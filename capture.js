@@ -122,25 +122,6 @@ function createCapture(C,world,farm){
   glow.intensity=.42+.34*open;
   C.g.updateMatrixWorld(true);C.head.localToWorld(glow.position.set(.28,-.21,.54));
  }
- // Solve the two arm segments in torso space. Keep the elbow outside the
- // ribs, and constrain the wrist to the sleeve rather than stretching it.
- function grasp(target){
-  const arm=C.aL,elbow=C.eL;
-  const wrist=C.clawL.position.clone().add(new THREE.Vector3(-.021,-.093,.036));
-  C.g.updateMatrixWorld(true);
-  const delta=C.tor.worldToLocal(target.clone()).sub(arm.position);
-  const a=elbow.position.length(),b=wrist.length();
-  const d=THREE.MathUtils.clamp(delta.length(),Math.abs(a-b)+.001,a+b-.001);
-  delta.normalize();
-  const along=(d*d+a*a-b*b)/(2*d);
-  const bend=new THREE.Vector3(-1,.12,-.18);
-  bend.addScaledVector(delta,-bend.dot(delta)).normalize();
-  const joint=bend.multiplyScalar(Math.sqrt(Math.max(0,a*a-along*along))).addScaledVector(delta,along);
-  arm.quaternion.setFromUnitVectors(elbow.position.clone().normalize(),joint.clone().normalize());
-  const tip=delta.multiplyScalar(d).sub(joint).applyQuaternion(arm.quaternion.clone().invert());
-  elbow.quaternion.setFromUnitVectors(wrist.clone().normalize(),tip.normalize());
-  return wrist;
- }
  function feed(t,gameCamera,still,fx){
   const camera=lens;camera.aspect=gameCamera.aspect;
   if(!built)build();
@@ -204,12 +185,12 @@ function createCapture(C,world,farm){
   limb.position.copy(socket).sub(new THREE.Vector3(0,.244,0).applyQuaternion(limb.quaternion));
   if(hold<1){
    const idleGrip=new THREE.Vector3(-.689+.08*bite,.232+.041*first,.773);
-   grasp(idleGrip);
+   C.grasp('L',idleGrip);
   }
   if(hold>0){
    const shoulder=C.aL.quaternion.clone(),forearm=C.eL.quaternion.clone();
    grip.copy(limb.position).lerp(new THREE.Vector3(-1.05,1.095,.55),yank);
-   const actual=grasp(grip);
+   const actual=C.grasp('L',grip);
    C.aL.quaternion.slerp(shoulder,1-hold);
    C.eL.quaternion.slerp(forearm,1-hold);
    C.g.updateMatrixWorld(true);
