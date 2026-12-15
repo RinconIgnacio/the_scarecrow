@@ -94,6 +94,19 @@ try{
     `${clear} of ${cells} walkable cells within 12 m have line of sight; filmed from (${spot.x.toFixed(1)},${spot.z.toFixed(1)}): ${filmed}; viewfinder "${hint}"${inside.length?'; the mark sits inside a wall collider: '+inside.join(' / '):''}`);
   }
  }
+ // The jacket points to the first crypt mark. Its note survives checkpoint
+ // restore without becoming a sixth tape or making powered optics mandatory.
+ startChapter(chapterIndex('drain'));skipScenes();calm();tick(2);
+ const count=P.tapes.length;
+ cpRestore(cpSnap());showLog();
+ ok(marks[0].done&&$('log').textContent.includes(marks[0].clue)&&P.tapes.length===count,
+    'crypt thread clue persists on rewind without a tape', $('tapeCount').textContent);
+ for(let step=0;step<20&&chap().id==='drain';step++){
+  P.bat=0;setNV(false);calm();
+  const g=current();if(!g)break;
+  playGoal(g);skipScenes()
+ }
+ ok(chap().id==='house','crypt can be completed without camera power',chap().id);
  log(`INFO ${good} of ${all} marks can be recorded`);
 }catch(e){log("PROBE ERROR "+e.stack)}
 finally{restore()}

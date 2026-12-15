@@ -456,6 +456,22 @@ function buildCrypt(ctx){
  lineup.forEach(([x,z,ry],n)=>effigy(x,z,ry,n,n===19?.72:1));
  // Tomás's denim jacket hangs on the fifth effigy of the east wall.
  const jacket=new THREE.Group();jacket.rotation.y=-pi/2;
+ // Reflective repairs share the wall glyph but never count as a third mark.
+ const reflectiveThread=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:canvasTex(256,320,g=>{
+  g.strokeStyle='#faf8de';g.lineWidth=5;g.setLineDash([9,5]);
+  for(const sign of [-1,1]){
+   g.beginPath();g.moveTo(128+sign*49,6);g.lineTo(128+sign*107,42);
+   g.lineTo(128+sign*97,294);g.lineTo(128+sign*12,299);g.stroke()
+  }
+  g.font='bold 48px monospace';g.fillStyle='#fff6d3';g.fillText('79',152,113);
+ })});
+ const seam=new THREE.Mesh(new THREE.PlaneGeometry(.38,.59),reflectiveThread);
+ seam.position.set(0,0,.162);jacket.add(seam);
+ const insignia=new THREE.Mesh(new THREE.PlaneGeometry(.145,.16),
+  new THREE.MeshBasicMaterial({map:ctx.markMap,transparent:true,depthWrite:false}));
+ insignia.position.set(-.081,.116,.164);jacket.add(insignia);
+ seam.visible=insignia.visible=false;
+
  {
   const j=new THREE.Mesh(new THREE.CylinderGeometry(.215,.19,.6,12,1,true),denim);j.scale.z=.68;jacket.add(j);
   const collar=new THREE.Mesh(new THREE.TorusGeometry(.12,.035,5,12),denim);collar.rotation.x=pi/2;collar.position.y=.29;collar.scale.set(1.1,.8,1);jacket.add(collar);
@@ -613,7 +629,8 @@ function buildCrypt(ctx){
   items,
   hides:[{x:-4.2,z:-27.45,yaw:0},{x:47.55,z:-44,yaw:-pi/2}],
   creature:{spawn:{x:14,z:-46.25},flight:false},
-  marks:[{x:22.02,y:1.75,z:-36,yaw:pi/2},{x:20.6,y:1.75,z:-50.48,yaw:0}],
+  nightVision(on){seam.visible=insignia.visible=!!on;denim.emissive.setHex(on?0x354741:0)},
+  marks:[{x:22.02,y:1.75,z:-36,yaw:pi/2,clue:'El mismo hilo que en la chaqueta de Tomás. La cosecha del 79.'},{x:20.6,y:1.75,z:-50.48,yaw:0}],
   ceilingAt,
   surfaceAt(x,z){return puddles.some(([px,pz,w,d])=>((x-px)/w)**2+((z-pz)/d)**2<1)?'water':'stone'},
   // The engine calls this when a 'use' goal fires; the lamp lights the bulbs to the root shaft.

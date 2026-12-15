@@ -551,7 +551,7 @@ function reset(first){
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:PASS_DELAY,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(30,50),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0,bank:0,dive:0,unseen:false,pv:new THREE.Vector3(),pp:new THREE.Vector3()});
  cab.visible=false;moon.color.setHex(0xa2d7f0);C.g.visible=false;wingShadow.hide();cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
-function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
+function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;Z.nightVision?.(P.nv);renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
 function timecode(seconds){
  return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,Math.floor(seconds)%60].map(n=>String(n).padStart(2,'0')).join(':')
@@ -704,7 +704,7 @@ function updateTape(dt){
      if(mark===marks[3]){blinker.visible=false;meetNico()}
      speak(mark.clue,1,readT(mark.clue));
      msg(nightLead(),4);
-    }else if(dialogue&&mark.clue){speak(mark.clue,1,5);msg('Batería +25%',3)}
+    }else if(dialogue&&mark.clue&&Z.id!=='crypt'){speak(mark.clue,1,5);msg('Batería +25%',3)}
     else msg(()=>(mark.clue?tr(mark.clue)+'  ·  ':'')+tr('Batería +25%'),5);
     hint=tr('Prueba')+' '+marks.filter(m=>m.done).length+'/'+marks.length;
    }
@@ -1233,6 +1233,9 @@ function showLog(){
   :drawZoneSketch($('fieldMap'),P,Z,Z.seen,tr,title,goals);
  const entries=P.tapes.map(i=>STORY.tapes[i].line);
  const found=echoes.saved().map(id=>STORY.finds[id][1]);
+ if(!night)zones.crypt.marks.forEach((mark,i)=>{
+  if(mark.clue&&filmed.has('crypt:'+i))found.push(mark.clue)
+ });
  if(night){
   for(const mark of marks)if(mark.done)entries.push(mark.clue);
   $('emptyTapes').hidden=!!entries.length;
@@ -1781,7 +1784,7 @@ function boardUp(id){const b=boards[id];if(!b)return;b.hp=b.max;planks(b);
 function breakBoard(id){const b=boards[id];b.hp=0;planks(b);const pos=soundAt(b.position);
  if(id==='puerta'){casaDoor.locked=false;if(!casaDoor.open)doors.toggle(casaDoor,C,true);fx('clatter',.6,{pos})}else fx('glass',.6,{pos})}
 Object.assign(zones.farm,{use:boardUp,reset(){for(const b of Object.values(boards)){b.hp=0;planks(b);b.rotation.set(0,0,0)}casaDoor.locked=false}});
-const zoneCtx={scene,touch:LOWGFX,canvasTex,surface:farm.surface,sky:farm.sky,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
+const zoneCtx={scene,markMap,touch:LOWGFX,canvasTex,surface:farm.surface,sky:farm.sky,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
 // A hiding place the zone built itself keeps its mesh; otherwise it gets a wardrobe.
 function hideSpot(h,z){
  if(!h.mesh)return wardrobe(h.x,h.z,h.yaw,z);
@@ -2417,7 +2420,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   if(!Z.farm)phantom=Math.max(phantom,1);   // false alarms belong to the farm
   phantom-=dt;if(phantom<0){phantom=rnd(25,60);if(C.state!=='hunt'&&C.state!=='wait'&&pd>35&&!P.hidden){const a=rnd(0,6.28),pan=panAt(new THREE.Vector3(P.pos.x+Math.cos(a)*18,0,P.pos.z+Math.sin(a)*18));if(Math.random()<.5)fx('flap',.16*ambience,{rate:.68,pan});else for(let i=0;i<2;i++)fx('grass'+(Math.random()*3|0),.22*ambience,{rate:.7,delay:i*.42,pan})}}
   if(danger>.3&&!P.hidden&&!$('steady').checked){camera.position.x+=rnd(-1,1)*.012*danger;camera.position.y+=rnd(-1,1)*.012*danger}
-  put($('stamfill').style,'width',Math.round(P.stam*100)+'%');put($('stam').style,'opacity',P.stam<.99?1:0)}
+  put($('stamfill').style,'width',Math.round(P.stam*100)+'%');put($('stam').style,'opacity',P.stam<.99?'1':'0')}
  else if(P.dead){
   S.deadT+=dt;
   const still=$('steady').checked||reduced.matches;

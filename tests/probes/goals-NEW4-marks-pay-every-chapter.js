@@ -88,7 +88,7 @@ try{
  for(let step=0;step<300&&$('win').classList.contains('hide');step++){
   skipScenes();if(!$('win').classList.contains('hide'))break;
   const c=chap(),g=current();
-  if(!seen.includes(c.id)){seen.push(c.id);tick(2);const n=film();per[c.id]={zone:Z.id,n,hud:P.recordings+'/'+marks.length};bonus+=n*25}
+  if(!seen.includes(c.id)){seen.push(c.id);tick(2);const n=film();per[c.id]={zone:Z.id,n,hud:n+'/'+marks.length};bonus+=n*25}
   if(!g){tick();continue}
   playGoal(g);
  }

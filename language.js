@@ -2,6 +2,7 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  "El mismo hilo que en la chaqueta de Tomás. La cosecha del 79.":"The same thread as on Tomás’s jacket. The harvest of ’79.",
   "LUCÍA (monitor): Quédate abajo. Yo me levanto.":"LUCÍA (monitor): Stay down. I’ll stand up.",
   "LUCÍA: Si se corta, como en casa. Dos golpes en la pared.":"LUCÍA: If we lose the signal, just like at home. Two knocks on the wall.",
   "NICO (radio): Y yo doy el último.":"NICO (radio): And I knock once back.",
