@@ -35,3 +35,5 @@ Keep the play area full screen. Anchor power at top right and the tape clock at 
 ## Components
 
 Pair keyboard actions with touch controls. Keep camera settings functional, including reduced motion during capture. Put runtime translations in language.js and paired menu text in index.html.
+
+On short landscape screens the story menu uses two columns between the tape readouts. Keep the title, language switch and recording clock clear of the menu. In La última cinta the camera reveals names on marked surfaces. Keep recording progress away from the center of the viewfinder.

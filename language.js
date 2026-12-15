@@ -2,6 +2,10 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  'Grabaciones':'Recordings',
+  'Busca a Nico o arranca la camioneta':'Find Nico or start the truck',
+  'Reiniciar noche':'Restart night',
+  'Las cintas de Tomás están repartidas por la granja.':'Tomás’s tapes are scattered around the farm.',
   'La última cinta':'The Last Tape',
   'Campaña original':'Original campaign',
   'Jugar · La última cinta':'Play · The Last Tape',

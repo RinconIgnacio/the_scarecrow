@@ -1,7 +1,7 @@
 # La última cinta · 14 de diciembre de 2026
 
 - Primera versión en codex/one-night. Partida nueva en ?night=1 sin sustituir la campaña de siete capítulos. Detalles, cambios y pruebas en HANDOFF.md.
-- Pendiente revisar encuadre y controles en escritorio y táctil, probar la señal en el maíz y comprobar la publicación.
+- Revisados el encuadre y los controles en escritorio y táctil emulado, la señal en el maíz y los dos finales. Tras integrar, verificar la URL principal y ?night=1 en Pages. Queda por medir la dificultad en una partida humana completa.
 
 # The Scarecrow · Estado de trabajo
 

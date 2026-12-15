@@ -53,7 +53,17 @@ assetsReady.then(()=>{
   if(rescue){recordMark(1);recordMark(2)}
   for(const id of ['llaves','gasolina','candado','correa'])useTarget(id);
   check(current()?.id==='truck'&&parts()===3,'Repairs unlock the truck');
-  if(rescue)recordMark(3);
+  if(rescue){
+   recordMark(3);tick(3);
+   check(story.nico.visible&&savedRun()?.cp.filmed.includes('farm:3'),'Nico follows and the post is saved');
+   cpRestore(savedRun().cp);tick(2);
+   check(story.nico.visible&&marks[3].done,'Rewind keeps Nico with the player');
+  }else{
+   press('KeyZ');press('KeyF');face(marks[3].mesh.position,.4,3);tick(55);
+   check(!marks[3].done,'The post needs both clues');
+  }
+  const truck=itemFor('truck');
+  check(labelOf(truck)===tr(rescue?'Salir con Nico':'Irte sin Nico'),'Truck prompt names the choice');
   useTarget('truck');
   check(!$('win').classList.contains('hide')&&!savedRun(),'Finished and cleared the night checkpoint');
   return $('winStory').innerText.trim();
@@ -61,15 +71,23 @@ assetsReady.then(()=>{
  try{
   check(new URLSearchParams(location.search).has('night')&&CAMPAIGN.length===1,'One-night route selected');
   window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/30;
-  $('go').click();if(!S.started)$('go').click();skip();
+  $('go').click();if(!S.started)$('go').click();
+  let revealed=false,shadow=false;
+  for(let i=0;cut&&i<750;i++){frame();revealed||=C.g.visible||wingShadow.visible}
+  check(!cut&&!revealed&&C.state==='wait','No creature or shadow in the opening');
+  P.pos.set(.4,0,58);
+  for(let i=0;i<80;i++){frame();revealed||=C.g.visible;shadow||=wingShadow.visible}
+  check(!revealed&&shadow&&C.firstPass,'First contact on the road is the passing shadow');
   check(current()?.id==='film'&&marks.length===4,'Starts with the house recording');
   const house=marks[0].mesh;
   face(house.position,house.rotation.y,3);
   P.bat=0;press('KeyQ');press('KeyE');tick(65);
   check(!P.raised&&!filmed.size&&current()?.id==='film','A lowered empty camera and Use cannot advance the story');
-  P.bat=.6;press('KeyZ');tick(65);
+  check(P.bat>0&&P.bat<=.12,'Lowering the camera recovers reserve power');
+  press('KeyZ');tick(65);
   check(!filmed.size&&current()?.id==='film','Optical zoom alone cannot record');
-  recordMark(0);tick(3);
+  recordMark(0);tick(3);showLog();
+  check($('log').textContent.includes(tr(STORY.night.clues[0])),'The recording is readable in the log');
   check(current()?.id==='parts'&&savedRun()?.cp.g==='parts'&&classicIntact(),'House recording unlocks repairs in a separate save');
   die();tick(210);$('retry').click();tick(2);
   check(!P.dead&&marks[0].done&&current()?.id==='parts','Rewind restores the house recording and repair goal');

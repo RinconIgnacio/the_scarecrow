@@ -6,10 +6,18 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 
 > Choose **EN** or **ES** on the title screen or in Settings. Spanish is the default. General, Display and Camera preferences are saved locally when browser storage is available.
 
-## Story
-A year ago Tomás vanished while filming the abandoned Ibarra farm. Lucía and Nico drive Route 9 on the anniversary and run into a black truck with no one at the wheel. The campaign runs seven chapters, about an hour and three quarters: **The Chapel**, **The Drain** (tunnels under the chapel), **The House**, **The Harvest** (the original repair-the-truck loop), **The Wings**, **The Station** and **The Bell** (the sheriff's station in town). Cutscenes link them, from the prologue on the road to the epilogue at the post. The title screen's **Chapters** button replays any chapter you have reached; **Rewind** restarts the current chapter.
+## La última cinta
 
-Tomás hid **five tapes** around the farm: at the well, the silos, the empty post in the north-east field, the cemetery and his camp by the road. Each one plays a subtitled recording and adds to the log in the pause menu. Escape with all five to unlock the true ending. Press Space or Enter, or tap **Skip**, to skip any cutscene.
+[Play the one-night story](https://rinconignacio.github.io/the_scarecrow/?night=1) or select **La última cinta** on the title screen, then **Jugar**. **Campaña original** returns to the seven chapters. Each story keeps its own save and tape collection. Display, language and control preferences apply to both.
+
+Lucía finds her younger brother’s truck where Tomás disappeared a year earlier. Walk to the farmhouse and frame the mark on the back wall with night vision and zoom for a moment. On desktop, F and Z toggle those modes. On touch, use NV and 2×. Lowering the camera restores up to 12% emergency power. The hunter can hear the camera.
+
+You can leave after repairing the truck. To look for Nico, record the other marks inside the barn and chapel and follow the three flashes after the bell. The pause map and recording log keep track of the clues. Your decision at the truck changes the ending.
+
+## Original campaign
+A year ago Tomás vanished while filming the abandoned Ibarra farm. Lucía and Nico drive Route 9 on the anniversary and run into a black truck with no one at the wheel. The campaign runs seven chapters, starting with **The Chapel**, **The Drain** (tunnels under the chapel), **The House**, **The Harvest** (the original repair-the-truck loop), **The Wings**, **The Station** and **The Bell** (the sheriff's station in town). Cutscenes link them, from the prologue on the road to the epilogue at the post. The title screen's **Chapters** button replays any chapter you have reached; **Rewind** restarts the current chapter.
+
+Tomás hid **five tapes**. Check the tunnels and farm as you explore. The Harvest gives you another chance to collect missing recordings. Each one plays a subtitled recording and adds to the log in the pause menu. Escape with all five for an extra recording after the epilogue. Press Space or Enter, or tap **Skip**, to skip any cutscene.
 
 ## Features
 - **Storm on Route 9** lights up the wind pump and glints off rainwater in the tire tracks. Listen for the thunder just after the flash. Reduced motion turns off lightning and walking sway.

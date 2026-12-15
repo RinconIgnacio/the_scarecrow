@@ -4,7 +4,8 @@ Rama codex/one-night desde 0712f31. La campaña original sigue en la raíz. El b
 
 story.js, game.js, index.html y language.js añaden una introducción sin revelar la criatura, la marca obligatoria de la casa, la reparación y la decisión de irse a solas o seguir las señales para encontrar a Nico. El poste se activa tras la campana y las tres marcas. Bajar la cámara devuelve hasta un 12 % de batería. La pantalla final de la campaña sitúa a Lucía en la comisaría.
 
-tests/night.js se empaqueta con tests/playtest.py y se abre con ?night=1 en un origen de pruebas. Verifica interacciones, rebobinado, finales y aislamiento. El cazador está inmóvil en esta prueba. Pasó en escritorio y táctil emulado. tests/checks.js pasó 391 comprobaciones en cada modalidad tras completar las traducciones y usar orígenes independientes. Falta revisión visual.
+tests/night.js se empaqueta con tests/playtest.py y se abre con ?night=1 en un origen de pruebas. Verifica interacciones, rebobinado, finales y aislamiento. La prueba usa la IA real en el primer vuelo y detiene al cazador al comprobar las interacciones. Pasaron 27 comprobaciones en escritorio y en táctil emulado. tests/checks.js pasó 391 comprobaciones en cada modalidad tras completar las traducciones y usar orígenes independientes.
+La segunda revisión añade nombres visibles por infrarrojos, el ruido de la cámara que oye el cazador, transcripciones en Grabaciones y el aviso de a quién dejarías al arrancar. Se revisaron la portada, el inicio, el visor en la casa y la señal en el poste. style.css corrige el menú en horizontal y aparta el progreso de grabación de la mira. README.md, DESIGN.md y tests/README.md describen la variante. No se ha probado en un teléfono físico ni se ha recorrido a mano toda la partida.
 
 # The Scarecrow · Campaign v20a
 

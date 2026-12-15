@@ -464,6 +464,10 @@ const tape=hands.camcorder(post);tape.position.set(-.504,.06,-.344);tape.rotatio
 const playButton=$('go');
 let modelState='loading';
 function showModelState(){
+ if(night){
+  for(const b of document.querySelectorAll('.restart'))b.querySelector('span').textContent=tr('Reiniciar noche');
+  $('logTab').querySelector('span').textContent=tr('Grabaciones');
+ }
  $('switchStory').querySelector('span').textContent=tr(night?'Campaña original':'La última cinta');
  playButton.disabled=modelState==='loading';
  playButton.setAttribute('aria-busy',String(playButton.disabled));
@@ -506,8 +510,8 @@ const siegeClock=g=>{const s=Math.ceil(Math.max(0,g.seconds-goalT));return ' · 
 function updObj(){
  const before=$('obj').innerHTML,c=chap(),line=(ok,text)=>`<div class="${ok?'ok':''}">${text}</div>`;
  $('obj').innerHTML=(c.any?c.goals:[current()].filter(Boolean)).map(g=>g.kind==='collect'&&!g.items?line(false,tr(g.text)+` ${g.ids.filter(gotId).length}/${g.ids.length}`):g.kind==='collect'?
-  g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(g.text)+(g.siege?siegeClock(g):g.kind==='survive'&&g===started?survBar(g):''))).join('')
-  +(night?`<div class="tapes">${tr(nightLead())}</div>`:`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`)
+  g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(night&&marks[3].done?'Lleva a Nico a la camioneta':g.text)+(g.siege?siegeClock(g):g.kind==='survive'&&g===started?survBar(g):''))).join('')
+  +(night?(marks[3].done?'':`<div class="tapes">${tr(nightLead())}</div>`):`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`)
   +(P.bottles?`<div class="tapes">${tr('Botellas')} ${P.bottles} · ${TOUCH?'G':'[G]'} ${tr('lanzar')}</div>`:'');
  $('tbG').dataset.count=String(P.bottles);
  $('tbG').disabled=!P.bottles;
@@ -523,7 +527,7 @@ function msg(t,s=3){
  $('msg').textContent=currentMessage();$('msg').style.opacity=1;msgT=s}
 // Chapter 4's repair parts found so far.
 const parts=()=>['llaves','gasolina','correa'].filter(k=>P.got[k]).length,cnt=parts;   // cnt: v15-v19's name, kept for its tests and route runs
-// Filming the marks is optional. Keeping one in frame costs time and light.
+// The campaign's optional marks carry the clues in La última cinta.
 // `marks` holds the live zone's marks; enterZone swaps them.
 const marks=[];
 const markMap=canvasTex(256,256,g=>{
@@ -545,9 +549,18 @@ if(night){
  const signal=makeMark(x+.09,1.95,z+.19,.4);
  signal.mesh.material.side=THREE.DoubleSide;
  marks.push(signal);
- marks.forEach((m,i)=>m.clue=STORY.night.clues[i]);
+ marks.forEach((m,i)=>{
+  m.clue=STORY.night.clues[i];
+  const label=canvasTex(256,64,g=>{
+   g.font='44px Lacquer, sans-serif';g.textAlign='center';g.fillStyle='#efe9cc';
+   g.fillText(['TOMÁS','1979','I B A R R A','NICO'][i],128,47,242);
+   for(let k=0;k<380;k++)g.clearRect(rnd(0,256),rnd(0,64),rnd(1,8),2);
+  });
+  const tag=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.325),new THREE.MeshBasicMaterial({map:label,transparent:true,side:m.mesh.material.side}));
+  tag.position.set(0,-.92,0);m.mesh.add(tag);
+ });
 }
-function canSignal(){return night&&parts()===3&&marks[0].done&&marks[1].done&&marks[2].done&&!marks[3].done}
+function canSignal(){return night&&marks[0].done&&marks[1].done&&marks[2].done&&!marks[3].done&&parts()===3}
 function nightLead(){
  if(marks[3].done)return 'Lleva a Nico a la camioneta';
  if(canSignal())return 'Graba los tres destellos en el poste para encontrar a Nico';
@@ -588,7 +601,9 @@ function drainCamera(dt){
  P.bat=Math.max(0,P.bat-dt*powerDraw());
  if(before>.2&&P.bat<=.2){fx('switch',.17);fx('switch',.12,{delay:.17})}
  if(!P.bat){
-  setNV(false);micLevel=0;fx('switch',.23);msg(night?(TOUCH?'Baja la cámara con CAM para recuperar carga':'Baja la cámara con Q para recuperar carga'):'Batería agotada',4);
+  setNV(false);micLevel=0;fx('switch',.23);
+  if(night)msg(TOUCH?'Baja la cámara con CAM para recuperar carga':'Baja la cámara con Q para recuperar carga',4);
+  else msg('Batería agotada',2.5);
  }
 }
 function updateTape(dt){
@@ -619,16 +634,19 @@ function updateTape(dt){
    mark.time=0;continue;
   }
   hint=tr(TOUCH?'Marca · NV + 2×':'Marca · F + Z para grabar');
-  if(P.nv&&P.zoom){
+  if(P.nv&&P.zoom&&P.bat){
    mark.time+=dt;
    hint='● '+tr('GRABANDO')+'  '+Math.min(100,Math.floor(mark.time/1.65*100))+'%';
    if(mark.time>=1.65){
     mark.done=true;filmed.add(Z.id+':'+marks.indexOf(mark));cpWant=true;P.bat=Math.min(1,P.bat+.25);
+    fx('camera',.23);
     if(night){
+     mark.mesh.visible=false;predator.noise(P.pos,14);
      advance();
-     if(mark===marks[3])meetNico();
-    }
-    fx('camera',.23);msg(()=>(mark.clue?tr(mark.clue)+'  ·  ':'')+tr('Batería +25%'),5);
+     if(mark===marks[3]){blinker.visible=false;meetNico()}
+     speak(mark.clue,1,readT(mark.clue));
+     msg(nightLead(),4);
+    }else msg(()=>(mark.clue?tr(mark.clue)+'  ·  ':'')+tr('Batería +25%'),5);
     hint=tr('Prueba')+' '+marks.filter(m=>m.done).length+'/'+marks.length;
    }
   }else mark.time=0;
@@ -940,6 +958,7 @@ const CUES={
    animateCreature(dt,0,true,false,12);
    wingShadow.show(C.pos.x+1.6,C.pos.z-1,Math.PI,C.phase,.85*(1-k),.22);
   }},
+ boardTruck:{start(){story.nico.visible=false;ditched(false);CUES.ignite.start()},tick:(dt,t)=>CUES.ignite.tick(dt,t)},
  ignite:{start(){truckSpeed=0;fx('start',.5);for(const h of tail)h.visible=true},tick(dt,t){head.intensity=t<1.3?(Math.random()<.5?.3:2.6):3}},
  drive:{tick(dt){truckSpeed+=dt*2.4;moveTruck(truckSpeed*dt)}},
  brake:{start(){fx('rev',.3,{rate:.8})},tick(dt){truckSpeed=Math.max(0,truckSpeed-dt*7);moveTruck(truckSpeed*dt)}},
@@ -1059,7 +1078,7 @@ function afterFinale(){
  if(spot.distanceTo(P.pos)<18)spot.set(clamp(P.pos.x+(P.pos.x>0?-26:26),-EDGE,EDGE),0,P.pos.z);
  Object.assign(C,{state:'search',search:14,aware:.5,y:13,fly:true,approach:null});   // v19: it leaves the finale in the air, where the takeoff ended, and comes down on the road
  C.pos.copy(spot);C.pos.z+=9;C.last.copy(spot);C.tgt.copy(spot);C.search=45;C.grace=GRACE;
- resumePlay();chapter(3);msg(current()?.text||'Vuelve a la camioneta',3)
+ resumePlay();chapter(3);msg(night?nightLead():current()?.text||'Vuelve a la camioneta',night?4:3)
 }
 function showPage(tapes){
  $('logPage').hidden=!tapes;$('mapPage').hidden=tapes;
@@ -1071,23 +1090,33 @@ $('logTab').onclick=()=>showPage(true);
 const SKETCH_TITLES={crypt:'BAJO LA CAPILLA',station:'COMISARÍA DE SAN ISIDRO'};
 function showLog(){
  $('pauseTime').textContent=timecode(campaignT);
- {const c=chap();$('pauseChapter').textContent=(night?tr('RUTA 9'):tr('CAPÍTULO '+ROMAN[c.chapter-1]))+' · '+tr(c.title)}   // the chapter's own title, as Chapters lists it; the beat cards are chapterLabel()
+ {const c=chap();$('pauseChapter').textContent=storyTitle(c)}   // the chapter's own title, as Chapters lists it; the beat cards are chapterLabel()
  $('pauseObj').innerHTML=$('obj').innerHTML;
  $('tapeCount').textContent=P.tapes.length+'/'+STORY.tapes.length;
- $('emptyTapes').hidden=!!P.tapes.length||!inter.some(o=>o.kind==='tape'&&o.on);$('emptyTapes').textContent=tr('Tomás escondió sus cintas donde grababa. En este capítulo hay una.');
+ $('emptyTapes').hidden=!!P.tapes.length||!inter.some(o=>o.kind==='tape'&&o.on);
+ $('emptyTapes').textContent=tr(night?'Las cintas de Tomás están repartidas por la granja.':'Tomás escondió sus cintas donde grababa. En este capítulo hay una.');
  const goals=chap().harvest?[]:goalSpots(current()),title=SKETCH_TITLES[Z.id];
  const repairs=chap().harvest&&(!night||current()?.id==='parts');
  if(night){
   if(!marks[0].done)goals.push(marks[0].mesh.position);
-  else if(canSignal())goals.push(STORY.post);
-  else if(parts()===3)goals.push(farm.truck.position);
+  else if(parts()===3){
+   goals.push(farm.truck.position);
+   if(canSignal())goals.push(STORY.post);
+   else if(!marks[3].done)for(const mark of marks.slice(1,3))if(!mark.done)goals.push(mark.mesh.position);
+  }
  }
  $('fieldMap').setAttribute('aria-label',tr(Z.farm?'Mapa de la granja':'Croquis: '+title));
  $('legendGoal').textContent=tr(repairs?'Pendiente':'Objetivo');$('legendFound').hidden=!repairs;
  if(!$('pause').classList.contains('hide'))Z.farm?drawFieldMap($('fieldMap'),P,fields,paths,blds,tr,{harvest:repairs,goals})
   :drawZoneSketch($('fieldMap'),P,Z,Z.seen,tr,title,goals);
- $('log').innerHTML=P.tapes.map(i=>`<li>${tr(STORY.tapes[i].line)}</li>`).join('');
- $('logWrap').hidden=!P.tapes.length
+ const entries=P.tapes.map(i=>STORY.tapes[i].line);
+ if(night){
+  for(const mark of marks)if(mark.done)entries.push(mark.clue);
+  $('emptyTapes').hidden=!!entries.length;
+  $('tapeCount').textContent=entries.length+'/'+(STORY.tapes.length+marks.length);
+ }
+ $('log').innerHTML=entries.map(line=>`<li>${tr(line)}</li>`).join('');
+ $('logWrap').hidden=!entries.length
 }
 $('skip').onclick=()=>{if(cut)endCut()};
 // ---------- creature AI ----------
@@ -1767,6 +1796,7 @@ const stored=(k,v)=>{try{return JSON.parse(localStorage.getItem(savePrefix+k))??
 const tapeIds=v=>Array.isArray(v)?[...new Set(v.filter(i=>Number.isInteger(i)&&i>=0&&i<STORY.tapes.length))]:[];
 function loadTapes(){P.tapes=tapeIds(stored('tapes',[]))}
 function saveTapes(){store('tapes',tapeIds([...tapeIds(stored('tapes',[])),...P.tapes]))}
+function storyTitle(c){return (night?tr('RUTA 9'):tr('CAPÍTULO '+ROMAN[c.chapter-1]))+' · '+tr(c.title)}
 function chapterLabel(){const c=chap();if(night)return ['RUTA 9',c.title];return c.harvest?STORY.chapters[Math.min(parts(),3)]:['CAPÍTULO '+ROMAN[c.chapter-1],c.title]}
 // Collect and pick-up goals finish on their own; the rest are finished by done().
 function finished(g){if(g.kind==='film')return marks[0].done;return g.kind==='collect'?g.ids.every(gotId):g.kind==='obj'?gotId(g.id):false}
@@ -1842,7 +1872,17 @@ function goalSpots(g){
 }
 const holdOf=o=>current()?.siege&&boards[o.id]?SIEGE.hold:o.kind==='use'&&goalAt(o.id)===current()?current().hold||0:0;
 // A use goal's own label shows only while it is the current goal; before that the item's plain label (E gives its `early` line).
-const labelOf=o=>tr(o.kind==='truck'?(night&&parts()===3?(marks[3].done?'Salir con Nico':'Irte sin Nico'):!chap().harvest?'Subir a la camioneta':parts()===3?'Reparar y arrancar':'Revisar la camioneta'):o.kind==='obj'&&o.id==='correa'&&!P.unlocked?'Ver la correa encadenada':o.kind==='use'&&goalAt(o.id)===current()&&goalAt(o.id).label||o.label);
+function labelOf(o){
+ if(o.kind==='truck'){
+  if(!chap().harvest)return tr('Subir a la camioneta');
+  if(parts()!==3)return tr('Revisar la camioneta');
+  if(night)return tr(marks[3].done?'Salir con Nico':'Irte sin Nico');
+  return tr('Reparar y arrancar');
+ }
+ if(o.kind==='obj'&&o.id==='correa'&&!P.unlocked)return tr('Ver la correa encadenada');
+ const g=o.kind==='use'&&goalAt(o.id);
+ return tr(g&&g===current()&&g.label||o.label);
+}
 // The goal this item or spot serves next: the first unfinished goal that takes it.
 function goalAt(id){return chap().goals.find(g=>!goalDone(g)&&(g.kind==='collect'?g.ids.includes(id)&&!P.got[id]:g.kind==='obj'?g.id===id:g.kind==='use'&&(g.item||g.id)===id))}
 function resolvable(g){
@@ -1903,7 +1943,11 @@ function stepGoals(dt){
  // He holds it up over the corn so she can see it.
  const signal=canSignal();
  const b=goalT%2.8;blinker.visible=!!((g?.blink||signal)&&Z.farm&&!chapterOver)&&(b<.3||b>.5&&b<.8||b>1&&b<1.3);
- if(signal)blinker.position.set(STORY.post.x,3.6,STORY.post.z);
+ if(signal){
+  const d=Math.hypot(P.pos.x-STORY.post.x,P.pos.z-STORY.post.z);
+  blinker.position.set(STORY.post.x,1.95+1.65*THREE.MathUtils.smoothstep(d,8,20),STORY.post.z);
+  if(d<13&&P.nv)blinker.visible=false;
+ }
  else if(g?.blink)blinker.position.set(g.at[0],2.2,g.at[1]);
  // Nico keeps a step behind her while they move together.
  if((g?.nico||night&&marks[3].done)&&Z.farm){const n=story.nico.position,dx=P.pos.x-n.x,dz=P.pos.z-n.z,d=Math.hypot(dx,dz);
@@ -2036,7 +2080,7 @@ $('chapters').onclick=()=>{
  const furthest=stored('chapter',0);
  $('chapterList').replaceChildren(...CAMPAIGN.map((c,i)=>{
   const li=document.createElement('li'),b=document.createElement('button'),label=document.createElement('span'),arm=document.createElement('span');
-  label.textContent=(night?tr('RUTA 9'):tr('CAPÍTULO '+ROMAN[c.chapter-1]))+' · '+tr(c.title);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
+  label.textContent=storyTitle(c);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
   b.onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress(b))return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start')};
   li.append(b);return li}));
  chapterMenu.showModal();
@@ -2047,7 +2091,7 @@ showChapters();
 const cpUsable=cp=>Array.isArray(cp?.pos)&&cp.pos.length===3&&cp.pos.every(Number.isFinite)&&Number.isFinite(cp.t)&&Number.isFinite(cp.bat);
 function savedRun(){const r=stored('run',null);return r?.v===2&&chapterIndex(r.ch)>=0&&cpUsable(r.cp)&&cpUsable(r.start)?r:null}
 function showContinue(){const r=savedRun(),c=r&&CAMPAIGN[chapterIndex(r.ch)];$('continue').hidden=!c;
- if(c)$('continueAt').textContent=(night?tr('RUTA 9'):tr('CAPÍTULO '+ROMAN[c.chapter-1]))+' · '+tr(c.title)}
+ if(c)$('continueAt').textContent=storyTitle(c)}
 $('continue').onclick=()=>{const r=savedRun();if(!r||!modelsReady())return;tapeRun=r;CH=chapterIndex(r.ch);cpRestore(r.cp,'start')};
 // Menú principal: the run stays at its last checkpoint; Continuar picks it up.
 function toTitle(){

@@ -264,7 +264,7 @@ STORY.night={
   {id:'film',kind:'film',text:'Graba la marca en la casa con visión nocturna y zoom',
    say:['TOMÁS (cinta): Lu, en la pared del fondo de la casa. A simple vista no se ve.','La casa está a la izquierda del camino. La marqué en el mapa.']},
   harvest.goals.find(g=>g.id==='parts'),
-  {id:'truck',kind:'use',text:'Vuelve a la camioneta',say:'NICO (radio): ¡Lu! Estoy en el maíz. ¿Me oyes?'}
+  {id:'truck',kind:'use',text:'Busca a Nico o arranca la camioneta',say:'NICO (radio): ¡Lu! Estoy en el maíz. ¿Me oyes?'}
  ],
  clues:[
   'TOMÁS: Papá escondió las llaves aquí. Dejé dos marcas más. Granero y capilla.',
@@ -289,7 +289,7 @@ STORY.scenes.alone=[
 ];
 STORY.scenes.together=[
  {dur:4,from:[.6,1.5,76],to:[1.1,1.5,76.5],look:[3.8,1.35,79],cue:'stay',line:'NICO: Eran tres destellos. Así nos llamaba él para cenar.'},
- {...ignition,line:'LUCÍA: Sube. No mires atrás.'},
+ {...ignition,cue:'boardTruck',line:'LUCÍA: Sube. No mires atrás.'},
  {...road,line:'En el espejo solo veo maíz.'},
  {...STORY.scenes.epilogue[2],cue:'emptyPost',line:'En la pantalla, tres destellos junto al poste.'}
 ];
