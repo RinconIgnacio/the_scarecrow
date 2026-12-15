@@ -76,3 +76,12 @@ The Scarecrow · Spoken dialogue
 Six synthetic voices generated with Fish Audio (https://fish.audio/).
 Original English and Spanish dialogue, edited and mixed for the game.
 assets/voices.js contains the final recordings. The sound effect licenses above do not cover these voices.
+
+The Scarecrow · Vocal reactions
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+Edited excerpts from Freesound, retimed and mixed into the English and Spanish tracks.
+Frightened Breathing.aiff · nickrave · https://freesound.org/people/nickrave/sounds/112557/
+Womans breath and shock.wav · Jorgemaca · https://freesound.org/people/Jorgemaca/sounds/669295/
+Scared Male Heavy Breathing · casiba842 · https://freesound.org/people/casiba842/sounds/554307/
+Woman Screaming · DanJFilms · https://freesound.org/people/DanJFilms/sounds/845164/
+Male Screams [1] · marc3122 · https://freesound.org/people/marc3122/sounds/556976/

@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · Interpretación de las voces
+
+La actualización conserva la campaña y la partida de una noche. En assets/voices.js se editaron 113 frases por idioma, con pausas distintas en inglés y español. Lucía grita cuando cede la reja y Nico cuando lo levantan. Los cinco efectos CC0 están acreditados en assets/audio-credits.txt. El código de carga de index.html pide la versión f4203595. Las grabaciones de trabajo siguen fuera del repositorio.
+
+Se decodificaron las 456 pistas y las 64 tomas con voz caben en su plano. El margen mínimo es de 140 ms. Pasaron 114 comprobaciones de sonido e idioma y, por modalidad, 391 de campaña y 57 de una noche con ?night=1. Se probaron escritorio y tacto emulado.
+
 ## 15 de diciembre de 2026 · Voces en el juego web
 
 El usuario autorizó publicar las mezclas y confirmó los derechos de redistribución. assets/voices.js contiene las 456 pistas finales en MP3 y sus duraciones. index.html carga el mismo banco que integra bundle.py. El crédito de Fish Audio aparece en README.md y assets/audio-credits.txt. Las referencias de voz, tomas originales, credenciales y archivos de trabajo se conservan fuera del repositorio.

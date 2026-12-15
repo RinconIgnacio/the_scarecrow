@@ -14,6 +14,11 @@
     const samples=buffer.getChannelData(0);
     let peak=0;for(const a of samples)peak=Math.max(peak,Math.abs(a));
     if(!(peak>.015&&peak<1.05))throw Error('amplitude '+peak+' '+text+' '+lang);
+    // The scream follows the narration at the grate. Nico cries out before the voice-over.
+    if(text===STORY.scenes.fall.find(s=>s.cue==='fall').line)
+     check(samples.subarray(24000*2.6,24000*2.9).some(v=>Math.abs(v)>.08),'Grate reaction in '+lang);
+    if(text===STORY.scenes.taken.find(s=>s.cue==='lift').line)
+     check(buffer.duration>4.8&&samples.subarray(24000*4.3).some(v=>Math.abs(v)>.03),'Abduction and narration in '+lang);
     lowest=Math.min(lowest,peak);highest=Math.max(highest,peak);seconds+=buffer.duration;
    }
   }

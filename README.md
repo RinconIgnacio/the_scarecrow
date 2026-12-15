@@ -6,7 +6,7 @@ Your truck dies on a dirt road between cornfields. You have no weapons — only 
 
 > Choose **EN** or **ES** on the title screen or in Settings. Spanish is the default. General, Display and Camera preferences are saved locally when browser storage is available.
 
-The language switch also selects spoken dialogue. Both the browser and standalone game include the same 228 lines in English and Spanish. The six voices were generated with [Fish Audio](https://fish.audio/) and mixed for the game. Playback needs no API key.
+The language switch also selects spoken dialogue. Both the browser and standalone game include the same 228 lines in English and Spanish. The six voices were generated with [Fish Audio](https://fish.audio/) and mixed for the game. The English and Spanish tracks have independently timed pauses, with recorded breaths and screams credited in assets/audio-credits.txt. Playback needs no API key.
 
 ## The creek trail
 
