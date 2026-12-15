@@ -7,7 +7,7 @@
 // The players are bots on real key input (W, Shift, C, E through the keydown handler). They are simple: a FAIL of
 // `some_tried_strategy_finishes_the_chapter` says these six did not, not that no human can.
 // SEEDS: random seeds per strategy.
-{
+(async()=>{
 const __probeStart=performance.now();
 // ---------- shared harness of the creature-* probes (same text in each probe, so every probe stands alone) ----------
 // Frames are ticked by hand at 1/30 s with the GPU call stubbed, like tests/checks.js. Math.random is
@@ -135,8 +135,12 @@ try{
  srand(1);startChapter(chapterIndex('bell'));skipScenes();{const c0=C.pos.clone();let d=0,prev=C.pos.clone();for(let i=0;i<45;i++){tick();d+=flat(C.pos,prev);prev.copy(C.pos)}
   log('INFO measured: the creature covers '+n1(d/1.5)+' m/s while hunting (first 1.5 s); the player sprints 6.4 m/s for 6 s, then walks 3.2 m/s until stamina is back above 0.3 (2.7 s)')}
  const all=[];
+ // Keep each run synchronous, but let the runner poll between strategies.
+ const yieldToBrowser=()=>new Promise(resolve=>setTimeout(resolve,0));
  const a=play('A sprint for every goal; in `street` run for the nearest unused hiding place',()=>bot('goals'),300);all.push(...a);
+ await yieldToBrowser();
  const b=play('B sprint for every goal; in `street` keep running up and down the street',(t,st)=>{const g=current();if(g?.kind==='survive'){const tgt=(st.dir=st.dir||1)>0?{x:30,z:0}:{x:-30,z:0};if(flat(P.pos,tgt)<2)st.dir=-st.dir;walkTo(tgt,true)}else bot('goals')},300);all.push(...b);
+ await yieldToBrowser();
  const c=play('C sprint for every goal; in `street` run laps through the passage, the alley and the station',(t,st)=>{const g=current();if(g?.kind==='survive'){const stops=[{x:14,z:-12},{x:10,z:-27.5},{x:-2.2,z:-16.5},{x:-4,z:-6}];st.k=st.k||0;if(flat(P.pos,stops[st.k%4])<1.3)st.k++;walkTo(stops[st.k%4],true)}else bot('goals')},300);all.push(...c);
  // F: in `street` always head for the walkable spot the player reaches soonest relative to the creature (re-picked twice a second)
  const fieldC=new Float64Array(navCount);
@@ -147,6 +151,7 @@ try{
    for(const i of st.cands){const v=fieldC[i]-1.6*gridDist[i];if(isFinite(v)&&v>bv){bv=v;st.target=cellPoint(i)}}
    st.at=t;forgetPaths()}
   if(st.target)walkTo(st.target,true);else stopKeys()}
+ await yieldToBrowser();
  const f=play('F sprint for every goal; in `street` keep away from it: always head for the spot it will take longest to reach',(t,st)=>{const g=current();if(g?.kind==='survive')evade(t,st);else bot('goals')},300);all.push(...f);
  const flight=[...a,...b,...c,...f],past=flight.filter(o=>o.finished||o.nDone>=4);
  // T2 unit D: bot A is the intended route; B, C, F (running in the open at a hunting creature) and D, E are intended deaths (rule 8), so INFO
@@ -162,11 +167,13 @@ try{
   if(g.kind==='survive'){stopKeys();if(!P.crouch)press('KeyC');return}
   if(P.crouch)press('KeyC');
   walkTo(goalPoint(g),sprintGoals)}}
+ await yieldToBrowser();
  all.push(...play('D hide first, leave when it is 18 m away and not hunting, sprint between goals, hide again when hunted, crouch still in `street`',careful(true),600));
+ await yieldToBrowser();
  all.push(...play('E the same, walking between goals',careful(false),600));
  const fin=all.filter(o=>o.finished);
  A(fin.length>0,'bell.some_tried_strategy_finishes_the_chapter',fin.length+' of '+all.length+' runs finished; furthest goal reached: '+Math.max(...all.map(o=>o.nDone))+' of 6 done; longest survival '+n1(Math.max(...all.map(o=>o.t)))+' s');
 }catch(e){log("PROBE ERROR (no verdict can be drawn from this run): "+e.stack)}
 log('probe ran '+((performance.now()-__probeStart)/1000).toFixed(1)+' s of wall time');
 const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre);
-}
+})();

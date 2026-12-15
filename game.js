@@ -1841,17 +1841,27 @@ function nearHide(){let b=null,bd=Infinity;for(const w of wards)if(!w.used){cons
 // The walk it must be away: SPAWN_MIN, or on a survive goal enough to react and walk to the nearest unused hide first.
 function leadWalk(){if(current()?.kind!=='survive')return SPAWN_MIN;const h=nearHide();return h?Math.max(SPAWN_MIN,(walkDist(h.front,90)/3.2+REACT)*3.3):SPAWN_MIN}
 // A reachable spot unseen, SPAWN_FAR away and farther from where you are going than you are by leadWalk().
-function hiddenSpot(){
+function hiddenSpot(retreat=0){
  const need0=leadWalk(),g=current(),h=g?.kind==='survive'?nearHide():null,pc=walkableCell(P.pos);
  const spots=goalSpots(g).sort((a,b)=>a.distanceTo(P.pos)-b.distanceTo(P.pos));
  let s=walkableCell(h?.front||spots[0]||P.pos);if(!reached[s])s=pc;
  const tail=flood8(s),need=(spawnD[pc]||1)+need0*2;
- for(let k=0;k<tail;k++){const n=queue[k];if(spawnD[n]<need)continue;const c=cellPoint(n);if(c.distanceTo(P.pos)>=(Z.farm?SPAWN_MIN:SPAWN_FAR)&&unseen(c))return c}
+ // A retreat should open the gap, even when it was already beyond the spawn minimum.
+ // In a tight room keep the most distant valid spot on the safe side of the goal.
+ let best=null,bestGap=0;
+ for(let k=0;k<tail;k++){
+  const n=queue[k];if(spawnD[n]<need)continue;
+  const c=cellPoint(n),gap=c.distanceTo(P.pos);
+  if(gap<(Z.farm?SPAWN_MIN:SPAWN_FAR)||gap<=bestGap||!unseen(c))continue;
+  if(gap>=retreat)return c;
+  best=c;bestGap=gap
+ }
+ if(best)return best;
  for(let k=tail-1;k>=0;k--){const c=cellPoint(queue[k]);if(c.distanceTo(P.pos)>=SPAWN_MIN&&unseen(c))return c}
  const sp=Z.creature?.spawn||{x:clamp(P.pos.x+(P.pos.x>0?-30:30),-EDGE,EDGE),z:P.pos.z};return V3([sp.x,0,sp.z])}
 // The placement rule: asleep, flying, out of the world, or unseen and too close: moved to hiddenSpot(). Always a grace.
-function placeFair(force){const need=leadWalk();
- if(force||C.state==='wait'||C.state==='flyby'||!C.g.visible||unseen(C.pos)&&walkDist(C.pos,need)<need){const s=hiddenSpot();C.pos.set(s.x,0,s.z);C.y=0;C.fly=false;C.approach=null;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity}
+function placeFair(force,retreat=0){const need=leadWalk();
+ if(force||C.state==='wait'||C.state==='flyby'||!C.g.visible||unseen(C.pos)&&walkDist(C.pos,need)<need){const s=hiddenSpot(retreat);C.pos.set(s.x,0,s.z);C.y=0;C.fly=false;C.approach=null;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity}
  C.grace=current()?.kind==='survive'?Math.max(GRACE,need/3.3-REACT):GRACE}
 // inView is for vanishing (off screen is enough: you cannot see it leave behind your back); unseen is for appearing.
 const inView=v=>{if(unseen(v))return false;const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1,half=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect);return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(half)};
@@ -2064,7 +2074,7 @@ function stepGoals(dt){
    if(away||near||cap){
     if(!g.siege){if(C.state==='search')Object.assign(C,{search:0,check:null,wait:0});if(away||near)msg('Se alejó.',2.5)}
     done(g.id);
-    if(near||!away){if(near)placeFair(true);Object.assign(C,{state:'roam',aware:0,awayT:AWAY_T});C.tgt=roamPick()}
+    if(near||!away){if(near)placeFair(true,C.gap+Math.max(0,C.closing));Object.assign(C,{state:'roam',aware:0,awayT:AWAY_T});C.tgt=roamPick()}
     return}
    if(C.state==='search'||C.state==='roam'&&!C.awayT)sendAway()}
   else if(!g.siege&&goalT>=g.seconds-LEAVE_LEAD&&goalT-dt<g.seconds-LEAVE_LEAD)sendAway();

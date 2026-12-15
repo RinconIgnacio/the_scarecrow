@@ -1,4 +1,4 @@
-- 15 de diciembre de 2026. Dos voces. Revisar el informe final de asedio y tiempos. HTML y galería guardados fuera de Git.
+- 15 de diciembre de 2026. Dos voces terminado en local. Verificación de 125 ejecuciones en HANDOFF.md. Queda pendiente la prueba física de tacto y auriculares. Sin publicar.
 
 - 15 de diciembre de 2026. Vista local del arroyo terminada en 100x/hollow. Verificación en HANDOFF.md. Pendiente una prueba en teléfono físico. Sin publicar.
 

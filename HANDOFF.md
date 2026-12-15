@@ -1,3 +1,13 @@
+## 15 de diciembre de 2026 · Dos voces, versión local
+
+En game.js el retiro al terminar el escondite intenta aumentar la distancia al jugador antes de mostrar «Se alejó». En la comisaría, una prueba reproducía una aparición a 24,2 m tras estar a 28,4 m. La búsqueda conserva un destino oculto y alcanzable. La prueba del capítulo 7 cede el control al navegador entre estrategias sin modificar las 8 semillas, la entrada, los fotogramas ni los criterios.
+
+Ego lite, escritorio y táctil simulado. Por modo pasaron 391 comprobaciones de campaña, 57 de la noche (cuatro finales, guardados y rebobinado), 28 del doble y 35 de las señales de peligro. Los cuatro recorridos de La cosecha llegaron a la camioneta por modo, dos veces, sin atascarse. El cálculo de los siete capítulos dio un mínimo de 24,9 minutos. Evidencias en .audit/endchecks.log, .audit/night5-0.log, .audit/night5-1.log, .audit/green8.log, .audit/gone2.log, .audit/endroute.log y .audit/endrepeat.log.
+
+Batería completa en .audit/complete.tsv. Pasaron 125 de 125 ejecuciones, 1849 comprobaciones sin fallos ni errores y 44 exenciones previas. No se cambiaron presupuestos ni exenciones.
+
+La copia portátil es The-Scarecrow-Two-Voices.html. La galería Preview.html y los archivos Mimic.blend y Structures.blend se conservan fuera del repositorio. Se abrieron ambas historias desde disco y se verificó el inicio de la partida en ambas modalidades. Blender 5.3.1 abrió las dos escenas y enumeró las seis acciones. Se midió el sonido estéreo en OfflineAudioContext. Quedan por probar los auriculares y el teléfono físico. Rama local 100x/double sin publicar ni integrar en main.
+
 ## 15 de diciembre de 2026 · Dos voces, verificación de juego
 
 game.js mantiene fijo el número de cintas y prepara los dos esqueletos antes de jugar. Ahora el silencio cambia el volumen sin alterar la serie aleatoria del cazador. En story.js y echoes.js se ve a Nico en el final anterior sin que el capó lo oculte. tests/probes/stealth-T4-siege.js deja que el navegador responda entre grupos de partidas. Conserva semillas, pasos, reglas y umbrales.
