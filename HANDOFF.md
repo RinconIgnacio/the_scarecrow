@@ -1,3 +1,7 @@
+## 15 de diciembre de 2026 · Dirección de la capilla
+
+Se integra la guía de montaje de 462fa1f en la rama de desarrollo. El primer encuentro conserva los cortes y diálogos de la campaña. En la prueba de referencia de la capilla faltan las texturas, la articulación de los codos, la reacción de la mandíbula y una luz cálida en ambos modos. El siguiente pase se centra en estos detalles.
+
 ## 15 de diciembre de 2026 · Sonido y verificación de la capilla
 
 En game.js el abrigo suena al soltar los hombros. Se sustituyó el efecto de radio por el roce de tela y se actualizó index.html a 28b. tests/probes/chapel-motion.js verifica el trueno, el roce, el agua y los cuatro apoyos en ese orden. tests/probes/RUN.tsv ejecuta la prueba en escritorio y táctil. Se vieron la carga, la reacción y la salida en la campaña desde la portada a 1440 × 810 y 844 × 390. Vídeo local de 19 s con las dos pistas de voz y comparación sincronizada con 3a8444f.

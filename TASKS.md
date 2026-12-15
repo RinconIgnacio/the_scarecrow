@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026 · Se incorporó docs/CINEMATIC_STORYLINE.md a la rama de la capilla. Comprobado el punto de partida en ordenador y con controles táctiles.
+
 - 15 de diciembre de 2026 · Capilla verificada con sonido, gesto y salida a la carretera. 132 ejecuciones correctas, 44 excepciones previas. En rama de desarrollo, sin publicar en main.
 
 - 15 de diciembre de 2026 · Animada la primera aparición junto al desagüe en codex/red-harvest. Pruebas de agarre, continuidad, giro y reinicio correctas en dos modos. En curso la batería general.
