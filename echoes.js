@@ -50,7 +50,7 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
   clear();notes.clear();seen.clear();
   if(Array.isArray(saved))for(const id of saved)if(Object.hasOwn(STORY.finds,id)&&id!=='tower')notes.add(id);
   seed=crypto.getRandomValues(new Uint32Array(1))[0];next=12+random()*6;walk=pressure=0;lastNoise=-10;lastKind='';
-  for(const p of posts){p.g.position.set(p.x,0,p.z);p.g.visible=false;p.watched=false;p.moved=false}
+  for(const p of posts){p.g.position.set(p.x,0,p.z);p.g.rotation.set(0,0,0);p.g.visible=false;p.watched=false;p.moved=false}
  }
  function read(id){
   if(!Object.hasOwn(STORY.finds,id)||id==='tower')return;
@@ -129,11 +129,12 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
  }
  function step(t,dt,stress,siege,still,chapter){
   now=t;const {x,z}=P.pos;
-  camera.getWorldDirection(direction);fields();
+  direction.set(-Math.sin(P.yaw),0,-Math.cos(P.yaw));
   pressure+=(stress-pressure)*Math.min(1,dt*.65);
   if(C.state==='hunt'||stress>.56||pressure>.42||P.hidden||siege||C.firstPass&&C.state==='flyby'){
    clear();next=Math.max(next,t+7);return
   }
+  fields();
   if(story.nico.visible&&chapter==='harvest'&&!seen.has('warning')){
    seen.add('warning');protect=t;caption('NICO: No contestes.');at('callLu',x+4,z-4,.23,.74,.62)
   }
@@ -187,10 +188,10 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
 }
 
 // The radio exchange branches only after both recordings and the rescue.
-function doubleCues({story,park,cineLamp,fx,scene,steady}){
+function doubleCues({story,park,cellar,cineLamp,fx,scene,steady}){
  const n=story.nico,d=story.double;
  const knocks=()=>{for(const delay of [.15,.39,1.23])fx('wood0',.27,{delay,rate:.77})};
- function light(x,y,z){cineLamp.position.set(x,y,z);cineLamp.intensity=1.65}
+ function light(x,y,z){cineLamp.position.set(x,y,z);cineLamp.intensity=.86}
  function copy(t,x,z,yaw){
   const a=Math.max(0,t-2.05);
   park(d,x+Math.sin(yaw)*a*3.2,z+Math.cos(yaw)*a*3.2,yaw);
@@ -200,14 +201,16 @@ function doubleCues({story,park,cineLamp,fx,scene,steady}){
  }
  return {
   ladder:{start(){for(const delay of [0,.48,.96,1.44,1.92])fx('boots0',.21,{delay,rate:.81})}},
-  farVoice:{start(){scene.fog.density=.011;park(d,-2,77,-1.98);fx('callLu',.23);light(-4,2.8,76)}},
+  farVoice:{start(){scene.fog.density=.011;park(d,-2,77,-1.98);fx('callLu',.23);light(-4,2.8,76);cineLamp.intensity=.42}},
   farDrop:{start(){scene.fog.density=.009;fx('swish',.35,{delay:1.4,rate:.48})},tick(dt,t){copy(t,-2,77,-2.47)}},
-  silence:{start(){park(n,3.45,78.4,-2.13);light(2.3,2.2,77.4);fx('static',.15,{length:.84})},
+  silence:{start(){park(n,-1.72,77.25,2.95);light(-1.05,2.1,75.9);cineLamp.intensity=.39;fx('static',.15,{length:.84})},
    tick(dt,t){poseDouble(n,'protect',t,steady())}},
   code:{start(){n.visible=false;light(-70.8,2.1,8.3);fx('static',.13);knocks();fx('callLu',.33,{delay:1.65})}},
   under:{start(){light(-73,1.8,8.7);knocks()}},
-  rescue:{start(){park(n,-73,8,0);fx('secondBreath',.28);light(-72,2.15,9.7)},
-   tick(dt,t){n.position.y=-1.84*(1-THREE.MathUtils.smoothstep(t,0,1.72));poseDouble(n,'protect',Math.max(0,t-1.68),steady())}},
-  mirror:{start(){light(-1,1.56,75.4);fx('cutCry',.25,{delay:1.52})},tick(dt,t){copy(t,-2,77,Math.PI)}}
+  reels:{start(){cellar.room.visible=true;light(.58,-17.92,-2.1);fx('static',.17,{length:1.9})},
+   tick(dt,t){cellar.update(t,steady())}},
+  rescue:{start(){park(n,-.6,-1,.15);n.position.y=cellar.room.position.y;fx('secondBreath',.28);light(.57,-17.79,-.05)},
+   tick(dt,t){cellar.update(t+2.6,steady());poseDouble(n,'protect',t,steady())}},
+  mirror:{start(){light(-1,1.56,75.4);fx('cutCry',.25,{delay:1.52})},tick(dt,t){copy(t,-2,77,2.79)}}
  }
 }

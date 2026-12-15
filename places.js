@@ -145,7 +145,7 @@ function buildPlaces({scene,farm,M,canvasTex,touch,camera}){
    g.restore()
   }
   if(eye.z<35.48){
-   if(intruder)figure(eye.x-.8,eye.z-1.67,2.28,true);
+   if(intruder)figure(eye.x-.8,eye.z-1.67,eye.y+.18,true);
    figure(eye.x,eye.z,eye.y+.14,false)
   }
   g.fillStyle='#12211b59';for(let y=0;y<192;y+=3)g.fillRect(0,y,256,1);
@@ -170,7 +170,7 @@ function buildPlaces({scene,farm,M,canvasTex,touch,camera}){
  for(let i=0;i<56;i++)box(packing,metal,(i-27.5)*.084,.051,.52,.036,.014,.28);
  const link=new THREE.TorusGeometry(1,.20,touch?4:6,touch?8:12);
  const chains=[];
- for(const [i,count] of [12,16,10,15,12].entries()){
+ for(const [i,count] of [12,16,13,15,12].entries()){
   const x=(i-2)*.96;
   box(packing,metal,x,3.16,.279,.2,.23,.155);
   const chain=new THREE.Group();chain.position.set(x,3.09,.283);packing.add(chain);
@@ -180,13 +180,30 @@ function buildPlaces({scene,farm,M,canvasTex,touch,camera}){
    pose.scale.set(.042,.071,.054);pose.updateMatrix();rings.push(pose.matrix.clone());
   }
   instances(chain,link,enamel,rings);
+  chains.push(chain);
+  if(i===2){
+   const band=new THREE.Mesh(new THREE.TorusGeometry(.071,.009,5,18),trim);
+   band.position.set(0,-1.378,.015);band.scale.y=1.23;chain.add(band);
+   const wrist=print(256,80,g=>{
+    const day=new Date();day.setDate(day.getDate()+1);
+    const date=[day.getDate(),day.getMonth()+1,day.getFullYear()].map(n=>String(n).padStart(2,'0')).join('.');
+    g.fillStyle='#eee8d9';g.fillRect(0,0,256,80);
+    g.fillStyle='#8c2922';g.fillRect(0,0,256,7);
+    g.font='bold 29px monospace';g.fillText('LUCÍA',12,40);
+    g.fillStyle='#211f19';g.font='bold 20px monospace';g.fillText('ING. '+date,12,68);
+    for(let x=116;x<245;x+=5)g.fillRect(x,15,1+noise()*3,27);
+    patina(g,256,80)
+   });
+   wrist.side=THREE.DoubleSide;
+   face(chain,wrist,0,-1.415,.035,.195,.061).rotation.z=.088;
+   continue
+  }
   const tag=print(64,64,g=>{
    g.fillStyle='#e1d2a4';g.fillRect(0,0,64,64);
    g.fillStyle='#482116';g.font='bold 39px monospace';g.fillText(String(75+i),8,51);g.fillRect(28,3,8,7);patina(g,64,64)
   });
   tag.side=THREE.DoubleSide;
   face(chain,tag,0,-.104*count-.038,.006,.173,.173);
-  chains.push(chain)
  }
  const stain=canvasTex(512,256,g=>{
   for(let i=0;i<125;i++){
@@ -234,6 +251,16 @@ function buildPlaces({scene,farm,M,canvasTex,touch,camera}){
   patina(g,512,512)
  });
  face(chapel,names,0,1.73,.145,1.18,1.1);
+ // Nico's cap rests above the rosary. Pale stitches catch the light along the split brim.
+ const felt=new THREE.MeshLambertMaterial({color:0x4a1e1a});
+ function cap(x,y,z,w,h,d,crown=false){
+  const piece=new THREE.Mesh(new THREE.SphereGeometry(1,14,7,0,2*pi,0,crown?pi/2:pi),felt);
+  piece.position.set(x,y,z);piece.scale.set(w,h,d);chapel.add(piece)
+ }
+ cap(-.223,.966,.252,.112,.097,.114,true);
+ cap(-.223,.976,.35,.09,.012,.075);
+ cap(-.223,1.063,.252,.014,.008,.014);
+ for(let i=0;i<6;i++)box(chapel,trim,-.247+i*.008,.979,.422+i*.0005,.003,.012,.004,-.32);
  // A stopped watch, its broken strap, and a rosary left dangling from the lip.
  box(chapel,dark,.203,.986,.178,.404,.041,.077);
  box(chapel,brass,.227,1.026,.187,.153,.116,.092);
@@ -266,7 +293,7 @@ function buildPlaces({scene,farm,M,canvasTex,touch,camera}){
   else if(watching<0||t<watching)watching=t;
   if(tv.visible&&(t<last||t-last>1/(touch?6:10))){
    const age=t-watching;
-   feed(t,eye,steady,near&&age>2&&age<5);last=t
+   feed(t,eye,steady,near&&age>2);last=t
   }
   packing.visible=Math.abs(eye.x-36)<10&&Math.abs(eye.z+12)<12;
   if(!packing.visible||t<swing)swing=-8;

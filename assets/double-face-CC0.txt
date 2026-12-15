@@ -1,0 +1,9 @@
+double-face.glb — Nico and his double
+Source: the project's CC0 Blender cast, adapted from the adult MakeHuman
+Traveler credited in character-credits.txt. Includes the face, hair, eyes,
+hands and original baseball cap and jacket. The shared shoulder fit and
+palm pivots were adapted in Blender with tools/face.py.
+
+https://github.com/makehumancommunity/makehuman
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/

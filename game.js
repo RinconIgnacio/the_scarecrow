@@ -124,6 +124,7 @@ for(let i=0;i<14;i++){
 const fields=[[8,92,10,104],[8,92,-104,-26],[-92,-8,-50,16],[-92,-8,50,104]];
 const paths=[...Hollow.paths,...Hollow.trails];
 const updateHollow=buildHollow({scene,farm,props,cols,camera,touch:LOWGFX,dSeg});
+const cellar=buildCellar({scene,farm,M,canvasTex,touch:LOWGFX});cellar.room.position.y=-20;
 const updatePlaces=buildPlaces({scene,farm,M,canvasTex,touch:LOWGFX,camera});
 const updateRooms=buildRooms({scene,cols,farm,M,canvasTex,touch:LOWGFX});
 const clears=[[19,27,6.2],[51,35,5.6],[55,40,4.5],[30,-62,4],[-50,80,4],[70.4,-97.4,3]];
@@ -517,7 +518,7 @@ function showModelState(){
 // Every way into play waits for the three actor models; after a failed download it reloads the page.
 function modelsReady(){if(modelState==='failed')location.reload();return modelState==='ready'}
 showModelState();
-const assetsReady=Promise.all([C.ready,hands.ready,capture.ready]);
+const assetsReady=Promise.all([C.ready,hands.ready,capture.ready,dressBrothers([story.nico,story.double])]);
 assetsReady.then(()=>{modelState='ready';showModelState()},error=>{
  console.error(error);
  modelState='failed';showModelState();
@@ -843,11 +844,17 @@ function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C
  else if(o.kind==='look'){
   if(o.id==='tower'){
    if(C.state==='hunt'||C.state==='search'||P.airTime||current()?.kind==='survive')return msg('Ahora no puedo subir.',2);
-   const nv=P.nv,escort=story.nico.visible;
+   const nv=P.nv,escort=story.nico.visible;story.nico.visible=false;
    play('lookout',()=>{echoes.clear();story.nico.visible=escort;setNV(nv);camera.fov=Number($('fov').value);camera.updateProjectionMatrix();resumePlay()});
    return
   }
-  if(STORY.finds[o.id]){echoes.read(o.id);cpWant=true;if(o.id.endsWith('Tape'))hands.react('tape')}
+  if(STORY.finds[o.id]){
+   echoes.read(o.id);cpWant=true;
+   if(o.id.endsWith('Tape')){
+    hands.react('tape');
+    if(night)predator.noise(o.pos,17)
+   }
+  }
   fx('swish',.15);msg(o.note,6)
  }
  else if(o.kind==='exit')leave(o);
@@ -986,14 +993,14 @@ const gripR=new THREE.Vector3();
 const cineLamp=new THREE.PointLight(0xc6d2dc,0,13,1.5);scene.add(cineLamp);
 let dawn=false;
 function cineReset(){
- echoes.clear();poseDouble(story.nico,'reset',0);
+ cellar.room.visible=false;echoes.clear();poseDouble(story.nico,'reset',0);
  dawn=false;for(const h of hazards)h.visible=false;
  for(const g of [story.rival,story.reyes,story.nico,story.torch,story.sack,story.dressed])g.visible=false;
  story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
  ditched(false);C.silhouette(false);cineLamp.intensity=0;cineLamp.color.setHex(0xc6d2dc);Z.siren?.forEach(m=>m.emissive.setHex(0));C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;document.body.classList.remove('paused');
 }
 const CUES={
-  ...doubleCues({story,park,echoes,cineLamp,fx,scene,farm,steady:()=>$('steady').checked||reduced.matches}),
+  ...doubleCues({story,park,cellar,cineLamp,fx,scene,steady:()=>$('steady').checked||reduced.matches}),
  sputter:{start(){ditched(true);for(let i=0;i<3;i++)fx('engine',.35,{length:.49,delay:.3+i*.6,rate:.76})},
   tick(dt,t){head.intensity=t>2.4?0:Math.random()<.35?.35:2.4}},
  bell:{start(){for(let i=0;i<3;i++)fx('bell',.36,{delay:i*1.4})},tick(dt,t){(Z.bell||story.bell).rotation.z=.6*Math.sin(t*2.25)*Math.min(1,t)}},
@@ -1101,6 +1108,9 @@ const zone=Z.id,stage=STORY.stage[name]||'farm';if(zone!==stage)enterZone(stage)
  nextShot()
 }
 function nextShot(){
+ if(cut.shot?.cue==='rescue'){
+  cellar.room.visible=story.nico.visible=false;cineLamp.intensity=0;
+ }
  const shot=cut.shots[++cut.i];
  wingShadow.hide();renderer.domElement.style.filter='';
  if(!shot)return endCut();
@@ -1523,6 +1533,8 @@ function animateCreature(dt,moved,air,see,pd){
  C.alert+=((C.state==='hunt'?1:.6*C.aware)-C.alert)*blend;
  C.stalk=(C.stalk||0)+(((C.state==='search'&&!air)?1:0)-(C.stalk||0))*blend;
  const {lift,alert,stride}=C,step=Math.cos(C.phase-.42)*stride;
+ const breach=C.state==='siege'&&C.mode==='climb'&&C.attack!=='puerta';
+ const lean=breach?THREE.MathUtils.smoothstep(SIEGE.climb-C.st,.32,2.48):0;
  const breath=Math.sin(S.t*3.4);
  const stance=.357-.062*alert;
  const hip=1.134-stride*(.081+.018*alert-.03*Math.cos(2*C.phase-stance*cycle))-.075*C.stalk*(1-lift);
@@ -1536,8 +1548,8 @@ function animateCreature(dt,moved,air,see,pd){
  C.head.rotation.y+=(clamp(turn,-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
  C.twitch-=dt;
  if(C.twitch<0){C.twitch=rnd(.65,2.7);C.tilt=rnd(-.24,.21)}
- C.head.rotation.z+=((1-alert)*C.tilt-C.head.rotation.z)*blend;
- C.head.rotation.x+=(-C.tor.rotation.x+Math.atan2(.37,see?Math.max(pd,1):14)+.038*breath+.25*lift-C.head.rotation.x)*blend;
+ C.head.rotation.z+=((1-alert)*C.tilt+.42*lean-C.head.rotation.z)*blend;
+ C.head.rotation.x+=(-C.tor.rotation.x-.47*lean+Math.atan2(.37,see?Math.max(pd,1):14)+.038*breath+.25*lift-C.head.rotation.x)*blend;
  const confined=!Z.farm||bAt(C.pos)||blds.some(b=>Math.abs(C.pos.x-b.cx)<b.w/2+1.8&&Math.abs(C.pos.z-b.cz)<b.d/2+1.8);
  const spread=lift+(1-lift)*alert*(confined?.08:.54);
  for(const side of ['L','R']){
@@ -1572,7 +1584,18 @@ function animateCreature(dt,moved,air,see,pd){
   C['fan'+side].rotation.set(.13*lift,sign*.085*lift,sign*(.28*lift*Math.sin(C.phase-1.17)-.19*C.dive));
   C['cheek'+side].rotation.y=-sign*.038*alert;
  }
- C.g.position.set(C.pos.x,C.y+(Z.farm&&!C.fly?Hollow.height(C.pos.x,C.pos.z):0),C.pos.z);C.g.rotation.y=C.yaw}
+ C.g.position.set(C.pos.x,C.y+(Z.farm&&!C.fly?Hollow.height(C.pos.x,C.pos.z):0),C.pos.z);C.g.rotation.y=C.yaw;
+ // The fingers cross the sill first. Only the final step of siegeStep admits the hunter.
+ if(breach){
+  const sill=boards[C.attack].position;
+  const reach=THREE.MathUtils.smoothstep(SIEGE.climb-C.st,2.65,3.96);
+  C.g.position.lerp(sill,.55*lean+.41*reach);
+  C.g.position.y+=.47*reach;
+  C.tor.rotation.x+=.55*lean;
+  C.aL.rotation.x-=1.52*lean;C.aR.rotation.x-=1.37*reach;
+  C.lR.rotation.x-=.96*reach;C.kR.rotation.x+=1.19*reach
+ }
+}
 function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*Math.min(1,t)}
 // ---------- player ----------
 // Surface -> [sample family, level, rate]. Zones name their own surfaces; the farm's are worked out here.

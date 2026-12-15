@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · Dos voces, segundo pase
+
+El rostro, la ropa y las manos de Nico y la copia salen del reparto CC0 en tools/face.py. La pose de miedo de mimic.js le tapa la boca. En story.js y echoes.js se ve al doble junto a la camioneta y la señal lleva a una sala bajo la caseta (cellar.js). El cazador se asoma por la ventana antes de entrar en el asedio. La colisión cambia al terminar la cuenta original. En la noche, reproducir una voz hace ruido en el aparato.
+
+Ego lite. La prueba double falló al buscar la cara en el cristal y el sótano, después falló al comprobar el apoyo del cazador y la estabilidad de la cabeza. Tras los cambios pasa 25 pruebas por modo en .audit/green4.log. Se revisaron el encuadre, las mangas y el diálogo en ambas orientaciones. Batería completa, recorridos y empaquetado en curso. La prueba de asedio táctil es larga. Sin publicar.
+
 ## 15 de diciembre de 2026 · Dos voces
 
 Rama local 100x/double desde c07fb27. El bus al este y la caseta al oeste esconden grabaciones opcionales en La última cinta. Al salvar a Nico con ambas grabaciones se abre una decisión en la radio. Sin ellas se conservan las dos rutas originales. echoes.js controla las apariciones y los sonidos, mimic.js reproduce seis acciones originales de Blender, places.js monta las pistas y firstperson.js anima las manos. Nuevas pruebas en tests/night.js y tests/probes/double.js.

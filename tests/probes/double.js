@@ -9,6 +9,26 @@
     check(!walk(20,28,r)&&!walk(-74,43,r),'solid seats and tower at radius '+r)
    }
    const voice=story.double;
+   P.pos.set(-28,0,30);P.yaw=-Math.PI/2;C.state='wait';
+   echoes.reset();
+   for(const t of [10,11])echoes.step(t,.03,0,false,false,'chapel');
+   check(voice.visible,'a face rises at the east window');
+   C.state='hunt';echoes.step(11.1,.03,0,false,false,'chapel');
+   check(!voice.visible&&!echoes.hushed,'real pursuit cancels the apparition and restores sound');
+   C.state='wait';echoes.reset();
+   check(typeof cellar==='object'&&!cellar.room.visible,'the cellar starts out of view');
+   if(typeof cellar==='object'){
+    play('below',()=>{});nextShot();nextShot();tickCut(.3);
+    check(cellar.room.visible&&story.nico.visible&&Math.abs(story.nico.position.y-cellar.room.position.y)<.01,'Nico stands on the cellar floor');
+    endCut();check(!cellar.room.visible&&!story.nico.visible,'skipping removes the cellar and cast')
+   }
+   Object.assign(C,{state:'siege',mode:'climb',attack:'este',yaw:-Math.PI/2,st:.45});
+   C.pos.copy(boards.este.out);animateCreature(.1,0,false,false,5);
+   check(C.g.position.x<C.pos.x-.5&&C.pos.equals(boards.este.out),'the hunter leans into the breach without moving its hitbox');
+   for(let i=0;i<45;i++)animateCreature(1/60,0,false,false,5);
+   check(Math.abs(C.head.rotation.x)<1&&Math.abs(C.head.rotation.z)<1,'the hunter holds a stable head angle during entry');
+   C.state='wait';animateCreature(.1,0,false,false,5);
+   check(C.g.position.x===C.pos.x,'the breach pose releases on cancellation');
    for(const action of ['stalk','contort','drop','crawl','window','protect','reset']){
     poseDouble(voice,action,.5,false);voice.updateMatrixWorld(true);
     let valid=true;voice.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))valid=false});
