@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · Voces en el juego web
+
+El usuario autorizó publicar las mezclas y confirmó los derechos de redistribución. assets/voices.js contiene las 456 pistas finales en MP3 y sus duraciones. index.html carga el mismo banco que integra bundle.py. El crédito de Fish Audio aparece en README.md y assets/audio-credits.txt. Las referencias de voz, tomas originales, credenciales y archivos de trabajo se conservan fuera del repositorio.
+
+La prueba nueva voices-playback fallaba antes de conectar el banco. La prueba de idioma detectó que otro subtítulo borraba la nota del teléfono. game.js mantiene las notas en su propio espacio mientras la voz espera turno. Pasaron 100 comprobaciones en nueve ejecuciones de idioma y audio tras la corrección, incluida la decodificación del banco completo. La apertura web local reprodujo la campaña en inglés y la noche en español con controles táctiles. Pendientes la batería final y la verificación del despliegue.
+
 ## 15 de diciembre de 2026 · Verify the bilingual campaign and all four endings offline
 
 Versión del juego f7a2b0c, rama codex/voiced. La copia privada The-Scarecrow-Voices.html contiene 228 líneas por idioma, seis voces y 25 intervenciones nuevas. Los archivos originales y la mezcla quedan fuera de git. La edición normal usa subtítulos y los efectos originales. Se comprobaron las dos entradas de la copia local sin solicitudes externas, los 456 audios en Web Audio, 64 planos con voz y el estéreo del monitor. Se revisaron capturas de portada, carretera, monitor, ventana, capilla, espejo, derrota y rebobinado.

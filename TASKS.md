@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026. El juego web y el HTML portátil comparten las 456 voces aprobadas. Verificar la batería completa y el sitio público en ambas modalidades al publicar.
+
 - 15 de diciembre de 2026. Voces terminado en local y verificado con Cosecha roja. Ver HANDOFF.md. Antes de una publicación revisar derechos del audio, escuchar las tomas y probar en un teléfono físico.
 
 - 15 de diciembre de 2026. La rama de voces ya contiene Cosecha roja. Comprobar la versión combinada y cerrar el ensayo privado.
