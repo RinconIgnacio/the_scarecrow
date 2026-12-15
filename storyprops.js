@@ -107,6 +107,8 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const watcher=figure(black,black,'hat');
  watcher.traverse(o=>{if(o.isMesh){o.material=black;o.castShadow=false}});
  watcher.scale.set(1.08,1.18,1.08);
+ const double=figure(jacket,denimDark,'cap');
+ double.traverse(o=>{if(o.isMesh)o.castShadow=false});
  const nico=figure(jacket,denimDark,'cap');
  // Deputy Reyes, for the chapter 6 intro: khaki uniform shirt, dark trousers, a campaign hat.
  const reyes=figure(lambert(0x6e6248),lambert(0x1c1d1f),'hat');
@@ -179,5 +181,5 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const feather=new THREE.Group();cube(feather,black,0,.01,0,.05,.012,.62).rotation.y=-.7;
  const tracks=new THREE.Object3D();
 
- return {bell,drain,grate,rival,rivalLights,reyes,nico,watcher,torch,sack,dressed,phone,radio,dropped,cloth,feather,tracks};
+ return {bell,drain,grate,rival,rivalLights,reyes,nico,double,watcher,torch,sack,dressed,phone,radio,dropped,cloth,feather,tracks};
 }

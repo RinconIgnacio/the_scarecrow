@@ -84,6 +84,12 @@ function drawFieldMap(canvas,player,fields,paths,buildings,translate,{harvest=tr
  ctx.fillStyle='#45372c';ctx.fillRect(x(-77),y(5),11,8);
  for(const z of [27.7,32.3])stroke([[x(-62),y(z)],[x(-48),y(z)]],'#503716',1.9);
  for(let i=-61;i<-48;i+=2)stroke([[x(i),y(28)],[x(i),y(32)]],'#503716',1.1);
+ ctx.fillStyle='#55412e';
+ ctx.fillRect(x(17),y(22),5.4,13.2);
+ stroke([[x(-77),y(40)],[x(-71),y(46)]]);stroke([[x(-71),y(40)],[x(-77),y(46)]]);
+ ctx.strokeRect(x(-77),y(40),7.92,7.92);
+ label(ctx,translate,'Bus',259,215,12);
+ label(ctx,translate,'Torre',78,241,12);
  label(ctx,translate,'Caseta',76,194,13);
  label(ctx,translate,'Puente',117,236,12);
  for(const a of [19.6,28.4])loop(ctx,x(a),y(1),4,'#695437');

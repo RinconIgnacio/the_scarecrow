@@ -105,7 +105,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
  const rain=new THREE.LineSegments(rainGeo,new THREE.ShaderMaterial({
   uniforms:{...uniforms,roofs:{value:roofs}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
   vertexShader:`attribute float tip; varying float alpha; uniform float stormTime,flash;
-   uniform vec4 roofs[4];
+   uniform vec4 roofs[5];
    void main(){
     vec3 box=vec3(26.,11.,26.);
     vec3 velocity=vec3(1.6,-10.-position.y*.34,.45);
@@ -114,7 +114,7 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
     drop+=velocity*tip*(.012+.0006*position.x);
     vec3 world=drop+cameraPosition;
     bool inside=false;
-    for(int i=0;i<4;i++){
+    for(int i=0;i<5;i++){
      inside=inside||all(lessThan(abs(world.xz-roofs[i].xy),roofs[i].zw));
     }
     alpha=(inside||world.y<0.)?0.:(.15+flash*.2)*smoothstep(.45,1.65,dist)*(1.-smoothstep(4.,13.,dist))*(1.-tip*.85);

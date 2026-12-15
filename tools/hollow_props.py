@@ -356,12 +356,13 @@ def export(name, components):
     print(name, sum(len(o.data.loop_triangles) for o in components), "triangles")
 
 
-pump = shed()
-export('pumphouse', pump)
-machine = tractor()
-export('harrow', machine)
-if '--' in sys.argv:
-    for part in machine:
-        part.location.x = 6.5
-    bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(Path(sys.argv[sys.argv.index('--')+1]).resolve()))
+if __name__ == '__main__':
+    pump = shed()
+    export('pumphouse', pump)
+    machine = tractor()
+    export('harrow', machine)
+    if '--' in sys.argv:
+        for part in machine:
+            part.location.x = 6.5
+        bpy.context.preferences.filepaths.save_version = 0
+        bpy.ops.wm.save_as_mainfile(filepath=str(Path(sys.argv[sys.argv.index('--')+1]).resolve()))

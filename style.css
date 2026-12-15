@@ -392,3 +392,10 @@ html.touch .top.right #musicToggle{min-height:44px;min-width:44px}
 @media (orientation:landscape) and (min-height:511px) and (max-height:800px){
  main:has(#continue:not([hidden])) nav{margin-top:5vh;gap:.9vh}
 }
+
+#voiceChoice{max-width:31rem;background:#11191b;color:var(--ink);border:1px solid #b7afa15e;padding:clamp(14px,4vh,30px)}
+#voiceChoice .timecode{font:15px Mono,monospace;letter-spacing:.08em;color:#ff6651;margin:0}
+#voiceChoice h2{font:clamp(27px,5.5vh,46px) Lacquer,sans-serif;margin:.25em 0}
+#voiceChoice h2+p{font-size:clamp(16px,2.6vh,21px);margin:0 0 .75em}
+#voiceChoice button{display:block;width:100%;min-height:44px;padding:.54em .25em;color:var(--ink);text-align:left;font-size:clamp(16px,2.6vh,20px);border-top:1px solid #ede5d23c}
+#voiceChoice button:is(:focus-visible,:hover){color:#ffd794;transform:none;background:#e8b76912}

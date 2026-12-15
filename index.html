@@ -71,7 +71,7 @@ html.touch #msg{top:46%;font-size:20px}
 html.touch #obj{font-size:18px}
 html.touch #stam{bottom:auto;top:66%}
 html.touch #cross{display:none}
-</style><link rel="stylesheet" href="style.css?v=21"></head><body>
+</style><link rel="stylesheet" href="style.css?v=25d"></head><body>
 <div id="game"></div>
 <canvas id="noise" width="160" height="90"></canvas><div id="vig"></div><div id="slit"></div><div id="flash"></div>
 <div class="hud" id="hud" hidden>
@@ -209,6 +209,15 @@ html.touch #cross{display:none}
  </div>
 </div>
 <div class="scr hide" id="over"><div class="card"><h1><span data-en="END OF TAPE">FIN DE LA CINTA</span></h1><p class="sub" id="overT"><span data-en="● SIGNAL LOST">● SEÑAL PERDIDA</span></p><p class="sub" id="overCp"></p><p id="overLine"></p><button id="retry"><span data-en="REWIND">REBOBINAR</span></button><button class="restart"><span data-en="Restart chapter">Reiniciar capítulo</span><span hidden data-en="Press again to restart">Pulsa otra vez para reiniciar</span></button><button class="pickChapter"><span data-en="Chapters">Capítulos</span></button><button class="toTitle"><span data-en="Main menu">Menú principal</span></button></div></div>
+<dialog id="voiceChoice" aria-labelledby="question">
+ <form method="dialog">
+  <p class="timecode" data-en="CH 09 · LIVE">CANAL 09 · EN DIRECTO</p>
+  <h2 id="question" data-en="Two voices">Dos voces</h2>
+  <p data-en="Nico is beside me. The boy on the radio is tapping the code we made up as kids.">Nico está a mi lado. El chico de la radio golpea en clave. La inventamos de niños.</p>
+  <button value="below" data-en="Follow the signal underground">Seguir la señal bajo tierra</button>
+  <button value="passenger" data-en="Drive away with Nico">Arrancar con Nico</button>
+ </form>
+</dialog>
 <div class="scr hide" id="win"><div class="card"><h1><span data-en="END OF THE RECORDING">FIN DE LA GRABACIÓN</span></h1><p class="sub" id="winT"></p><p id="winStory"><span data-en="Lucía left the station alone. At dawn, the post in the corn is no longer empty.">Lucía salió sola de la comisaría. Al amanecer, el poste del maizal ya no está vacío.</span></p><p id="winTruth" hidden><span data-en="You found all five of Tomás’s tapes. He never left the farm. Somewhere in the corn, his camera is still recording.">Encontraste las cinco cintas de Tomás. Él nunca se fue de la granja. En algún lugar del maíz, su cámara sigue grabando.</span></p><button id="again"><span data-en="PLAY AGAIN">JUGAR DE NUEVO</span></button><button class="pickChapter"><span data-en="Chapters">Capítulos</span></button><button class="toTitle"><span data-en="Main menu">Menú principal</span></button></div></div>
 <!-- Bump ?v= on every release so returning browsers never mix cached and new files. -->
 <script src="cover.js?v=20a"></script>
@@ -216,9 +225,12 @@ html.touch #cross{display:none}
 <script src="assets/three.min.js"></script>
 <script src="assets/GLTFLoader.js"></script>
 <script src="route9.js?v=24h"></script>
-<script src="hollow.js?v=24h"></script>
+<script src="places.js?v=25d"></script>
+<script src="mimic.js?v=25d"></script>
+<script src="echoes.js?v=25d"></script>
+<script src="hollow.js?v=25d"></script>
 <script src="rooms.js?v=24h"></script>
-<script src="weather.js?v=24h"></script>
+<script src="weather.js?v=25d"></script>
 <script src="valley.js?v=24h"></script>
 <script src="silo.js?v=20a"></script>
 <script src="orchard.js?v=20a"></script>
@@ -226,22 +238,22 @@ html.touch #cross{display:none}
 <script src="farm.js?v=24h"></script>
 <script src="grass.js?v=24h"></script>
 <script src="props.js?v=24h"></script>
-<script src="story.js?v=21"></script>
-<script src="language.js?v=24h"></script>
-<script src="audio.js?v=20a"></script>
+<script src="story.js?v=25d"></script>
+<script src="language.js?v=25d"></script>
+<script src="audio.js?v=25d"></script>
 <script src="crows.js?v=20a"></script>
 <script src="doors.js?v=20a"></script>
-<script src="firstperson.js?v=20a"></script>
+<script src="firstperson.js?v=25d"></script>
 <script src="creature.js?v=20a"></script>
 <script src="capture.js?v=20a"></script>
-<script src="fieldmap.js?v=24h"></script>
-<script src="storyprops.js?v=20a"></script>
+<script src="fieldmap.js?v=25d"></script>
+<script src="storyprops.js?v=25d"></script>
 <script src="placeholder.js?v=20a"></script>
 <script src="crypt.js?v=20a"></script>
 <script src="station.js?v=20a"></script>
 <script src="icons.js?v=20a"></script>
 <script src="wingshadow.js?v=20a"></script>
 <script src="predator.js?v=20a"></script>
-<script src="game.js?v=24h"></script>
+<script src="game.js?v=25d"></script>
 
 </body></html>

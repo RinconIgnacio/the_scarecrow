@@ -293,4 +293,35 @@ STORY.scenes.together=[
  {...road,line:'En el espejo solo veo maíz.'},
  {...STORY.scenes.epilogue[2],cue:'emptyPost',line:'En la pantalla, tres destellos junto al poste.'}
 ];
+
+STORY.finds={
+ busTape:["Reproducir la cinta del bus", "TOMÁS: Nico dormía a mi lado. Su voz seguía llamando desde la caseta del puente.", 19, 1.19, 25.04],
+ pumpTape:["Escuchar el canal subterráneo", "NICO: Lu, sigo bajo la caseta. Me oye hablar y practica. Busca la cinta del bus.", -69.48, 1.36, 8],
+ TV:["Mirar el monitor", "La cámara del techo graba a dos personas. Cuando me agacho, las dos se agachan.", -26.98, 1.75, 35.54],
+ hooks:["Examinar la cadena", "Una pulsera de hospital. Mi fecha de nacimiento. La fecha de ingreso es mañana.", 39.06, 1.7, -11.5],
+ shrine:["Leer los nombres", "La gorra de Nico está aquí. Papá cosió esa visera con hilo de pescar.", -18.63, 1.6, -64.8],
+ tower:["Subir a la torre", "", -74, 1.48, 45.58]
+};
+
+STORY.night.below='Mi hermano salió de debajo de la caseta. En la camioneta vacía, mi voz seguía pidiéndole que subiera.';
+STORY.night.passenger='A los cinco kilómetros me pidió que repitiera mi nombre. Quería aprender a decirlo con mi voz.';
+STORY.scenes.lookout=[
+ {dur:2.4,from:[-74,1.56,46.3],to:[-74,7.52,46.3],look:[-74,6,43],lookTo:[-74,8,43],cue:'ladder'},
+ {dur:3.1,from:[-71.4,7.59,44.6],to:[-71.3,7.45,44.6],look:[0,1,80],cue:'farVoice',line:'LUCÍA: ¿Quién está junto a mi camioneta?'},
+ {dur:4.4,from:[-71.3,7.45,44.6],to:[-71.2,7.41,44.6],look:[-2.1,1,77],lookTo:[-3.8,.65,74],fov:4,cue:'farDrop',line:'Lo vi bajar a cuatro patas. Llevaba la gorra de Nico.'}
+];
+STORY.scenes.secondVoice=[
+ {dur:3.3,from:[.5,1.55,76],to:[.95,1.57,76.4],look:[3.45,1.55,78.4],cue:'silence',line:'NICO: Lu. Apaga la radio.'},
+ {dur:4.3,from:[-71,1.52,9],to:[-70.2,1.25,8.5],look:[-69.3,1.25,8],cue:'code',line:'NICO (radio): Dos golpes. Luego uno. ¿Te acuerdas, Lu?'}
+];
+STORY.scenes.below=[
+ {dur:3,from:[-73,1.59,14],to:[-73,1.49,12],look:[-73,.4,7.2],cue:'under',line:'La señal venía del suelo de la caseta.'},
+ {dur:4.6,from:[-72.7,1.38,10.6],to:[-72.9,1.45,10.5],look:[-73,1.5,8],cue:'rescue',line:'NICO: Ahora corre. No le dejes oír tu voz.'},
+ {...road,line:'LUCÍA (radio): Sube. No mires atrás.'}
+];
+STORY.scenes.passenger=[
+ {...ignition,cue:'boardTruck',line:'NICO: Lu. Apaga la radio.'},
+ {...road,line:'En el retrovisor vi mi propia cara.'},
+ {dur:4.5,from:[-2,1.59,73],to:[-2,1.28,74],look:[-2,1.29,77],cue:'mirror',line:'LUCÍA (radio): Sube. No mires atrás.'}
+];
 }

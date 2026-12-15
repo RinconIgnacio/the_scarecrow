@@ -1,6 +1,6 @@
 // python3 tests/playtest.py night.html night.js  (serve night.html?night on a test origin)
 // Stand beside each target and park the hunter. The game handles input, recording, checkpointing and endings.
-assetsReady.then(()=>{
+assetsReady.then(async()=>{
  const lines=[],check=(ok,label)=>{if(!ok)throw Error(label);lines.push('PASS '+label)};
  const original={raf:window.requestAnimationFrame,render:renderer.render,delta:clock.getDelta};
  const keysToSave=['run','tapes','chapter'].flatMap(k=>['the-scarecrow.'+k,'the-scarecrow.night.'+k]);
@@ -49,7 +49,7 @@ assetsReady.then(()=>{
   if(P.zoom)press('KeyZ');
   skip();
  }
- function escape(rescue){
+ function escape(rescue,secret=false){
   if(rescue){recordMark(1);recordMark(2)}
   for(const id of ['llaves','gasolina','candado','correa'])useTarget(id);
   check(current()?.id==='truck'&&parts()===3,'Repairs unlock the truck');
@@ -63,6 +63,7 @@ assetsReady.then(()=>{
    check(!marks[3].done,'The post needs both clues');
   }
   const truck=itemFor('truck');
+  if(secret){check(labelOf(truck)===tr('Escuchar la radio'),'Radio replaces the truck prompt after both recordings');useTarget('truck');return}
   check(labelOf(truck)===tr(rescue?'Salir con Nico':'Irte sin Nico'),'Truck prompt names the choice');
   useTarget('truck');
   check(!$('win').classList.contains('hide')&&!savedRun(),'Finished and cleared the night checkpoint');
@@ -98,6 +99,23 @@ assetsReady.then(()=>{
   const together=escape(true);
   check(alone===tr(STORY.night.alone)&&together===tr(STORY.night.together)&&alone!==together,'Returning for Nico changes the ending');
   lines.push('Solo: '+alone,'Rescue: '+together);
+  for(const ending of ['below','passenger']){
+   $('again').click();skip();tick(2);
+   check(!echoes.saved().length,'Starting another night clears the witness log');
+   recordMark(0);useTarget('busTape');tick(3);
+   check(!echoes.knows()&&savedRun().cp.echoes.includes('busTape'),'One tape survives a checkpoint');
+   useTarget('pumpTape');tick(3);showLog();
+   check(echoes.knows()&&$('log').textContent.includes(tr(STORY.finds.busTape[1])),'Both voices are in the log');
+   cpRestore(savedRun().cp);tick(2);check(echoes.knows(),'Rewind remembers both voices');
+   escape(true,true);
+   const dialog=$('voiceChoice');
+   check(dialog.open,'The radio leaves a decision at the truck');
+   const closed=new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
+   dialog.querySelector('[value="'+ending+'"]').click();await closed;
+   check(cut?.name===ending,'The chosen shot sequence starts');
+   for(let i=0;cut&&i<700;i++)frame();
+   check(!cut&&$('winStory').textContent===tr(STORY.night[ending])&&!savedRun(),'Completed the '+ending+' ending');
+  }
   check(classicIntact(),'Campaign save, tapes and unlocked chapters are unchanged');
  }catch(error){lines.push('FAIL '+error.stack)}
  finally{

@@ -4,6 +4,7 @@ const Hollow=(()=>{
  const paths=[[8,40,60,40],[60,40,55,74],[-8,-10,-60,-10],[-60,-10,-62,-42],[8,-62,50,-62],[-8,74,-50,80],
   ...chain([8,-92.2],[14,-93],[38,-90],[56,-96],[70,-97.5])];
  const trails=[
+  [19,26,19,40],[-66,43,-74,47],
   ...chain([-39,36],[-45,30],[-70,30],[-76,24],[-73,17],[-73,-2],[-68,-10],[-60,-10]),
   ...chain([-76,24],[-84,13],[-83,-9],[-74,-25],[-62,-42],[-49,-54],[-30,-58]),
   ...chain([-30,24],[-32,14],[-26,4],[-34,-10],[-38,-26],[-27,-39],[-30,-58]),
@@ -58,9 +59,14 @@ function buildHollow({scene,farm,props,cols,camera,touch,dSeg}){
   const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
   props.model(file,m=>group.add(m));return group
  }
+ const bus=model('schoolbus',19,27),tower=model('lofttower',-74,43);
+ farm.shelter({cx:19,cz:27,w:3,d:10});
  const pump=model('pumphouse',-73,8),tractor=model('harrow',51,35);
  farm.shelter({cx:-73,cz:8,w:8,d:6});
  const wall=(x0,x1,z0,z1,low=0)=>cols.push({x0,x1,z0,z1,low});
+ wall(17.5,20.5,22,24.85);
+ wall(17.5,18.3,24.85,32);wall(19.7,20.5,24.85,32);
+ wall(-76.32,-71.68,40.68,45.32);
  for(const x of [-76.91,-69.09])wall(x-.1,x+.1,5,11);
  for(const z of [5.09,10.91]){
   wall(-77,-74.5,z-.1,z+.1);wall(-71.5,-69,z-.1,z+.1)
@@ -152,8 +158,10 @@ function buildHollow({scene,farm,props,cols,camera,touch,dSeg}){
  const trunks=[[-65,34],[-68,26],[-75,31],[-79,18],[-66,14],[-81,3],[-85,22],[-78,-6],[-68,-17],[-61,-31],[-43,-39],[-49,22],[-46,37],[-46,16],[-47,4]];
  for(let i=0;i<(touch?70:120);i++){
   const x=-94+rand()*32,z=-62+rand()*116;
-  if(x>-80&&Math.abs(z-8)<7||Math.abs(z-30)<4||Math.abs(x-creek(z))<5||
+  if(Math.hypot(x+74,z-43)<6||x>-80&&Math.abs(z-8)<7||Math.abs(z-30)<4||Math.abs(x-creek(z))<5||
      [...Hollow.paths,...Hollow.trails].some(p=>dSeg(x,z,...p)<2.8)||trunks.some(([a,b])=>Math.hypot(a-x,b-z)<3.4))continue;
+  // Leave a line of sight from the lookout deck to the truck.
+  if(x>-78&&Math.abs(z-(44.6+(x+71.4)*.47))<4.5)continue;
   trunks.push([x,z])
  }
  for(const [x,z] of trunks){
@@ -186,6 +194,8 @@ function buildHollow({scene,farm,props,cols,camera,touch,dSeg}){
  let echo=false,shut=false,blackout=-10;
  return function update(t,play,steady,emit,watcher){
   const {x,z}=camera.position;
+  bus.visible=Math.hypot(x-19,z-27)<1.48/scene.fog.density;
+  tower.visible=Math.hypot(x+74,z-43)<2/scene.fog.density;
   tractor.visible=Math.hypot(x-51,z-35)<63;
   pump.visible=Math.hypot(x+73,z-8)<72;
   const distance=Math.hypot(Math.max(0,x+43),Math.max(0,z-53,-79-z));

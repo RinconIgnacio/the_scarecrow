@@ -76,9 +76,40 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   return cam
  }
  const cam=camcorder(stage);
- const tmp=new V(),axis=new V(0,0,1);
- let action=null,run=0,raise=1,air=0;
- function reset(){run=air=0;raise=1;action=null}
+ const tmp=new V(),axis=new V(0,0,1),boardAim=new V();
+ // Keep the props off Tomás's camcorder and out of normal viewfinder shots.
+ const cell=group(stage),spent=group(stage),cassette=group(stage);
+ cell.visible=spent.visible=cassette.visible=false;
+ const paper=mat(0xe8d8b2),green=mat(0x36764d);
+ for(const pack of [cell,spent]){
+  farm.rod(pack,pack===cell?green:rubber,[-.048,0,0],[.048,0,0],.021,.021,16);
+  for(const x of [-.046,.046])farm.rod(pack,alloy,[x-.004,0,0],[x+.004,0,0],.022,.022,16);
+  farm.rod(pack,paper,[.028,0,0],[.036,0,0],.0215,.0215,16);
+  farm.rod(pack,alloy,[.05,0,0],[.054,0,0],.009);
+ }
+ farm.cube(cassette,rubber,0,0,0,.162,.101,.022);
+ farm.cube(cassette,alloy,0,-.047,0,.165,.013,.023);
+ for(const x of [-.04,.04]){
+  farm.rod(cassette,alloy,[x,-.012,.01],[x,-.012,.012],.023,.023,20);
+  farm.rod(cassette,paper,[x,-.012,.012],[x,-.012,.013],.012,.012,16);
+  farm.rod(cassette,rubber,[x,-.012,.013],[x,-.012,.014],.006,.006,6);
+ }
+ const tag=canvasTex(256,48,g=>{
+  g.fillStyle='#decb9e';g.fillRect(0,0,256,48);
+  g.fillStyle='#3a2d23';g.font='italic bold 34px serif';g.fillText('IBARRA    /    09',10,36);
+  g.fillStyle='#761a0c';g.fillRect(0,41,256,4)
+ });
+ const label=new THREE.Mesh(new THREE.PlaneGeometry(.144,.027),new THREE.MeshLambertMaterial({map:tag}));
+ label.position.set(0,.028,.0115);cassette.add(label);
+ let action=null,run=0,raise=1,air=0,crawl=0,brace=0,impact=1,tired=false;
+ function reset(){
+  run=air=crawl=brace=0;raise=impact=1;action=null;tired=false;
+  stage.visible=cell.visible=spent.visible=cassette.visible=false
+ }
+ function react(kind){
+  if(action?.door||action?.ward||P.hidden||P.busy||P.dead||P.won||P.zoom||P.airTime||P.sprint)return;
+  action={kind,raised:P.raised,t:0,duration:kind==='battery'?1.52:1.18}
+ }
  function hide(entering){action={ward:true,entering,t:0,duration:.92}}
  function touch(door){action={door,t:0,opening:door.open,duration:Math.abs(1/door.speed)}}
  function sample(name,t){
@@ -109,9 +140,40 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   sleeve.position.copy(palm.position);
   sleeve.scale.z=dir.length();sleeve.quaternion.setFromUnitVectors(axis,dir.normalize());
  }
+ function handleItem(a,width,dt,still){
+  const lift=smooth(a,0,.25)*(1-smooth(a,.78,1));
+  const shake=still?0:lift*(.002+.004*(P.fear||0))*(sin(a*89)+.57*sin(a*61));
+  const drop=still?0:.35*(1-lift);
+  for(const h of [left,right])h.sleeve.visible=h.palm.visible=true;
+  cam.visible=action.kind==='battery';
+  if(!cam.visible){
+   cassette.visible=true;
+   const tilt=still?0:.13*sin(a*PI*2),x=-.046*width+shake,y=-.092-drop;
+   cassette.position.set(x,y,-.405);cassette.rotation.set(.18,tilt,-.053+shake*4);
+   for(const h of [left,right]){
+    const s=h.side;
+    arm(h,x+s*.103,y-.054-s*.005,-.316-s*.084*tilt,.66,-s*1.25,.45,0,dt)
+   }
+   return
+  }
+  const x=.102*width,y=-.101-drop+shake*.38;
+  cam.position.set(x,y,-.47);cam.rotation.set(0,0,0);
+  arm(right,x+.084,y-.067,-.383,.73,-1.28,.74,0,dt);
+  // Slide the flat cell out, dip the wrist below the frame and snap the new one home.
+  const pull=still?0:smooth(a,.19,.36),insert=still?0:smooth(a,.57,.75);
+  const away=pull-insert,exchange=still?0:smooth(a,.34,.47)*(1-smooth(a,.47,.59));
+  const px=x-.013-.16*away+shake,py=y-.032-.27*exchange+shake;
+  const pack=a<.47?spent:cell;
+  pack.visible=true;pack.position.set(px,py,-.343+.042*away);
+  pack.rotation.z=-.13*away+shake*8;
+  arm(left,px-.061,py-.034,-.267+.052*away,.51,1.39,.64-.25*insert,0,dt)
+ }
  function update(dt,still){
   if(action&&(action.t+=dt/action.duration)>1)action=null;
-  const a=action?.t||0,reach=smooth(a,0,.26)*(1-smooth(a,.63,1));
+  if(action?.kind&&(action.raised!==P.raised||P.hidden||P.busy||P.zoom||P.sprint||P.airTime))action=null;
+  cell.visible=spent.visible=cassette.visible=false;
+  if(P.dead||P.won){stage.visible=false;return}
+  const a=action?.t||0,reach=action?.door?smooth(a,0,.26)*(1-smooth(a,.63,1)):0;
   const phase=P.bob/(2*PI)%1;
   const step=sample(P.sprint?'run':'walk',phase);
   const transfer=sample(action?.opening?'open':'close',a);
@@ -122,16 +184,25 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   raise=clamp(raise+(P.raised?1:-1)*dt*2.08,0,1);
   const pickup=sample(P.raised?'raiseCam':'lowerCam',P.raised?raise:1-raise);
   const moving=raise>0&&raise<1;
-  const visible=action?.ward||!P.hidden&&(run>.04||air>.04||!!action||moving||!P.raised);
+  const free=!P.hidden&&!action&&!P.zoom&&!moving;
+  const board=free&&!!P.busy&&/^(puerta|oeste[12]|este[23]?)$/.test(P.busy.id);
+  brace=still||!free?Number(board):lerp(brace,Number(board),1-Math.exp(-18*dt));
+  crawl=free&&!still&&!P.busy?lerp(crawl,P.crouch&&P.moving?1:0,1-Math.exp(-12*dt)):0;
+  if(P.land>.95||P.tired&&!tired)impact=0;
+  tired=P.tired;
+  impact=free&&!still&&!P.busy&&!flying?Math.min(1,impact+dt/.44):1;
+  const catchWeight=smooth(impact,0,.19)*(1-smooth(impact,.24,1));
+  const visible=action?.ward||!P.hidden&&(run>.04||air>.04||!!action||moving||!P.raised||brace>.025||crawl>.025||catchWeight>.025);
   stage.visible=visible;
   if(!still&&!P.hidden&&!action?.ward){
    const lean=step?step[0]*.002:sin(P.bob)*.018;
-   camera.rotation.z+=lean*run+(transfer?transfer[0]*.001:-.034)*reach;
+   camera.rotation.z+=lean*run+(transfer?transfer[0]*.001:-.034)*reach+.021*catchWeight*sin(impact*7);
    camera.rotation.x+=run*(step?step[1]*.002:.012*cos(P.bob*2))-.046*P.land-.056*reach;
   }
   if(!visible)return;
   lens.aspect=camera.aspect;lens.updateProjectionMatrix();
   const width=Math.min(1,lens.aspect*.9);
+  if(action?.kind){handleItem(a,width,dt,still);return}
   if(action?.ward){
    cam.visible=false;
    for(const h of [left,right]){
@@ -145,11 +216,15 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
    }
    return;
   }
+  // Aim at the actual board even if the player is standing off to one side.
+  const target=board&&P.busy.o?.pos;
+  if(target)boardAim.copy(target).project(camera);else if(board)boardAim.set(0,0,0);
+  const bx=clamp(boardAim.x,-.48,.48)*lens.aspect*.287,by=clamp(boardAim.y,-.4,.48)*.287;
   for(const h of [left,right]){
    const s=h.side,idx=s===-1?3:8,beat=s*sin(P.bob);
-   const hold=h===right&&raise<1;
-   const push=h===left&&action;
-   const active=hold||push||(air>.038||run>.038)&&(!P.raised||s<0);
+   const hold=h===right&&raise<1&&brace<.025;
+   const push=h===left&&action?.door;
+   const active=hold||push||brace>=.025||crawl>.025||catchWeight>.025||(air>.038||run>.038)&&(!P.raised||s<0);
    h.sleeve.visible=h.palm.visible=!!active;
    if(!active)continue;
    const forward=step?clamp((24-step[idx+2])/44,0,1):.5+.5*beat;
@@ -163,6 +238,27 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
     y=lerp(y,jump?-.068+jump[idx+1]*.0038:-.152,air);
     z=lerp(z,jump?-.35+jump[idx+2]*.002:-.36,air);
     curl-=.76*air;pitch-=.39*air;twist*=1-.67*air;
+   }
+   if(crawl>.025){
+    // Each palm plants on the downstroke and trails back as the body passes it.
+    const plant=.5+.5*beat,swing=Math.max(0,s*cos(P.bob));
+    x=lerp(x,s*width*(.184+.055*(1-plant)),crawl);
+    y=lerp(y,-.268+.049*swing-.028*(1-plant),crawl);
+    z=lerp(z,-.291-.196*plant,crawl);
+    pitch=lerp(pitch,.028+.27*swing,crawl);twist=lerp(twist,-s*.13,crawl);
+    curl=lerp(curl,.06+.16*swing,crawl);
+   }
+   if(catchWeight>.025){
+    x=lerp(x,s*width*.208,catchWeight);
+    y=lerp(y,-.174+.033*s,catchWeight);
+    z=lerp(z,-.448+.039*s,catchWeight);
+    pitch=lerp(pitch,.31,catchWeight);twist*=1-.86*catchWeight;curl*=1-.91*catchWeight;
+   }
+   if(brace>=.025){
+    const effort=still?0:sin((P.busy?.left||0)*26+s)*.002;
+    x=lerp(x,bx+s*.134*width,brace);y=lerp(y,by-.115+s*.038+effort,brace);
+    z=lerp(z,-.453+effort,brace);pitch=lerp(pitch,1.39,brace);
+    twist=lerp(twist,-s*.19,brace);curl=lerp(curl,.065,brace);
    }
    if(push){
     const point=doors.handle(action.door).project(camera);
@@ -189,7 +285,7 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
    }
    arm(h,x,y,z,pitch,twist,curl,push?reach:0,dt);
   }
-  cam.visible=raise<1;
+  cam.visible=raise<1&&brace<.025;
  }
  function render(){
   if(!stage.visible)return;
@@ -198,5 +294,5 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
  }
  // k scales the rig's own lights with the light where she stands (1 is the open farm at night).
  function light(k){k=THREE.MathUtils.clamp(k,.25,1.2);soft.intensity=.74*k;key.intensity=.96*k}
- return {ready,camcorder,reset,touch,hide,update,render,light};
+ return {ready,camcorder,reset,touch,hide,react,update,render,light};
 }

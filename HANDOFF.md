@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · Dos voces
+
+Rama local 100x/double desde c07fb27. El bus al este y la caseta al oeste esconden grabaciones opcionales en La última cinta. Al salvar a Nico con ambas grabaciones se abre una decisión en la radio. Sin ellas se conservan las dos rutas originales. echoes.js controla las apariciones y los sonidos, mimic.js reproduce seis acciones originales de Blender, places.js monta las pistas y firstperson.js anima las manos. Nuevas pruebas en tests/night.js y tests/probes/double.js.
+
+Ego lite. La prueba de aparición falló en la base y ya pasa en los dos modos. Pasaron 391 comprobaciones por modo y 57 comprobaciones de la noche por modo, incluidos los cuatro finales. La traducción del bus ya pasa los 92 controles de idioma. Pendientes el encuadre de la torre y el capó, el acabado de los personajes y la batería completa. Sin publicar.
+
 ## 15 de diciembre de 2026 · Vista local lista
 
 En props.js y hollow.js se ocultan objetos pequeños según la densidad de la niebla. Se conservan los detalles de cerca. Las cuatro situaciones de la granja entran en los límites de dibujo sin modificar presupuestos ni exenciones. README.md y DESIGN.md describen las rutas y la lectura del mapa.
