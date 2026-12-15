@@ -574,10 +574,10 @@ function clearMsg(){msgT=0;currentMessage=null;const m=$('msg');m.style.transiti
 function clearHud(){
  dialogue?.stop();
  clearMsg();subT=0;sayQ=[];sayNow=null;$('sub').classList.remove('on');$('sub').textContent=''}
-// A spoken discovery gets the caption lane so the next objective waits
-// for it. Ordinary interaction hints stay on their own message line.
+// Queue the recording with dialogue, but keep the discovery in the message
+// area so a subtitle cannot erase it during a language change.
 function narrate(text,seconds){
- if(dialogue&&window.tapeVoices[text])speak(text,1,seconds);
+ if(dialogue&&window.tapeVoices[text])speak(text,1,seconds,{note:true});
  else msg(text,seconds)
 }
 function msg(t,s=3){
@@ -875,7 +875,7 @@ function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C
  else if(o.kind==='exit')leave(o);
  else if(o.kind==='bottle'){if(P.bottles>=3){msg('No puedes cargar más botellas',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bottles++;updObj();fx('bottle',.23);if(P.bottles===1)msg('Lanza la botella con G para distraerlo',3.5)}
  else if(o.kind==='tape'){hands.react('tape');o.on=false;o.mesh.visible=false;P.tapes.push(o.id);saveTapes();updObj();fx('camera',.19,{rate:.74});
-  speak(()=>tr('CINTA 06 · PARTE {n}').replace('{n}',o.id+1)+' — '+tr(STORY.tapes[o.id].line),1,0,STORY.tapes[o.id].line)}
+  speak(()=>tr('CINTA 06 · PARTE {n}').replace('{n}',o.id+1)+' — '+tr(STORY.tapes[o.id].line),1,0,{voice:STORY.tapes[o.id].line})}
  else if(o.kind==='ward'){const watched=sees(true)&&(C.state==='hunt'||C.aware>=.5);   // judged on the stance before getting in
   o.startEye=camera.position.clone();o.startYaw=P.yaw;o.startPitch=P.pitch;
   if(!o.leaves.length)o.startEye=null;   // v15's glide into the cabinet is for wardrobes; a desk, dumpster or locker keeps the campaign's step back
@@ -2042,9 +2042,9 @@ function onGoal(g){
 // Higher pri goes first and cuts in; s is a fixed time, 0 = reading time from the text.
 const SUB_CPS=15,SUB_BASE=1,SUB_MIN=2,SUB_FAST=20,SUB_GAP=.3,TAPE_MIN=9;
 const readT=(t,quick)=>{const n=(typeof t==='function'?t():tr(t)).length;return quick?Math.max(SUB_MIN,n/SUB_FAST):Math.max(SUB_MIN,SUB_BASE+n/SUB_CPS)};
-function speak(lines,pri=0,s=0,voice){
+function speak(lines,pri=0,s=0,{voice,note=false}={}){
  sayGen++;
- for(const text of [].concat(lines)){const i=sayQ.findIndex(q=>q.pri<pri);sayQ.splice(i<0?sayQ.length:i,0,{text,pri,s,voice,gen:sayGen})}
+ for(const text of [].concat(lines)){const i=sayQ.findIndex(q=>q.pri<pri);sayQ.splice(i<0?sayQ.length:i,0,{text,pri,s,voice,note,gen:sayGen})}
  if(sayNow&&pri>sayNow.pri)shelve();
  if(!sayNow&&!cut)stepCaptions(0)}
 // Take the line off screen; it returns to the front of its priority unless it was already read.
@@ -2061,7 +2061,10 @@ function stepCaptions(dt){
   sayNow=null}
  const n=sayQ.shift();if(!n)return;
  sayNow=n;n.t=0;n.need=n.s||(n.pri===1?Math.max(TAPE_MIN,readT(n.text)):readT(n.text));
- n.length=subtitle(n.text,n.need,n.voice);
+ if(n.note){
+  n.length=dialogue.play(n.text,language.current);
+  msg(n.text,Math.max(n.need,n.length))
+ }else n.length=subtitle(n.text,n.need,n.voice);
  n.need=Math.max(n.need,n.length)}
 let tollT=0;
 function stepGoals(dt){

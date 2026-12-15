@@ -176,7 +176,7 @@ function createSoundscape(ac,master){
  return {play,game,music,leave,filter,rain,hunt,whistle,duck};
 }
 
-// Only the private offline edition supplies recordings. Decode the current
+// The hosted and offline builds share an MP3 bank. Decode the current
 // line on demand. A skip can happen while the previous MP3 is still decoding.
 function createDialogue(ac,master,bank,duck=()=>{}){
  let revision=0,active=null;

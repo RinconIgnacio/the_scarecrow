@@ -71,3 +71,8 @@ bite2.mp3, bite3.mp3 · Tito and StarNinjas · CC0. Trimmed, filtered and retime
 https://opengameart.org/content/7-eating-crunches
 whistle.mp3 · dklon · CC BY 3.0. Rearranged, pitch shifted and echoed
 https://opengameart.org/content/whistles
+
+The Scarecrow · Spoken dialogue
+Six synthetic voices generated with Fish Audio (https://fish.audio/).
+Original English and Spanish dialogue, edited and mixed for the game.
+assets/voices.js contains the final recordings. The sound effect licenses above do not cover these voices.

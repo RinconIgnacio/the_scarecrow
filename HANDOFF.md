@@ -1,3 +1,7 @@
+## 15 de diciembre de 2026 · Reparto con las voces publicadas
+
+Se conserva el banco de 2af1233 de codex/voiced y los retratos de fb7a1b8. index.html usa las versiones 26c para el audio y el motor, 27b para el reparto y los planos. Se mantienen las notas de ambas ramas. Las grabaciones de referencia y los originales permanecen fuera de git. Pruebas finales en curso en esta rama de desarrollo.
+
 ## 15 de diciembre de 2026 · La mirada en el espejo
 
 Se limita la inclinación de la cabeza durante los 0,96 s del primer plano. El cambio se desvanece antes de la caída y conserva las señales sonoras. Se ajustó el cuello bajo la barbilla, la línea de las pestañas, la tela y las manchas del pecho. Archivos en tools/harvest.py, assets/double-face.glb, face.js, echoes.js e index.html. La prueba de ángulo falló a los 0,9 s. Pasaron las 17 comprobaciones por modo tras el ajuste en tests/probes/harvest-cast.js. En curso la verificación con la versión pública del audio.
@@ -7,6 +11,12 @@ Se limita la inclinación de la cabeza durante los 0,96 s del primer plano. El c
 codex/red-harvest parte de 76be731 con los cambios de guion y monitor de codex/voiced. tools/harvest.py conserva los ojos y los labios humanos. Piel con sombras, barba, contusión y sangre en coordenadas UV. Cuatro puntos siguen el corte de la mejilla. Reyes usa su propia mandíbula. tools/face.py ajusta el hombro, las mangas y la gorra lisa. assets/double-face.glb incluye todas las piezas, face.js mantiene los pivotes de juego y echoes.js cambia la iluminación de la toma. Créditos y versiones en assets/double-face-CC0.txt e index.html.
 
 Cuatro fallos en el modelo anterior. En el actual pasaron las 14 pruebas de tests/probes/harvest-cast.js por modo. Vistas en ego lite de la capilla, el poste, el rescate y el primer plano. Se corrigieron el brillo excesivo de los ojos y la luz que pasaba por los labios. Quedan el cuello, el movimiento del doble, la escena privada y la batería completa. La publicación de voces y el sitio en vivo se gestionan en otra sesión.
+
+## 15 de diciembre de 2026 · Voces en el juego web
+
+El usuario autorizó publicar las mezclas y confirmó los derechos de redistribución. assets/voices.js contiene las 456 pistas finales en MP3 y sus duraciones. index.html carga el mismo banco que integra bundle.py. El crédito de Fish Audio aparece en README.md y assets/audio-credits.txt. Las referencias de voz, tomas originales, credenciales y archivos de trabajo se conservan fuera del repositorio.
+
+La prueba nueva voices-playback fallaba antes de conectar el banco. La prueba de idioma detectó que otro subtítulo borraba la nota del teléfono. game.js mantiene las notas en su propio espacio mientras la voz espera turno. Pasaron 100 comprobaciones en nueve ejecuciones de idioma y audio tras la corrección, incluida la decodificación del banco completo. La apertura web local reprodujo la campaña en inglés y la noche en español con controles táctiles. Pendientes la batería final y la verificación del despliegue.
 
 ## 15 de diciembre de 2026 · Verify the bilingual campaign and all four endings offline
 
