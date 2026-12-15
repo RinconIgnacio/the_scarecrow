@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · Rostros y ropa
+
+codex/red-harvest parte de 76be731 con los cambios de guion y monitor de codex/voiced. tools/harvest.py conserva los ojos y los labios humanos. Piel con sombras, barba, contusión y sangre en coordenadas UV. Cuatro puntos siguen el corte de la mejilla. Reyes usa su propia mandíbula. tools/face.py ajusta el hombro, las mangas y la gorra lisa. assets/double-face.glb incluye todas las piezas, face.js mantiene los pivotes de juego y echoes.js cambia la iluminación de la toma. Créditos y versiones en assets/double-face-CC0.txt e index.html.
+
+Cuatro fallos en el modelo anterior. En el actual pasaron las 14 pruebas de tests/probes/harvest-cast.js por modo. Vistas en ego lite de la capilla, el poste, el rescate y el primer plano. Se corrigieron el brillo excesivo de los ojos y la luz que pasaba por los labios. Quedan el cuello, el movimiento del doble, la escena privada y la batería completa. La publicación de voces y el sitio en vivo se gestionan en otra sesión.
+
 ## 15 de diciembre de 2026 · Verify the bilingual campaign and all four endings offline
 
 Versión del juego f7a2b0c, rama codex/voiced. La copia privada The-Scarecrow-Voices.html contiene 228 líneas por idioma, seis voces y 25 intervenciones nuevas. Los archivos originales y la mezcla quedan fuera de git. La edición normal usa subtítulos y los efectos originales. Se comprobaron las dos entradas de la copia local sin solicitudes externas, los 456 audios en Web Audio, 64 planos con voz y el estéreo del monitor. Se revisaron capturas de portada, carretera, monitor, ventana, capilla, espejo, derrota y rebobinado.

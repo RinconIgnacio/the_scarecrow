@@ -1,6 +1,8 @@
 """Additional meshes for the CC0 cast. Distances are in metres, Z up."""
-from math import sin, cos, tau, exp
-import random
+from math import sin, cos, tau, exp, pi
+
+from tempfile import TemporaryDirectory
+from pathlib import Path
 
 import bpy
 import bmesh
@@ -51,96 +53,208 @@ def cord(name, strands, material, sides=6):
     return add(name,points,faces,material)
 
 
+def complexion(obj, injured):
+    """Bake pigmentation in the head's original UVs so the marks move with the jaw."""
+    mesh = obj.data
+    size = 1024
+    source = bpy.data.images['flesh']
+    pixels = np.empty((size,size,4),'f')
+    source.pixels.foreach_get(pixels.ravel())
+    # Allocate more texels to the cheeks and eyes than the full body map does.
+    lo = np.array([.695,.315])
+    span = np.array([.31,.37])
+    uv = mesh.uv_layers.active.data
+    coords = np.zeros((size,size,3),'f')
+    for tri in mesh.loop_triangles:
+        if tri.material_index:
+            continue
+        a,b,c = (np.array(uv[j].uv) for j in tri.loops)
+        a,b,c = ((t-lo)*size/span-.5 for t in (a,b,c))
+        x0,y0 = np.maximum(np.floor(np.minimum.reduce([a,b,c])).astype(int),0)
+        x1,y1 = np.minimum(np.ceil(np.maximum.reduce([a,b,c])).astype(int)+1,size)
+        if x0>=x1 or y0>=y1:
+            continue
+        dy,dx = np.mgrid[y0:y1,x0:x1]
+        dx,dy = dx-a[0],dy-a[1]
+        b,c = b-a,c-a
+        det = b[0]*c[1]-b[1]*c[0]
+        if abs(det)<.00001:
+            continue
+        u,v = (dx*c[1]-dy*c[0])/det,(dy*b[0]-dx*b[1])/det
+        inside = (u>=0)&(v>=0)&(u+v<=1)
+        p,q,r = (np.array(mesh.vertices[i].co)*1000 for i in tri.vertices)
+        coords[y0:y1,x0:x1][inside] = p+u[inside,None]*(q-p)+v[inside,None]*(r-p)
+    # Keep the original texture and UVs outside the head patch.
+    material = surface('Bruised' if injured else 'Weathered',(1,1,1),.63)
+    mesh.materials.append(material)
+    for f in mesh.polygons:
+        if f.material_index==0 and all(np.all((t>=0)&(t<=1)) for j in f.loop_indices
+                                       for t in [(np.array(uv[j].uv)-lo)/span]):
+            for j in f.loop_indices:
+                uv[j].uv = (np.array(uv[j].uv)-lo)/span
+            f.material_index = len(mesh.materials)-1
+    yy,xx = np.mgrid[:size,:size].astype('f')
+    xx,yy = np.clip((xx+.5)*span[0]+size*lo[0]-.5,0,size-1.01),np.clip((yy+.5)*span[1]+size*lo[1]-.5,0,size-1.01)
+    i,j = xx.astype(int),yy.astype(int)
+    def row(k):
+        return pixels[k,i]+(xx-i)[:,:,None]*(pixels[k,i+1]-pixels[k,i])
+    rgba = (row(j)+(yy-j)[:,:,None]*(row(j+1)-row(j))).astype('f')
+    front = coords[:,:,1]<-36
+    x,y,z = coords[front].T
+    rgb = rgba[front,:3]
+    rng = np.random.default_rng(739)
+    def noise(step):
+        grid = rng.normal(0,1,(size//step+3,)*2).astype('f')
+        v,u = np.nonzero(front)
+        s,t = u%step/step,v%step/step
+        v,u = v//step,u//step
+        return (1-t)*((1-s)*grid[v,u]+s*grid[v,u+1])+t*((1-s)*grid[v+1,u]+s*grid[v+1,u+1])
+    def spot(a,b,w,h):
+        return np.exp(-((x-a)/w)**2-((z-b)/h)**2)
+    def tint(amount,color):
+        rgb[:] *= 1-amount[:,None]*np.array(color)
+    def paint(amount,color):
+        rgb[:] += np.clip(amount[:,None],0,1)*(np.array(color)-rgb)
+    grain,fine,mottle,cloud = (noise(i) for i in [1,3,11,39])
+    rgb *= np.clip(1+.066*grain+.072*fine+.054*mottle+.052*cloud,.58,1.33)[:,None]
+    tint(cloud*.075+mottle*.05,[.22,.81,1])
+    # Brow and eyelid occlusion, tear trough, nasolabial fold, beard shadow.
+    for side,cx,cz in [(-1,-22,128),(1,49,132)]:
+        d = side*(x-cx)
+        tint(spot(cx,cz,25,16),[.54,.61,.57])
+        tint(spot(cx,cz+7-.018*d*d,15,1.1),[.51,.55,.53])
+        tint(spot(cx,cz-10+.014*(d+2)**2+.14*fine,17,1.25),[.35,.43,.38])
+        tint(spot(cx,cz-13+.017*d*d,14,.72),[.18,.28,.2])
+        tint(spot(cx+8*side,99,20,13),[.01,.14,.18])
+        fold=20+side*(18+(85-z)*.54)
+        tint(spot(fold,73,1.9,18),[.25,.31,.28])
+        for slope in [-.36,-.12,.25]:
+            tint(spot(cx+21*side,cz+slope*(d-12)+.27*mottle,6,.55),[.19,.23,.2])
+        # Break up the brow with individual short fibres.
+        brow=cz+16-.016*(d-3)**2+.48*mottle
+        weight=spot(cx,brow,20,3.7)
+        tint(weight,[.89,.91,.90])
+        paint(weight*(.32+.24*np.sin(6*x-3*z+fine)+.13*grain),[.012,.006,.003])
+    for h in [163,169,177]:
+        tint(spot(13,h+1.6*np.sin(x*.077)+.4*mottle,43,.75),[.16,.21,.2])
+    lip=56+.042*(x-22)
+    tint(spot(22,lip,26,1.4),[.84,.91,.93])
+    tint(spot(21,lip+3,23,5),[.20,.27,.20])
+    tint(spot(21,84,20,3),[.31,.36,.32])
+    beard=np.maximum.reduce([spot(16,17,67,27),spot(-34,57,18,32),
+                             spot(71,60,16,34),spot(21,68,26,5)])
+    tint(beard,[.43,.37,.29])
+    paint(beard*np.maximum(0,-fine-.71)*.68,[.016,.011,.01])
+    tint(np.clip((z-130)/48,0,1),[.44,.46,.43])
+    if injured:
+        rgb[:] = rgb*.7+.3*rgb.mean(axis=1)[:,None]
+        tint(spot(-22,125,32,23),[.57,.7,.62])
+        tint(spot(47,129,24,19),[.52,.6,.52])
+        tint(spot(-23,113,26,13),[.28,.56,.37])
+        tint(spot(60,77,26,36),[.35,.54,.49])
+        # Coagulation follows the right corner of the mouth. Unequal runs
+        # follow gravity, keeping the lips and the other cheek legible.
+        edge = 53+.54*(x-44)+1.3*np.sin(x*.58)+.65*mottle+.29*fine
+        wound = spot(52,edge,20,3.4)
+        bruise = spot(53,edge,24,11)
+        paint(bruise*(.67+.11*cloud+.14*mottle),[.135,.021,.016])
+        paint(wound*2,[.032,.002,.002])
+        paint(spot(24,lip,25,2.5)*1.4,[.046,.005,.005])
+        for a,b,length,width in [(-29,128,61,1.7),(-21,124,37,.82),(35,58,55,2.7),
+                                  (44,56,44,1.35),(53,59,29,1.2),(62,63,18,.68)]:
+            track=a+.038*(b-z)+.77*np.sin(z*.25+a)+.22*mottle
+            run=np.maximum(0,1-abs(x-track)/width+.19*fine+.16*mottle)
+            run*=np.clip((z-b+length)*.6,0,1)*np.clip(b-z,0,1)
+            paint(run*2.7,[.103,.004,.004])
+        for a,b in [(53,57),(-27,115),(29,34)]:
+            paint(np.maximum(0,fine+.46*grain-1.42)*spot(a,b,22,29)*2,[.115,.007,.005])
+    blend=np.clip((-y-36)/24,0,1)[:,None]
+    rgba[front,:3] += (np.clip(rgb,0,1)-rgba[front,:3])*blend
+    image=bpy.data.images.new(material.name,width=size,height=size,alpha=False)
+    image.pixels.foreach_set(rgba.ravel())
+    # The glTF exporter otherwise stores generated opaque images as PNGs.
+    with TemporaryDirectory() as directory:
+        image.filepath_raw=str(Path(directory)/(material.name+'.jpg'))
+        image.file_format='JPEG'
+        image.save(quality=94)
+        baked=bpy.data.images.load(image.filepath_raw)
+        baked.pack()
+        bpy.data.images.remove(image)
+        image=baked
+    tree=material.node_tree
+    node=tree.nodes.new('ShaderNodeTexImage')
+    node.image=image
+    shader=next(n for n in tree.nodes if n.type=='BSDF_PRINCIPLED')
+    tree.links.new(node.outputs[0],shader.inputs[0])
+    assert sum(f.material_index==3 for f in mesh.polygons)>1000
+
+
 def mimic():
-    rng = random.Random(273)
+    # Stop headlights showing through the narrow opening between the lips.
+    palate = bmesh.new()
+    bmesh.ops.create_uvsphere(palate,u_segments=14,v_segments=8,radius=1)
+    for vert in palate.verts:
+        x,y,z = vert.co
+        vert.co = (.022+x*.038,-.081+y*.014,.052+z*.014)
+    palate.verts.index_update()
+    add('mouth',[v.co[:] for v in palate.verts],[[v.index for v in face.verts] for face in palate.faces],
+        surface('Inside',(.006,.001,.001),.98))
+    palate.free()
     head = bpy.data.objects['head']
     copy = head.copy()
     copy.data = head.data.copy()
     copy.name = 'hollow'
     bpy.context.scene.collection.objects.link(copy)
-    # Stretch the chin, hollow the cheeks and pull one side higher.
-    for v in copy.data.vertices:
-        x,y,z = v.co
-        mask = min(1,max(0,(-y-.026)/.06))
-        jaw = mask*exp(-((z-.026)/.046)**2)
-        v.co.z -= (.022-.17*x)*jaw
-        v.co.x += .001*jaw
-        v.co.y += .011*mask*exp(-((abs(x-.012)-.046)/.02)**2-((z-.078)/.032)**2)
+    for obj in [head,copy]:
+        complexion(obj,obj==copy)
+        for vert in obj.data.vertices:
+            x,y,z = vert.co
+            mask = min(1,max(0,(-y-.025)/.06))
+            cheek = exp(-((abs(x-.015)-.047)/.024)**2-((z-.077)/.027)**2)
+            vert.co.y += (.008 if obj==copy else .003)*mask*cheek
+            vert.co.z -= .006*mask*exp(-((z-.018)/.036)**2)
+            if obj==copy:
+                vert.co.z -= .004*mask*exp(-((x-.042)/.026)**2-((z-.051)/.027)**2)
+                vert.co.y += .002*mask*exp(-((x+.022)/.023)**2-((z-.128)/.015)**2)
+    deputy=head.copy()
+    deputy.data=head.data.copy()
+    deputy.name='deputy'
+    bpy.context.scene.collection.objects.link(deputy)
+    for vert in deputy.data.vertices:
+        x,y,z=vert.co
+        jaw=exp(-((z-.039)/.054)**2)
+        vert.co.x += (x-.014)*.136*jaw
+        vert.co.y -= .006*exp(-((z-.094)/.024)**2-((x-.017)/.026)**2)*min(1,max(0,-y/.09))
+        vert.co.z -= .004*jaw
+    # Stubble darkens towards the jaw. Tint only the officer's vertex data.
+    colors=deputy.data.color_attributes['Color'].data
+    for loop in deputy.data.loops:
+        x,y,z = deputy.data.vertices[loop.vertex_index].co
+        beard = max(exp(-((z-.061)/.007)**2-((x-.021)/.03)**4),
+                    .54*exp(-((z-.017)/.026)**2)) if y<-.06 else 0
+        if beard:
+            colors[loop.index].color=(*(c*(1-.78*beard) for c in colors[loop.index].color[:3]),1)
     bm = bmesh.new()
     bm.from_mesh(copy.data)
     tree = BVHTree.FromBMesh(bm)
     bm.free()
-
-    def skin(x,z,offset):
-        hit = tree.ray_cast((x,-.4,z),(0,1,0))[0]
-        # The original lip seam is open. Bridge it to the surrounding skin.
-        if hit is None or hit.y > -.06:
-            hit = min((h for dz in (-.004,.004,-.009,.009)
-                       if (h := tree.ray_cast((x,-.4,z+dz),(0,1,0))[0])),key=lambda h:h.y)
-        assert hit.y < -.045, (x,z,hit)
-        return Vector((x,hit.y-offset,z))
-
-    def lip(t, side):
-        x = .019+.054*t
-        z = .039+.048*t*t+.008*t+.0012*sin(13*t)+side*.016*(1-t*t)
-        return skin(x,z,.0025)
-
-    # Curved dark palate inset between two folds of torn lip.
-    rim = [[(lip(i/28,s),.0023+.0013*cos(i*.13)**2) for i in range(-28,29)] for s in [-1,1]]
-    cord('grin',rim,surface('Gums',(.115,.005,.009),.24))
-    points, faces = [], []
-    for i in range(57):
-        a,b = (path[i][0] for path in rim)
-        for j in range(7):
-            p = a.lerp(b,j/6)
-            p.y = min(p.y, tree.ray_cast((p.x,-.4,p.z),(0,1,0))[0].y-.0015)
-            points.append(p)
-            if i and j:
-                k = len(points)-1
-                faces.append((k-8,k-1,k,k-7))
-    add('palate',points,faces,surface('Abyss',(.004,.0004,.001)))
-    teeth, thread, drops = [], [], []
-    for s in [-1,1]:
-        for i in range(-6,7):
-            t = (i+.18*s)/7.7
-            start = lip(t,s)
-            start.y -= .001
-            length = rng.uniform(.007,.015)*(1-.7*t*t)
-            width = rng.uniform(.0026,.00385)
-            lean = rng.uniform(-.0018,.0018)
-            teeth.append([(start+Vector((lean*k,-.001*sin(k*3),-s*k*length)),width*w)
-                          for k,w in [(0,.78),(.27,1),(.86,.86),(1,.48),(1.02,0)]])
-        for i in range(4):
-            t = s*(.45+i*.141)
-            a,b = lip(t,-1),lip(t+rng.uniform(-.16,.13),1)
-            a.z -= .005
-            b.z += .006
-            thread.append([(skin(p.x,p.z,-.001+.009*sin(tau*k/12)**.6),.0011)
-                           for k in range(7) for p in [a.lerp(b,k/6)]])
-        a = lip(.32*s,-1)
-        for x in [a.x,a.x+.004]:
-            length = rng.uniform(.022,.063)
-            drops.append([(Vector((x,a.y-.002,a.z-k*length)),r) for k,r in
-                          [(0,.002),(.25,.001),(.87,.0006),(.95,.0016),(1,0)]])
-    cord('teeth',teeth,surface('Enamel',(.58,.42,.23),.29),8)
-    cord('stitches',thread,surface('Twine',(.31,.19,.075)))
-    cord('drips',drops,surface('Clot',(.21,.003,.005),.17))
-
-    def sockets(name, material, rx, rz, depth):
-        pts, faces = [], []
-        for x,z in [(-.021,.128),(.048,.133)]:
-            for j in range(5):
-                for i in range(24):
-                    a = tau*i/24
-                    p = skin(x+rx*j/4*cos(a),z+rz*j/4*sin(a)+.001*sin(a*3)*j/4,depth+.002*(1-j/4))
-                    pts.append(p)
-                    if j:
-                        k = len(pts)-1
-                        q = k+1 if i<23 else k-23
-                        faces.append((k-24,k,q,q-24))
-        add(name,pts,faces,material)
-    sockets('sockets',surface('AbyssEyes',(.001,.001,.001),.38),.021,.012,.001)
-    sockets('glints',surface('Glint',(.92,.78,.45)),.0024,.003,.004)
+    sutures=[]
+    for x,lean in [(.042,-.002),(.048,.002),(.054,-.003),(.063,-.002)]:
+        z=.05+.54*(x-.044)+.0013*sin(x*580)
+        strand=[]
+        for i in range(9):
+            t=i/8
+            hit=tree.ray_cast((x+lean*(2*t-1),-.4,z+.012*(t-.5)),(0,1,0))[0]
+            if not hit or hit.y>-.07:
+                # Avoid dropping a loop inside the opening between the lips.
+                hit=min((p for dz in (-.003,.003,-.006,.006)
+                         if (p:=tree.ray_cast((x+lean*(2*t-1),-.4,z+.012*(t-.5)+dz),(0,1,0))[0])),key=lambda p:p.y)
+                hit.z=z+.012*(t-.5)
+            assert hit and hit.y<-.07, (x,t,hit)
+            hit.y += .00055-.00225*sin(t*pi)**.55
+            strand.append((hit,.00053))
+        sutures.append(strand)
+    cord('stitches',sutures,surface('Thread',(.029,.016,.012),.36))
 
 
 def bindings():
@@ -184,7 +298,7 @@ def stains():
         for x,y,count,spread in spray:
             for _ in range(count):
                 a,b = rng.normal((x,y),spread)
-                r = min(10,1+rng.exponential(1.8))
+                r = min(6,.42+rng.exponential(1.17))
                 i,j = int(a*size),int(b*size)
                 area = np.s_[max(0,j-20):j+21,max(0,i-20):i+21]
                 if not (0<i<size and 0<j<size):
@@ -193,7 +307,7 @@ def stains():
                 field[area] = np.maximum(field[area],1-d+noise[area])
         wet = np.clip(field*.7+.3*noise+grain*.05,0,1)
         color = np.empty((*u.shape,4),dtype='f')
-        color[:,:,:3] = [.17,.028,.024]+wet[:,:,None]*[.38,.018,.025]
+        color[:,:,:3] = [.125,.047,.029]+wet[:,:,None]*[.25,.017,.016]
         color[:,:,3] = np.clip(field*6,0,1)
         if pool:
             color[:,:,3] *= np.clip(np.minimum.reduce([u,v,1-u,1-v])*32-1,0,1)
@@ -230,20 +344,13 @@ def stains():
             faces.append(face)
         add(name,coords,faces,mat,uv)
 
-    face = texture('weeping',[(.355,.68,.113,.075),(.708,.71,.116,.083),
-                              (.587,.277,.22,.133),(.338,.362,.117,.095),(.745,.418,.117,.111)],
-                   [(x,y,rng.uniform(.15,y+.01),rng.uniform(.005,.024))
-                    for x,y in [(.32,.69),(.36,.68),(.4,.69),(.68,.7),(.735,.71),(.78,.7),
-                                (.33,.36),(.51,.29),(.54,.26),(.66,.3),(.77,.4)]],
-                   [(.49,.34,390,.147),(.68,.65,135,.095)])
-    project('weeping','hollow',face,(-.09,-.02,.2,.218))
     injury = texture('temple',[(.28,.69,.124,.18),(.19,.74,.13,.1),(.59,.328,.084,.049)],
                      [(.3,.59,.41,.017),(.37,.72,.28,.009),(.55,.345,.39,.018),(.6,.32,.19,.01)],
                      [(.38,.56,290,.18)])
     project('temple','head',injury,(-.09,-.02,.2,.218))
     for obj, name, x in [('jacket','bib',.36),('upper','soaked',.63)]:
-        mat = texture(name,[(x,.79,.24,.163),(.48,.91,.124,.155),(x-.02,.637,.141,.112)],
-                      [(rng.normal(x,.114),rng.uniform(.72,.85),rng.uniform(.2,.83),rng.uniform(.004,.022))
+        mat = texture(name,[(x,.79,.24,.163),(.48,.91,.091,.178),(x-.02,.637,.141,.112)],
+                      [(rng.normal(x,.114),rng.uniform(.72,.85),rng.uniform(.2,.83),rng.uniform(.002,.013))
                        for _ in range(24)],[(x,.67,750,.183),(.59,.43,245,.147)])
         project(name,obj,mat,(-.24,-.09,.48,.8))
     pool = texture('pool',[(.48,.51,.34,.31),(.73,.4,.16,.21),(.31,.61,.17,.19),(.39,.27,.12,.132)],

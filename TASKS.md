@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026. Rostros humanos y ropa de trabajo en codex/red-harvest. Verificado el primer plano en escritorio y la posición en táctil simulado. En curso movimiento y prueba final.
+
 - 15 de diciembre de 2026. Voces terminado en local y verificado con Cosecha roja. Ver HANDOFF.md. Antes de una publicación revisar derechos del audio, escuchar las tomas y probar en un teléfono físico.
 
 - 15 de diciembre de 2026. La rama de voces ya contiene Cosecha roja. Comprobar la versión combinada y cerrar el ensayo privado.

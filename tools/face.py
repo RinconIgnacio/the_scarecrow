@@ -3,12 +3,13 @@ Export the cap costume and face from the project's CC0 MakeHuman cast.
 """
 from pathlib import Path
 import sys
-from math import sin, cos, tau
+from math import sin, cos, exp, tau
 
 import bpy
 import bmesh
 from mathutils import Vector
 
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 import harvest
 
@@ -16,8 +17,8 @@ source = sys.argv[sys.argv.index('--') + 1]
 target = Path(__file__).resolve().parents[1] / 'assets' / 'double-face.glb'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 with bpy.data.libraries.load(source) as (_, keep):
-    keep.objects = ['head', 'brows', 'baseball', 'seams', 'jacket', 'gussets', 'armL',
-                    'upper', 'uniform', 'officerHat', 'whiskers', 'collar', 'legR', 'legL']
+    keep.objects = ['head', 'baseball', 'seams', 'jacket', 'gussets', 'armL',
+                    'upper', 'uniform', 'officerHat', 'collar', 'legR', 'legL']
 for obj in keep.objects:
     bpy.context.scene.collection.objects.link(obj)
     obj.hide_set(False)
@@ -39,17 +40,77 @@ for obj in keep.objects:
         obj.name = 'hand'
 
 
+def worn_canvas(name, dye):
+    mesh = bpy.data.objects[name].data
+    colors = mesh.color_attributes.new(name='Patina', domain='POINT', type='BYTE_COLOR')
+    for v in mesh.vertices:
+        x,y,z = v.co
+        shade = .94 + .07*sin(43*x+81*z)*cos(65*y-z*18) + .05*sin(172*x+251*z+35*y)
+        if name in ('jacket', 'uniform'):
+            # The lower edges pick up mud. The collar and flaps shade the cloth below.
+            shade -= .42*max(0, 1-(z+.06)/.22)
+            if y < -.06:
+                shade -= .36*exp(-((z-.424)/.018)**2-((abs(x)-.11)/.057)**2)
+                shade -= .4*exp(-((z-.548)/.06)**2-(x/.098)**2)
+            shade -= .34*max(0, (abs(x)-.158)/.082)
+            fold = exp(-((z-.245)/.17)**2)
+            v.co.y += fold*(.004*sin(63*z+37*x)+.003*sin(123*z-16*x))
+            v.co.z -= .014*max(0, (abs(x)-.145)/.09)
+        else:
+            shade -= .2*max(0, -v.normal.z)
+        colors.data[v.index].color = (*[shade*c for c in dye], 1)
+    if name == 'jacket':
+        # Recess the duck canvas behind the open placket (first tile of row two).
+        uv = mesh.uv_layers.active.data
+        canvas = {i for p in mesh.polygons if uv[p.loop_start].uv.x < .125 and
+                  .125 < uv[p.loop_start].uv.y < .25 for i in p.vertices}
+        for i in canvas:
+            v = mesh.vertices[i]
+            if v.co.y < -.06:
+                v.co.y += .017*exp(-(v.co.x/.048)**2)
+
+
+# The patch and its embroidery are separate islands in Cast.blend.
+cap = bpy.data.objects['baseball'].data
+bm = bmesh.new()
+bm.from_mesh(cap)
+badge = [f for f in bm.faces if all(abs(v.co.x)<.031 and v.co.y<-.115
+                                    and .205<v.co.z<.246 for v in f.verts)]
+assert len({v for f in badge for v in f.verts}) == 33, 'Check the cap patch against the source cast'
+bmesh.ops.delete(bm, geom=badge, context='FACES')
+for v in bm.verts:
+    x,y,z = v.co
+    brim = max(0, (-y-.11)/.095)
+    v.co.z -= .009+.008*brim+.012*brim*(x/.09)**2+.045*x
+    v.co.z += .003*sin(69*x+24*y)*min(1, max(0, (z-.2)/.07))
+bm.normal_update()
+bm.to_mesh(cap)
+bm.free()
+worn_canvas('baseball', (.48,.46,.42))
+worn_canvas('officerHat', (.69,.70,.74))
+worn_canvas('jacket', (.62,.68,.87))
+worn_canvas('uniform', (.57,.62,.7))
+
+
 def sleeve(name, length, width, rings):
-    # One continuous silhouette per joint. The end rounds over the elbow
-    # so that the sleeves overlap even at maximum flexion.
-    faces, points = [], []
-    count = 16
-    for j, (d, r) in enumerate(rings):
+    # Each ring gives distance along the limb, radius and depth of the fold.
+    faces, points, light = [], [], []
+    count = 20
+    for j, (d, r, crease) in enumerate(rings):
         t = min(1, max(0, d/length))
+        shoulder = max(0, (.082-d)/.127) if name=='sleeve' else 0
         for i in range(count):
             a = tau*i/count
-            q = r*(1+.035*sin(4*a+j))
-            points.append((width*t+q*cos(a), -.02*t-q*sin(a), -d+.003*sin(a+j)))
+            bunch = .4+.32*sin(2*a+21*d)+.28*cos(a-35*d)
+            q = r*(1+.035*sin(4*a+19*d)+.019*cos(7*a-9*d)) + crease*bunch
+            # Drop the outside of the shoulder. Bias folds across the inner elbow.
+            x = width*t-.032*shoulder+q*cos(a)
+            y = -.02*t-q*sin(a)*(1+.20*shoulder)
+            wave = .009*sin(2*a+17*d)+.008*cos(a-14*d)
+            z = -d + min(1,r/.056)*(wave-.023*shoulder*cos(a))
+            points.append((x,y,z))
+            cuff = .17 if name=='forearm' and d>=.238 else 0
+            light.append(.94 + 21*crease*bunch - .36*max(0,-cos(a))**2 - .14*t - cuff)
             if j:
                 a0, b0 = j*count+i, j*count+(i+1)%count
                 faces.append((a0-count, b0-count, b0, a0))
@@ -62,16 +123,25 @@ def sleeve(name, length, width, rings):
         j, i = divmod(poly.index, count)
         for index, (u,v) in zip(poly.loop_indices, [(i,j),(i+1,j),(i+1,j+1),(i,j+1)]):
             uv.data[index].uv = (.004+.117*u/count, .129+.117*v/(len(rings)-1))
+    colors = mesh.color_attributes.new(name='Patina', domain='POINT', type='BYTE_COLOR')
+    for i, shade in enumerate(light):
+        colors.data[i].color = (.73*shade,.79*shade,.9*shade,1)
     bpy.context.scene.collection.objects.link(bpy.data.objects.new(name,mesh))
 
 
 sleeve('sleeve', .29, .03, [
-    (-.058,0),(-.052,.047),(-.033,.077),(.009,.088),(.078,.083),(.13,.076),
-    (.17,.073),(.18,.068),(.193,.073),(.234,.065),(.252,.069),(.29,.064),
-    (.316,.057),(.34,.036),(.35,0)])
+    (-.037,.001,0),(-.029,.041,0),(-.014,.061,0),(.012,.071,.003),
+    (.048,.072,-.002),(.084,.068,.003),(.11,.068,-.003),(.13,.068,.004),
+    (.154,.066,0),(.169,.065,-.002),(.184,.065,.003),(.195,.065,-.004),
+    (.219,.062,.006),(.235,.062,-.004),(.252,.061,.005),(.269,.061,-.005),
+    (.284,.061,.005),(.303,.06,-.002),(.321,.046,0),(.338,.022,0),(.342,.002,0)])
 sleeve('forearm', .27, .022, [
-    (-.05,0),(-.037,.043),(.005,.062),(.04,.067),(.06,.063),(.076,.068),
-    (.16,.06),(.212,.051),(.223,.056),(.237,.049),(.24,.05),(.27,.049),(.27,0)])
+    (-.047,.002,0),(-.036,.038,0),(-.01,.056,0),(.016,.061,.002),
+    (.035,.06,-.005),(.049,.061,.005),(.062,.06,-.003),(.083,.06,.004),
+    (.115,.057,-.004),(.136,.055,.005),(.148,.054,-.005),(.171,.052,.004),
+    (.19,.052,-.004),(.201,.052,.007),(.218,.051,-.005),(.229,.049,.004),
+    (.238,.047,-.005),(.24,.046,.001),(.261,.045,0),(.269,.046,.002),
+    (.272,.045,-.001),(.272,.029,0)])
 # A less saturated cloth swatch for the deputy and both work shirts.
 for name in ['sleeve', 'forearm']:
     shirt = bpy.data.objects[name].copy()

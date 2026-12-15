@@ -9,7 +9,8 @@ https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
 
 Red Harvest — the same adult base supplies the chapel figures, the post
-and Reyes. Original jaw sculpt, teeth, glints, stitches, wrist bindings,
-blood patterns and the pool made in Blender in tools/harvest.py.
+and Reyes. The human eyelids and lips, individually shaded faces,
+cheek stitches, bindings and blood patterns are built in tools/harvest.py.
+The bowed cap, weathered uniforms and folded sleeves are in tools/face.py.
 The original actor, hands and hunter remain separate and retain the
 credits in character-credits.txt.
