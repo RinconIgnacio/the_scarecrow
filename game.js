@@ -1068,7 +1068,7 @@ const CUES={
   },tick(dt,t){chapelPose(C,story,t-cut.shot.dur)}},
  feed:{tick(dt,t){
    chapelPose(C,story,t);
-   if(t>2.52)once('cloth',()=>fx('squelch',.28,{rate:.76}));
+   if(t>2.52)once('cloth',()=>fx('swish',.28,{rate:.68}));
    if(t>3.34)once('drain',()=>fx('water1',.53,{rate:.63}))
   }},
  turn:{tick(dt,t){

@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · Sonido y verificación de la capilla
+
+En game.js el abrigo suena al soltar los hombros. Se sustituyó el efecto de radio por el roce de tela y se actualizó index.html a 28b. tests/probes/chapel-motion.js verifica el trueno, el roce, el agua y los cuatro apoyos en ese orden. tests/probes/RUN.tsv ejecuta la prueba en escritorio y táctil. Se vieron la carga, la reacción y la salida en la campaña desde la portada a 1440 × 810 y 844 × 390. Vídeo local de 19 s con las dos pistas de voz y comparación sincronizada con 3a8444f.
+
+Una prueba del reloj de cintas no respondió en la primera ronda. Pasó al repetirla y en la batería completa final. Las 132 ejecuciones finales pasaron con 1935 aciertos, 0 fallos, 0 errores y las mismas 44 excepciones. Por modo pasaron 14 comprobaciones de movimiento, 391 de campaña y 57 de la noche. Ritmo mínimo de 24,9 min. Táctil emulado. Quedan la prueba en teléfono físico y la decisión de publicación.
+
 ## 15 de diciembre de 2026 · La primera aparición en la capilla
 
 En creature.js se anima la carga con las dos manos, la flexión de piernas, el retroceso, la reacción al ruido y el giro con tres apoyos y un paso hacia la camioneta. La mirada precede al giro de hombros. El abrigo y las alas plegadas acompañan la respiración. Se comparte con capture.js el cálculo del alcance sin estirar los huesos. storyprops.js acompasa el peso y la caída. Se despejó el desagüe de flores en valley.js y se oscureció el fondo. story.js acerca la cámara y game.js coordina las pisadas, el agua, el agarre y la limpieza al saltar. Caché 28a en index.html. Se mantienen las voces y los tiempos.
