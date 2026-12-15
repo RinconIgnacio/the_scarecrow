@@ -2,6 +2,7 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  "LUCÍA (monitor): Quédate abajo. Yo me levanto.":"LUCÍA (monitor): Stay down. I’ll stand up.",
   "LUCÍA: Si se corta, como en casa. Dos golpes en la pared.":"LUCÍA: If we lose the signal, just like at home. Two knocks on the wall.",
   "NICO (radio): Y yo doy el último.":"NICO (radio): And I knock once back.",
   "LUCÍA: ¿Oíste mis dos golpes?":"LUCÍA: Did you hear my two knocks?",

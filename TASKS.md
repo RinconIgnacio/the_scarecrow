@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026. CAM 09 y golpes situados en codex/voiced. Pendientes las últimas tomas, verificación del banco, suite completa y copia privada.
+
 - 15 de diciembre de 2026. Voces en curso en codex/voiced. Revisar los tiempos, las tomas y el juego sin banco y con banco privado.
 
 - 15 de diciembre de 2026. Dos voces terminado en local. Verificación de 125 ejecuciones en HANDOFF.md. Queda pendiente la prueba física de tacto y auriculares. Sin publicar.

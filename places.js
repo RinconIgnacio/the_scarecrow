@@ -123,7 +123,7 @@ function buildPlaces({scene,farm,M,canvasTex,touch,camera}){
  signal.minFilter=signal.magFilter=THREE.LinearFilter;signal.generateMipmaps=false;
  face(tv,new THREE.MeshBasicMaterial({map:signal}),-.152,1.747,.281,1.204,.903);
  farm.halo(tv,-.15,1.7,.344,2.4,0x9fc8aa,.16);
- function feed(t,eye,steady,intruder){
+ function feed(t,eye,steady,intruder,rise){
   const g=ctx;
   g.drawImage(background.image,0,0);
   function figure(x,z,h,other){
@@ -145,7 +145,10 @@ function buildPlaces({scene,farm,M,canvasTex,touch,camera}){
    g.restore()
   }
   if(eye.z<35.48){
-   if(intruder)figure(eye.x-.8,eye.z-1.67,eye.y+.18,true);
+   if(intruder){
+    const height=eye.y+.18;
+    figure(eye.x-.8,eye.z-1.67+.98*rise,height+(2.06-height)*rise,true)
+   }
    figure(eye.x,eye.z,eye.y+.14,false)
   }
   g.fillStyle='#12211b59';for(let y=0;y<192;y+=3)g.fillRect(0,y,256,1);
@@ -279,8 +282,8 @@ function buildPlaces({scene,farm,M,canvasTex,touch,camera}){
   flames.push([tip,farm.halo(chapel,x,1.01+h,.26,.88,0xff9728,.54)])
  }
  for(const [parent,materials] of boxes)for(const [mat,poses] of materials)instances(parent,unit,mat,poses);
- let last=-1,watching=-1,swing=-8;
- return function update(t,eye,steady,playing){
+ let last=-1,watching=-1,swing=-8,standing=-1;
+ return function update(t,eye,steady,playing,answered){
   shed.visible=Math.abs(eye.x+73)<12&&Math.abs(eye.z-8)<14;
   chapel.visible=Math.abs(eye.x+14)<6&&Math.abs(eye.z+72)<14;
   if(chapel.visible)for(let i=0;i<flames.length;i++){
@@ -289,11 +292,14 @@ function buildPlaces({scene,farm,M,canvasTex,touch,camera}){
   }
   tv.visible=Math.abs(eye.x+32)<7.5&&Math.abs(eye.z-30)<6.3;
   const near=playing&&tv.visible&&Math.hypot(eye.x+27,eye.z-35.55)<4.7;
+  if(!answered)standing=-1;
+  else if(standing<0)standing=t;
   if(!near)watching=-1;
   else if(watching<0||t<watching)watching=t;
   if(tv.visible&&(t<last||t-last>1/(touch?6:10))){
    const age=t-watching;
-   feed(t,eye,steady,near&&age>2);last=t
+   const rise=standing<0?0:steady?1:THREE.MathUtils.smoothstep(t-standing,.7,2.45);
+   feed(t,eye,steady,near&&(age>2||answered),rise);last=t
   }
   packing.visible=Math.abs(eye.x-36)<10&&Math.abs(eye.z+12)<12;
   if(!packing.visible||t<swing)swing=-8;

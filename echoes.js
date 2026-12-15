@@ -41,7 +41,7 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const near=(x,z)=>Math.hypot(P.pos.x-x,P.pos.z-z);
  const at=(name,x,z,gain=.2,rate=1,delay=0,h=1.6)=>fx(name,gain,{rate,delay,pos:soundAt({x,z},h)});
- const whisper=(x,z)=>{at('callLu',x,z,.34,.94);caption('NICO: Lu… aquí.')};
+ const whisper=(x,z)=>{if(!caption('NICO: Lu… aquí.')||!window.tapeVoices)at('callLu',x,z,.34,.94)};
  function clear(){
   voice.visible=shadow.visible=wake.visible=false;beat=null;hush=0;
   if(protect){poseDouble(story.nico,'reset',0);protect=0}
@@ -57,7 +57,7 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
   notes.add(id);
   const [,,x,,z]=STORY.finds[id];
   at('static',x,z,.11,.79);
-  if(id==='pumpTape'||id==='busTape')at('callLu',x,z,.29,id==='busTape'?.91:1,.56);
+  if(!window.tapeVoices&&(id==='pumpTape'||id==='busTape'))at('callLu',x,z,.29,id==='busTape'?.91:1,.56);
   if(id==='hooks')at('clatter',x,z,.28,.58);
  }
  function watched(x,z){
@@ -94,7 +94,7 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
    for(let i=0;i<5;i++)at('grass'+i%3,x,z-i*1.5,.17,.89,.26*i)
   }else if(kind==='breath')at('secondBreath',x,z,.34,.82);
   else if(kind==='cry')at('cutCry',x,z,.2,.9);
-  else if(kind==='radio'){fx('static',.13,{length:.76});at('callLu',x,z,.27,.81,.46);caption('NICO: Lu, sigo abajo.')}
+  else if(kind==='radio'){fx('static',.13,{length:.76});if(!caption('NICO: Lu, sigo abajo.')||!window.tapeVoices)at('callLu',x,z,.27,.81,.46)}
   else if(!STORY.aftervoices[kind])whisper(x,z)
  }
  function animate(t,still){
@@ -140,8 +140,12 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
    clear();next=Math.max(next,t+7);return
   }
   fields();
+  // When the viewer crouches, her reflection finally stands on its own.
+  if(notes.has('TV')&&!seen.has('monitor')&&P.crouch&&direction.z>.65&&near(-27,35.55)<4.7&&caption(STORY.aftervoices.monitor)){
+   seen.add('monitor');next=t+12;at('static',-27,35.55,.12,.6);return
+  }
   if(story.nico.visible&&chapter==='harvest'&&!seen.has('warning')){
-   seen.add('warning');protect=t;caption('NICO: No contestes.');at('callLu',x+4,z-4,.23,.74,.62)
+   seen.add('warning');protect=t;if(!caption('NICO: No contestes.')||!window.tapeVoices)at('callLu',x+4,z-4,.23,.74,.62)
   }
   if(protect){
    if(t-protect>2.6||!story.nico.visible){poseDouble(story.nico,'reset',0);protect=0}
@@ -189,6 +193,7 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
   busLight.intensity=d<420?(steady?1.6:1.64+.12*Math.cos(t*9))*(1-d/420):0
  }
  return {step,reset,read,clear,lights,saved:()=>[...notes],knows:()=>notes.has('pumpTape')&&notes.has('busTape'),
+  get monitor(){return seen.has('monitor')},
   get hushed(){return !!beat&&now<hush&&beat.kind!=='roof'}}
 }
 
@@ -212,7 +217,7 @@ function doubleCues({story,park,cellar,cineLamp,fx,scene,steady}){
   beside:{start:beside},
   silence:{start(){beside();fx('static',.15,{length:.84})},
    tick(dt,t){poseDouble(n,'protect',t,steady())}},
-  code:{start(){n.visible=false;light(-70.8,2.1,8.3);fx('static',.13);knocks();fx('callLu',.33,{delay:1.65})}},
+  code:{start(){n.visible=false;light(-70.8,2.1,8.3);fx('static',.13);knocks();if(!window.tapeVoices)fx('callLu',.33,{delay:1.65})}},
   under:{start(){light(-73,1.8,8.7);knocks()}},
   reels:{start(){cellar.room.visible=true;light(.58,-17.92,-2.1);fx('static',.17,{length:1.9})},
    tick(dt,t){cellar.update(t,steady())}},

@@ -49,7 +49,7 @@ const STORY={
      say:['NICO (desde arriba): ¡Lu! ¿Me oyes? ¡No veo nada!','Su linterna cayó conmigo. Todavía alumbra.']},
     {id:'larder',kind:'reach',point:'larder',text:'Sigue el túnel bajo el patio',
      say:'LUCÍA: Estoy bien. Creo. El túnel sigue hacia el norte.'},
-    {id:'effigies',kind:'reach',point:'effigies',text:'Cruza la despensa hacia el este',
+    {id:'effigies',reply:'floor',kind:'reach',point:'effigies',text:'Cruza la despensa hacia el este',
      say:['Ganchos, costales, ropa de décadas. Alguien guarda todo esto.','NICO (desde arriba): Te oigo por las rejillas. Sigue hablando.','LUCÍA: ¿Oíste mis dos golpes?','NICO (desde arriba): Sí. Lu… el tercero vino de abajo.']},
     {id:'jacket',kind:'obj',text:'Revisa los espantapájaros cosidos',
      say:'Camisas, vestidos, chaquetas. Cosidos a mano. Uno lleva mezclilla.'},
@@ -96,7 +96,7 @@ const STORY={
      say:['NICO: No me quedo solo en la camioneta. Ni loco.','LUCÍA: El pajar tiene escalera y una sola puerta. Ahí te quedas.']},
     {id:'parts',kind:'collect',ids:['llaves','gasolina','candado','correa'],text:'Repara la camioneta',
      items:{llaves:['Casa','las llaves'],gasolina:['Granero','el bidón de gasolina'],candado:['Cementerio','la llave del candado'],correa:['Capilla','la correa del ventilador']}},
-    {id:'lie',kind:'survive',seconds:45,hide:true,text:'Escóndete hasta que deje el camino',
+    {id:'lie',reply:'glass',kind:'survive',seconds:45,hide:true,text:'Escóndete hasta que deje el camino',
      say:['Sabe lo que vine a llevarme. Se queda en el camino, entre la camioneta y yo.','No me muevo. Cuento sus pasos.','Oigo dos golpes. Vienen de la camioneta.','Me muerdo los nudillos para no contestar.']},
     {id:'truck',kind:'use',text:'Vuelve a la camioneta',early:'Todavía no. Sigue en el camino.'}
    ],
@@ -122,7 +122,7 @@ const STORY={
    goals:[
     {id:'prisoner',kind:'use',point:'cells',label:'Hablar con el preso',text:'Habla con el preso de las celdas',
      note:'«Yo lo vi en el 79. Tráiganme mis cigarros y les cuento el resto.»',say:'REYES: Siéntense. Nadie más les va a creer esto. Él sí.'},
-    {id:'cigarros',kind:'obj',text:'Busca los cigarros del preso en el archivo',
+    {id:'cigarros',reply:'cell',kind:'obj',text:'Busca los cigarros del preso en el archivo',
      say:['PRESO: Reyes me los quitó. Una cajetilla roja, en el archivo.','PRESO: Dos golpes en los barrotes. Así empezó anoche.','LUCÍA: ¿Le contestó?','PRESO: La celda de al lado. Lleva once años vacía.']},
     {id:'story2',kind:'use',item:'prisoner',label:'Darle los cigarros',text:'Llévale los cigarros al preso',
      note:'«Lo ataron al poste de los Ibarra. Yo tenía doce años. Yo traje la soga.»'},
@@ -238,7 +238,7 @@ const STORY={
   taken:[
    {dur:4.4,from:[-4.3,1.5,-7.2],to:[-4.6,1.55,-6.6],look:[-7.9,9.9,10.3],lookTo:[-7.9,10.1,10.3],fov:30,cue:'toll',flash:1,line:'Prenden las luces. La campana de enfrente no para.'},
    {dur:5,from:[-1,1.6,-17.8],to:[-.9,1.62,-18.5],look:[-.4,2.1,-21.4],lookTo:[-.4,1.9,-21.4],cue:'breathe',line:'Está entre Nico y yo. Se inclina. Me respira.'},
-   {dur:5,from:[-3.4,1.5,-18],to:[-3.2,1.5,-18.4],look:[-.8,1.8,-21.1],lookTo:[-.8,2,-21.3],cue:'choose',line:'Me deja. Respira a Nico. Abre las alas.'},
+   {dur:5.8,from:[-3.4,1.5,-18],to:[-3.2,1.5,-18.4],look:[-.8,1.8,-21.1],lookTo:[-.8,2,-21.3],cue:'choose',line:'Me deja. Respira a Nico. Abre las alas.'},
    {dur:6,from:[-6.5,1.55,-31.5],to:[-6.3,1.5,-31.8],look:[.4,5,-24.4],lookTo:[.4,25,-24.4],fov:20,flash:3.6,cue:'lift',line:'Se lo lleva por el techo, hacia la tormenta.'},
    {dur:6,from:[-6.3,1.5,-31.8],to:[-6.1,1.45,-32],look:[.4,34,-24.4],lookTo:[.4,90,-24.4],fov:22,cue:'dies',line:'Grabo el cielo hasta que se acaba la batería.'}
   ],
@@ -308,7 +308,7 @@ STORY.night.passenger='A los cinco kilómetros me pidió que repitiera mi nombre
 STORY.scenes.lookout=[
  {dur:2.4,from:[-74,1.56,46.3],to:[-74,7.52,46.3],look:[-74,6,43],lookTo:[-74,8,43],cue:'ladder'},
  {dur:3.1,from:[-71.4,7.59,44.6],to:[-71.3,7.45,44.6],look:[0,1,80],cue:'farVoice',line:'LUCÍA: ¿Quién está junto a mi camioneta?'},
- {dur:3.1,from:[-6,1.7,73.7],to:[-5.9,1.6,73.7],look:[-2,1,77],lookTo:[-3.75,.65,74.4],fov:34,cue:'farDrop',line:'Lo vi bajar a cuatro patas. Llevaba la gorra de Nico.'}
+ {dur:3.65,from:[-6,1.7,73.7],to:[-5.9,1.6,73.7],look:[-2,1,77],lookTo:[-3.75,.65,74.4],fov:34,cue:'farDrop',line:'Lo vi bajar a cuatro patas. Llevaba la gorra de Nico.'}
 ];
 STORY.scenes.secondVoice=[
  {dur:3.3,from:[-1.1,1.5,74.1],to:[-1.6,1.49,74.75],look:[-1.72,1.52,77.25],cue:'silence',line:'NICO: Lu. Apaga la radio.'},
@@ -329,6 +329,7 @@ STORY.scenes.passenger=[
 
 // One answer per location, only in a lull between objectives.
 STORY.aftervoices={
+ monitor:'LUCÍA (monitor): Quédate abajo. Yo me levanto.',
  window:'LUCÍA (afuera): Nico, soy yo. Déjame entrar.',
  roof:'NICO (arriba): Lu, no hay techo de este lado.',
  water:'TOMÁS: No respires. Se guía por las burbujas.',

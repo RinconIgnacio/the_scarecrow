@@ -1,3 +1,7 @@
+## 15 de diciembre de 2026 · Hear your own voice as the second figure stands on CAM 09
+
+En places.js, echoes.js y game.js la figura del monitor se separa de Lucía cuando se agacha tras examinarlo. El desagüe, las celdas y la camioneta devuelven los golpes en otra dirección. story.js y language.js añaden la frase, y dos planos duran un poco más para que la voz respire. Las cuatro derrotas también admiten locución. Prueba nueva voices-world en rojo y luego seis aciertos por modo. En la copia parcial de la noche pasaron 57 comprobaciones por modo. La mezcla completa y la revisión visual siguen en curso.
+
 ## 15 de diciembre de 2026 · Let the family knock come back from the wrong side of the wall
 
 story.js y language.js suman 24 réplicas en ambos idiomas. echoes.js las sitúa después de los ruidos de la ventana, techo, arroyo, bus y bosque. audio.js, game.js e index.html reproducen una pista por subtítulo si hay un banco local. Las voces quedan fuera de git. La prueba tests/probes/voices.js falló antes del cambio y después pasaron las siete comprobaciones por modo. Pendientes mezcla, edición portátil y batería completa.

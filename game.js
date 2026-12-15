@@ -530,7 +530,10 @@ assetsReady.then(()=>{modelState='ready';showModelState()},error=>{
 assetsReady.then(()=>{if(!S.started&&document.activeElement===document.body)focusTitle()});   // Play was disabled while loading: give it focus now
 
 const echoes=buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx,
- caption:line=>{if(!sayNow&&subT<=0&&!sayQ.length)subtitle(line,readT(line))}});
+ caption:line=>{
+  if(sayNow||subT>0||sayQ.length)return false;
+  subtitle(line,readT(line));return true
+ }});
 function reset(first){
  echoes.reset();
  timing.clear();
@@ -2065,6 +2068,19 @@ function stepGoals(dt){
  campaignT+=dt;const g=current();if(!g?.siege||houseHolds())goalT+=dt;if(itemFor('puerta'))boardStep(dt,g);   // the siege clock runs only while the house holds
  if(cpWant){cpWaitT+=dt;if(tapeRun&&cpSafe())cpTake()}
  stepCaptions(dt);
+ // Two taps close by. The answer comes from below, across the cells,
+ // or inside the pickup. Do not schedule sounds past an interruption.
+ if(g?.reply&&C.state!=='hunt'){
+  const start=g.reply==='floor'?7:g.reply==='cell'?5:9;
+  for(const offset of [0,.24,1.46]){
+   const at=start+offset;
+   if(goalT-dt<at&&goalT>=at){
+    const reply=offset>1;
+    const pos=!reply?[-.5,0,-.6]:g.reply==='floor'?[0,-2,.4]:g.reply==='cell'?[4,0,2]:soundAt(farm.truck.position);
+    fx(g.reply==='cell'?'clatter':'wood0',reply?.23:.17,{rate:reply?.57:.84,pos,length:.46})
+   }
+  }
+ }
  // Nico's flashlight: three quick blinks at the spot he is calling from, then dark.
  // He holds it up over the corn so she can see it.
  const signal=canSignal();
@@ -2285,7 +2301,7 @@ function world(dt,T){
  else scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
  updateHollow(S.t,S.running&&!cut&&!P.dead&&!P.won,steady,fieldSound,story.watcher);
  echoes.lights(S.t,steady);
- updatePlaces(S.t,camera.position,steady,S.running&&!cut&&!P.dead&&!P.won);
+ updatePlaces(S.t,camera.position,steady,S.running&&!cut&&!P.dead&&!P.won,echoes.monitor);
  updateRooms(S.t,camera.position,steady,S.running&&!cut&&!P.dead&&!P.won,fieldSound);
  updateCrops();grass.update(S.t+cineOffset);
  props.update(S.t+cineOffset,camera.position,range);cullScenery(range);
@@ -2383,7 +2399,13 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
    capture.feed(S.deadT-1.85,camera,still,fx);
    $('flash').style.opacity=1-THREE.MathUtils.smoothstep(S.deadT,1.85,2.12)+THREE.MathUtils.smoothstep(S.deadT,6,6.55);
   }
-  if(S.deadT>6.55&&$('over').classList.contains('hide')){document.exitPointerLock&&document.exitPointerLock();const m=campaignT/60|0,s=campaignT%60|0;$('overT').textContent=`● ${tr('SEÑAL PERDIDA')} · ${m}:${String(s).padStart(2,'0')}`;$('over').classList.remove('hide');$('overLine').textContent=tr(OVER_LINES[deathAt]||OVER_LINES.field);
+  if(S.deadT>6.55&&$('over').classList.contains('hide')){
+   document.exitPointerLock?.();
+   const m=campaignT/60|0,s=campaignT%60|0;
+   $('overT').textContent=`● ${tr('SEÑAL PERDIDA')} · ${m}:${String(s).padStart(2,'0')}`;
+   $('over').classList.remove('hide');
+   const line=OVER_LINES[deathAt]||OVER_LINES.field;
+   $('overLine').textContent=tr(line);dialogue?.play(line,language.current);
    $('overCp').textContent=tr('La cinta vuelve a: «{goal}»').replace('{goal}',tr(chap().goals.find(g=>g.id===tapeRun?.cp.g)?.text||''));$('retry').focus({preventScroll:true})}}
  
  if(!P.dead){
