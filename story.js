@@ -254,3 +254,43 @@ const STORY={
   ]
  }
 };
+
+// La última cinta shares the farm, its prop IDs and the camera moves on Route 9.
+{
+const harvest=STORY.campaign.find(c=>c.harvest);
+STORY.night={
+ ...harvest, chapter:1,title:'LA ÚLTIMA CINTA',intro:'return',outro:null,next:null,say:null,
+ goals:[
+  {id:'film',kind:'film',text:'Graba la marca en la casa con visión nocturna y zoom',
+   say:['TOMÁS (cinta): Lu, en la pared del fondo de la casa. A simple vista no se ve.','La casa está a la izquierda del camino. La marqué en el mapa.']},
+  harvest.goals.find(g=>g.id==='parts'),
+  {id:'truck',kind:'use',text:'Vuelve a la camioneta',say:'NICO (radio): ¡Lu! Estoy en el maíz. ¿Me oyes?'}
+ ],
+ clues:[
+  'TOMÁS: Papá escondió las llaves aquí. Dejé dos marcas más. Granero y capilla.',
+  'TOMÁS: En el 79, el pueblo ató a un hombre al poste. Esa noche llovió por fin.',
+  'TOMÁS: Cada cosecha se lleva al menor. Si oyes la campana, busca mi señal en el maíz.',
+  'NICO: ¡Lu! Llevo una hora haciendo la señal.'
+ ],
+ alone:'Volví sola. Al amanecer encontré la chaqueta de Nico en el poste. Todavía tenía las llaves de casa en el bolsillo.',
+ together:'Nico se durmió antes de llegar al puente. Al revisar la cinta oí la voz de Tomás. «Ya están los dos.»'
+};
+STORY.scenes.return=STORY.scenes.intro.map((shot,i)=>({...shot,line:[
+ 'Hace un año, mi hermano Tomás desapareció en este camino.',
+ 'Mi hermano menor, Nico, me dejó la cámara de Tomás y salió a buscarlo.',
+ 'Encontré la camioneta de Nico en la granja. Sin llaves. Sin correa.',
+ 'En la última cinta, Tomás me habla por mi nombre.'
+][i]}));
+const [ignition,road]=STORY.scenes.ending;
+STORY.scenes.alone=[
+ {...ignition,line:'Dejo la radio encendida. Por si vuelve a llamar.'},
+ {...road,line:'NICO (radio): Lu, veo tus luces. ¡Espera!'},
+ {...STORY.scenes.epilogue[2],cue:'dawn',line:'A las seis vuelvo con la policía.'}
+];
+STORY.scenes.together=[
+ {dur:4,from:[.6,1.5,76],to:[1.1,1.5,76.5],look:[3.8,1.35,79],cue:'stay',line:'NICO: Eran tres destellos. Así nos llamaba él para cenar.'},
+ {...ignition,line:'LUCÍA: Sube. No mires atrás.'},
+ {...road,line:'En el espejo solo veo maíz.'},
+ {...STORY.scenes.epilogue[2],cue:'emptyPost',line:'En la pantalla, tres destellos junto al poste.'}
+];
+}

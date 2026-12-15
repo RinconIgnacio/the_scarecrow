@@ -1,3 +1,11 @@
+# La última cinta · 14 de diciembre de 2026
+
+Rama codex/one-night desde 0712f31. La campaña original sigue en la raíz. El botón La última cinta abre ?night=1. En esta historia se recorre la granja en una sola noche. Los datos de partida, capítulo y cintas se guardan en the-scarecrow.night.*. Los ajustes se comparten. Se conservan los modelos y los archivos de arte.
+
+story.js, game.js, index.html y language.js añaden una introducción sin revelar la criatura, la marca obligatoria de la casa, la reparación y la decisión de irse a solas o seguir las señales para encontrar a Nico. El poste se activa tras la campana y las tres marcas. Bajar la cámara devuelve hasta un 12 % de batería. La pantalla final de la campaña sitúa a Lucía en la comisaría.
+
+tests/night.js se empaqueta con tests/playtest.py y se abre con ?night=1 en un origen de pruebas. Verifica interacciones, rebobinado, finales y aislamiento. El cazador está inmóvil en esta prueba. Pasó en escritorio y táctil emulado. tests/checks.js pasó 391 comprobaciones en cada modalidad tras completar las traducciones y usar orígenes independientes. Falta revisión visual.
+
 # The Scarecrow · Campaign v20a
 
 The site serves the seven-chapter campaign (prologue, chapters 1-7, epilogue, the `truth` ending) with v15-v19 merged in. Cache version `?v=20a` (main is at 19); the creature model and LOD index keep `?v=16` (bytes unchanged). Story: CAMPAIGN.md; places: ZONES.md. The v15-v19 notes below describe the single-loop game; this section says how each piece lives in the campaign.

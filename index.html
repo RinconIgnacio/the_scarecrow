@@ -71,7 +71,7 @@ html.touch #msg{top:46%;font-size:20px}
 html.touch #obj{font-size:18px}
 html.touch #stam{bottom:auto;top:66%}
 html.touch #cross{display:none}
-</style><link rel="stylesheet" href="style.css?v=20a"></head><body>
+</style><link rel="stylesheet" href="style.css?v=21"></head><body>
 <div id="game"></div>
 <canvas id="noise" width="160" height="90"></canvas><div id="vig"></div><div id="slit"></div><div id="flash"></div>
 <div class="hud" id="hud" hidden>
@@ -106,6 +106,7 @@ html.touch #cross{display:none}
   <nav>
    <button id="continue" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 2L21 12 4 22Z"/></svg><span data-en="Continue">Continuar</span><small id="continueAt"></small></button>
    <button id="go" disabled aria-busy="true"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 2L21 12 4 22Z"/></svg><span data-en="Loading…">Cargando…</span><span hidden data-en="Press again: your saved run is erased">Pulsa otra vez: borra la partida</span></button>
+   <button id="switchStory"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="22" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/><path d="M8 14.5h8"/></svg><span>La última cinta</span></button>
    <button id="chapters" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-en="Chapters">Capítulos</span></button>
    <button id="how"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M4 9h2m2 0h2m2 0h2m2 0h3M4 12h2m2 0h2m2 0h2m2 0h3M7 15h10"/></svg><span data-en="Controls">Controles</span></button>
    <button id="options"><svg viewBox="0 0 24 24"><path d="M2 6h5m4 0h11M2 12h12m4 0h4M2 18h3m4 0h13"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg><span data-en="Settings">Ajustes</span></button>
@@ -118,7 +119,8 @@ html.touch #cross{display:none}
 <dialog id="panel">
  <section id="controls">
   <h2 id="controlsTitle"><span data-en="Controls">Controles</span></h2>
-  <p><span data-en="A year ago your older brother Tomás vanished on Route 9, filming with this same camera. Tonight you and Nico drive past the Ibarra farm again. Follow the objective on screen. The pause screen holds the map and any of Tomás’s tapes you find.">Hace un año, tu hermano mayor Tomás desapareció en la Ruta 9 grabando con esta misma cámara. Esta noche, Nico y tú vuelven a pasar por la granja Ibarra. Sigue el objetivo en pantalla. En la pausa están el mapa y las cintas de Tomás que encuentres.</span></p>
+  <p id="nightHelp" hidden><span data-en="Tomás vanished a year ago. Nico went to look for him. Use night vision and 2× zoom to record the marks inside the farmhouse, barn and chapel. Lower the camera to recover a little power. Pause for the map.">Tomás desapareció hace un año. Nico salió a buscarlo. Graba las marcas de la casa, el granero y la capilla con visión nocturna y zoom 2×. Baja la cámara para recuperar algo de carga. Abre la pausa para ver el mapa.</span></p>
+  <p id="campaignHelp"><span data-en="A year ago your older brother Tomás vanished on Route 9, filming with this same camera. Tonight you and Nico drive past the Ibarra farm again. Follow the objective on screen. The pause screen holds the map and any of Tomás’s tapes you find.">Hace un año, tu hermano mayor Tomás desapareció en la Ruta 9 grabando con esta misma cámara. Esta noche, Nico y tú vuelven a pasar por la granja Ibarra. Sigue el objetivo en pantalla. En la pausa están el mapa y las cintas de Tomás que encuentres.</span></p>
   <p class="mobile"><span data-en="Move with the joystick and swipe to look. Use RUN to sprint, C to crouch and E to interact. CAM raises or lowers the camera, NV toggles night vision and 2× zooms in. Tap ↑ to jump, G to throw a bottle and Ⅱ for the map.">Usa el joystick para moverte y desliza para mirar. Pulsa RUN para correr, C para agacharte y E para interactuar. CAM sube o baja la cámara, NV activa la visión nocturna y 2× activa el zoom. Pulsa ↑ para saltar, G para lanzar una botella y Ⅱ para ver el mapa.</span></p>
   <div class="keys">
    <span><b>WASD</b><span data-en="Move">Moverse</span></span>
@@ -207,7 +209,7 @@ html.touch #cross{display:none}
  </div>
 </div>
 <div class="scr hide" id="over"><div class="card"><h1><span data-en="END OF TAPE">FIN DE LA CINTA</span></h1><p class="sub" id="overT"><span data-en="● SIGNAL LOST">● SEÑAL PERDIDA</span></p><p class="sub" id="overCp"></p><p id="overLine"></p><button id="retry"><span data-en="REWIND">REBOBINAR</span></button><button class="restart"><span data-en="Restart chapter">Reiniciar capítulo</span><span hidden data-en="Press again to restart">Pulsa otra vez para reiniciar</span></button><button class="pickChapter"><span data-en="Chapters">Capítulos</span></button><button class="toTitle"><span data-en="Main menu">Menú principal</span></button></div></div>
-<div class="scr hide" id="win"><div class="card"><h1><span data-en="END OF THE RECORDING">FIN DE LA GRABACIÓN</span></h1><p class="sub" id="winT"></p><p><span data-en="Lucía got out of the Ibarra farm. Nico did not. At dawn, the post in the corn is no longer empty.">Lucía salió de la granja Ibarra. Nico no. Al amanecer, el poste del maizal ya no está vacío.</span></p><p id="winTruth" hidden><span data-en="You found all five of Tomás’s tapes. He never left the farm. Somewhere in the corn, his camera is still recording.">Encontraste las cinco cintas de Tomás. Él nunca se fue de la granja. En algún lugar del maíz, su cámara sigue grabando.</span></p><button id="again"><span data-en="PLAY AGAIN">JUGAR DE NUEVO</span></button><button class="pickChapter"><span data-en="Chapters">Capítulos</span></button><button class="toTitle"><span data-en="Main menu">Menú principal</span></button></div></div>
+<div class="scr hide" id="win"><div class="card"><h1><span data-en="END OF THE RECORDING">FIN DE LA GRABACIÓN</span></h1><p class="sub" id="winT"></p><p id="winStory"><span data-en="Lucía left the station alone. At dawn, the post in the corn is no longer empty.">Lucía salió sola de la comisaría. Al amanecer, el poste del maizal ya no está vacío.</span></p><p id="winTruth" hidden><span data-en="You found all five of Tomás’s tapes. He never left the farm. Somewhere in the corn, his camera is still recording.">Encontraste las cinco cintas de Tomás. Él nunca se fue de la granja. En algún lugar del maíz, su cámara sigue grabando.</span></p><button id="again"><span data-en="PLAY AGAIN">JUGAR DE NUEVO</span></button><button class="pickChapter"><span data-en="Chapters">Capítulos</span></button><button class="toTitle"><span data-en="Main menu">Menú principal</span></button></div></div>
 <!-- Bump ?v= on every release so returning browsers never mix cached and new files. -->
 <script src="cover.js?v=20a"></script>
 <script src="title.js?v=20a"></script>
@@ -221,8 +223,8 @@ html.touch #cross{display:none}
 <script src="farm.js?v=20a"></script>
 <script src="grass.js?v=20a"></script>
 <script src="props.js?v=20a"></script>
-<script src="story.js?v=20a"></script>
-<script src="language.js?v=20a"></script>
+<script src="story.js?v=21"></script>
+<script src="language.js?v=21"></script>
 <script src="audio.js?v=20a"></script>
 <script src="crows.js?v=20a"></script>
 <script src="doors.js?v=20a"></script>
@@ -237,6 +239,6 @@ html.touch #cross{display:none}
 <script src="icons.js?v=20a"></script>
 <script src="wingshadow.js?v=20a"></script>
 <script src="predator.js?v=20a"></script>
-<script src="game.js?v=20a"></script>
+<script src="game.js?v=21"></script>
 
 </body></html>
