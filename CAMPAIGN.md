@@ -34,16 +34,17 @@ any film: no film characters, lines, songs, licence plates or creature rules.
 | — | Epilogue | The corn at dawn | 2 min (cutscene) | The empty post has a new scarecrow. It is wearing Nico's jacket. The red REC light is still on. |
 
 ### 0. Prologue: Route 9 (cutscene)
-- Night, storm building. Inside the car: Nico fiddles with Tomás's camcorder and films her.
+- Inside the pickup at dusk, Nico films Route 9 with Tomás's camcorder. The last light fades as the storm closes in.
   *"One year tonight. You think he's still out here?"* Lucía tells him to put it away.
-- Headlights fill the mirror. An old black truck, no plate, windows painted over. It sits on
+- Headlights fill the rear window. An old black truck, no plate, windows painted over. It sits on
   their bumper, horn howling, then swings past and is gone into the rain.
-- Nico got it on tape. He rewinds and pauses: nobody is visible behind the wheel.
+- Nico got it on tape. He pauses the recording. A worn patch in the paint reveals an empty seat behind the wheel.
 
 ### 1. The Chapel (play)
 - Cutscene: they pass the Ibarra chapel. The black truck is parked behind it. A tall figure in
   a long coat and wide hat is pushing a wrapped bundle into a drain pipe by the wall. It stops.
-  Turns its head toward the car. They drive on.
+  Its hat turns before its shoulders. Even in lightning, the face stays dark.
+  Nico keeps filming from the road until they drive on.
 - The truck comes back and rams them off the road. The engine dies in the ditch.
 - Play: Nico won't leave it. *"Somebody's in those sacks, Lu."* Walk back along the road in the
   rain with Nico on the radio (he stays with the car, flashing the hazards so you can find it).
@@ -54,10 +55,12 @@ any film: no film characters, lines, songs, licence plates or creature rules.
 
 ### 2. The Drain (play)
 - Wake at the bottom of the pipe. Nico above, shouting. You are in old irrigation tunnels that
-  run under the chapel, lit only by the camcorder's night vision.
+  run under the chapel. The camcorder reveals details the torch misses.
 - The tunnels are a larder. Wrapped sacks hang from hooks. Deeper in, a chamber where the walls
   are lined with scarecrows stitched from clothes: jackets, dresses, work shirts, decades of them.
-- Find Tomás's denim jacket on one. His camcorder battery is in the pocket (full battery, Tape 2).
+- Find Tomás's denim jacket on one. Night vision reveals a stitched figure and the number 79.
+  Film the matching passage mark to add a note to the log. Tape 2 is a separate pickup nearby.
+  The jacket and escape remain possible with a dead camera.
 - Objectives: find the way out (three choices, two are blocked), light the generator lamp,
   climb the root shaft. Halfway through, it comes home. Stealth through the sacks.
 - Tape 3 is in the effigy room: the drought of '79.

@@ -1,3 +1,5 @@
+- 15 dic · CAMPAIGN.md y DESIGN.md describen el atardecer, encuadre y bordado. 4d43c12 verificado con Playwright en PC y táctil emulado, 391 pruebas de campaña, 57 de La última cinta y 9 de marcas por perfil. Capturas de chaqueta verificadas sin barra central. La compilación previa al arreglo de diálogo falló sin audio en goals-NEW1, repetición portátil en curso. Faltan teléfono físico y batería completa. No publicar main.
+
 - 15 dic · P2. crypt.js, game.js, language.js e index.html. Bordado NV comparte símbolo de marca, pista bilingüe en registro sin cinta adicional. Se corrigió nombre duplicado y node --check pasa. Chromium PC y táctil muestran 79, ventana opaca en relámpago y asiento vacío. Barra de resistencia tapaba pista, corregida comparación de opacidad pendiente de recaptura. Pruebas goals-NEW1 y NEW4 ampliadas, validación pendiente.
 
 - 15 dic · P1b. story.js, creature.js, farm.js, storyprops.js e index.html. Capilla a distancia, silueta sin reflejos, sombra y tela. Chromium confirmó silueta incluso con relámpago. Reencuadrado el descenso por solape, revisar ambas entradas y ejecutar chapel-motion.js ampliado. Sigue cripta.

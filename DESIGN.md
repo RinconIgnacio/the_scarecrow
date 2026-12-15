@@ -24,6 +24,20 @@ Use the poster's orange for recording and active actions. Reserve phosphor green
 
 The storm should help the player read the road. Let the sky reflect in the wheel ruts and keep the wind pump visible above the corn. Muffle rain under cover. Keep the flash off for reduced motion.
 
+## The first sighting
+
+The campaign opens at dusk inside the moving pickup. Look back through the rear window before
+showing the paused recording. By the ditch, the farm has returned to its storm lighting.
+La última cinta keeps its night opening.
+
+Hold the chapel sighting across the fence. The window picks out the hat and the shifting weight
+of the coat. Even lightning must leave the face in silhouette. Keep all three views with the
+hunter at road distance, including the end of the turn. Check with reduced motion too.
+
+In the crypt the player can see the jacket without power. Raising night vision adds a stitched
+79 and the same figure as the first passage mark. The mark rewards optional observation.
+Keep the center of the viewfinder clear when stamina is full.
+
 ## Farm at night
 
 Keep the truck, chapel and story entrances on level ground. The road curves between them. A player should be able to follow the warm lamps from the farmhouse to the creek, then lose sight of the road beyond the bridge. Use the open shed doors to frame the cold light behind them. Leave time for the player to notice movement there.
