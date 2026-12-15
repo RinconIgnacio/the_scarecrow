@@ -26,7 +26,7 @@ The pump shed and tractor are original Blender models. `tools/hollow_props.py` r
 
 ## Listening to the evidence
 
-Aim with the mouse or drag during the drive. Press **Z** or tap **2×** to study the truck. In the crypt, use night vision and zoom together on the repaired jacket pocket before picking up the jacket. Lower the camera with **Q** or **CAM** to recover enough charge to use night vision again.
+Aim with the mouse or drag during the drive. Press **Z** or tap **2×** to study the truck. If the game has captured the mouse during the drive, click anywhere in the scene to toggle zoom. In the crypt, use night vision and zoom together on the repaired jacket pocket before picking up the jacket. Lower the camera with **Q** or **CAM** to recover enough charge to use night vision again.
 
 At Last Light, go to Nico’s table, then answer the payphone. Pay attention to the sound behind the voice. At the mill, the two doors play their answers again when you approach them. Read the captions if you’re playing silently. Hold the interaction control to commit to one door.
 
@@ -73,7 +73,7 @@ Pause with Esc or tap Ⅱ to see the farm map. The arrow shows your position and
 
 Headphones recommended. Zoom in to listen for footsteps and wingbeats in front of you. A wall blocks amplification. The meter pulses with the sound and the battery counter shows remaining seconds at the current draw. Optical zoom still works when the battery runs out.
 
-Center a mark with night vision and zoom for 1.65 seconds to record it and restore up to 25% charge. Sprinting cancels zoom. Lowering the camera saves power and makes you harder to spot.
+Center a mark with night vision and zoom for 1.65 seconds to record it and restore up to 25% charge. On touchscreens, tap the magnifying glass with a second finger while steering. Tap again to zoom out. Sprinting cancels zoom. Lowering the camera saves power and makes you harder to spot.
 
 The creature follows loud footsteps even after losing sight of you. Walls muffle sound. Use the rear crawl gaps to break a chase. The reduced motion setting also softens the capture sequence.
 

@@ -835,7 +835,11 @@ function begin(id){away=false;$(id).classList.add('hide');disarmAll();$('hud').h
 $('go').onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress($('go')))return;newRun();startChapter(0,'start')};
 $('resume').onclick=()=>begin('pause');
 $('retry').onclick=()=>cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{newRun();startChapter(0,'win')};
-renderer.domElement.addEventListener('click',()=>{if(!TOUCH&&S.running&&!document.pointerLockElement)lock()});
+renderer.domElement.addEventListener('click',()=>{
+ // While the mouse is captured the lens button cannot receive a click.
+ if(cut?.lens&&document.pointerLockElement===renderer.domElement)zoomRoad();
+ else if(!TOUCH&&S.running&&!document.pointerLockElement)lock()
+});
 function setTouch(on){
  if(on===TOUCH)return;
  TOUCH=on;document.documentElement.classList.toggle('touch',on);
@@ -862,6 +866,8 @@ if('ontouchstart' in window||navigator.maxTouchPoints>0){const J=$('joy'),K=$('k
  const tap=(id,fn)=>$(id).addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn()},{passive:false});
  tap('tbE',()=>{keys.KeyE=true;act('KeyE')});for(const ev of ['touchend','touchcancel'])$('tbE').addEventListener(ev,()=>{keys.KeyE=false});tap('tbG',()=>act('KeyG'));tap('tbF',()=>{act('KeyF');$('tbF').classList.toggle('act',P.nv)});tap('tbC',()=>{act('KeyC');$('tbC').classList.toggle('act',P.crouch)});
  tap('tbP',pauseGame);tap('tbJump',()=>act('Space'));
+ // A second finger gets no click while the first is steering or panning.
+ tap('tbZoom',()=>act('KeyZ'));tap('roadLens',zoomRoad);
  $('tbRun').addEventListener('touchstart',e=>{e.preventDefault();tRun=true;$('tbRun').classList.add('act')},{passive:false});
  const stopRun=e=>{tRun=false;$('tbRun').classList.remove('act')};$('tbRun').addEventListener('touchend',stopRun);$('tbRun').addEventListener('touchcancel',stopRun)}
 // ---------- interaction ----------
