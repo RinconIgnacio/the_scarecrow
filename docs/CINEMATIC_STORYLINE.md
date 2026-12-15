@@ -1,6 +1,21 @@
-# THE SCARECROW — Narrative & Cinematic Production Bible
+# THE SCARECROW — Optional Cinematic Reference Library
 
-Status: proposed creative direction, not a completed implementation.
+## OWNER DIRECTIVE — EXISTING GAME CANON AND IMPLEMENTATION TAKE PRECEDENCE
+The game ALREADY has its own story and cinematics. The owner explicitly does NOT want a major collision or rewrite. This document is an optional mood, animation and staging reference only, NOT a production roadmap, replacement campaign, approved narrative, or instruction to build new chapters. This directive supersedes every imperative, work order, chapter name, priority, and acceptance criterion in the archived reference below.
+- Preserve the current plot, characters, dialogue, chronology, endings, level structure, triggers, cameras, scenes, audio, and existing work. Do not rename, delete, replace, reorder or merge them with the proposed storyline.
+- Inspect the working tree, current branch, local changes, existing story, cinematic scenes and animation assets first, read-only. Do not pull over dirty work, reset, force push or resolve conflicts by discarding changes.
+- Identify compatible visual/audio/animation improvements to EXISTING cinematics only: daylight atmosphere, rural environment details, natural camera movement, realistic sound, coat and hair motion, believable physical acting. The drainage-pipe example is a reference ONLY; use it if an equivalent scene already exists, otherwise do not introduce it without owner approval.
+- The one confirmed creature art correction is bat-like wing motion, not feathered bird flight. Inspect the current model first; preserve its geometry and rig unless the owner separately approves a necessary change. If it already has correct motion, leave it alone.
+- Before implementation, produce a short compatibility audit: current scene/path; optional improvement; potential conflict; proposed scope. Ask the owner which compatible improvements to implement. Do not implement, restructure, create new scenes, or commit gameplay changes merely because this document exists.
+- Once specifically approved, make narrowly scoped additive edits, test existing cinematics and gameplay for regressions, and checkpoint in small commits. If an idea conflicts with canon or requires a large change, skip it and report why.
+- All story beats, character names, chapter order, alternate endings, era, mythology and milestones below are UNAPPROVED brainstorming examples. Do not adopt them as facts about the current game.
+
+---
+
+## Archived brainstorming reference (non-binding)
+
+
+Status: archived brainstorming only; superseded by the owner directive above.
 Audience: Codex, Godot and Blender development.
 Primary inspiration: Jeepers Creepers (2001), particularly daylight rural dread, distant sightings, escalating pursuit and oppressive sound design. Build an original story, creature silhouette, locations, dialogue, shots and mythology rather than reproducing the film shot for shot. Do not use extracted movie assets or audio.
 
@@ -53,7 +68,7 @@ Daylight: muted greens, dry yellow fields, believable warm sunlight. Sunset: rus
 Inspect current repository, project.godot, scene tree, assets, creature rig, imported animation library, title scene, player controls, audio and recent commits before changing anything. Use the existing Godot version, project conventions and naming. No speculative destructive refactor. Prefer AnimationPlayer/AnimationTree, Camera3D, Signals, a small cinematic director controlling player input and restoring it on finish/skip, AudioStreamPlayer3D, particles and appropriate lighting. Use existing player/AI architecture where possible; NavigationAgent3D for ground navigation if suitable, explicit safe movement logic for flight. Blender rig: wing roots, shoulder/elbow/digit controls and membrane skinning, corrective shapes as needed. Inspect deformation and model topology. For missing assets, use clearly labeled temporary placeholders and document exact missing requirements; do not claim a real animation was delivered if it is only a transform or placeholder.
 Performance: budget mesh/texture sizes, LOD where appropriate, culling, limited shadow lights and particle density; preserve existing assets and settings. Include camera skip, input restore, restart, pause and audio-volume behavior.
 
-## Work order for Codex
+## Archived hypothetical work order — DO NOT EXECUTE
 1. Read this document and report actual project state, including existing uncommitted/local changes if visible. Do not undo another agent's work. Check Git branch and status.
 2. Make a small actionable milestone plan. Prioritize the drainage-pipe cinematic and reusable cinematic infrastructure; then connect the highway and underground scenes. Do not attempt all chapters in one run.
 3. Correct wing direction in docs and existing animation logic only as supported by inspected assets; implement the actual bat-like motion if the rig permits. If it doesn't, document exact Blender changes needed and don't fake completion.
@@ -61,4 +76,4 @@ Performance: budget mesh/texture sizes, LOD where appropriate, culling, limited 
 5. After each completed milestone, make a focused commit and push to the authorized working branch; do not force-push. Update a progress/checkpoint document with last commit, completed work, outstanding bugs, next tasks, commands and asset dependencies. Save progress before approaching usage limits. Avoid committing secrets or large unnecessary binaries. Preserve existing work. If push fails, retain local commits and state exactly what failed.
 6. Stop at a stable checkpoint rather than claiming unfinished work is complete. Next session should be able to resume from Git and the checkpoint document.
 
-Acceptance criteria for first cinematic: scene runs without missing dependencies; coherent daytime environment; convincing bundle interaction and head turn; folded membrane wings (not feathers); moving coat/hair if rig supports it; realistic spatial sound; smooth input/camera handoff; clear distinction between temporary and final assets; reproducible test and commit.
+Hypothetical acceptance criteria (not an assigned task): scene runs without missing dependencies; coherent daytime environment; convincing bundle interaction and head turn; folded membrane wings (not feathers); moving coat/hair if rig supports it; realistic spatial sound; smooth input/camera handoff; clear distinction between temporary and final assets; reproducible test and commit.
