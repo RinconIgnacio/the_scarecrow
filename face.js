@@ -1,7 +1,7 @@
 // The figures retain their original animated joints and playable fallback meshes.
 async function dressCast(story){
  let source;
- try{source=(await loadActorModel('assets/double-face.glb?v=27b')).scene}
+ try{source=(await loadActorModel('assets/double-face.glb?v=27c')).scene}
  catch(error){console.warn('Could not load the cast model',error);return false}
  source.traverse(o=>{
   if(!o.isMesh)return;

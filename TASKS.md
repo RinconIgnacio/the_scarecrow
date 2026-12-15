@@ -1,3 +1,5 @@
+- 15 de diciembre de 2026 · Alineados los tres rostros en la malla y ajustada la mirada del doble. Pasaron 20 pruebas por modo en escritorio y táctil emulado. Pendiente la verificación general.
+
 - 15 de diciembre de 2026. Verificar el archivo portátil y los planos de los personajes junto con el banco bilingüe de 2af1233.
 
 - 15 de diciembre de 2026. Se corrigió la unión del cuello durante el giro. Incorporar las voces ya publicadas en codex/voiced y comprobar la versión combinada.

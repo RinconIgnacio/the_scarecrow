@@ -80,8 +80,10 @@ assert len({v for f in badge for v in f.verts}) == 33, 'Check the cap patch agai
 bmesh.ops.delete(bm, geom=badge, context='FACES')
 for v in bm.verts:
     x,y,z = v.co
+    v.co.x *= .924
+    v.co.y *= .97
     brim = max(0, (-y-.11)/.095)
-    v.co.z -= .009+.008*brim+.012*brim*(x/.09)**2+.045*x
+    v.co.z -= .009+.016*brim+.012*brim*(x/.09)**2+.008*x
     v.co.z += .003*sin(69*x+24*y)*min(1, max(0, (z-.2)/.07))
 bm.normal_update()
 bm.to_mesh(cap)
@@ -153,6 +155,7 @@ for name in ['sleeve', 'forearm']:
 harvest.mimic()
 harvest.bindings()
 harvest.stains()
+harvest.neutral_pose()
 bpy.context.view_layer.update()
 bpy.ops.export_scene.gltf(filepath=str(target), export_format='GLB', export_vertex_color='ACTIVE',
                           export_animations=False, export_skins=False)

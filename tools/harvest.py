@@ -131,10 +131,10 @@ def complexion(obj, injured):
         for slope in [-.36,-.12,.25]:
             tint(spot(cx+21*side,cz+slope*(d-12)+.27*mottle,6,.55),[.19,.23,.2])
         # Break up the brow with individual short fibres.
-        brow=cz+16-.016*(d-3)**2+.48*mottle
-        weight=spot(cx,brow,20,3.7)
+        brow=cz+14+.063*d-.007*(d-3)**2+.52*mottle
+        weight=spot(cx,brow,23,3.7)
         tint(weight,[.89,.91,.90])
-        paint(weight*(.32+.24*np.sin(6*x-3*z+fine)+.13*grain),[.012,.006,.003])
+        paint(weight*(.49+.36*np.sin(6*x-3*z+fine)+.21*grain),[.012,.006,.003])
     for h in [163,169,177]:
         tint(spot(13,h+1.6*np.sin(x*.077)+.4*mottle,43,.75),[.16,.21,.2])
     lip=56+.042*(x-22)
@@ -144,7 +144,7 @@ def complexion(obj, injured):
     beard=np.maximum.reduce([spot(16,17,67,27),spot(-34,57,18,32),
                              spot(71,60,16,34),spot(21,68,26,5)])
     tint(beard,[.43,.37,.29])
-    paint(beard*np.maximum(0,-fine-.71)*.68,[.016,.011,.01])
+    paint(beard*np.maximum(0,-grain-.59)*.38,[.016,.011,.01])
     tint(np.clip((z-130)/48,0,1),[.44,.46,.43])
     if injured:
         rgb[:] = rgb*.7+.3*rgb.mean(axis=1)[:,None]
@@ -195,7 +195,7 @@ def mimic():
     bmesh.ops.create_uvsphere(palate,u_segments=14,v_segments=8,radius=1)
     for vert in palate.verts:
         x,y,z = vert.co
-        vert.co = (.022+x*.038,-.081+y*.014,.052+z*.014)
+        vert.co = (.028+x*.038,-.087+y*.014,.055+z*.014)
     palate.verts.index_update()
     add('mouth',[v.co[:] for v in palate.verts],[[v.index for v in face.verts] for face in palate.faces],
         surface('Inside',(.006,.001,.001),.98))
@@ -231,13 +231,9 @@ def mimic():
         complexion(obj,obj==copy)
         for vert in obj.data.vertices:
             x,y,z = vert.co
-            mask = min(1,max(0,(-y-.025)/.06))
-            cheek = exp(-((abs(x-.015)-.047)/.024)**2-((z-.077)/.027)**2)
-            vert.co.y += (.008 if obj==copy else .003)*mask*cheek
-            vert.co.z -= .006*mask*exp(-((z-.018)/.036)**2)
-            if obj==copy:
-                vert.co.z -= .004*mask*exp(-((x-.042)/.026)**2-((z-.051)/.027)**2)
-                vert.co.y += .002*mask*exp(-((x+.022)/.023)**2-((z-.128)/.015)**2)
+            # Keep the facial landmarks intact on both versions of Nico.
+            cheek=exp(-((abs(x-.015)-.047)/.024)**2-((z-.077)/.027)**2)
+            vert.co.y += (.004 if obj==copy else .002)*max(0,min(1,(-y-.025)/.06))*cheek
     deputy=head.copy()
     deputy.data=head.data.copy()
     deputy.name='deputy'
@@ -289,6 +285,45 @@ def mimic():
             strand.append((hit,.00053))
         sutures.append(strand)
     cord('stitches',sutures,surface('Thread',(.029,.016,.012),.36))
+
+
+def neutral_pose():
+    """Undo the Traveler's baked head turn before the game animates the neck."""
+    # The source pose blends into the neck through the jaw. Fit a series of
+    # horizontal sections, in mm, through the chin, lips, nose and eye sockets.
+    # Each row holds height, lateral offset at the skull axis, and yaw.
+    sections = np.array([
+        (-70, 0, 0), (-15, -4, .21), (15, 9, .14), (40, 13, .148),
+        (65, 13, .153), (85, 10, .157), (105, 7, .11),
+        (130, 7.4, .073), (160, 6, .05), (200, 7, .027), (260, 7, 0)
+    ])
+    for name in ['head', 'hollow', 'deputy', 'mouth', 'lashes', 'stitches', 'temple']:
+        mesh = bpy.data.objects[name].data
+        hair = {i for f in mesh.polygons if mesh.materials[f.material_index].name=='Hair'
+                for i in f.vertices}
+        for vert in mesh.vertices:
+            x, y, z = vert.co * 1000
+            axis = np.interp(z, sections[:,0], sections[:,1])
+            yaw = np.interp(z, sections[:,0], sections[:,2])
+            x -= axis
+            x, y = x*cos(yaw)+y*sin(yaw), y*cos(yaw)-x*sin(yaw)
+            z -= .05*x*min(1,max(0,(z+25)/105))
+            # Set back the mouth beneath the nose and soften the long chin.
+            front = min(1,max(0,(-y-57)/55))
+            y += front*(10*exp(-((z-56)/33)**2)+4*exp(-((z-14)/21)**2))
+            z += 10*front*exp(-((z-4)/46)**2)
+            # Relax the upper lid and bring the brow bone forward.
+            brow = exp(-((abs(x)-35)/24)**2)*front
+            y -= 3*brow*exp(-((z-146)/9)**2)
+            z -= 1.55*brow*exp(-((z-135)/4.3)**2)
+            x *= 1+.069*front*exp(-((z-32)/26)**2)
+            # Keep the hair cards just clear of the scalp above both ears.
+            if vert.index in hair:
+                x *= 1+.055*exp(-((z-149)/42)**2-(y/52)**2)
+            if name=='lashes':
+                z -= .8
+            vert.co = (.0009*x,.00095*y,.001*z)
+        mesh.update()
 
 
 def bindings():

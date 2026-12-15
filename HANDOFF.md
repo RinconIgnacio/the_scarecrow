@@ -1,3 +1,9 @@
+## 15 de diciembre de 2026 · Alineación de las caras
+
+La malla compartida conservaba parte del giro del viajero. El ojo derecho estaba más alto y la nariz y los labios se desplazaban hacia un lado. tools/harvest.py neutraliza el giro por secciones y centra los ojos, nariz, boca y mentón antes de animar. La misma corrección se aplica a la herida, el pelo y las pestañas. Se ajustaron visera y cejas. El doble mira de frente hasta la caída. Versiones 27c de face.js, echoes.js y assets/double-face.glb.
+
+La prueba en tests/probes/harvest-cast.js detectó la desviación en los tres modelos y la inclinación a 0,9 s. Tras exportar de Blender pasaron las 20 comprobaciones en cada modo. Revisados de frente, de tres cuartos y de perfil. Sigue en curso la batería general.
+
 ## 15 de diciembre de 2026 · Reparto con las voces publicadas
 
 Se conserva el banco de 2af1233 de codex/voiced y los retratos de fb7a1b8. index.html usa las versiones 26c para el audio y el motor, 27b para el reparto y los planos. Se mantienen las notas de ambas ramas. Las grabaciones de referencia y los originales permanecen fuera de git. Pruebas finales en curso en esta rama de desarrollo.
