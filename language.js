@@ -363,7 +363,7 @@ const language=(()=>{
   'Tapar la ventana':'Board up the window',
   'Nada aquí.':'Nothing here.',
   'Lo dejaste a medias.':'You left it half done.',
-  'Cargando…':'Loading…','Jugar':'Play','Reintentar':'Retry',
+  'Cargando…':'Loading…','Jugar':'Play','Nueva partida':'New game','Reintentar':'Retry',
   'No se pudo cargar el modelo 3D. Recarga la página.':'3D model failed to load. Reload this page.',
   'Leer el registro':'Read the logbook','La última firma es la mía. Nunca había entrado aquí.':'The last signature is mine. I’ve never been in here before.',
   'Caseta':'Pump shed','Puente':'Bridge','Se dibuja al explorar':'Drawn as you explore',

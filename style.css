@@ -41,7 +41,19 @@ button{background:transparent;color:var(--ink);display:flex;align-items:center;g
 button[hidden]{display:none}
 button svg{width:.92em;height:.92em}
 #go,#continue,button:hover,button:focus-visible,form button,.card button{color:var(--rec)}
-#continue{flex-wrap:wrap;row-gap:0}#continueAt{flex-basis:100%;text-align:left;padding-left:2.9em;font-size:.6em;letter-spacing:.08em}   /* the saved chapter, under Continuar */
+#continue,#go{flex-wrap:wrap;row-gap:0}
+#continueAt,#modelError{flex-basis:100%;text-align:left;padding-left:2.65em;font:clamp(13px,.65em,20px)/1.4 Mono,monospace;letter-spacing:.045em;color:#ffdbb9}
+#go .rewindIcon,#continue:not([hidden])+#go .playIcon{display:none}
+#continue:not([hidden])+#go .rewindIcon{display:block}
+#continue:not([hidden])+#go:enabled:not(:hover,:focus-visible){color:var(--ink)}
+#go span:nth-of-type(2){text-shadow:0 1px 4px #000,0 1px 8px #000;max-width:min(65vw,18em);letter-spacing:.055em;text-align:left;font-size:.85em;line-height:1.25;color:#ffddbc}
+#start nav button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(orientation:portrait) and (max-height:640px){
+ #start main{top:49%}
+ #start nav{gap:0;margin-top:2vh}
+ #start #continueAt{padding-left:0;font-size:12px}
+}
+@media(orientation:portrait) and (max-height:540px){#note{display:none}}
 @media(max-height:490px){#continueAt{flex-basis:auto;padding-left:0}main:has(#continue:not([hidden])) h1{font-size:min(7.3vw,9.5vh)}}   /* a phone held sideways: room for Continuar's row */
 button:hover,button:focus-visible{background:none;transform:translateX(.25em)}
 dialog{background:#100c09f7;border:1px solid #908c7566;width:min(614px,92vw);padding:clamp(22px,4vw,38px);color:var(--ink);max-height:92dvh;scrollbar-color:#845039 #15110e}
@@ -76,7 +88,7 @@ html.touch #msg{top:38%;font-size:16px}
 @media(max-width:520px){html.touch #obj{top:110px}html.touch #msg{top:30%}}
 /* Keep the camera lettering readable against the bright horizon on tall screens. */
 @media(max-aspect-ratio: 6/5){
- #start{--shade:linear-gradient(90deg,rgba(10,3,1,.72),rgba(10,3,1,.36) 39%,transparent 75%);--pos:74% center}
+ #start{--shade:linear-gradient(90deg,#0a0301d9,#0a0301a8 42%,transparent 88%);--pos:74% center}
  nav{filter:drop-shadow(0 2px 5px #000)}
 }
 @media(max-aspect-ratio: 1/1){
@@ -157,7 +169,10 @@ body:before{top:0;transform-origin:top}body:after{bottom:0;transform-origin:bott
 body.cine:before,body.cine:after{transform:scaleY(1)}
 #sub{position:fixed;left:50%;bottom:17vh;transform:translateX(-50%);width:min(900px,86vw);z-index:6;text-align:center;pointer-events:none;
  font:clamp(16px,1.75vw,25px)/1.35 Barlow,sans-serif;letter-spacing:.02em;color:#f3eddc;text-shadow:0 2px 10px #000,0 0 3px #000;opacity:0;transition:opacity .6s}
-#sub.on{opacity:1}
+#sub.on{opacity:1;transition-duration:.16s}
+html:not(.touch) body:not(.cine) #sub{bottom:12vh}
+body:not(.cine) #sub{width:max-content;max-width:min(900px,90vw);padding:.18em 1.3em;text-wrap:balance;background:linear-gradient(90deg,transparent,#050809ad 10% 90%,transparent)}
+@media(prefers-reduced-motion:reduce){#sub,#sub.on{transition:none}}
 body.cine #sub{bottom:3.2vh}
 #chapter{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:6;width:90vw;text-align:center;pointer-events:none;opacity:0}
 #chapter small{display:block;font:clamp(12px,1.15vw,17px) Mono,monospace;letter-spacing:.45em;color:var(--rec);margin-bottom:.6em}
@@ -199,8 +214,12 @@ body.cine.paused #paused{display:block}
 #pulse svg{width:3.25em;height:1em;margin-right:.48em;vertical-align:middle}
 #pulse.trailing{color:#ff7667}
 body #slit{background:linear-gradient(#000b 0 25%,#0002 39%,transparent 46% 54%,#0002 61%,#000b 75%)}
-#go:disabled{cursor:progress;color:#b19d89}
-#go:disabled svg{opacity:.38}
+#start nav button:disabled{cursor:default;color:#cdb9a7;transform:none}
+#start #go:disabled{cursor:progress}
+#start nav button:disabled svg{opacity:.52}
+@media(prefers-reduced-motion:no-preference){
+ #go:disabled svg{animation:pulse 1.2s ease-in-out infinite}
+}
 
 /* Playback controls and the folded survey map */
 .scr{z-index:8;align-items:safe center;background:linear-gradient(110deg,#080b0df7 0%,#0d1417dc 52%,#0b1015a8);backdrop-filter:blur(6px)}
@@ -351,7 +370,7 @@ html.touch .top.right #musicToggle{min-height:44px;min-width:44px}
 /* Phones (T5): the touch controls own the bottom of a portrait screen and both sides of a landscape one.
    Portrait stacks the HUD lines upward from just above the controls; landscape keeps them in the middle column. */
 @media (orientation:portrait) and (max-width:540px){
- html.touch #sub{top:calc(150px + env(safe-area-inset-top));bottom:auto;width:90vw;font-size:15px}
+ html.touch #sub{padding:.1em .6em;top:calc(150px + env(safe-area-inset-top));bottom:auto;width:90vw;font-size:15px}
  /* The chapter card sits between the subtitle (from 150 px, up to three lines) and the message above the controls; it
     never wraps, so its wide-spaced first frames stay one line. */
  html.touch #chapter{top:36%}html.touch #chapter b{white-space:nowrap}
@@ -365,7 +384,7 @@ html.touch .top.right #musicToggle{min-height:44px;min-width:44px}
 @media (orientation:landscape) and (max-height:500px){
  html.touch #obj{top:calc(64px + env(safe-area-inset-top))}
  html.touch #chapter{top:27%}
- html.touch #sub{width:calc(100% - 352px);bottom:calc(8px + env(safe-area-inset-bottom));font-size:14px;line-height:1.3}
+ html.touch #sub{max-width:calc(100% - 352px);width:calc(100% - 352px);bottom:calc(8px + env(safe-area-inset-bottom));font-size:14px;line-height:1.3}
  html.touch #msg,html.touch #prompt,html.touch #finder,html.touch #mic,html.touch #stam{top:auto}
  html.touch #msg,html.touch #prompt{max-width:calc(100% - 352px);font-size:15px}
  html.touch #msg{bottom:calc(198px + env(safe-area-inset-bottom))}
@@ -386,7 +405,8 @@ html.touch .top.right #musicToggle{min-height:44px;min-width:44px}
  #start nav{margin-top:3vh;grid-template-columns:max-content max-content;gap:0 4vw}
  #start nav button{font-size:clamp(15px,2.05vw,18px);letter-spacing:.065em}
  #start #continue{max-width:min(31vw,13em)}
- #start #continueAt{flex-basis:100%;padding-left:2.9em}
+ #start #continueAt,#start #modelError{flex-basis:100%;padding-left:0;font-size:12px}
+ #start #go span:nth-of-type(2){max-width:30vw}
  #start nav button{max-width:38vw;text-align:left;text-shadow:0 1px 5px #000}
  #start nav button svg{flex:none}
 }

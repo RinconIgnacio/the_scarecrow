@@ -49,3 +49,7 @@ Keep the play area full screen. Anchor power at top right and the tape clock at 
 Pair keyboard actions with touch controls. Keep camera settings functional, including reduced motion during capture. Put runtime translations in language.js and paired menu text in index.html.
 
 On short landscape screens the story menu uses two columns between the tape readouts. Keep the title, language switch and recording clock clear of the menu. In La última cinta the camera reveals names on marked surfaces. Keep recording progress away from the center of the viewfinder.
+
+On the title screen, Continue shows the saved chapter in warm ivory. Reserve the orange play icon for the main action. When a save exists, New game uses a rewind icon and requires a second press. Keep the warning clear of the tape readouts. While models load, leave settings and controls available. If loading fails, explain the error beside Retry.
+
+Give gameplay subtitles a dark backing over the moving landscape. Keep cinematic dialogue on the letterbox bars where space allows. Respect reduced motion when fading captions.

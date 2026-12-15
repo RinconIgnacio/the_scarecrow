@@ -47,6 +47,8 @@ The shipped HTML selects the nine-chapter route even when it is opened with an o
 
 Run `tests/probe.sh tests/probes/last-harvest.js both` to check the single menu, chapter sequence, captions, booth and telephone, switching voices after a rewind, and both shutters and endings. `tests/probe.sh tests/checks.js both` simulates reaching the objectives and using the controls with the hunter held off. The survival and navigation probes test the hunter separately. `tests/probes.sh crypt-cast diner mill voices-playback` checks the geometry, paths and audio, including the recurring cup sound.
 
+Run `tests/probe.sh title-save` to exercise the saved chapter, bilingual replacement warning, loading controls and retry states on desktop and three touch layouts. To test an interrupted startup on a local server, serve a 503 for capture.js and then for the hunter model in separate runs. Restore each file and check that Retry opens the playable title with the checkpoint intact.
+
 ## Archived Route 9 preview
 
 `tests/probe.sh tests/probes/opening.js both` runs the three-chapter preview on desktop and touch. The runner adds `?opening=1` for this probe and `?night=1` for `tests/night.js`. Verify the standalone build also works with no query and that adding `?night=1` to that build still shows a single story. Try the zoom before the cab close-up, skip it, film the pocket, rewind and play again after the last call.

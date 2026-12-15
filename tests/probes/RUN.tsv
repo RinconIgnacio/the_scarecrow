@@ -73,3 +73,9 @@ creature-road	desktop
 creature-road	touch
 props-retry	desktop
 props-retry	touch
+title-save	desktop	1280	720
+title-save	touch	375	667
+title-save	touch	667	375
+title-save	touch	320	568
+# The collision sweep simulates 400,000 moves and times out alongside other maps.
+world-S2-stuck-spots-wall-clips	desktop			1

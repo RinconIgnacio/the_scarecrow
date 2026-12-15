@@ -545,10 +545,13 @@ function showModelState(){
   $('logTab').querySelector('span').textContent=tr('Grabaciones');
  }
  $('switchStory').querySelector('span').textContent=tr(night?'Campaña original':'La última cinta');
+ const resume=$('continue');
+ resume.disabled=$('chapters').disabled=modelState!=='ready';
  playButton.disabled=modelState==='loading';
  playButton.setAttribute('aria-busy',String(playButton.disabled));
- playButton.querySelector('span').textContent=tr({loading:'Cargando…',ready:opening?'Jugar avance':night?'Jugar · La última cinta':'Jugar',failed:'Reintentar'}[modelState]);
- if(modelState==='failed')$('note').textContent=tr('No se pudo cargar el modelo 3D. Recarga la página.');
+ const ready=!resume.hidden?'Nueva partida':opening?'Jugar avance':night?'Jugar · La última cinta':'Jugar';
+ playButton.querySelector('span').textContent=tr({loading:'Cargando…',ready,failed:'Reintentar'}[modelState]);
+ $('modelError').hidden=modelState!=='failed';
 }
 // Every way into play waits for the three actor models; after a failed download it reloads the page.
 function modelsReady(){if(modelState==='failed')location.reload();return modelState==='ready'}
@@ -557,11 +560,13 @@ showModelState();
 const brothers=[story.nico,story.double];
 for(const actor of brothers)poseDouble(actor,'reset');
 const assetsReady=Promise.all([C.ready,hands.ready,capture.ready,dressCast(story),story.growth]);
-assetsReady.then(()=>{modelState='ready';showModelState()},error=>{
+const titleReady=assetsReady.then(()=>{modelState='ready'},error=>{
  console.error(error);
- modelState='failed';showModelState();
+ modelState='failed';
+}).then(()=>{
+ showModelState();
+ if(!S.started&&document.activeElement===document.body)focusTitle()
 });
-assetsReady.then(()=>{if(!S.started&&document.activeElement===document.body)focusTitle()});   // Play was disabled while loading: give it focus now
 
 const echoes=buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx,
  caption:line=>{
@@ -2013,7 +2018,6 @@ function dateStamp(){
 let dstr=dateStamp();
 document.addEventListener('localechange',()=>{
  dialogue?.stop();
- showModelState();
  dstr=dateStamp();updObj();showContinue();
  if(msgT>0)$('msg').textContent=currentMessage();
  if(subT>0)$('sub').textContent=currentSub();
@@ -2144,7 +2148,7 @@ function warm(id){
  rival.visible=rv;for(const k in zones)zones[k].group.visible=shown[k];
 }
 function warmNext(){if(S.started){warmQ=[];return}const id=warmQ.shift();if(id){warm(id);setTimeout(warmNext,0)}}
-{const prev=THREE.DefaultLoadingManager.onLoad;THREE.DefaultLoadingManager.onLoad=()=>{prev?.();assetsReady.finally(()=>setTimeout(warmNext,0))}}   // the actor GLBs bind after onLoad
+{const prev=THREE.DefaultLoadingManager.onLoad;THREE.DefaultLoadingManager.onLoad=()=>{prev?.();titleReady.then(()=>{if(modelState==='ready')setTimeout(warmNext,0)})}}   // the actor GLBs bind after onLoad
 setTimeout(()=>{if(warmQ.length===5)warmNext()},WARM_FALLBACK_MS);
 function spawnPoint(c){
  if(typeof c.spawn==='object')return c.spawn;
@@ -2623,7 +2627,8 @@ showChapters();
 const cpUsable=cp=>Array.isArray(cp?.pos)&&cp.pos.length===3&&cp.pos.every(Number.isFinite)&&Number.isFinite(cp.t)&&Number.isFinite(cp.bat);
 function savedRun(){const r=stored('run',null);return r?.v===2&&chapterIndex(r.ch)>=0&&cpUsable(r.cp)&&cpUsable(r.start)?r:null}
 function showContinue(){const r=savedRun(),c=r&&CAMPAIGN[chapterIndex(r.ch)];$('continue').hidden=!c;
- if(c)$('continueAt').textContent=storyTitle(c)}
+ if(c)$('continueAt').textContent=storyTitle(c);
+ showModelState()}
 $('continue').onclick=()=>{const r=savedRun();if(!r||!modelsReady())return;tapeRun=r;CH=chapterIndex(r.ch);cpRestore(r.cp,'start')};
 // Menú principal: the run stays at its last checkpoint; Continuar picks it up.
 function toTitle(){
@@ -2634,7 +2639,7 @@ function toTitle(){
  showChapters();showContinue();$('start').classList.remove('hide');focusTitle();
 }
 // Every menu opens with its first button focused (T7 rule 5): Continuar when a run is saved, else Jugar.
-function focusTitle(){const c=$('continue');(c&&!c.hidden?c:$('go')).focus({preventScroll:true})}
+function focusTitle(){const c=$('continue');(!c.hidden&&!c.disabled?c:playButton).focus({preventScroll:true})}
 for(const b of document.querySelectorAll('.toTitle'))b.onclick=toTitle;
 for(const b of document.querySelectorAll('.pickChapter'))b.onclick=$('chapters').onclick;
 // Restart throws away the chapter's progress, and Play or a chapter pick the saved run, so each takes a second press:

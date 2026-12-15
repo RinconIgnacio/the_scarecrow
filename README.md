@@ -6,7 +6,9 @@ A first-person horror game that runs in the browser, built with **Three.js** and
 
 A year after Tomás vanished on Route 9, Lucía and Nico drive past the farm with his camera. A truck overtakes them. On the recording, the driver’s seat is empty.
 
-Press **Play** to follow a single story through the chapel, the drain, the farmhouse, the harvest, the cornfield, Last Light Diner, the station, the bell and the mill. **Continue** returns to the latest checkpoint. **Chapters** unlocks as you play. This build uses its own saves.
+Press **Play** to follow a single story through the chapel, the drain, the farmhouse, the harvest, the cornfield, Last Light Diner, the station, the bell and the mill. **Chapters** unlocks as you play. This campaign uses its own saves.
+
+After your first checkpoint, **Continue** shows the saved chapter. **New game** asks for a second press before replacing that save. If the scene cannot load, **Retry** reloads the page and keeps the checkpoint.
 
 > Choose **EN** or **ES** on the title screen or in Settings. Spanish is the default. General, Display and Camera preferences are saved locally when browser storage is available.
 

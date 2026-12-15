@@ -1,3 +1,7 @@
+## 15 de diciembre de 2026 · Portada y subtítulos
+
+Continuar muestra el capítulo guardado y Nueva partida pide confirmación. Los botones de acceso esperan a que estén listos los modelos. Una descarga fallida permite reintentar desde la portada. Los subtítulos durante el juego tienen un fondo oscuro y aparecen antes. Se verificó la recuperación con fallos en capture.js y creeper.glb.
+
 ## 15 de diciembre de 2026 · La última cosecha
 
 La campaña completa recorre nueve capítulos desde la Ruta 9 hasta el molino. El menú ofrece una partida con sus propias partidas guardadas. Se conservan los idiomas y las voces. Los nuevos efectos acompañan la persecución, la caída y el asedio. El cazador aparece al volver a la capilla y sigue visible si se salta la campana.

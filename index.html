@@ -71,7 +71,7 @@ html.touch #msg{top:46%;font-size:20px}
 html.touch #obj{font-size:18px}
 html.touch #stam{bottom:auto;top:66%}
 html.touch #cross{display:none}
-</style><link rel="stylesheet" href="style.css?v=31a"></head><body>
+</style><link rel="stylesheet" href="style.css?v=35b"></head><body>
 <div id="game"></div>
 <canvas id="noise" width="160" height="90"></canvas><div id="vig"></div><div id="slit"></div><div id="flash"></div>
 <div class="hud" id="hud" hidden>
@@ -108,7 +108,7 @@ html.touch #cross{display:none}
   <div id="previewLabel" hidden data-en="ROUTE 9  /  OPENING PREVIEW">RUTA 9  /  AVANCE</div>
   <nav>
    <button id="continue" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 2L21 12 4 22Z"/></svg><span data-en="Continue">Continuar</span><small id="continueAt"></small></button>
-   <button id="go" disabled aria-busy="true"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 2L21 12 4 22Z"/></svg><span data-en="Loading…">Cargando…</span><span hidden data-en="Press again: your saved run is erased">Pulsa otra vez: borra la partida</span></button>
+   <button id="go" disabled aria-busy="true" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="playIcon" fill="currentColor" stroke="none" d="M4 2L21 12 4 22Z"/><path class="rewindIcon" fill="currentColor" stroke="none" d="M2 4h2v16H2zM14 4v7l9-7v16l-9-7v7L4 12z"/></svg><span data-en="Loading…">Cargando…</span><span hidden data-en="Press again: your saved run is erased">Pulsa otra vez: borra la partida</span><small id="modelError" hidden data-en="Couldn’t load the scene.">No se pudo cargar la escena.</small></button>
    <button id="switchStory" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="22" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/><path d="M8 14.5h8"/></svg><span>La última cinta</span></button>
    <button id="chapters" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-en="Chapters">Capítulos</span></button>
    <button id="how"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M4 9h2m2 0h2m2 0h2m2 0h3M4 12h2m2 0h2m2 0h2m2 0h3M7 15h10"/></svg><span data-en="Controls">Controles</span></button>
@@ -244,7 +244,7 @@ html.touch #cross{display:none}
 <script src="grass.js?v=24h"></script>
 <script src="props.js?v=35a"></script>
 <script src="story.js?v=31f"></script>
-<script src="language.js?v=31a"></script>
+<script src="language.js?v=35b"></script>
 <script src="audio.js?v=34f"></script>
 <script src="assets/voices.js?v=31a"></script>
 <script src="crows.js?v=20a"></script>
@@ -262,6 +262,22 @@ html.touch #cross{display:none}
 <script src="icons.js?v=20a"></script>
 <script src="wingshadow.js?v=20a"></script>
 <script src="predator.js?v=20a"></script>
-<script src="game.js?v=35a"></script>
+<script src="game.js?v=35b"></script>
+<script>
+// A missing script can stop startup before the game's own retry handler is installed.
+{
+ const go=document.getElementById('go');
+ if(!go.onclick){
+  for(const b of document.querySelectorAll('#start nav button,#musicToggle'))b.disabled=!b.onclick;
+  go.onclick=()=>location.reload();
+  go.disabled=false;
+  go.setAttribute('aria-busy','false');
+  document.getElementById('modelError').hidden=false;
+  const retry=()=>{go.querySelector('span').textContent=document.documentElement.lang==='en'?'Retry':'Reintentar'};
+  document.addEventListener('localechange',retry);
+  retry();go.focus({preventScroll:true});
+ }
+}
+</script>
 
 </body></html>
