@@ -522,7 +522,7 @@ showModelState();
 // Building joint groups creates random UUIDs. Finish both rigs before gameplay begins.
 const brothers=[story.nico,story.double];
 for(const actor of brothers)poseDouble(actor,'reset');
-const assetsReady=Promise.all([C.ready,hands.ready,capture.ready,dressBrothers(brothers)]);
+const assetsReady=Promise.all([C.ready,hands.ready,capture.ready,dressCast(story)]);
 assetsReady.then(()=>{modelState='ready';showModelState()},error=>{
  console.error(error);
  modelState='failed';showModelState();
@@ -1017,7 +1017,7 @@ let dawn=false;
 function cineReset(){
  cellar.room.visible=false;echoes.clear();poseDouble(story.nico,'reset',0);
  dawn=false;for(const h of hazards)h.visible=false;
- for(const g of [story.rival,story.reyes,story.nico,story.torch,story.sack,story.dressed])g.visible=false;
+ for(const g of [story.rival,story.reyes,story.nico,story.torch,story.victim,story.waiting,story.dressed])g.visible=false;
  story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
  ditched(false);C.silhouette(false);cineLamp.intensity=0;cineLamp.color.setHex(0xc6d2dc);Z.siren?.forEach(m=>m.emissive.setHex(0));C.g.rotation.x=C.g.rotation.z=0;story.bell.rotation.z=0;document.body.classList.remove('paused');
 }
@@ -1056,12 +1056,12 @@ const CUES={
  gone:{start(){story.rivalLights(true)},tick(dt,t){rivalOnRoad(-.4,camera.position.z+24+t*7)}},
  // Nico's tape, paused on the cab as it rode their bumper: lit by their headlights, windows painted black.
  freeze:{start(){park(story.rival,-1.2,33.3,Math.PI);story.rivalLights(true);cineLamp.position.set(-1.2,1.3,40);cineLamp.intensity=.35;document.body.classList.add('paused');fx('camera',.25,{rate:.6})}},
- // The chapel: a tall figure feeds a bundle into the drain, then turns its head.
+ // The chapel: a tall figure lowers a body into the drain, then turns its head.
  // The sighting shows only coat and hat: the wings stay folded until later. An ink-black shape, no face
  // or detail: at first it stays a mystery (v17-v18).
- sighting:{start(){park(story.rival,-21,-84,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);wings(0);C.silhouette(true);story.sack.visible=true;story.sack.position.set(-8,1.3,-76)}},
- feed:{start(){story.sack.visible=true},tick(dt,t){const k=Math.min(1,t/4);story.sack.position.set(-8.1,1.3-k*2.8,-76);story.sack.visible=k<.95;C.tor.rotation.x=.107+.5*Math.sin(k*Math.PI)}},
- turn:{tick(dt,t){C.g.rotation.y=-Math.PI/2-THREE.MathUtils.smoothstep(t,.3,2.2)*2.9;C.head.rotation.x=-.035-.15*Math.min(1,t)}},
+ sighting:{start(){park(story.rival,-21,-84,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);wings(0);C.silhouette(true);story.grate.visible=false;story.waiting.visible=true;story.lowerBody(0);cineLamp.position.set(-6.6,2.6,-78);cineLamp.intensity=1.55}},
+ feed:{tick(dt,t){const k=Math.min(1,t/4);story.lowerBody(t);C.tor.rotation.x=.107+.5*Math.sin(k*Math.PI)}},
+ turn:{start(){story.victim.visible=false},tick(dt,t){C.g.rotation.y=-Math.PI/2-THREE.MathUtils.smoothstep(t,.3,2.2)*2.9;C.head.rotation.x=-.035-.15*Math.min(1,t)}},
  // The ditch: it comes back and rams them.
  ram:{start(){story.rivalLights(true);fx('horn',.5,{delay:.3});fx('rev',.5)},
   tick(dt,t){rivalOnRoad(.8,camera.position.z-22+Math.min(t/3.4,1)*16.5);

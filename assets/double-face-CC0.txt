@@ -7,3 +7,9 @@ palm pivots were adapted in Blender with tools/face.py.
 https://github.com/makehumancommunity/makehuman
 https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+
+Red Harvest — the same adult base supplies the chapel figures, the post
+and Reyes. Original jaw sculpt, teeth, glints, stitches, wrist bindings,
+blood patterns and the pool made in Blender in tools/harvest.py.
+The original actor, hands and hunter remain separate and retain the
+credits in character-credits.txt.

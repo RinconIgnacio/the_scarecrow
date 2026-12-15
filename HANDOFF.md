@@ -1,3 +1,7 @@
+## 15 de diciembre de 2026 · Match the chapel narration and mirror reveal to the Red Harvest cast
+
+Se integra 1959072 en codex/voiced con el reparto y los créditos de Cosecha roja. Se conservan los dos historiales, las etiquetas de caché 26b y los golpes. La nueva frase del desagüe dura 4,65 s en español y 4,54 s en inglés. Caben en el plano de 5 s, y las dos voces del espejo caben en 2,29 s. Antes de la integración pasaron 127 ejecuciones, 391 controles de campaña y cuatro rutas por modo. En curso la batería combinada y revisión del archivo final. No se incluye audio privado.
+
 ## 15 de diciembre de 2026 · Hear your own voice as the second figure stands on CAM 09
 
 En places.js, echoes.js y game.js la figura del monitor se separa de Lucía cuando se agacha tras examinarlo. El desagüe, las celdas y la camioneta devuelven los golpes en otra dirección. story.js y language.js añaden la frase, y dos planos duran un poco más para que la voz respire. Las cuatro derrotas también admiten locución. Prueba nueva voices-world en rojo y luego seis aciertos por modo. En la copia parcial de la noche pasaron 57 comprobaciones por modo. La mezcla completa y la revisión visual siguen en curso.
@@ -5,6 +9,22 @@ En places.js, echoes.js y game.js la figura del monitor se separa de Lucía cuan
 ## 15 de diciembre de 2026 · Let the family knock come back from the wrong side of the wall
 
 story.js y language.js suman 24 réplicas en ambos idiomas. echoes.js las sitúa después de los ruidos de la ventana, techo, arroyo, bus y bosque. audio.js, game.js e index.html reproducen una pista por subtítulo si hay un banco local. Las voces quedan fuera de git. La prueba tests/probes/voices.js falló antes del cambio y después pasaron las siete comprobaciones por modo. Pendientes mezcla, edición portátil y batería completa.
+
+## 15 de diciembre de 2026 · Cosecha roja verificada
+
+Código y modelos en aeda1e9, rama codex/red-harvest. El primer pase de .audit/full.tsv completó 124 de 127 ejecuciones. Una pestaña se perdió en la prueba de idioma, la exploración de paredes agotó 180 s y falló un límite de calentamiento durante el render de Blender. Sin cambiar el juego ni los límites se repitieron los tres casos por separado. Pasaron los seis tamaños de idioma, nueve comprobaciones de paredes y las diez de calentamiento en dos intentos consecutivos. El peor fotograma de los 1888 de la introducción tardó 29,5 ms en .audit/warmup.log. El consolidado .audit/verified.tsv indica el origen de cada fila, con 1871 comprobaciones aprobadas y las 44 exenciones previas.
+
+Escritorio y táctil emulado pasaron 391 comprobaciones de campaña y 57 de la noche por modo. Mínimo calculado de 24,9 minutos. Se abrió el archivo local en ambas modalidades y se inició cada historia con una copia idéntica en orígenes locales aislados para conservar las partidas. Pruebas en .audit/checks.log, night-0.log, night-1.log, pacing.log, offline.log y start.log.
+
+Fuera del repositorio están The-Scarecrow-Red-Harvest.html en builds y Red Harvest.blend, Red Harvest Models.zip, Red Harvest.mp4 y tres imágenes en shots/red-harvest. Se reabrió la escena con 137 objetos y 11 imágenes integradas. Blender importó las cinco figuras y la biblioteca del juego. Los GLB individuales incluyen pivotes de objeto. El movimiento se ejecuta en el juego. El vídeo de 315 fotogramas utiliza una mezcla propia de sonidos CC0. Falta probar un teléfono físico. Sin integración en main ni despliegue.
+
+## 15 de diciembre de 2026 · Cosecha roja · codex/red-harvest
+
+Parte de Dos voces (4d0b385). El doble tiene mandíbula deformada, dientes, puntadas y cuencas negras. En el final del pasajero se ve de cerca durante los primeros 0,96 s de la misma toma de 3,25 s. Nico conserva su rostro. Reyes lleva uniforme y los dos cuerpos de la capilla comparten ropa y articulaciones, con poses y colores propios. En el poste cuelga una figura humana con la chaqueta de Nico. Se conservan el cazador, las manos y las animaciones.
+
+tools/face.py y tools/harvest.py generan assets/double-face.glb desde Cast.blend, el reparto adulto CC0 guardado fuera del repositorio. face.js viste las figuras de storyprops.js. game.js controla el desagüe y la limpieza de la escena. story.js, language.js y echoes.js coordinan las tomas. index.html actualiza las versiones. Créditos en assets/double-face-CC0.txt.
+
+tests/probes/harvest-cast.js falló antes en cuatro puntos. Pasan 11 comprobaciones por modo en escritorio y táctil emulado, incluidas la posición de los ojos, la caída y la limpieza al saltar. En las capturas de ego lite se corrigieron las manchas que quedaban debajo de la piel y las mangas de la ropa de trabajo. Pendientes la batería completa y la copia portátil. Sin cambios en main ni en el sitio público.
 
 ## 15 de diciembre de 2026 · Dos voces, versión local
 

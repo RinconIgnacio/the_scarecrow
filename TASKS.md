@@ -1,6 +1,12 @@
+- 15 de diciembre de 2026. La rama de voces ya contiene Cosecha roja. Comprobar la versión combinada y cerrar el ensayo privado.
+
 - 15 de diciembre de 2026. CAM 09 y golpes situados en codex/voiced. Pendientes las últimas tomas, verificación del banco, suite completa y copia privada.
 
 - 15 de diciembre de 2026. Voces en curso en codex/voiced. Revisar los tiempos, las tomas y el juego sin banco y con banco privado.
+
+- 15 de diciembre de 2026. Cosecha roja verificada en codex/red-harvest. Pasaron las 127 ejecuciones después de tres repeticiones. Escena de Blender, modelos, vídeo y copia portátil verificados. Pendiente la prueba física de teléfono. Sin despliegue.
+
+- 15 de diciembre de 2026. Cosecha roja en codex/red-harvest. Reparto y primer plano verificados en el juego. Pendientes batería completa, escena editable, copia portátil y prueba física de teléfono.
 
 - 15 de diciembre de 2026. Dos voces terminado en local. Verificación de 125 ejecuciones en HANDOFF.md. Queda pendiente la prueba física de tacto y auriculares. Sin publicar.
 
