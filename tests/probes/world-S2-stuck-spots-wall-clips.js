@@ -137,7 +137,10 @@ function escape(x,z,dt=1/30){
   if(d>best){best=d;to=r}}
  return {best,to}}
 // ===== S2: stuck spots and wall clips. Real pUpdate() walks, sprints, crawls and jumps in 16 directions from every reachable cell beside something solid. =====
+(async()=>{
 try{for(const id of ['harvest','drain','station']){
+ // Let the browser service input and the test runner between the three large sweeps.
+ await new Promise(done=>setTimeout(done,0));
  loadChapter(id);openDoors();chapterOver=true;const c=chap(),sp=spawnPoint(c),zone=Z.farm?'farm':id==='drain'?'crypt':'station';
  if(id==='drain'){Z.use('gate');rebuildZoneNav()}
  const st=standGrid(false),cr=standGrid(true),{comp,size}=components(cr),k0=snap(cr,sp.x,sp.z),main=comp[k0],reach=flood(cr,[k0]);
@@ -153,4 +156,5 @@ try{for(const id of ['harvest','drain','station']){
  ok(!clip.length,`${zone}: no walk or jump carries the player through a wall`,`${cl.length} places${cl.length?': '+cl.slice(0,6).join('; '):''}`);
 }}catch(e){log('ERROR '+e.stack)}
 done_();
+})();
 }
