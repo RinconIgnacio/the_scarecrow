@@ -15,12 +15,22 @@
     if(TOUCH)$('roadLens').click();else window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyZ'}));
     tickCut(.25);
     check(camera.fov<start-5,'Zoom from the passenger seat');
+    panRoad(5000,0);tickCut(.8);
+    check(!P.got.roadWing&&!cut.lens.lock,'Turning away loses the shot');
+    cut.lens.yaw=0;tickCut(.7);tickCut(.55);
+    check(P.got.roadWing&&P.bat===.8,'Holding the figure in frame earns one charge');
     while(cut.i<4)nextShot();
+    check(!C.g.visible&&!cut.lens.zoom,'The silhouette clears the road and the replay begins wide');
     check(story.emptyCab?.visible&&cut.shot.cue==='freeze','Nico can inspect the empty seat');
+    $('roadLens').click();tickCut(.75);tickCut(1.9);
+    check(story.wheel.rotation.z>1&&P.got.roadCab&&P.bat===1,'The wheel turns during pause and earns the second charge');
+    endCut();
+    check(cut?.name==='chapelSighting'&&!$('roadLens').hidden&&!cut.lens.zoom,'Nico can frame the chapel with a fresh lens');
    }
    while(cut)endCut();
    check(!story.emptyCab?.visible&&$('roadLens')?.hidden,'Skip clears the viewfinder and the replay');
    check(savedRun()?.ch==='chapel'&&S.running,'After skip the player starts in the ditch');
+   check(savedRun().cp.got.includes('roadCab')&&savedRun().cp.got.includes('roadWing')&&filmed.size===0,'Chapter one keeps both notes separate from tapes');
    completeChapter();while(cut)endCut();
    check(Z.id==='crypt'&&savedRun()?.ch==='drain','The fall takes you into the crypt');
    P.bat=0;cameraMode(false,false);drainCamera(5);
@@ -47,6 +57,8 @@
    check(!P.won&&savedRun()?.ch==='harvest'&&$('win').classList.contains('hide'),'Legacy link continues past the farmhouse');
    toTitle();$('go').click();$('go').click();
    check(!P.won&&cut?.name==='prologue','New game returns to the road');
+   while(cut)endCut();
+   check(!P.got.roadWing&&!P.got.roadCab&&P.bat===.6&&$('roadShot').hidden,'Skipping both opportunities starts cleanly');
   }
  }catch(e){lines.push('FAIL '+e.stack)}
  const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre)

@@ -28,7 +28,7 @@ The pump shed and tractor are original Blender models. `tools/hollow_props.py` r
 
 ## Listening to the evidence
 
-Aim with the mouse or drag during the drive. Press **Z** or tap **2×** to study the truck. If the game has captured the mouse during the drive, click anywhere in the scene to toggle zoom. In the crypt, use night vision and zoom together on the repaired jacket pocket before picking up the jacket. Lower the camera with **Q** or **CAM** to recover enough charge to use night vision again.
+Aim with the mouse or drag during the drive. Press **Z** or tap **2×** to zoom on the road or at the chapel. During the drive, hold each subject in the frame until the red line fills. Each optional shot adds 20% battery and a Chapter I log entry. You can skip both and still collect every tape. If the game has captured the mouse during the drive, click anywhere in the scene to toggle zoom. In the crypt, use night vision and zoom together on the repaired jacket pocket before picking up the jacket. Lower the camera with **Q** or **CAM** to recover enough charge to use night vision again.
 
 At Last Light, go to Nico’s table, then answer the payphone. Pay attention to the sound behind the voice. At the mill, the two doors play their answers again when you approach them. Read the captions if you’re playing silently. Hold the interaction control to commit to one door.
 
@@ -43,6 +43,7 @@ Tomás hid **five tapes**. Check the tunnels and farm as you explore. The Harves
 - **Creature AI** with a state machine — `roam` → `search` → `hunt`, plus scripted `flyby` events
 - **Stealth system**: crouching in the corn makes you almost invisible; sprinting makes noise
 - **Found-footage HUD**: REC indicator, timestamp, battery meter, night-vision filter, film grain and vignette
+- **Rooftop patrols.** In The Harvest and The Wings, watch the farmhouse, barn and chapel. A heavy landing followed by silence means the hunter is watching from the ridge. Stay under cover and move quietly. If it dives, step sideways after the warning.
 - **Omens.** Your camera light stutters when it is close. Crows burst off the roofs as it passes. Sometimes a wingbeat or a rustle in the corn is nothing at all.
 - **Aerial pursuit.** It stays a mystery at first: at the chapel it is only a black shape, and when The Harvest opens on the farm you never see it. Once you set off from the truck toward the house, heavy wingbeats swell out of the dark behind you and the shadow of spread wings sweeps the ground under your feet. On the farm it can dive at you: break sight during the climb or dodge sideways after the warning. Once the dive starts, its path is fixed. When the bell rings you see only its shadow unfold on the grass and a dark blur as it takes off.
 - **Fear and memory.** A red pulse means you leave a short, imprecise scent trail outdoors. Crouch, stay still or hide to calm down. The creature searches around the last sighting, checks the nearest wardrobe and any hiding place you used before. It catches you if it saw you get in, or, after a moment's look, if it already looked inside that wardrobe or you hid there twice.

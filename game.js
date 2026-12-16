@@ -550,6 +550,7 @@ const echoes=buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundA
  }});
 function reset(first){
  encounters.reset();
+ C.roost=C.lastRidge=null;
  roadPass=null;
  sound?.clearEffects?.();
  echoes.reset();
@@ -1274,8 +1275,8 @@ function overpass(t){
  }
  if(t>1.65)once('unfold',()=>fx('cloth',.31,{rate:.58,pan:-.42}));
  if(t>2.79)once('lift',()=>fx('downstroke',.47,{rate:.71,pos:[-.4,1,-5]}));
- if(t>4.25)once('rush',()=>fx('wings',.55,{rate:.76,pos:[.5,2,-1]}));
- if(t>4.7)once('roof',()=>{fx('slam',.36,{rate:.56,pos:[0,1.2,.3]});fx('rattle',.29,{rate:.72,delay:.11})});
+ if(t>4.25)once('wingRush',()=>fx('wings',.55,{rate:.76,pos:[.5,2,-1]}));
+ if(t>4.7)once('roof',()=>{fx('slam',.36,{rate:.56,pos:[0,1.2,.3]});fx('rattle',.29,{rate:.72,delay:.11});fx('pant',.22,{rate:1.11,delay:.26})});
  if(t>4.7&&!$('steady').checked&&!reduced.matches)camera.rotateX(-.065*Math.sin((t-4.7)*21)*Math.exp(-5*(t-4.7)))
 }
 function clearOverpass(){
@@ -1537,7 +1538,8 @@ function play(name,done){
  shelve();
  stopThreat();predator.cancel();
 const zone=Z.id,stage=STORY.stage[name]||'farm';if(zone!==stage)enterZone(stage);
- cut={name,shots:STORY.scenes[name],i:-1,clock:0,done,zone};
+ const shots=STORY.scenes[name];
+ cut={name,shots,i:-1,clock:0,duration:shots.reduce((t,shot)=>t+shot.dur,0),done,zone};
  if(cinematic&&(name==='prologue'||name==='chapelSighting')){
   cut.lens={zoom:false,yaw:0,pitch:0};$('roadLens').hidden=false;
   $('roadLens').setAttribute('aria-pressed','false')
@@ -1567,8 +1569,7 @@ function nextShot(){
  if(cut.lens){
   cut.lens.yaw=cut.lens.pitch=cut.lens.lock=0;
   $('roadLens').hidden=cut.name==='chapelSighting'&&!shot.cue;
-  if(shot.cue==='tailgate'||$('roadLens').hidden)cut.lens.zoom=false;
-  if(shot.cue==='freeze')cut.lens.zoom=false;
+  if(shot.cue==='tailgate'||shot.cue==='freeze'||$('roadLens').hidden)cut.lens.zoom=false;
   $('roadLens').setAttribute('aria-pressed',String(cut.lens.zoom))
  }
  camera.fov=cut.lens&&shot.cue==='freeze'?24:shot.fov||48;camera.updateProjectionMatrix();
@@ -1596,7 +1597,11 @@ function tickCut(dt){
  if(cut.lens){
   const lens=cut.lens,replay=shot.cue==='freeze';
   // The frame is paused. Only the steering wheel moves.
-  if(replay)story.wheel.rotation.z=1.44*THREE.MathUtils.smoothstep(cut.t,1.3,2.86)-.46*THREE.MathUtils.smoothstep(cut.t,3,3.56);
+  if(replay){
+   story.wheel.rotation.z=1.44*THREE.MathUtils.smoothstep(cut.t,1.3,2.86)-.46*THREE.MathUtils.smoothstep(cut.t,3,3.56);
+   if(cut.t>1.38)once('creak',()=>fx('servo',.1,{rate:.49,pan:.19}));
+   if(cut.t>3)once('wheelStop',()=>fx('keys',.12,{rate:.66,pan:.19}))
+  }
   camera.rotateY(lens.yaw);camera.rotateX(lens.pitch);
   const wide=shot.fov||48,close=cut.name==='chapelSighting'?Math.max(18,wide*.63):25;
   const target=replay?(lens.zoom?13.5:24):(lens.zoom?close:wide);
@@ -1684,7 +1689,7 @@ function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible|
  if(!lampLit())r*=.76;                      // the lamp is off: camera lowered, or infrared night vision
  if(C.y>3&&bAt(P.pos))return false;
  if(d>r)return false;if(d>4&&(Math.sin(C.yaw)*dx+Math.cos(C.yaw)*dz)/d<.3)return false;   // facing cone in the air too
- if(blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z,C.y<3&&(P.crouch&&d>2?.75:1.7)))return false;  // walls always; low cover only from the ground
+ if(C.roost?lookoutBlocked(P.pos):blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z,C.y<3&&(P.crouch&&d>2?.75:1.7)))return false;  // walls always; low cover only from the ground
  return Math.max(d/r,.01)}
 // A half-metre grid includes furniture and low fences, which block walking
 // but not visibility. The creature cannot follow the player through crawl gaps.
@@ -1779,6 +1784,67 @@ function flightHeight(goal,base){
  }
  return height;
 }
+// The ridges are the iron caps in farm.decorateBuilding. Use a gable end,
+// clear of the barn vane, house chimney and the chapel's south spire.
+const ridges=blds.flatMap(b=>(b.name==='capilla'?[-1]:[-1,1]).map(side=>({
+ b,side,height:b.h+b.rise+.24,
+ at:new THREE.Vector3(b.cx,0,b.cz+side*(b.d/2-.35)),
+ launch:new THREE.Vector3(b.cx,0,b.cz+side*(b.d/2+5))
+})));
+function patrolRoof(){
+ // Rotate lookouts. Prefer roofs near the patrol route; don't use the
+ // player's current position to face the lookout once it has settled.
+ let best,score=Infinity;
+ for(const ridge of ridges){
+  const cost=ridge.at.distanceTo(P.pos)+.18*ridge.at.distanceTo(C.pos)+(ridge===C.lastRidge?32:0);
+  if(cost<score){score=cost;best=ridge}
+ }
+ C.lastRidge=best;
+ C.roost={ridge:best,phase:'approach',time:0};
+ C.fly=true;C.approach=null;C.firstPass=false;C.wait=0;C.stuck=0;
+ fx('flap',.34,{pos:soundAt(C.pos),rate:.68})
+}
+// A high lookout can see over its own eaves. Start the ordinary wall
+// check just beyond the facade, never inside or through a second building.
+function lookoutBlocked(at){
+ const {x,z}=C.pos,r=C.roost;
+ if(!r||r.phase==='approach'||!C.fly||C.y<r.ridge.height-.1)return blocked(x,z,at.x,at.z);
+ if(bAt(at))return true;
+ const {b,side}=r.ridge,dx=at.x-x,dz=at.z-z;
+ if(side*dz<0)return blocked(x,z,at.x,at.z);
+ const edge=b.cz+side*(b.d/2+.32);
+ const t=Math.min((b.w/2+.32)/(Math.abs(dx)||1e-6),Math.max(0,side*(edge-z))/(Math.abs(dz)||1e-6));
+ return t>=1||blocked(x+dx*t,z+dz*t,at.x,at.z)
+}
+// Normal sight, noise and suspicion still run during a patrol. An alert
+// launches it past the eaves before handing the pursuit back to the dive AI.
+function roofFlight(dt,see,pd){
+ const r=C.roost,{at,launch,height,side}=r.ridge;
+ if(C.state!=='roam'||C.awayT>0||current()?.kind==='survive'){
+  if(r.phase==='approach'){C.roost=null;return null}
+  r.phase='launch'
+ }
+ if(r.phase==='approach'){
+  if(C.pos.distanceToSquared(at)>.01)return {goal:at,speed:C.y<3?0:12,height:10};
+  r.phase='settle'
+ }
+ if(r.phase==='settle'){
+  if(C.y>height+.11)return {goal:at,speed:0,height};
+  C.y=height;r.phase='watch';C.aware=0;   // a full warning from the perch even after spotting movement in flight
+  fx('boots1',.42*clamp(1-pd/60,0,1),{rate:.59,pos:soundAt(at,height),muffle:!!bAt(P.pos)})
+ }
+ if(r.phase==='watch'){
+  r.time+=dt;
+  if(r.time<7||see||C.aware){
+   if(!see)C.yaw=lerpA(C.yaw,(side===1?0:Math.PI)+1.06*Math.sin(1.17*r.time),dt*3);
+   return {goal:null,speed:0,height}
+  }
+  r.phase='launch';C.tgt=roamPick()
+ }
+ if(C.pos.distanceToSquared(launch)>.1)return {goal:launch,speed:7,height:height+1.7};
+ C.roost=null;C.flyT=rnd(12,21);
+ return null
+}
 // Two times in five it patrols the parts still missing, or the truck once all are found.
 function guardPick(){if(!Z.farm)return null;const need=inter.filter(o=>o.kind==='obj'&&o.on),spot=parts()===3?farm.truck.position:need.length?need[Math.random()*need.length|0].pos:null;
  if(spot)for(let i=0;i<8;i++){const v=new THREE.Vector3(clamp(spot.x+rnd(-12,12),-EDGE,EDGE),0,clamp(spot.z+rnd(-12,12),-EDGE,EDGE));if(!bAt(v)&&!walls[cellIndex(v.x,v.z)])return v}return null}
@@ -1809,7 +1875,7 @@ function awayPick(){const a0=Math.atan2(C.pos.z-P.pos.z,C.pos.x-P.pos.x);
 // smoothed rate only decays toward 0, so a creature that stopped never reads exactly 0); in your view it must also be
 // facing away.
 const gone=()=>!C.g.visible||C.state==='wait'||C.state==='roam'&&!C.aware&&Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z)>=GONE_FAR&&C.closing<=CLOSING&&(!inView(C.pos)||Math.sin(C.yaw)*(P.pos.x-C.pos.x)+Math.cos(C.yaw)*(P.pos.z-C.pos.z)<=0);
-function startFlyby(){C.firstPass=false;const a=rnd(0,6.28),dx=Math.cos(a),dz=Math.sin(a);C.from=new THREE.Vector3(P.pos.x-dx*85,0,P.pos.z-dz*85);C.to=new THREE.Vector3(clamp(P.pos.x+dx*70,-EDGE,EDGE),0,clamp(P.pos.z+dz*70,-EDGE,EDGE));C.pos.copy(C.from);C.y=20;C.state='flyby';C.g.visible=true;}
+function startFlyby(){C.roost=null;C.firstPass=false;const a=rnd(0,6.28),dx=Math.cos(a),dz=Math.sin(a);C.from=new THREE.Vector3(P.pos.x-dx*85,0,P.pos.z-dz*85);C.to=new THREE.Vector3(clamp(P.pos.x+dx*70,-EDGE,EDGE),0,clamp(P.pos.z+dz*70,-EDGE,EDGE));C.pos.copy(C.from);C.y=20;C.state='flyby';C.g.visible=true;}
 // ---------- siege (Chapter 3) ----------
 // It works round the barred house one opening at a time, and comes in only where a board gives way.
 const inHouse=p=>bAt(p)?.name==='casa';
@@ -1884,6 +1950,7 @@ function chapelShadow(dt){
  if(prev<.92&&t>=.92)fx('swish',.27,{pos:soundAt({x,z},10),rate:.58})
 }
 function cUpdate(dt){
+ if(!C.fly||C.state==='wait'||C.state==='siege')C.roost=null;
  if(Z.farm&&doors.update(dt))rebuildNav();
  const items=parts(),pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);let goal=null,speed=0,goalY=0;
  if(dt){const v=(C.gap-pd)/dt;C.closing=Math.abs(v)>20?0:C.closing+(v-C.closing)*Math.min(1,dt);C.gap=pd;C.awayT=Math.max(0,C.awayT-dt)}   // m/s it closes on you, smoothed over about a second; a jump (placed, moved) restarts it
@@ -1892,7 +1959,7 @@ function cUpdate(dt){
   // Waiting beside the truck in The Harvest, even after skipping the intro, never triggers a reveal: it comes PASS_DELAY s after you set off.
   if(Z.farm&&chap().harvest&&!items&&Math.hypot(P.pos.x-.4,P.pos.z-75)<PASS_RADIUS)return;
   C.timer-=dt;if(C.timer<0){if(Z.farm)crossing();else appear('roam')}return}
- if(C.hold>0){if(C.hold>=OPEN_HOLD)fx('roar',.35,{pos:soundAt(C.pos,C.y+1.2)});C.hold-=dt;if(C.state==='hunt')C.yaw=lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),dt*6);sound?.hunt(false);animateCreature(dt,0,false,false,pd);return}   // the grace waits out the hold
+ if(C.hold>0){if(C.hold>=OPEN_HOLD)fx('roar',.35,{pos:soundAt(C.pos,C.y+1.2)});C.hold=Math.max(0,C.hold-dt);if(C.state==='hunt')C.yaw=lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),dt*6);sound?.hunt(false);animateCreature(dt,0,false,false,pd);return}   // the grace waits out the hold
  const see=!(C.state==='siege'&&inHouse(P.pos))&&!predator.locked&&sees();
  const clue=predator.sense(dt,see,pd);
   // the run it watched you take: the dive leads it
@@ -1903,27 +1970,33 @@ function cUpdate(dt){
  }
  C.contact=see;
  // sees() last, so `see` keeps its distance (0.6 s to notice point blank); T4 rule 17: working the boards it hunts only a player outside, never one seen through a broken opening
- let pass=null;
+ let pass=null,patrol=null;
  if(C.state==='flyby'&&!C.firstPass){
-  if(see){C.state='roam';C.tgt.copy(C.pos);C.flyT=rnd(30,55)}
+  if(see){C.state='roam';C.tgt.copy(C.pos);C.flyT=rnd(12,21)}
   else if(clue)searchAt(clue.point,8,clue.kind);
  }
  if(C.state==='flyby'){goal=C.to;speed=C.firstPass?PASS_SPEED:14;goalY=C.firstPass?PASS_HEIGHT:15;C.fly=true;if(C.firstPass)C.g.visible=false;
   if(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)<3){if(C.firstPass)C.g.visible=true;C.state='roam';C.tgt=awayPick();
    if(C.firstPass&&Math.abs(P.pos.x)<8)C.tgt.set(-66,0,16);
-   C.flyT=rnd(30,55)}}   // it lands on ahead, never back over you
+   C.flyT=C.firstPass?rnd(30,55):rnd(12,21)}}   // it lands on ahead, never back over you
  else{
   if(C.state!=='hunt'){
    if(see){if(!C.aware)fx('roar',.12,{rate:.5,length:.9,pos:soundAt(C.pos,C.y+1.2)});   // it noticed you
     C.last.copy(P.pos);if(C.state==='search')C.tgt.copy(P.pos);
-    C.aware=Math.min(C.fly||C.y>1.2?.9:1,C.aware+dt/(.6+5.4*see))}                 // 0.6 s point blank .. 6 s at the edge
+    const noticing=.6+5.4*see;
+    C.aware=C.roost?Math.min(C.roost.phase==='watch'?1:.5,C.aware+dt/Math.max(4.2,noticing)):
+      Math.min(C.fly||C.y>1.2?.9:1,C.aware+dt/noticing)}                 // 0.6 s point blank .. 6 s at the edge
    else{if(C.aware>=.5&&C.state==='roam')searchAt(C.last,10);C.aware=Math.max(0,C.aware-dt*.3)}
    if(C.grace>0){C.grace-=dt;C.aware=Math.min(C.aware,GRACE_AWARE)}else if(current()?.chase&&!P.hidden)C.aware=1;   // on a chase leg, once the grace is over, it knows
    if(C.aware>=1){C.state='hunt';C.last.copy(P.pos);C.lost=0;C.aware=1;msg('¡CORRE!',1.5);
     if(!current()?.chase&&pd>STRIKE_NEAR){C.hold=NOTICE;fx('roar',.3,{pos:soundAt(C.pos,C.y+1.2)})}}}   // it found you: a roar and a beat to run before it comes, unless it is already on you
   // A footstep, landing or door is heard where it happened (predator.js), a scent where you were a while ago: one point each, never a live fix.
   if(clue&&C.state!=='hunt'&&C.state!=='siege')searchAt(clue.point,clue.kind==='scent'?5:8,clue.kind);
-  if(C.state==='roam'){C.flyT-=dt;if(C.flyT<0&&pd>30&&!C.fly&&canFly()){startFlyby();return}
+  if(C.state==='roam'){
+   if(!C.fly&&canFly()&&['harvest','wings'].includes(chap().id)&&!C.awayT&&current()?.kind!=='survive'){
+    if(!Number.isFinite(C.flyT))C.flyT=rnd(12,21);
+    if((C.flyT-=dt)<0&&!see&&!C.aware&&pd>16&&!bAt(C.pos)&&!flightHeight(null,0))patrolRoof()
+   }
    if(see){speed=0;goal=null;C.face=P.pos}else{if(C.wait>0){C.wait-=dt}else{goal=C.tgt;speed=2.3;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.5){C.tgt=roamPick();if(Math.random()<.35)C.wait=rnd(2,5)}}}}
   else if(C.state==='siege'){goal=siegeStep(dt);speed=goal?SIEGE.walk:0}
   else if(C.state==='search'&&C.check){goal=C.check.front;speed=3.3;
@@ -1956,10 +2029,12 @@ function cUpdate(dt){
    }
    if(pd>40&&!C.fly&&see&&!bAt(C.pos)&&canFly())C.fly=true}
   // The dive (predator.js): a telegraphed strike on the farm, warned a second ahead, that a sidestep dodges. Never in a siege or a chase leg.
-  if(Z.farm&&!C.hold&&!current()?.siege&&!current()?.chase&&!C.breakOff){
+  if(C.roost)patrol=roofFlight(dt,see,pd);
+  if(!patrol&&Z.farm&&!C.hold&&!current()?.siege&&!current()?.chase&&!C.breakOff){
    pass=predator.attack(dt,see,pd);
   }else if(predator.locked)predator.cancel();
-  if(pass){goal=pass.goal;speed=pass.speed;goalY=pass.height}
+  if(patrol){goal=patrol.goal;speed=patrol.speed;goalY=patrol.height}
+  else if(pass){goal=pass.goal;speed=pass.speed;goalY=pass.height}
   else if(C.fly){
    if(!(C.state==='hunt'&&pd<HUNT_FLY))speed=Math.max(speed,10);   // a hunt this close flies no faster than it runs: no dive
    // Keep the approach even if the player moves or disappears during descent.
@@ -1975,7 +2050,7 @@ function cUpdate(dt){
    if(landing&&C.y<.6){C.fly=false;C.stuck=0;C.approach=null;if(C.state!=='hunt'){C.grace=Math.max(C.grace,LAND_GRACE);C.aware=Math.min(C.aware,GRACE_AWARE)}}
   }
  }
- if(C.fly&&!pass){
+ if(C.fly&&!pass&&(!patrol||C.roost.phase==='approach')){
   const safe=flightHeight(goalY===0?null:goal,goalY);
   if(safe>goalY&&C.y<safe-2)speed*=.35;
   goalY=safe;
@@ -2000,7 +2075,7 @@ function cUpdate(dt){
  // A dive misses a player under a roof or crouched in the corn, and only connects on its line (1.16 m).
  if(!P.hidden&&(!predator.locked||!bAt(P.pos)&&!(P.crouch&&inCorn(P.pos)))&&C.y<1.2&&C.state==='hunt'&&C.pos.distanceTo(P.pos)<(predator.locked?1.16:CONTACT)&&!blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z,true))return die();
  // sounds
- const air=C.fly||C.state==='flyby',pace=2.8;
+ const air=(C.fly||C.state==='flyby')&&C.roost?.phase!=='watch',pace=2.8;
  sound?.hunt(C.state==='hunt'&&!cut&&!P.dead&&!P.won);
  searchVoice(dt,moved,air,pd);
  const previousPhase=C.phase,beat=Math.floor(previousPhase/Math.PI);
@@ -2105,6 +2180,11 @@ function animateCreature(dt,moved,air,see,pd){
   C['cheek'+side].rotation.y=-sign*.038*alert;
  }
  C.g.position.set(C.pos.x,C.y+(Z.farm&&!C.fly?Hollow.height(C.pos.x,C.pos.z):0),C.pos.z);C.g.rotation.y=C.yaw;
+ if(C.roost?.phase==='watch'){
+  const bend=(1-C.lift)*(.59+.19*C.aware);
+  crouch(bend);C.g.position.y-=.91*(1-Math.cos(bend));
+  C.tor.rotation.x+=bend*.65;C.head.rotation.x+=see?Math.atan2(C.y,pd)-bend*.65:.18
+ }
  // The fingers cross the sill first. Only the final step of siegeStep admits the hunter.
  if(breach){
   const sill=boards[C.attack].position;
@@ -2622,7 +2702,7 @@ function hiddenSpot(retreat=0){
  const sp=Z.creature?.spawn||{x:clamp(P.pos.x+(P.pos.x>0?-30:30),-EDGE,EDGE),z:P.pos.z};return V3([sp.x,0,sp.z])}
 // The placement rule: asleep, flying, out of the world, or unseen and too close: moved to hiddenSpot(). Always a grace.
 function placeFair(force,retreat=0){const need=leadWalk();
- if(force||C.state==='wait'||C.state==='flyby'||!C.g.visible||unseen(C.pos)&&walkDist(C.pos,need)<need){const s=hiddenSpot(retreat);C.pos.set(s.x,0,s.z);C.y=0;C.fly=false;C.approach=null;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity}
+ if(force||C.state==='wait'||C.state==='flyby'||!C.g.visible||unseen(C.pos)&&walkDist(C.pos,need)<need){const s=hiddenSpot(retreat);C.pos.set(s.x,0,s.z);C.y=0;C.fly=false;C.roost=null;C.approach=null;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity}
  C.grace=current()?.kind==='survive'?Math.max(GRACE,need/3.3-REACT):GRACE}
 // inView is for vanishing (off screen is enough: you cannot see it leave behind your back); unseen is for appearing.
 const inView=v=>{if(unseen(v))return false;const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1,half=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect);return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(half)};
@@ -3110,7 +3190,7 @@ function afterIntro(){
  advance();
  tapeRun={v:2,ch:c.id,start:{...cpSnap(),opening:true}};tapeRun.cp=tapeRun.start;cpWant=false;store('run',tapeRun);   // always: a chapter always has a checkpoint
 }
-const predator=createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,soundAt});
+const predator=createPredator({C,P,bAt,inCorn,blocked,lookoutBlocked,airObstacles,rnd,msg,fx,soundAt});
 loadTapes();reset(true);applyChapter();camera.position.set(.4,1.62,75);
 // Metres from the eye to what the held torch lights first, up to TORCH_NEAR: the floor under a lowered view, or the
 // first collider straight ahead (a 2D ray, as blocked() reads them). Close up the torch dims, so face-first into a
@@ -3148,7 +3228,7 @@ function world(dt,T){
  if(dawn){scene.fog.color.setRGB(.36,.33,.32);moon.intensity=1.25}
  else scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
  // Late light belongs only to the opening drive. The ditch hands back the night.
- const dusk=cut?.name==='prologue'?1-.56*THREE.MathUtils.smoothstep(cut.clock,5,26):
+ const dusk=cut?.name==='prologue'?1-.56*THREE.MathUtils.smoothstep(cut.clock,5,cut.duration):
   cut?.name==='chapelSighting'?.44*(1-THREE.MathUtils.smoothstep(cut.clock,0,15.5)):0;
  if(dusk){
   farm.dawn.value=dusk;
@@ -3175,7 +3255,7 @@ function world(dt,T){
  }
  moon.position.set(camera.position.x+13,26,camera.position.z-69);moon.target.position.set(camera.position.x,0,camera.position.z);
  if(cinematic){
-  const light=cut?.name==='prologue'?1-.46*THREE.MathUtils.smoothstep(cut.clock,6,26):
+  const light=cut?.name==='prologue'?1-.46*THREE.MathUtils.smoothstep(cut.clock,6,cut.duration):
    cut?.name==='chapelSighting'?.54*(1-THREE.MathUtils.smoothstep(cut.clock,0,10)):0;
   farm.sunset(light,amb,moon)
  }

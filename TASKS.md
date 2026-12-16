@@ -1,3 +1,5 @@
+- 16 dic · v42a. Verificados con teclado y entrada táctil emulada el aterrizaje en la casa, la cobertura y la esquiva. Se corrigió el instante de muestreo del gesto de Nico en freefall y se añadieron pruebas de las otras cumbreras y del sonido al pasar el camión. Validación completa en curso.
+
 - 16 dic · v42a. El prólogo dura 55,3 s hasta la zanja. Se puede acercar la cámara también al llegar a la capilla. Primera pasada de apertura y controles en escritorio y táctil completada.
 
 - 16 dic · v41a. Tras las repeticiones pasaron 172 ensayos, 2717 comprobaciones y 44 excepciones ya documentadas. Campaña 418 en escritorio y 421 táctiles. Se comprobaron las tres reacciones táctiles y una aparición al azar en la versión sin conexión. Pendientes Pages y pruebas con teléfono físico.

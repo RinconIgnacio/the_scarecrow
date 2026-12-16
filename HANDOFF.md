@@ -1,3 +1,5 @@
+- 16 dic · v42a. En La cosecha y Las alas el cazador vuela desde el suelo hasta la casa, el granero o la capilla. Busca ruidos y se lanza tras un aviso. El rugido termina en cero para permitir el picado. La cámara ya no cruza un árbol al llegar a la capilla.
+
 - 16 dic · v42a. La criatura levanta vuelo delante del coche. Acerca la cámara y centra la imagen en dos momentos de la carretera para registrar pistas opcionales y recuperar batería.
 
 - 16 dic · v41a. La voz deja ver una figura si te vuelves enseguida. Hay una pausa para tomar la cámara de Tomás y pistas de muerte distintas. tests/probes/encounters.js comprueba cinco sorteos sin repetir y las tres salidas y derrotas. En la medición sin enemigo se mantiene la tregua de rebobinado. Los presupuestos de rendimiento siguen iguales.

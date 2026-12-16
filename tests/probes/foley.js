@@ -20,7 +20,9 @@
   creatureSound(.14,170,.3);creatureSound(.28,260,.3);
   check(heard('sole')?.pos&&heard('downstroke')?.pos,'Both hunter layers follow its position');
   const skip=()=>{while(cut)endCut()};
-  play('prologue',()=>{});nextShot();calls.length=0;nextShot();tickCut(2.83);
+  calls.length=0;play('prologue',()=>{});tickCut(4.9);tickCut(.2);
+  check(heard('downstroke')&&heard('wings')&&calls.filter(c=>c.name==='slam').length===1,'The wings lift and strike the roof only once');
+  nextShot();calls.length=0;nextShot();tickCut(2.83);
   check(heard('rev')?.pan<0&&heard('swish')?.pan<0,'Truck rush follows its passing lane');
   skip();play('fall',()=>{});nextShot();nextShot();calls.length=0;
   tickCut(.32);

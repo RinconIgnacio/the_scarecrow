@@ -178,7 +178,7 @@ const STORY={
    {dur:5.5,from:[-.7,1.62,39],to:[-.7,1.62,39],look:[-1.2,1.73,34.3],fov:23,cue:'freeze',line:'NICO: Lo grabé. Pausa... Mira. No hay nadie al volante.'}
   ],
   chapelSighting:[
-   {dur:6,from:[16.3,1.65,-89],to:[15.9,1.85,-81],look:[-12,6.9,-70],lookTo:[-10,2.8,-74],fov:42,cue:'sighting',flash:2},
+   {dur:6,from:[16.3,1.88,-83.8],to:[15.9,1.85,-81],look:[-10,3.85,-74],lookTo:[-9,2.35,-76],fov:42,cue:'sighting',flash:2},
    {dur:5,from:[15.9,2.15,-84],to:[15.9,1.94,-81.8],look:[-8,1.48,-77.9],lookTo:[-8,1.38,-77.65],fov:24,cue:'feed'},
    {dur:4.5,from:[15.9,1.89,-81.8],to:[15.9,1.77,-73.5],look:[-8,1.38,-77.65],lookTo:[-7.2,1.38,-77.2],fov:24,cue:'turn'},
    {dur:2.9,from:[15.9,1.3,-74],to:[roadX(-60)+.9,1.3,-60],look:[roadX(-55),1.2,-55],lookTo:[roadX(-41),1.2,-41],line:'NICO: Arranca, Lu. ¡Arranca!'}
