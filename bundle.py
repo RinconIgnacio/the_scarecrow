@@ -24,6 +24,10 @@ def script(match):
     if not path.exists() and match[1].split('?')[0] in OPTIONAL:
         return ''
     code = path.read_text(encoding='utf8')
+    if path.name == 'voices.js':
+        # Embed the same MP3s for file:// playback, preserving both languages and timings.
+        code = re.sub(r'assets/voices/[a-f0-9]+\.mp3',
+                      lambda m: base64.b64encode((root / m[0]).read_bytes()).decode('ascii'), code)
     return '<script>' + code.replace('</script>', '<\\/script>') + '</script>'
 
 
@@ -34,7 +38,7 @@ html = re.sub(r'<link rel="stylesheet" href="style\.css(\?v=\w+)?">', lambda m: 
 html = re.sub(r'(src|poster)="(assets/cover\.(?:webp|mp4))\?v=\w+"', lambda m: f'{m[1]}="{uri(root / m[2])}"', html)
 audio = {p.relative_to(root/"assets/audio").with_suffix("").as_posix(): uri(p) for p in (root/"assets/audio").rglob("*.mp3")}
 html = html.replace("</head>", "<script>window.embeddedAudio=" + json.dumps(audio) + "</script></head>")
-textures = {'assets/' + p.name: uri(p) for p in [*(root/'assets').glob('*.webp'), *(root/'assets').glob('*.glb')] if p.stem != 'cover'}
+textures = {'assets/' + p.name: uri(p) for p in [*(root/'assets').glob('*.webp'), *(root/'assets').glob('*.glb')] if p.stem not in ('cover', 'creeper-mobile')}
 textures['assets/creeper-lod.bin'] = uri(root / 'assets/creeper-lod.bin')
 loader = '<script>const textures=' + json.dumps(textures) + ';THREE.DefaultLoadingManager.setURLModifier(url=>textures[url.split("?")[0]]||url);</script>'
 html = re.sub(r'<script src="farm\.js', lambda m: loader + m[0], html)

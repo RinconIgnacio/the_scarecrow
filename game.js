@@ -535,7 +535,7 @@ showModelState();
 // Building joint groups creates random UUIDs. Finish both rigs before gameplay begins.
 const brothers=[story.nico,story.double];
 for(const actor of brothers)poseDouble(actor,'reset');
-const assetsReady=Promise.all([C.ready,hands.ready,capture.ready,dressCast(story),story.growth]);
+const assetsReady=Promise.all([C.ready,hands.ready,capture.ready,dressCast(story)]);
 const titleReady=assetsReady.then(()=>{modelState='ready'},error=>{
  console.error(error);
  modelState='failed';
@@ -1383,6 +1383,7 @@ function nextShot(){
  if(levels[cut.name])sound?.tension?.((levels[cut.name][cut.i]||0)*Number($('musicVolume').value)/100);
  if(shot.caption||shot.line)subtitle(shot.caption||shot.line,shot.dur+.4,shot.line||null);
  else{dialogue?.stop();subT=0;$('sub').classList.remove('on');$('sub').textContent=''}
+ dialogue?.prefetch?.(cut.shots.slice(cut.i+1,cut.i+4).map(s=>s.line),language.current);
  // `fov` narrows the lens for a zoomed shot; every other shot uses the cutscene default.
  if(cut.lens){
   cut.lens.yaw=cut.lens.pitch=0;
@@ -1471,7 +1472,9 @@ function showLog(){
   :drawZoneSketch($('fieldMap'),P,Z,Z.seen,tr,title,goals);
  const entries=P.tapes.map(i=>STORY.tapes[i].line);
  const found=echoes.saved().map(id=>STORY.finds[id][1]);
- if(pocket&&filmed.has('crypt:'+zones.crypt.marks.indexOf(pocket)))found.push(pocket.clue);
+ zones.crypt.marks.forEach((mark,i)=>{
+  if(mark.clue&&filmed.has('crypt:'+i))found.push(mark.clue)
+ });
  if(night){
   for(const mark of marks)if(mark.done)entries.push(mark.clue);
   $('emptyTapes').hidden=!!entries.length;
@@ -2415,6 +2418,7 @@ function stepCaptions(dt){
   n.length=dialogue.play(n.text,language.current);
   msg(n.text,Math.max(n.need,n.length))
  }else n.length=subtitle(n.text,n.need,n.voice);
+ if(sayQ.length)dialogue?.prefetch?.(sayQ.slice(0,2).map(q=>q.voice||q.text),language.current);
  n.need=Math.max(n.need,n.length)}
 let tollT=0,replySide=null,replyTime=0;
 function listenAtBay(dt){

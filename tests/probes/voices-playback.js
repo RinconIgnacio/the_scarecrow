@@ -5,6 +5,26 @@
   const lines=Object.values(STORY.scenes).flat().filter(s=>s.line);
   check(lines.every(s=>bank[s.line]&&['es','en'].every(l=>bank[s.line][l][1]<=s.dur)),'All '+lines.length+' cinematic cues fit both languages');
   check(entries.length===228&&entries.every(([,c])=>c.en&&c.es),'Every caption has both language tracks');
+  // Use a real recording to check the hosted path in the self-contained test page.
+  const originalFetch=window.fetch;
+  try{
+   const path='assets/voices/test.mp3',attempts=[];
+   const [data,duration]=entries[0][1].es;
+   const raw=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+   window.fetch=async url=>{
+    attempts.push(url);
+    return attempts.length===1?new Response(null,{status:503}):new Response(raw)
+   };
+   const context=new OfflineAudioContext(2,24000,24000);
+   let started;
+   const played=new Promise(done=>started=done);
+   const player=createDialogue(context,context.destination,{line:{es:[path,duration]}},on=>{if(on)started()});
+   player.prefetch(['line'],'es');
+   check(player.play('line','es')===duration,'Caption timing is available before the clip arrives');
+   await Promise.race([played,new Promise((_,reject)=>setTimeout(()=>reject(Error('missing streamed clip')),2500))]);
+   check(attempts.length===2&&attempts.every(u=>u===path),'Preload and playback share the same download and retry a 503');
+   player.stop()
+  }finally{window.fetch=originalFetch}
   const mixer=new OfflineAudioContext(2,24000*8,24000),effects=createSoundscape(mixer,mixer.destination);
   for(const [name,at] of [['cup',0],['cup',1],['payphone',2],['millSiren',4]])await effects.play(name,.29,{delay:at});
   const recording=(await mixer.startRendering()).getChannelData(0);

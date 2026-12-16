@@ -82,3 +82,5 @@ world-S2-stuck-spots-wall-clips	desktop			1
 zoom-input	desktop
 zoom-input	touch	375	667
 zoom-input	touch	667	375
+# The six escape strategies compete with parallel simulations on slower machines.
+creature-NEW-4-bell-flight-unsurvivable	desktop			1

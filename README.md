@@ -12,6 +12,8 @@ After your first checkpoint, **Continue** shows the saved chapter. **New game** 
 
 > Choose **EN** or **ES** on the title screen or in Settings. Spanish is the default. General, Display and Camera preferences are saved locally when browser storage is available.
 
+On the web, the game loads a hunter model sized for your device before enabling Play. A stalled model request gets one automatic retry after 15 seconds without progress. The opening lines ship with the page. The game then fetches short clips in the selected language as you play, with captions available even if audio fails. For a fully offline session, use the standalone build.
+
 The language switch also selects spoken dialogue. Both the browser and standalone game include the same 228 lines in English and Spanish. The six voices were generated with [Fish Audio](https://fish.audio/) and mixed for the game. The two language tracks use separately timed pauses and recorded gasps, breaths and screams. The diner and mill repeat the same take of Nico alongside the cup strike. Playback needs no API key.
 
 With headphones, listen for where a thrown bottle breaks. The hunter’s boots and wings follow its position, even when it moves behind you. Lucía’s own steps grow heavier on hard ground. The buzz of the station lights drops out when the power fails, and the wind outside gives way to dripping water and echoes in the crypt.

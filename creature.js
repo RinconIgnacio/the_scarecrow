@@ -1,6 +1,15 @@
 // Shared GLB and environment texture budget. iPad can report a fine pointer.
 const compactGraphics=matchMedia('(pointer:coarse)').matches||
  (navigator.maxTouchPoints>1&&/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent));
+const hunterPath=compactGraphics&&!window.embeddedAudio?'assets/creeper-mobile.glb?v=38a':'assets/creeper.glb?v=38a';
+// Start the cast before background props fill the browser's request queue.
+if(!window.embeddedAudio&&document.getElementById('go')){
+ for(const url of [hunterPath,'assets/hands.glb','assets/traveler.glb','assets/double-face.glb?v=32a']){
+  const preload=document.createElement('link');
+  preload.rel='preload';preload.as='fetch';preload.crossOrigin='anonymous';
+  preload.href=url;document.head.append(preload)
+ }
+}
 function compactImage(image,limit){
  const scale=limit/Math.max(image.width,image.height);
  if(!(scale<1))return image;
@@ -35,11 +44,53 @@ function compactModel(gltf,limit){
  }
  for(const [source,image] of images)if(source!==image)source.close?.()
 }
-// Retry the failed download only, before binding anything to the scene.
-async function loadActorModel(path){
+// Only a lack of progress counts as a stall. A slow transfer can keep going.
+function downloadModel(url){
+ return new Promise((resolve,reject)=>{
+  const request=new XMLHttpRequest();
+  request.open('GET',url);
+  request.responseType='arraybuffer';
+  let idle;
+  function resetIdle(){
+   clearTimeout(idle);
+   idle=setTimeout(()=>request.abort(),15000)
+  };
+  request.onloadend=()=>clearTimeout(idle);
+  request.onerror=request.onabort=()=>reject(Error('Model download interrupted: '+url));
+  request.onload=()=>{
+   if(request.status===200)resolve(request.response);
+   else reject(Error('Model '+request.status+': '+url))
+  };
+  request.onprogress=resetIdle;
+  request.send();resetIdle()
+ })
+}
+
+async function readModel(path){
  const loader=new THREE.GLTFLoader();
- const gltf=await loader.loadAsync(path).catch(()=>loader.loadAsync(path));
- if(compactGraphics)compactModel(gltf,path.includes('creeper.glb')?1024:512);
+ // The standalone build resolves the model from its embedded data.
+ if(window.embeddedAudio){
+  try{return await loader.loadAsync(path)}
+  catch{return loader.loadAsync(path)}
+ }
+ loader.manager.itemStart(path);
+ try{
+  for(let attempt=0;attempt<2;attempt++){
+   try{
+    const url=attempt?path+(path.includes('?')?'&':'?')+'retry=1':path;
+    const data=await downloadModel(url);
+    return await new Promise((ok,fail)=>loader.parse(data,THREE.LoaderUtils.extractUrlBase(path),ok,fail))
+   }catch(error){
+    if(attempt){loader.manager.itemError(path);throw error}
+    await new Promise(done=>setTimeout(done,400))
+   }
+  }
+ }finally{loader.manager.itemEnd(path)}
+}
+
+async function loadActorModel(path){
+ const gltf=await readModel(path);
+ if(compactGraphics)compactModel(gltf,path===hunterPath?1024:512);
  return gltf
 }
 
@@ -123,7 +174,7 @@ function buildCreature(C){
   C.obscured=on;
  };
  async function load(){
-  const {scene}=await loadActorModel('assets/creeper.glb?v=16');
+  const {scene}=await loadActorModel(hunterPath);
   const parts=[];
   scene.traverse(o=>{if(o.isSkinnedMesh)parts.push(o)});
   if(parts.length!==2)throw Error('Missing character surface');

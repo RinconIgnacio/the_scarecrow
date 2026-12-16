@@ -1,12 +1,12 @@
 {
  const lines=[],check=(ok,text)=>lines.push((ok?'PASS ':'FAIL ')+text);
  try{
-  check($('switchStory').hidden&&!night,'Only one story on the preview menu');
-  check(CAMPAIGN.map(c=>c.id).join(',')==='chapel,drain,house','Drive, descent, farmhouse');
-  check(savePrefix==='the-scarecrow.opening.','Preview has its own storage');
+  check(!$('switchStory')&&!opening&&!night,'The preview link opens the full campaign');
+  check(CAMPAIGN.slice(0,3).map(c=>c.id).join(',')==='chapel,drain,house','Drive, descent, farmhouse');
+  check(savePrefix==='the-scarecrow.harvest.','The preview link uses the campaign checkpoint');
   check(typeof farm.sunset==='function','Warm light available');
   check(!!zones.crypt.stitch,'The thread on the jacket has a filming position');
-  if(savePrefix==='the-scarecrow.opening.'){
+  if(savePrefix==='the-scarecrow.harvest.'){
    $('volume').value=0;newRun();startChapter(0,'start');
    check(cut?.name==='prologue','Play starts on Route 9');
    check($('roadLens')&&!$('roadLens').hidden,'The lens works from the first shot');
@@ -44,9 +44,9 @@
    check(story.double.visible,'The voice appears at the window');
    while(cut)endCut();
    check(!story.double.visible,'No double remains after the cut');
-   check(P.won&&!savedRun()&&!$('win').classList.contains('hide'),'Preview ends without the station epilogue');
-   $('again').click();
-   check(!P.won&&cut?.name==='prologue','Play again returns to the road');
+   check(!P.won&&savedRun()?.ch==='harvest'&&$('win').classList.contains('hide'),'Legacy link continues past the farmhouse');
+   toTitle();$('go').click();$('go').click();
+   check(!P.won&&cut?.name==='prologue','New game returns to the road');
   }
  }catch(e){lines.push('FAIL '+e.stack)}
  const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre)

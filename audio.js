@@ -286,10 +286,38 @@ function jawOpening(buffer,t){
  for(let i=first;i<last;i++)energy+=samples[i]*samples[i];
  return THREE.MathUtils.smoothstep(Math.sqrt(energy/(last-first)),.009,.155)
 }
-// The hosted and offline builds share an MP3 bank. Decode the current
-// line on demand. A skip can happen while the previous MP3 is still decoding.
+// The opening lines and offline build carry base64. Fetch other takes as needed.
 function createDialogue(ac,master,bank,duck=()=>{}){
  let revision=0,active=null;
+ const clips=new Map();
+ async function download(url){
+  for(let attempt=0;attempt<2;attempt++){
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
+   try{
+    const response=await fetch(url,{signal:controller.signal});
+    if(response.ok)return await response.arrayBuffer();
+    if(response.status===404)break
+   }catch{}finally{clearTimeout(timer)}
+  }
+  return null
+ }
+ function load(url){
+  if(clips.has(url))return clips.get(url);
+  const request=download(url).then(bytes=>{
+   if(!bytes&&clips.get(url)===request)clips.delete(url);
+   return bytes
+  });
+  // Keep the current line and a short lookahead, even after a long session.
+  if(clips.size>=6)clips.delete(clips.keys().next().value);
+  clips.set(url,request);
+  return request
+ }
+ function prefetch(lines,locale){
+  for(const line of lines){
+   const url=bank[line]?.[locale]?.[0];
+   if(url?.startsWith('assets/voices/'))load(url)
+  }
+ }
  function stop(){
   revision++;
   if(!active)return;
@@ -301,16 +329,21 @@ function createDialogue(ac,master,bank,duck=()=>{}){
   stop();
   const clip=bank[line]?.[locale];
   if(!clip)return 0;
-  const ticket=revision;
-  const bytes=Uint8Array.from(atob(clip[0]),ch=>ch.charCodeAt(0));
-  ac.decodeAudioData(bytes.buffer).then(buffer=>{
-   if(ticket!==revision)return;
-   const source=ac.createBufferSource(),gain=ac.createGain();
-   source.buffer=buffer;source.connect(gain);gain.connect(master);
-   source.onended=()=>{if(ticket===revision){active=null;duck(false)}};
-   source.start();active={source,gain,start:ac.currentTime};duck(true)
-  }).catch(()=>{}); // The caption still works if the browser rejects a clip.
-  return clip[1]
+  const [data,duration]=clip,ticket=revision,at=ac.currentTime;
+  function decode(bytes){
+   if(ticket!==revision||!bytes)return;
+   ac.decodeAudioData(bytes).then(buffer=>{
+    if(ticket!==revision||ac.currentTime-at>=duration)return;
+    const source=ac.createBufferSource(),gain=ac.createGain();
+    source.buffer=buffer;source.connect(gain);gain.connect(master);
+    source.onended=()=>{if(ticket===revision){active=null;duck(false)}};
+    source.start();active={source,gain,start:ac.currentTime};duck(true)
+   }).catch(()=>{}); // Captions still work without audio.
+  }
+  // decodeAudioData detaches its input. Keep the cached bytes for replays.
+  if(data.startsWith('assets/voices/'))load(data).then(bytes=>decode(bytes?.slice(0)));
+  else decode(Uint8Array.from(atob(data),ch=>ch.charCodeAt(0)).buffer);
+  return duration
  }
- return {play,stop,jaw:()=>active?jawOpening(active.source.buffer,ac.currentTime-active.start):0}
+ return {play,stop,prefetch,jaw:()=>active?jawOpening(active.source.buffer,ac.currentTime-active.start):0}
 }

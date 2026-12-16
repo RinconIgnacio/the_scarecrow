@@ -1,7 +1,8 @@
 // A late decode after a skip must never speak over the next line.
 {
  const out=[],test=(ok,name)=>out.push((ok?'PASS ':'FAIL ')+name);
- test(STORY.campaign.every(c=>JSON.stringify(c.goals).includes('golpe')),'The knock motif runs through all seven chapters');
+ // The harvest chapter plays the rhythm against the truck window instead of naming it.
+ test(STORY.campaign.every(c=>c.id==='harvest'?c.goals.some(g=>g.reply==='glass'):JSON.stringify(c.goals).includes('golpe')),'The knock motif runs through all seven chapters');
  test(typeof createDialogue==='function','Offline dialogue player installed');
  if(typeof createDialogue==='function'){
   const decoded=[],starts=[],stops=[];

@@ -5,7 +5,7 @@
 :root{--ink:#eee9da;--rec:#ff5039;--pad:clamp(18px,3.4vmin,48px);--inset:calc(var(--pad) * 1.85)}
 body,.hud,.sub,#msg,.keys{font-family:Mono,monospace}
 #game{filter:brightness(var(--light,1))}
-#start{position:fixed;inset:0;--pos:center 35%;--shade:linear-gradient(90deg,#10030036,transparent 58%);background:url(assets/cover.webp?v=14b) var(--pos)/cover}
+#start{position:fixed;inset:0;--pos:center 35%;--shade:linear-gradient(90deg,#10030036,transparent 58%);background:url(assets/cover.webp?v=20a) var(--pos)/cover}
 #start:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0001 2px 3px)}
 #noise{z-index:2;opacity:.065;image-rendering:auto}
 #vig{background:radial-gradient(ellipse,transparent 40%,#000a)}

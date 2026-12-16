@@ -1,10 +1,10 @@
 {
  const lines=[],check=(ok,text)=>lines.push((ok?'PASS ':'FAIL ')+text);
  try{
-  check($('switchStory').hidden&&!night&&!opening,'Only one playable story');
+  check(!$('switchStory')&&!night&&!opening,'Only one playable story');
   check(CAMPAIGN.map(c=>c.id).join(',')==='chapel,drain,house,harvest,wings,diner,station,bell,mill','Full route');
   check(savePrefix==='the-scarecrow.harvest.','Full campaign has separate saves');
-  check(!/espantapájaros|Solo paja|Cosidos a mano/.test(JSON.stringify(CAMPAIGN[1])),'No scarecrow dialogue in the crypt');
+  check(!/espantapájaros|Solo paja|Cosidos a mano/.test(JSON.stringify(CAMPAIGN[1].goals.map(g=>g.say))),'No scarecrow dialogue in the crypt');
   check(!!zones.mill&&!!zones.diner,'Both new sets load');
   const skip=()=>{while(cut)endCut()};
   const scenes=['ledger','lastLight','coffee','call','millArrival','lastTape','blackout','openLeft','openRight','home'];

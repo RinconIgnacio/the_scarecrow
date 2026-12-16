@@ -21,7 +21,8 @@
  check(!story.double.head.getObjectByName('lashes').material.morphTargets,'the double keeps its independent stare during shader warmup');
  play('chapelSighting',()=>{});nextShot();nextShot();cut.t=4.3;tickCut(0);
  check(cineLamp.intensity>.75,'window light reaches the face through the final step');
- check(C.g.children.some(o=>o.isSkinnedMesh&&o.material.specularMap),'wet leather and cloth have distinct reflections');
+ check(C.obscured,'the chapel sighting keeps the hunter silhouetted');
  endCut();
+ check(!C.obscured&&C.g.children.some(o=>o.isSkinnedMesh&&o.material.specularMap),'wet leather and cloth have distinct reflections');
  const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre)
 }

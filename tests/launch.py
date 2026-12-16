@@ -20,7 +20,7 @@ def launch(browser, touch):
     page = browser.new_page(viewport=size, has_touch=touch, is_mobile=touch)
     page.set_default_timeout(90000)
     errors = []
-    models = {"creeper.glb", "hands.glb", "traveler.glb"}
+    models = {"creeper-mobile.glb" if touch else "creeper.glb", "hands.glb", "traveler.glb"}
 
     def response(r):
         path = urlsplit(r.url).path

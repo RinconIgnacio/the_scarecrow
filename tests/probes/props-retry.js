@@ -4,7 +4,7 @@
  THREE.GLTFLoader.prototype.load=function(url,ok,progress,fail){
   const n=requests[url]=(requests[url]||0)+1;
   if(url.endsWith('/barrel.glb')||url.endsWith('/rocker.glb')&&n===1){fail?.(Error('503'));return}
-  const mesh=new THREE.Mesh(undefined,new THREE.MeshStandardMaterial());mesh.name=url;ok({scene:mesh});
+  const mesh=new THREE.Mesh(undefined,new THREE.MeshStandardMaterial());mesh.name=url;ok({scene:mesh,scenes:[mesh]});
  };
  buildProps({scene,cols});
  setTimeout(()=>{

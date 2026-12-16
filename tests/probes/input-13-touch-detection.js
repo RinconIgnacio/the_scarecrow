@@ -38,13 +38,16 @@ try{
  if(touchEvents){touch(canvas,'touchstart',7,400,300);touch(canvas,'touchmove',7,520,300);touchLook=Math.abs(P.yaw-y2);touch(canvas,'touchend',7,520,300);
   if(vis($('joy'))){const r=$('joy').getBoundingClientRect(),p=P.pos.clone();touch($('joy'),'touchstart',8,r.left+r.width/2,r.top+r.height/2);touch($('joy'),'touchmove',8,r.left+r.width/2,r.top);tick(15);touch($('joy'),'touchend',8,0,0);joyMove=p.distanceTo(P.pos)}}
  log(`look: mouse move with no button and no lock turned ${free.toFixed(3)} rad; mouse drag turned ${drag.toFixed(3)} rad; touch drag on the view turned ${touchLook.toFixed(3)} rad | move: W for 0.5 s = ${walked.toFixed(2)} m; joystick up 0.5 s = ${joyMove.toFixed(2)} m`);
+ // iPads with a trackpad can advertise a fine pointer while retaining a mobile GPU budget.
+ const tablet=navigator.maxTouchPoints>1&&/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent);
+ const compact=coarse||tablet,antialias=renderer.getContext().getContextAttributes().antialias;
+ T(antialias===!compact&&moon.shadow.mapSize.x===(compact?768:1536),'picture quality follows device memory budget',`antialias=${antialias} shadowMap=${moon.shadow.mapSize.x} compact=${compact}`);
  if(!coarse){
   T(afterPlay>0,'mouse-primary device: Play asks for pointer lock',`${afterPlay} requestPointerLock calls on Play (${env})`);
   T(afterClick>afterPlay,'mouse-primary device: clicking the view re-locks the mouse',`${afterClick-afterPlay} calls on click`);
   T(tb.length===0,'mouse-primary device: no touch buttons over the view before any touch',`${tb.length} touch controls visible, ${Math.round(area)} px²`);
   T(getComputedStyle($('cross')).display!=='none','mouse-primary device: crosshair is shown',`#cross display=${getComputedStyle($('cross')).display}`);
   T(getComputedStyle(document.querySelector('#controls .keys')).display!=='none','mouse-primary device: the controls page lists the keys',`.keys display=${getComputedStyle(document.querySelector('#controls .keys')).display}, touch paragraph display=${getComputedStyle(document.querySelector('#controls .mobile')).display}`);
-  T(renderer.getContext().getContextAttributes().antialias,'mouse-primary device: desktop render quality (antialias on)',`antialias=${renderer.getContext().getContextAttributes().antialias} shadowMap=${moon.shadow.mapSize.x}`);
   T(walked>1,'mouse-primary device: keyboard moves her',walked.toFixed(2)+' m');
   if(touchEvents)T(touchLook>.01,'touch-capable device: a finger on the view still turns the camera (keep this when fixing)',touchLook.toFixed(3)+' rad');
   if(touchEvents){// the controls follow the pointer last used; quality never follows the switch

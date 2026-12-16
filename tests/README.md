@@ -43,7 +43,7 @@ tests/probe.sh tests/pacing.js               # each chapter's pacing lower bound
 
 ## The Last Harvest
 
-The shipped HTML selects the nine-chapter route even when it is opened with an old preview or night query. The runner removes the campaign marker for the two archived scripts below.
+The shipped HTML selects the nine-chapter route even when it is opened with an old preview or night query. The old links share the campaign checkpoint.
 
 Run `tests/probe.sh tests/probes/last-harvest.js both` to check the single menu, chapter sequence, captions, booth and telephone, switching voices after a rewind, and both shutters and endings. `tests/probe.sh tests/checks.js both` simulates reaching the objectives and using the controls with the hunter held off. The survival and navigation probes test the hunter separately. `tests/probes.sh crypt-cast diner mill voices-playback` checks the geometry, paths and audio, including the recurring cup sound.
 
@@ -51,10 +51,10 @@ Run `tests/probe.sh zoom-input` to check zoom during the opening drive with simu
 
 Run `tests/probe.sh title-save` to exercise the saved chapter, bilingual replacement warning, loading controls and retry states on desktop and three touch layouts. To test an interrupted startup on a local server, serve a 503 for capture.js and then for the hunter model in separate runs. Restore each file and check that Retry opens the playable title with the checkpoint intact.
 
-## Archived Route 9 preview
+## Old links and hosted startup
 
-`tests/probe.sh tests/probes/opening.js both` runs the three-chapter preview on desktop and touch. The runner adds `?opening=1` for this probe and `?night=1` for `tests/night.js`. Verify the standalone build also works with no query and that adding `?night=1` to that build still shows a single story. Try the zoom before the cab close-up, skip it, film the pocket, rewind and play again after the last call.
+Run `tests/probe.sh opening` to verify the old preview link still starts the drive, lets the player zoom, saves the jacket clue and continues into the harvest. The old night link should open the same campaign. The original one-night test in `tests/night.js` is historical.
 
-## La última cinta
+Use a fresh browser origin to test the web build separately from the offline probes. With caching disabled, check that only one cover image and one hunter file load. Mobile should request `creeper-mobile.glb` and desktop should request `creeper.glb`. Inspect the first drive in both languages. The first voice line is embedded, then upcoming clips load from `assets/voices/`.
 
-Build with `python3 tests/playtest.py night.html night.js` and serve `night.html?night=1` on a disposable local origin in ego lite. Run once with a mouse and once with a coarse pointer and touch events. The opening uses the live hunter. The interaction checks then park it and move the player beside the targets to isolate recording, rewind, both exits and campaign save isolation. Use the regular checks on a fresh origin without the query for the original campaign.
+Run `tests/probe.sh model-retry` to simulate a stall, a successful retry and a persistent failure. On the local server, interrupt the hunter download once and verify that just the interrupted model retries. A transfer that continues to receive bytes should finish even if it runs longer than 15 seconds. Fail both attempts and check that Retry restores the saved game after the server recovers. A stalled script should expose Retry after 20 seconds. The standalone HTML must still play both languages with no network.
