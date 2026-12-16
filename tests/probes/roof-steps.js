@@ -8,7 +8,10 @@ try{
  startChapter(chapterIndex('house'),'start');while(cut)endCut();
  const playSound=sound.play;sound.play=record;
  P.yaw=0;camera.position.y=1.62;
- for(let n=0;n<300;n++)step();
+ for(let n=0;n<84;n++)step();
+ check(roofDust.visible&&roofDust.position.y<houseRoof.h&&dustPosition.getY(0)<0,'Plaster falls below the first step');
+ for(let n=84;n<300;n++)step();
+ check(!roofDust.visible,'The ceiling clears during silence');
  const boots=()=>sounds.filter(o=>o.name.startsWith('boots'));
  const kitchen=boots();
  check(kitchen.length===9&&kitchen.every(o=>o.pos[1]>2&&o.muffle&&o.volume>0),'Nine muffled boot impacts above the kitchen');

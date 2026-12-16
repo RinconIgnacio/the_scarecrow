@@ -1,3 +1,5 @@
+- 16 dic · v44a. Verificados el sonido espacial, los cristales, la entrada y la persecución. Al alargar el cruce del asedio la estrategia lenta y atenta ganó 10 de 10 en escritorio y 9 de 10 en táctil emulado. Se mantienen los límites de la prueba. Falta revisar la campaña completa.
+
 - 16 dic · v44a. En escritorio y táctil emulado pasan los 14 controles de patrulla tras respetar el tiempo de aviso. En revisión la duración de los cruces del asedio y la entrada por la ventana.
 
 - 16 dic · v43b. Sin asignaciones por fotograma en los pies anclados. Fallos previos compartidos con main: foley, nav-reflood, zone-switch. Pendiente medir el coste JS de la capa de movimiento en hardware real.
