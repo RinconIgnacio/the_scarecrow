@@ -129,7 +129,7 @@ function coachDirector(g){
  function sit(p,on){p.seated=on;p.fig.upper.position.y=on?.5:.92;for(const l of p.fig.legs){l.position.y=on?.52:.94;l.rotation.x=on?-1.45:0}}
  function reset(){
   coach.leaving=false;coach.rearOpen=false;
-  st='settle';t=0;beat=0;saved=null;lead=null;taken=[];decision=null;watchT=0;roofZ=coach.L/2;windowAt=null;stepT=0;flick=0;quiet=0;
+  st='settle';t=0;beat=0;hold=0;escT=0;overDone=0;dive=null;bust=0;saved=null;lead=null;taken=[];decision=null;watchT=0;roofZ=coach.L/2;windowAt=null;stepT=0;flick=0;quiet=0;
   coach.reset();coach.setActive(true);coach.openFront(false);coach.openRear(false);
   for(const [id,[x,z]] of Object.entries(spots))put(id,x,z,id==='ramon'?0:Math.PI);
   people.ramon.fig.rotation.y=Math.PI;sit(people.ines,true);sit(people.dani,true);people.ines.fig.rotation.y=people.dani.fig.rotation.y=Math.PI;
@@ -137,7 +137,7 @@ function coachDirector(g){
  }
  const owns=()=>st!=='escape'&&st!=='end';
  // Idle life: breathing, small weight shifts and heads that turn to a sound.
- let attention=null,leave=0;
+ let attention=null,leave=0,hold=0;
  function idle(dt){
   for(const [id,p] of Object.entries(people)){
    if(!p.alive||!p.fig.visible)continue;const f=p.fig,k=g.now()*(1.6+id.length*.13);
@@ -190,7 +190,8 @@ function coachDirector(g){
   }
   if(st==='pass'){
    // A long silence, then something heavy crosses over the roof.
-   if(t>4&&!quiet){quiet=1;g.silence(true)}
+   if(!quiet&&g.talking()&&hold<10){hold+=dt;t=Math.min(t,2.5)}
+   if(t>4&&!quiet){quiet=1;hold=0;g.silence(true)}
    if(t>6.5){
     const k=(t-6.5)/2.4;
     stage(coach.X+40-80*k,9-3*Math.sin(Math.PI*k),coach.Z0+10-20*k,-Math.PI/2-.3,true);C.phase+=dt*7;animate(dt,0,true);
@@ -218,9 +219,9 @@ function coachDirector(g){
     if(decision==='dani-left'){
      const f=people.dani.fig,p=people.dani;p.leave+=dt;f.position.x+=dt*2.6;f.rotation.y=Math.PI/2;
      if(p.leave>2.4&&p.alive){p.alive=false;f.visible=false;taken.push('dani');fx('cutCry',.4,{pos:soundAt(f.position,1.5)});fx('flap',.6,{pos:soundAt(f.position,4)});coach.openFront(false);
-      speak(['INÉS: ¡Dani!','RAMÓN: Cierren. Cierren la puerta.']);g.done('dani');st='window';t=0}
+      speak(['INÉS: ¡Dani!','RAMÓN: Cierren. Cierren la puerta.']);g.done('dani');st='window';t=0;hold=0}
     }
-    if(decision==='dani-stayed'){g.done('dani');st='window';t=0}
+    if(decision==='dani-stayed'){g.done('dani');st='window';t=0;hold=0}
     return
    }
    return
@@ -234,6 +235,8 @@ function coachDirector(g){
     windowAt=best||coach.windows[0];
    }
    const w=windowAt;
+   // Let the cabin finish talking, then a beat of quiet before the hand.
+   if(!w.cracked&&g.talking()&&hold<10){hold+=dt;t=Math.min(t,1.5)}
    if(t>3&&t<9){stage(w.x+.55*w.side,.0,w.z,-Math.PI/2*w.side,false);animate(dt,0,false);look(w.x,w.z,1.7)}
    if(t>4.2&&!w.cracked){crack(w);beat=5}
    if(t>6.6&&!w.broken){smash(w);flick=1.2;for(const p of Object.values(people))if(p.alive)p.cower=true}
@@ -247,6 +250,23 @@ function coachDirector(g){
    // or slip out of the rear door now, all together, with it on the roof.
    if(!C.g.visible){stage(coach.X+.2,coach.H+.05,coach.Z0+1.2,Math.PI,false);C.roofWalk=true;C.g.visible=false}
    if(t>45&&!decision){decision='late';speak('INÉS: Se está moviendo otra vez. Decide, Lucía.')}
+   return
+  }
+  if(st==='over'){
+   for(const p of Object.values(people))if(p.follow)p.cower=P.crouch;
+   const sp=overLast?Math.hypot(P.pos.x-overLast.x,P.pos.z-overLast.z)/Math.max(dt,1e-3):0;overLast=(overLast||new V()).set(P.pos.x,0,P.pos.z);
+   if(t>1&&t<4.2&&sp>.6&&!P.crouch)bust=1;
+   const k=Math.min(1,t/5.2);
+   if(!dive){
+    here.lerpVectors(overFrom,overTo,k);stage(here.x,7+9*Math.abs(k-.5),here.z,Math.atan2(overTo.x-overFrom.x,overTo.z-overFrom.z),true);C.phase+=dt*(5+4*Math.abs(k-.5));animate(dt,0,true);
+    if(k>.42&&Math.abs(k-.42)<dt/5.2)fx('flap',.9,{pos:soundAt(C.pos,C.y),rate:.5});
+    if(bust&&k>.46){const id=tail();if(id){dive={id,from:C.pos.clone(),y:C.y,t:0};fx('roar',.5,{pos:soundAt(C.pos,C.y),rate:.85})}}
+   }else{
+    dive.t+=dt;const f=people[dive.id].fig.position,q=Math.min(1,dive.t/.55);
+    stage(dive.from.x+(f.x-dive.from.x)*q,dive.y*(1-q)*(1-q),dive.from.z+(f.z-dive.from.z)*q,C.yaw,true);C.phase+=dt*3;animate(dt,0,true);
+    if(q>=1){take(dive.id);finishOver(false)}
+   }
+   if(!dive&&k>=1){C.g.visible=false;finishOver(true)}
    return
   }
   if(st==='horn'){
@@ -266,6 +286,10 @@ function coachDirector(g){
    return
   }
  }
+ function finishOver(passed){
+  st='escape';t=0;for(const p of Object.values(people))p.cower=false;
+  if(passed){Object.assign(C,{state:'wait',timer:10,fly:true,y:12});C.g.visible=false;speak(['INÉS: … Se fue. Sigue, despacio.'])}
+ }
  function escape(how){
   st='escape';C.roofWalk=false;attention=null;coach.leaving=false;
   let prev=true;for(const id of ['nico','ines','ramon','dani']){const p=people[id];if(!p.alive||!p.fig.visible)continue;if(id==='ramon'&&how==='horn'){p.fig.position.copy(world(-.7,-coach.L/2+1.4));p.stayed=true;continue}p.follow=prev;prev=id}
@@ -279,23 +303,33 @@ function coachDirector(g){
  }
  // While outside, a companion caught in the open is taken and the hunter
  // leaves with them: one loss, then relief before it comes back.
- let noiseT=6;
+ let noiseT=6,escT=0,overDone=0,overFrom=null,overTo=null,bust=0,dive=null,overLast=null;
+ function take(id){
+  const p=people[id];p.alive=false;p.fig.visible=false;taken.push(id);fx('cutCry',.45,{pos:soundAt(p.fig.position,1.5)});
+  for(const q of Object.values(people))if(q.follow===id)q.follow=p.follow;
+  speak(id==='nico'?'LUCÍA: ¡Nico! ¡NICO!':people[id].name.toUpperCase()+': ¡Lucía!');
+  Object.assign(C,{state:'wait',timer:14,fly:true,y:12});C.g.visible=false
+ }
+ // The last of the line: the follower nobody follows.
+ const tail=()=>Object.keys(people).find(id=>{const p=people[id];return p.alive&&p.follow&&p.fig.visible&&!Object.values(people).some(q=>q.alive&&q.follow===id)});
  function escapeTick(dt){
   idle(dt);lights(dt);
   // Four people through dry corn are heard. Crouched, the group slows and
   // the sound carries less; out on the road or the grass it carries least.
+  // Once, deep in the corn, it passes low over the group. Down and still,
+  // it goes by. Walking upright, it drops on whoever is last in line.
+  escT+=dt;
+  if(!overDone&&escT>12&&C.state!=='hunt'&&Math.hypot(P.pos.x-coach.X,P.pos.z-coach.Z0)>20&&tail()){
+   overDone=1;st='over';t=0;bust=0;dive=null;overLast=null;C.state='wait';
+   const d=tmp.set(P.pos.x-coach.X,0,P.pos.z-coach.Z0).normalize();overFrom=P.pos.clone().addScaledVector(d,-34);overTo=P.pos.clone().addScaledVector(d,34);
+   fx('flap',.8,{pos:soundAt(overFrom,10),rate:.55});fx('heart',.5);speak(['NICO: Arriba. ¡Al suelo! ¡Nadie se mueva!']);return}
   noiseT-=dt;
   if(noiseT<=0&&P.moving){const group=Object.values(people).filter(p=>p.alive&&p.follow).length,corn=g.inCorn(P.pos);
    noiseT=P.crouch?6:3.5;if(group)g.noise(P.pos.clone(),(corn?16:9)*(P.crouch?.5:1)+2*group)}
   for(const p of Object.values(people))if(p.follow)p.slow=P.crouch;
   if(C.g.visible&&C.y<1.6)for(const [id,p] of Object.entries(people)){
    if(!p.alive||!p.follow||!p.fig.visible)continue;
-   if(Math.hypot(p.fig.position.x-C.pos.x,p.fig.position.z-C.pos.z)<1.3){
-    p.alive=false;p.fig.visible=false;taken.push(id);fx('cutCry',.45,{pos:soundAt(p.fig.position,1.5)});
-    for(const q of Object.values(people))if(q.follow===id)q.follow=p.follow;
-    speak(id==='nico'?'LUCÍA: ¡Nico! ¡NICO!':people[id].name.toUpperCase()+': ¡Lucía!');
-    Object.assign(C,{state:'wait',timer:14,fly:true,y:12});C.g.visible=false;break
-   }
+   if(Math.hypot(p.fig.position.x-C.pos.x,p.fig.position.z-C.pos.z)<1.3){take(id);break}
   }
  }
  function use(id){

@@ -1,3 +1,5 @@
+- 16 dic · v45e. Huida: pasada aérea con decisión agacharse o seguir (se lleva al último de la fila). Diálogo ya no pisa los golpes. Siguen: figuras de pasajeros (maniquíes), vídeo final, prueba táctil del prototipo.
+
 - 16 dic · v45c. Avistamiento movido a la carretera delante del autobús (antes invisible dentro del maíz). Siguen: vídeo del recorrido completo, persecución en la huida, actuación de pasajeros.
 
 - 16 dic · v45b. Prototipo del autobús jugable en modo desarrollador (bus.js). Siguen: verificar todo el recorrido, pasajeros sentados y con más vida, iluminación interior y exterior, vídeo con sonido, prueba automática del prototipo.

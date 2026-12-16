@@ -19,6 +19,8 @@ const language=(()=>{
  'Lleva al grupo a la casa con luz, al suroeste':'Take the group to the lit house, to the southwest',
  'RAMÓN: Las dos de atrás. Algo las cortó, no fue un clavo.':'RAMÓN: Both rear tyres. Something cut them. That was no nail.',
  'RAMÓN: La radio llega a la central a ratos. Dicen que una grúa sale al amanecer.':'RAMÓN: The radio reaches dispatch now and then. They say a tow truck leaves at dawn.',
+ 'NICO: Arriba. ¡Al suelo! ¡Nadie se mueva!':'NICO: Above us. Get down! Nobody move!',
+ 'INÉS: … Se fue. Sigue, despacio.':'INÉS: … It\'s gone. Keep going, slowly.',
  'INÉS: Hay alguien en la carretera. Allá, donde se acaba la luz.':'INÉS: There\'s someone on the road. Out there, where the light ends.',
  'DANI: No veo nada. ¿Dónde?':'DANI: I can\'t see anything. Where?',
  'LUCÍA: Ya no está.':'LUCÍA: It\'s gone.',

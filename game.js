@@ -3412,7 +3412,7 @@ function startProto(screen){
  const c=STORY.prototypes[0];
  proto=c;coachDir=coachDir||coachDirector({coach,C,P,fx,speak,msg,soundAt,inView,figure:story.figure,THREE,nico:story.nico,
   lambert:c=>new THREE.MeshLambertMaterial({color:c}),height:(x,z)=>Hollow.height(x,z),collide,now:()=>S.t,
-  looking:(v,cone)=>{const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(cone)},noise:(p,r)=>predator.noise(p,r),inCorn,animate:animateCreature,done,silence:on=>{},goal:()=>{},dust:coachDust});
+  looking:(v,cone)=>{const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(cone)},talking:()=>!!sayNow||sayQ.length>0,noise:(p,r)=>predator.noise(p,r),inCorn,animate:animateCreature,done,silence:on=>{},goal:()=>{},dust:coachDust});
  reset(true);P.bat=.8;applyChapter();coachDir.reset();
  if(screen)begin(screen);
  place(spawnPoint(c));resumePlay();card('PROTOTIPO','SIN CAMINO A CASA');advance();
