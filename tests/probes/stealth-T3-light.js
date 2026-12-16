@@ -70,7 +70,7 @@ const info=(name,val)=>lines.push('INFO '+name+' '+val);
  P.pitch=-.38;tick(2);key('KeyE');need(cut?.name==='lostTape','replay after rewind');skipScenes();tick(2);
  check(!cut&&P.raised&&current().id==='larder'&&!story.tomas.visible&&!C.g.visible,'skip finishes the handoff exactly once',current().id);
  cpRestore(afterTape);tick(2);
- check(!cut&&P.raised&&!itemFor('recorder').mesh.visible&&current().id==='larder','later checkpoint keeps the camera without replaying the tape',current().id);
+ check(!cut&&P.raised&&P.got.recorder&&!itemFor('recorder').mesh.visible&&current().id==='larder','later checkpoint keeps the camera without replaying the tape',current().id);
  key('KeyZ');check(P.zoom,'optical zoom restored',P.zoom);key('KeyZ');
  key('KeyF');tick(1);check(P.nv&&beam.intensity===0,'night-vision-turns-the-lamp-off','nv '+P.nv+', lamp '+beam.intensity);key('KeyF');tick(1);
  key('KeyQ');tick(1);check(!P.raised&&beam.intensity===0,'a-lowered-camera-turns-the-lamp-off','raised '+P.raised+', lamp '+beam.intensity);key('KeyQ');tick(1);

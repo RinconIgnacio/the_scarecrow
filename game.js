@@ -532,9 +532,8 @@ function showModelState(){
 // Every way into play waits for the three actor models; after a failed download it reloads the page.
 function modelsReady(){if(modelState==='failed')location.reload();return modelState==='ready'}
 showModelState();
-// Building joint groups creates random UUIDs. Finish both rigs before gameplay begins.
-const brothers=[story.nico,story.double,story.tomas];
-for(const actor of brothers)poseDouble(actor,'reset');
+// Create all three articulated rigs before gameplay begins.
+for(const actor of [story.nico,story.double,story.tomas])poseDouble(actor,'reset');
 const assetsReady=Promise.all([C.ready,hands.ready,capture.ready,dressCast(story)]);
 const titleReady=assetsReady.then(()=>{modelState='ready'},error=>{
  console.error(error);
@@ -1176,28 +1175,31 @@ function abduction(dt,t){
  put(screen.querySelector('time'),'textContent',timecode(137+t));
  screen.style.setProperty('--tracking',still?'-60%':((t*.21)%1*112-56)+'vh');
  renderer.domElement.style.filter='grayscale(.82) sepia(.42) hue-rotate(87deg) contrast(1.06) brightness('+(1.42*(1-ease(t,12.8,13.38)))+')';
- if(t>=1.88)once('knock',()=>{fx('pipe',.29,{pan:-.72,rate:.68});fx('pipe',.24,{pan:-.72,rate:.71,delay:.26})});
- if(t>=4.08)once('reply',()=>fx('pipe',.37,{pan:.66,rate:.52}));
+ if(t>=1.88)once('knock',()=>{subtitle('[Dos golpes en la tubería]',1.95);fx('pipe',.29,{pan:-.72,rate:.68});fx('pipe',.24,{pan:-.72,rate:.71,delay:.26})});
+ if(t>=4.08)once('reply',()=>{subtitle('[Un golpe a su espalda]',1.85);fx('pipe',.37,{pan:.66,rate:.52})});
  if(t>=5.43)once('breath',()=>fx('secondBreath',.34,{rate:.73}));
  if(t>=6.63)once('grab',()=>{fx('cloth',.6);fx('swish',.33);fx('pant',.48,{rate:.77});fx('slam',.4,{delay:.31,rate:.68})});
- if(t>=11.94)once('answer',()=>{fx('wood0',.44,{rate:.7});fx('wood0',.42,{rate:.72,delay:.24})});
+ if(t>=11.68)once('answer',()=>{subtitle('[Dos golpes en la cámara]',1.7);fx('wood0',.44,{rate:.7});fx('wood0',.42,{rate:.72,delay:.24})});
  if(t>=12.85)once('signal',()=>fx('static',.36,{rate:.8}));
+ if(t>=.61)once('step',()=>{fx('water1',.21);fx('sole',.2,{delay:.46});fx('water0',.18,{delay:.9})});
  const stride=Math.floor(drag*14);
  if(stride>0)once('drag'+stride,()=>fx(stride%2?'boots1':'water1',.43-.28*drag,{rate:.73}));
- const approach=ease(t,3,6.65),x=-.34+.21*pull+.06*step,z=-10.08-.56*pull-7.7*drag;
- n.position.set(x,.14*pull+.04*step,z);
+ const retreat=ease(t,.36,2.16),foot=Math.sin(retreat*Math.PI*3);
+ const approach=ease(t,2.9,6.65),x=-.34+.21*pull+.06*step-.19*(1-retreat)-1.6*ease(t,10.41,11.75);
+ const z=-10.08+.83*(1-retreat)-.56*pull-7.7*drag;
+ n.position.set(x,.14*pull+.04*step+.035*Math.abs(foot)-.13*(1-retreat),z);
  n.rotation.set(.03*pull,-.25+.57*turn-.49*pull,.08*pull*step);
- n.upper.rotation.x=.12+.09*listen-.19*pull+.025*Math.sin(4*t);
- n.head.rotation.set(.19-.13*listen-.41*pull,-.78*listen+1.86*turn-1.25*reach,.09*listen);
+ n.upper.rotation.x=.12+.39*(1-retreat)+.09*listen-.19*pull+.025*Math.sin(4*t);
+ n.head.rotation.set(.19-.23*(1-retreat)-.13*listen-.41*pull,-.78*listen+1.86*turn-1.25*reach,.09*listen);
  for(let j=0;j<2;j++){
   const sign=j?1:-1;
-  n.arms[j].rotation.set(-.12-.2*listen-(j?.91:.41)*reach+.22*step,0,sign*(.1+.45*reach+.27*step));
+  n.arms[j].rotation.set(-.12-.2*listen-(j?.91:.41)*reach+.22*step+.13*sign*foot,0,sign*(.1+.45*reach+.27*step));
   const {elbow,knee}=doubleJoints.get(n)[j];
   elbow.rotation.x=-.48-.25*listen-(j?.36:.94)*reach+.29*step;
-  n.legs[j].rotation.x=-.43*pull+sign*(.07+.33*step);
-  knee.rotation.x=.13+.31*pull-sign*.24*step
+  n.legs[j].rotation.x=-.32*(1-retreat)-.43*pull+sign*(.07+.33*step+.31*foot);
+  knee.rotation.x=.13+.58*(1-retreat)+.31*pull-sign*.24*step+.22*Math.max(0,sign*foot)
  }
- C.g.position.set(x+.29*(1-approach),.055*Math.abs(step),z-.63-4.9*(1-approach));
+ C.g.position.set(x+.29*(1-approach),.055*Math.abs(step),z-.63-6.85*(1-approach));
  C.tor.rotation.x=.12+.13*reach;C.head.rotation.set(-.12+.19*turn,.22-.24*reach,-.2*listen);
  for(const side of ['L','R']){
   const sign=side==='L'?-1:1;
@@ -1206,9 +1208,9 @@ function abduction(dt,t){
   C['l'+side].rotation.x=sign*(.33*step+.22*Math.sin(approach*27));
   C['k'+side].rotation.x=.24*Math.max(0,sign*step)
  }
- cineLamp.position.z=-8.7-.57*pull-3.5*drag;
+ cineLamp.position.z=-8.7+.85*(1-retreat)-.57*pull-3.5*drag;
  cineLamp.intensity=3.08-.81*listen+1.07*turn-.54*pull;
- amb.intensity=.25+.15*turn;
+ amb.intensity=.14+.26*turn;
  if(!still&&t>6.64&&t<6.96)camera.rotateZ(.023*Math.sin((t-6.64)*29));
 }
 const CUES={
@@ -2624,6 +2626,7 @@ function resolveGoal(g){
  play(g.scene,()=>{
   camera.fov=Number($('fov').value);camera.updateProjectionMatrix();setNV(nv);
   if(g.id==='recorder'){
+   P.got.recorder=1;
    P.bat=Math.max(P.bat,.75);
    msg(TOUCH?'Cámara de Tomás · Visión nocturna y zoom disponibles':'Cámara de Tomás · [F] visión nocturna · [Z] zoom',5)
   }
