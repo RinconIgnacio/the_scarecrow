@@ -2242,10 +2242,15 @@ function useGoal(id){
  if(spot){
   P.got[id]=1;o.on=false;Z.use?.(id);
   const left=g.ids.filter(i=>!P.got[i]).length;
-  narrate(left?g.miss||'Nada aquí.':g.note||g.text,left?2.5:4.5);
+  msg(left?g.miss||'Nada aquí.':g.note||g.text,left?2.5:4.5);
   return advance();
  }
- if(g.note)narrate(g.note,4);if(Z.use?.(g.id))rebuildZoneNav();if(g.restore)Z.setPower?.(true);
+ // Only a character speaking over the radio or quoted testimony has a voice.
+ if(g.note){
+  if(g.note.startsWith('«')||g.note.includes('(radio):'))narrate(g.note,4);
+  else msg(g.note,3)
+ }
+ if(Z.use?.(g.id))rebuildZoneNav();if(g.restore)Z.setPower?.(true);
  // A spot no later goal needs stops offering itself (e.g. the opened gate).
  if(!chap().goals.some(x=>x!==g&&!goalDone(x)&&x.kind==='use'&&(x.item||x.id)===id))o.on=false;
  return done(g.id);

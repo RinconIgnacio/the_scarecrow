@@ -272,7 +272,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   }
  });
  const film=new THREE.MeshPhongMaterial({map:plastic,bumpMap:plastic,bumpScale:.0015,
-  shininess:18,specular:0x86848a,morphTargets:true});
+  shininess:22,specular:0x404047,morphTargets:true});
  const carried=new THREE.Mesh(skin,film);carried.name='sealedSack';victim.add(carried);
  const fallen=carried.clone();waiting.add(fallen);
  waiting.position.set(-7.95,.18,-78.23);
