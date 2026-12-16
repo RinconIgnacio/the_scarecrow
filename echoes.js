@@ -197,6 +197,7 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
  }
  return {step,reset,read,clear,lights,atWindow,saved:()=>[...notes],knows:()=>notes.has('pumpTape')&&notes.has('busTape'),
   get busy(){return !!beat||!!protect},
+  get roadFigure(){return beat?.kind==='road'&&voice.visible?voice.position:null},
   get monitor(){return seen.has('monitor')},
   get hushed(){return !!beat&&now<hush&&beat.kind!=='roof'}}
 }

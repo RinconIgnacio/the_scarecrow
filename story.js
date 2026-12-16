@@ -4,6 +4,7 @@
 // `cue` names a staging action in game.js; `flash` is the second a lightning strike lands.
 // A cutscene is staged on the farm unless `stage` names another zone for it.
 const STORY={
+ ruts:[[-12,-87.5],[14,-93],[38,-90]],
  // Chapter 4's own beats: the card shown as each repair part turns up.
  chapters:[
   ['CAPÍTULO IV','LA GRANJA'],
@@ -22,21 +23,23 @@ const STORY={
   {id:'chapel',chapter:1,title:'LA CAPILLA',zone:'farm',spawn:{x:1.2,z:74.5,yaw:0},
    intro:['prologue','chapelSighting','ditch'],creature:'off',
    goals:[
-    {id:'walkBack',kind:'reach',at:[-4,-62],r:7,text:'Vuelve a pie a la capilla',
+    {id:'walkBack',kind:'reach',at:[-4,-62],r:7,text:'Sigue la ruta a la capilla',
      say:['Hace un año, mi hermano Tomás desapareció en este camino.','NICO (radio): Dejo las intermitentes. Si te pierdes, búscalas.','NICO (radio): ¿Lu? Dime algo cada tanto, ¿sí?','LUCÍA: Si se corta, como en casa. Dos golpes en la pared.','NICO (radio): Y yo doy el último.','NICO (radio): Cuando éramos chicos, Tomás decía que la capilla tenía un sótano. Nunca le creí.']},
-    {id:'ruts',kind:'reach',at:[70,-97],r:5,text:'Sigue las huellas de la camioneta hacia el maíz',
+    {id:'ruts',kind:'reach',at:[38,-90],r:5,text:'Sigue los surcos de las llantas',
      say:['NICO (radio): ¿Lo vas a seguir? Lu, no.','LUCÍA: Solo hasta donde terminen las huellas.']},
-    {id:'reloj',kind:'obj',text:'Revisa lo que dejó caer'},
-    {id:'evidence',kind:'collect',ids:['huellas','tela','pluma'],text:'Graba lo que dejó en el patio de la capilla',
+    {id:'reloj',kind:'obj',text:'Recoge el reloj junto al costal'},
+    {id:'evidence',kind:'collect',ids:['huellas','tela','pluma'],text:'Reúne las pistas del patio',
      items:{huellas:['Detrás de la capilla','las huellas de llantas'],tela:['Cementerio','un jirón de costal'],pluma:['Escalones','una pluma negra']},
      say:'NICO (radio): ¿Un reloj? Regresa a la capilla. Graba todo, Lu.'},
     {id:'drain',kind:'use',text:'Revisa el desagüe junto al muro',
      say:'NICO (radio): Las huellas empiezan junto al muro. Busca dónde metió los costales.'},
     // Keep bar and pry as checkpoint IDs for existing saves.
-    {id:'bar',kind:'collect',ids:['banca','pila','sacristia'],hold:2.5,text:'Busca rastros de Tomás dentro de la capilla',
-     miss:'Nada aquí.',note:'T. IBARRA · Dos golpes. Luego uno.'},
+    {id:'bar',kind:'collect',ids:['banca','pila','sacristia'],hold:2.5,text:'Busca el mensaje de Tomás',
+     items:{banca:['Bancas','las iniciales'],pila:['Entrada','la pila bautismal'],sacristia:['Fondo','la sacristía']},
+     clues:{banca:'T. I. y dos rayas talladas en la madera.',pila:'Una raya más en la piedra. Está mojada.',sacristia:'Hay un dibujo del desagüe bajo el altar.'},
+     note:'T. IBARRA · Dos golpes. Luego uno.'},
     {id:'pry',kind:'use',item:'drain',hold:4,record:true,label:'Grabar el desagüe',text:'Graba el sonido del desagüe'},
-    {id:'nico',kind:'reach',at:[-1.5,-60],r:3,blink:true,text:'Alumbra el camino para Nico',
+    {id:'nico',kind:'reach',at:[-1.5,-60],r:3,blink:true,text:'Ve a las luces de Nico',
      say:['LUCÍA: Nico, aquí hay alguien. Abajo.','NICO (radio): ¡Voy! Alúmbrame el camino, no veo nada.','NICO (radio): Ya veo tu luz. Estoy en el camino.']},
     {id:'look',kind:'use',item:'drain',nico:true,label:'Mostrarle el desagüe a Nico',early:'Primero ve por Nico.',text:'Vuelve al desagüe con Nico',say:'NICO: ¿Dónde? ¿Aquí? Déjame ver.'}
    ],

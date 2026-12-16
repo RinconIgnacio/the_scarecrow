@@ -73,7 +73,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  }).catch(()=>{}); // The drain is playable without the decorative mesh.
  // Tyre ruts from behind the chapel across the road and into the east corn.
  const mud=new THREE.MeshBasicMaterial({color:0x080604,transparent:true,opacity:.55,depthWrite:false});
- const route=[[-12,-87.5],[14,-93],[38,-90],[56,-96],[70,-97.5]];
+ const route=STORY.ruts;
  for(let i=1;i<route.length;i++)for(const s of [-.85,.85]){
   const a=new THREE.Vector2(route[i-1][0],route[i-1][1]+s),b=new THREE.Vector2(route[i][0],route[i][1]+s),len=a.distanceTo(b);
   const rut=new THREE.Mesh(new THREE.PlaneGeometry(len+.4,.32),mud);
