@@ -385,7 +385,10 @@ function creatureSound(duration,hz,volume,rate=1.18){
  }
  const wall=C.y<2.5?blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z):!!bAt(P.pos);
  const step=hz===170,gain=volume*(wall?WALL_GAIN:1),pos=soundAt(C.pos,C.y+(step?.18:1.8));
- fx(step?'boots'+Math.floor(Math.random()*3):'flap',gain*.72,{pos,muffle:wall,rate:step?.65:rate});
+ // Rotate the boot variants without a random draw: the gait cadence must
+ // never shift the hunter's random decisions.
+ if(step)creatureSound.boot=((creatureSound.boot||0)+1)%3;
+ fx(step?'boots'+creatureSound.boot:'flap',gain*.72,{pos,muffle:wall,rate:step?.65:rate});
  fx(step?'sole':'downstroke',gain*(step?.63:.56),{pos,muffle:wall,rate:step?.66:.84,delay:step?.018:.053})
 }
 // Roll once per search, never once per frame. Only count real walking time.
@@ -3166,17 +3169,32 @@ function applyChapter(){
 }
 // Chapter select: every chapter up to the furthest one reached, with the tapes found so far.
 const chapterMenu=$('chapterMenu');
-function showChapters(){$('chapters').hidden=!(stored('chapter',0)>0)}
+// Developer mode opens every chapter and can skip its opening scene. Turn it
+// on with ?dev=1 or five quick taps on the title (?dev=0 or five more turn it
+// off). It is remembered on this device and changes nothing else in a run.
+const devQuery=new URLSearchParams(location.search).get('dev');
+if(devQuery!=null)store('dev',devQuery==='1');
+let devMode=stored('dev',false);
+function showDev(){
+ document.body.classList.toggle('dev',devMode);
+ $('devBadge').hidden=!devMode;$('devIntro').hidden=!devMode;
+}
+{let taps=[];$('start').querySelector('h1').addEventListener('pointerup',()=>{
+ const now=performance.now();taps=taps.filter(t=>now-t<2500);taps.push(now);
+ if(taps.length<5)return;taps=[];devMode=!devMode;store('dev',devMode);showDev();showChapters()
+})}
+function showChapters(){$('chapters').hidden=!(devMode||stored('chapter',0)>0)}
 $('chapters').onclick=()=>{
- const furthest=stored('chapter',0);
+ const furthest=devMode?CAMPAIGN.length:stored('chapter',0);
  $('chapterList').replaceChildren(...CAMPAIGN.map((c,i)=>{
   const li=document.createElement('li'),b=document.createElement('button'),label=document.createElement('span'),arm=document.createElement('span');
-  label.textContent=storyTitle(c);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
-  b.onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress(b))return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start')};
+  label.textContent=(devMode?(i+1)+'. ':'')+storyTitle(c);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
+  b.onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress(b))return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start');
+   if(devMode&&$('devSkip').checked)while(cut)endCut()};
   li.append(b);return li}));
  chapterMenu.showModal();
 };
-showChapters();
+showDev();showChapters();
 // A saved run is usable only in the current format (v2: places, not indexes), for a chapter that still exists, with
 // checkpoints cpRestore can place: an older or damaged save offers no Continue.
 const cpUsable=cp=>Array.isArray(cp?.pos)&&cp.pos.length===3&&cp.pos.every(Number.isFinite)&&Number.isFinite(cp.t)&&Number.isFinite(cp.bat);

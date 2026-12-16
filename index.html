@@ -71,7 +71,7 @@ html.touch #msg{top:46%;font-size:20px}
 html.touch #obj{font-size:18px}
 html.touch #stam{bottom:auto;top:66%}
 html.touch #cross{display:none}
-</style><link rel="stylesheet" href="style.css?v=42a"></head><body>
+</style><link rel="stylesheet" href="style.css?v=43a"></head><body>
 <div id="game"></div>
 <canvas id="noise" width="160" height="90"></canvas><div id="vig"></div><div id="slit"></div><div id="flash"></div>
 <div class="hud" id="hud" hidden>
@@ -108,7 +108,7 @@ html.touch #cross{display:none}
  </div>
  <div class="readout top right"><button id="musicToggle" title="Música / Music" aria-label="Música / Music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L13 4V20L7 15H3Z"/><path class="loud" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="quiet" d="M16 9L22 15M16 15L22 9"/></svg></button><span class="locale quick"><button data-lang="es" lang="es" aria-label="Español">ES</button><span>/</span><button data-lang="en" lang="en" aria-label="English">EN</button></span><span class="speed">SP</span> <span class="battery"></span></div>
  <main>
-  <h1><span>THE</span> <strong>SCARECROW</strong></h1>
+  <h1><span>THE</span> <strong>SCARECROW</strong></h1><small id="devBadge" hidden data-en="Developer mode · every chapter open">Modo desarrollador · todos los capítulos abiertos</small>
   <div id="harvestLabel" hidden data-en="THE LAST HARVEST">LA ÚLTIMA COSECHA</div>
   <div id="previewLabel" hidden data-en="ROUTE 9  /  OPENING PREVIEW">RUTA 9  /  AVANCE</div>
   <nav>
@@ -122,7 +122,7 @@ html.touch #cross{display:none}
  <div class="readout bottom left"><svg viewBox="0 0 28 20"><rect x="1" y="2" width="26" height="16" rx="2"/><circle cx="8" cy="10" r="3"/><circle cx="20" cy="10" r="3"/><path d="M8 13h12"/></svg><span data-en="TAPE 07">CINTA 07</span> <i></i> <span data-en="ROUTE 9">RUTA 9</span> <i></i> 23:47</div>
  <div class="readout bottom right" id="note"><svg viewBox="0 0 24 24"><path d="M3 16v-5a9 9 0 0 1 18 0v5"/><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="16" y="12" width="5" height="9" rx="1"/></svg><span data-en="Headphones recommended">Se recomienda usar audífonos</span></div>
 </div>
-<dialog id="chapterMenu"><h2><span data-en="Chapters">Capítulos</span></h2><ol id="chapterList"></ol><form method="dialog"><button data-en="← Back">← Volver</button></form></dialog>
+<dialog id="chapterMenu"><h2><span data-en="Chapters">Capítulos</span></h2><label id="devIntro" hidden><input type="checkbox" id="devSkip"> <span data-en="Skip the opening scene">Saltar la escena inicial</span></label><ol id="chapterList"></ol><form method="dialog"><button data-en="← Back">← Volver</button></form></dialog>
 <dialog id="panel">
  <section id="controls">
   <h2 id="controlsTitle"><span data-en="Controls">Controles</span></h2>
@@ -283,7 +283,7 @@ const startupTimer=setTimeout(offerRetry,20000);
 <script src="icons.js?v=39a"></script>
 <script src="wingshadow.js?v=36a"></script>
 <script src="predator.js?v=42a"></script>
-<script src="game.js?v=43a"></script>
+<script src="game.js?v=43b"></script>
 <script>
 clearTimeout(startupTimer);
 if(!document.getElementById('go').onclick){

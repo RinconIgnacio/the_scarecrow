@@ -472,3 +472,8 @@ html.touch #footsteps:not(.close){top:calc(72px + env(safe-area-inset-top));max-
 #roadFrame:after{left:auto;right:0}
 #roadProgress{display:block;height:3px;width:0;background:var(--rec);position:absolute;left:0;bottom:-6px}
 @media(orientation:portrait){#roadFrame{inset:40% 32%}#roadHint{top:24%;font-size:13px}}
+
+/* Developer mode */
+#devBadge{display:block;margin-top:4px;font:600 11px/1.3 'Share Tech Mono',monospace;letter-spacing:.12em;color:#e2b04a;text-transform:uppercase}
+#devIntro{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--ink)}
+#devIntro input{width:18px;height:18px}
