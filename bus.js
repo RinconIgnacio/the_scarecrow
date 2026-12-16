@@ -7,12 +7,24 @@ function buildCoach(g){
  const {scene,cols,figure,touch,height}=g;
  const X=16.6,Z0=-90,L=12,W=2.55,H=3.1,front=Z0-L/2,rear=Z0+L/2;
  const y0=height(X,Z0),root=new THREE.Group();root.position.set(X,y0,Z0);root.visible=false;scene.add(root);
+ // Safety glass after a blow: a crazed star around the impact, rings, and a
+ // milky haze, drawn once. The old flat grey pane caught the torch as a white disc.
+ function crackTex(){
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');let seed=7;const r=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  x.fillStyle='rgba(120,130,132,.3)';x.fillRect(0,0,256,256);
+  const cx=150,cy=118,haze=x.createRadialGradient(cx,cy,2,cx,cy,70);haze.addColorStop(0,'rgba(215,222,224,.75)');haze.addColorStop(1,'rgba(215,222,224,0)');x.fillStyle=haze;x.fillRect(0,0,256,256);
+  x.strokeStyle='rgba(225,232,234,.8)';x.lineCap='round';
+  for(let i=0;i<22;i++){let a=i/22*Math.PI*2+r()*.25,px=cx,py=cy,len=60+r()*150;x.lineWidth=.6+r()*1.1;x.beginPath();x.moveTo(px,py);
+   for(let d=0;d<len;d+=8){a+=(r()-.5)*.28;px+=Math.cos(a)*8;py+=Math.sin(a)*8;x.lineTo(px,py)}x.stroke()}
+  for(const R of [14,30,52,80]){x.lineWidth=.7;x.beginPath();for(let k=0;k<=40;k++){const a=k/40*Math.PI*2,q=R*(1+(r()-.5)*.22);k?x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q):x.moveTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.stroke()}
+  const t=new THREE.CanvasTexture(c);return t
+ }
  const phong=(color,o={})=>new THREE.MeshPhongMaterial({color,specular:0x111111,shininess:14,...o});
  const M={
   paint:phong(0x9b9585,{specular:0x1e1e1e,shininess:26}),stripe:phong(0x2b4f4f,{specular:0x222222,shininess:30}),
   skirt:phong(0x2a2b2c),tyre:phong(0x141414),rim:phong(0x777a7c,{specular:0x444444,shininess:50}),
   glass:new THREE.MeshPhongMaterial({color:0x1b2428,specular:0x0c0f10,shininess:30,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide}),
-  cracked:new THREE.MeshPhongMaterial({color:0x8a9496,specular:0xbfcacc,shininess:60,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide}),
+  cracked:new THREE.MeshPhongMaterial({color:0xaab3b5,map:crackTex(),specular:0x262c2e,shininess:24,transparent:true,depthWrite:false,side:THREE.DoubleSide}),
   seat:phong(0x3a3430),cover:phong(0x8a8475),floor:phong(0x2a2724),wall:phong(0x6f6c63),ceil:phong(0xa9a69c),
   lamp:new THREE.MeshBasicMaterial({color:0xdfeae4}),amber:new THREE.MeshBasicMaterial({color:0x2a1600}),red:new THREE.MeshBasicMaterial({color:0x3a0504}),
   head:new THREE.MeshBasicMaterial({color:0xfff3d6}),dash:phong(0x1c1d1f),led:new THREE.MeshBasicMaterial({color:0x1a3a12})
@@ -121,7 +133,7 @@ function coachDirector(g){
   ines:{fig:figure(g.lambert(0x6a2f2a),g.lambert(0x2c2a33),null),name:'Inés'},
   dani:{fig:figure(g.lambert(0x4b5a3a),g.lambert(0x31353b),null),name:'Dani'}
  };
- const spots={nico:[0,3.3],ramon:[-.2,-4.6],ines:[.76,-.95],dani:[-.76,1.45]};
+ const spots={nico:[0,3.3],ramon:[-.68,-4.5],ines:[.76,-.95],dani:[-.76,1.45]};
  let st,t,beat,saved,lead,taken,decision,watchT,roofZ,windowAt,stepT,dust,flick,quiet;
  const world=(x,z)=>here.set(coach.X+x,0,coach.Z0+z);
  function put(id,x,z,yaw){const p=people[id];world(x,z);p.fig.position.set(here.x,g.height(here.x,here.z),here.z);p.fig.rotation.set(0,yaw,0);p.fig.visible=true;p.alive=true;p.follow=false;p.stayed=false;p.panic=false;p.cower=false;sit(p,false)}
@@ -132,7 +144,7 @@ function coachDirector(g){
   st='settle';t=0;beat=0;hold=0;escT=0;overDone=0;dive=null;bust=0;saved=null;lead=null;taken=[];decision=null;watchT=0;roofZ=coach.L/2;windowAt=null;stepT=0;flick=0;quiet=0;
   coach.reset();coach.setActive(true);coach.openFront(false);coach.openRear(false);
   for(const [id,[x,z]] of Object.entries(spots))put(id,x,z,id==='ramon'?0:Math.PI);
-  people.ramon.fig.rotation.y=Math.PI;sit(people.ines,true);sit(people.dani,true);people.ines.fig.rotation.y=people.dani.fig.rotation.y=Math.PI;
+  people.ramon.fig.rotation.y=Math.PI;sit(people.ramon,true);sit(people.ines,true);sit(people.dani,true);people.ines.fig.rotation.y=people.dani.fig.rotation.y=Math.PI;
   C.g.visible=false;C.fly=false;C.y=0;C.state='wait';C.timer=Infinity;
  }
  const owns=()=>st!=='escape'&&st!=='end';
