@@ -1,3 +1,5 @@
+- 16 dic · v42a. Completadas 174 ejecuciones con 2765 comprobaciones correctas y 43 excepciones previas. Repetidas freefall tras ajustar la muestra y creature-17-popin-farm tras agotar el tiempo. Campaña adicional, 418 de escritorio y 421 táctiles emuladas. Probada la copia sin conexión con teclado.
+
 - 16 dic · v42a. Verificados con teclado y entrada táctil emulada el aterrizaje en la casa, la cobertura y la esquiva. Se corrigió el instante de muestreo del gesto de Nico en freefall y se añadieron pruebas de las otras cumbreras y del sonido al pasar el camión. Validación completa en curso.
 
 - 16 dic · v42a. El prólogo dura 55,3 s hasta la zanja. Se puede acercar la cámara también al llegar a la capilla. Primera pasada de apertura y controles en escritorio y táctil completada.

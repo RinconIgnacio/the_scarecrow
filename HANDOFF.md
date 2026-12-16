@@ -1,3 +1,5 @@
+- 16 dic · v42a. Versión integrada. Las fotos opcionales de la carretera dan carga y aparecen en el registro del capítulo I. En los capítulos IV y V hay vigilancia desde tres tejados, búsqueda por ruido y picados con aviso. La guía está en README.md.
+
 - 16 dic · v42a. En La cosecha y Las alas el cazador vuela desde el suelo hasta la casa, el granero o la capilla. Busca ruidos y se lanza tras un aviso. El rugido termina en cero para permitir el picado. La cámara ya no cruza un árbol al llegar a la capilla.
 
 - 16 dic · v42a. La criatura levanta vuelo delante del coche. Acerca la cámara y centra la imagen en dos momentos de la carretera para registrar pistas opcionales y recuperar batería.
