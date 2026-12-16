@@ -148,7 +148,9 @@ function buildCreature(C){
   body.geometry=threshold&&eye.distanceToSquared(C.g.position)>limit*limit?far:full;
  };
  C.gaze={value:new THREE.Vector2()};
+ C.motion=creatureMotion(C);
  C.resetPose=()=>{
+  C.motion.reset();
   if(full)body.geometry=full;
   C.gaze.value.set(0,0);
   for(const tip of fingers)tip.rotation.z=0;
@@ -235,6 +237,145 @@ function buildCreature(C){
   far.boundingSphere=full.boundingSphere;
   return true;
  }).catch(()=>false);
+}
+
+// A damped spring stepped at a fixed 120 Hz, so secondary motion settles
+// the same way at 30, 60 or 144 frames per second. A low damping ratio
+// overshoots once (follow-through); near 1 it settles without a bounce.
+class Spring{
+ constructor(hz,ratio){const w=2*Math.PI*hz;this.k=w*w;this.c=2*ratio*w;this.x=0;this.v=0}
+ step(target,h){this.v+=(this.k*(target-this.x)-this.c*this.v)*h;this.x+=this.v*h}
+ reset(){this.x=this.v=0}
+}
+
+// Weight, momentum and ground contact layered over the authored gait.
+// The gameplay position and heading stay authoritative. This layer reads
+// how the body actually moved and answers with lean, bank, lag and planted
+// feet, so the same simulation drives every speed, turn and stop.
+function creatureMotion(C){
+ const V=THREE.Vector3,H=1/120,clamp=THREE.MathUtils.clamp,smooth=THREE.MathUtils.smoothstep;
+ const springs={
+  pitch:new Spring(1.5,.5),   // lean into acceleration, rock forward on a hard stop
+  roll:new Spring(1.3,.55),   // bank into a turn against the centripetal pull
+  twist:new Spring(2.3,.75),  // the shoulders lead the hips through a turn
+  sink:new Spring(2.2,.45),   // the pelvis absorbs a stop and a footfall
+  look:new Spring(3.2,.8),    // the head leads the shoulders
+  coatX:new Spring(1.05,.22), // long hem: low, loose and late
+  coatZ:new Spring(1.15,.26),
+  coatY:new Spring(1.4,.35),
+  hat:new Spring(2.8,.3),
+  tipX:new Spring(1.9,.28),   // folded membranes trail the shoulders
+  tipZ:new Spring(1.7,.3)
+ };
+ const last=new V(),vel=new V(),acc=new V(),tmp=new V(),fwd=new V();
+ let yaw=0,spin=0,fresh=true,clock=0;
+ const feet={L:{pos:new V(),from:new V(),cur:new V(),on:false,step:-1,yaw:0,fromYaw:0},
+             R:{pos:new V(),from:new V(),cur:new V(),on:false,step:-1,yaw:0,fromYaw:0}};
+ const m={
+  out:{pitch:0,roll:0,twist:0,sink:0,look:0,coatX:0,coatY:0,coatZ:0,hat:0,tipX:0,tipZ:0,speed:0},
+  reset(){
+   for(const s of Object.values(springs))s.reset();
+   for(const f of Object.values(feet)){f.on=false;f.step=-1;f.cur.set(0,0,0)}
+   vel.set(0,0,0);acc.set(0,0,0);spin=0;fresh=true;clock=0;
+   for(const k in m.out)m.out[k]=0
+  },
+  // pos: the body's world position, heading: its yaw, ground: 1 standing, 0 in the air.
+  update(dt,pos,heading,ground){
+   if(!(dt>0))return m.out;
+   // A cut, a respawn or a staged pose moves the actor discontinuously.
+   if(fresh||pos.distanceToSquared(last)>2.25){
+    last.copy(pos);yaw=heading;fresh=false;
+    for(const s of Object.values(springs))s.reset();
+    vel.set(0,0,0);acc.set(0,0,0);spin=0;
+    return m.out
+   }
+   const v=tmp.subVectors(pos,last).divideScalar(dt);
+   last.copy(pos);
+   // Filter the gameplay velocity (it can change in one frame) into a
+   // body velocity with mass, then differentiate that for acceleration.
+   const follow=1-Math.exp(-dt/.09),prev=fwd.copy(vel);
+   vel.lerp(v,follow);
+   acc.lerp(prev.subVectors(vel,prev).divideScalar(dt),1-Math.exp(-dt/.06));
+   let turn=heading-yaw;turn=Math.atan2(Math.sin(turn),Math.cos(turn));yaw=heading;
+   spin+=(turn/dt-spin)*(1-Math.exp(-dt/.07));
+   const sin=Math.sin(heading),cos=Math.cos(heading);
+   const ahead=acc.x*sin+acc.z*cos,side=acc.x*cos-acc.z*sin;
+   const speed=Math.hypot(vel.x,vel.z),drag=clamp(speed/5.5,0,1);
+   const centripetal=clamp(speed*spin,-14,14);
+   const targets={
+    pitch:clamp(.022*ahead,-.15,.17)*ground,
+    roll:clamp(-.012*centripetal,-.16,.16)*ground,
+    twist:clamp(.09*spin,-.3,.3),
+    sink:clamp(.006*Math.min(0,ahead),-.06,0)*ground-.02*Math.abs(clamp(.012*centripetal,-1,1))*ground,
+    look:clamp(.16*spin,-.42,.42),
+    coatX:clamp(-.016*ahead,-.22,.22)-.13*drag,
+    coatZ:clamp(-.014*side+.008*centripetal,-.2,.2),
+    coatY:clamp(-.06*spin,-.2,.2),
+    hat:clamp(-.009*ahead,-.07,.07)-.03*drag,
+    tipX:clamp(-.012*ahead,-.18,.18),
+    tipZ:clamp(.011*centripetal,-.16,.16)
+   };
+   clock+=dt;
+   // Fixed substeps. Cap the catch-up so a stalled tab cannot explode the solve.
+   let n=Math.min(12,Math.floor(clock/H));clock-=n*H;if(clock>H)clock=0;
+   while(n-->0)for(const k in springs)springs[k].step(targets[k],H);
+   for(const k in springs)m.out[k]=springs[k].x;
+   m.out.speed=speed;
+   return m.out
+  },
+  // Lock each boot to the ground while it carries weight. side: 'L'/'R';
+  // swing: 0 in stance, rising to 1 through the swing; moving: the gait
+  // is active; ground: 1 standing. Solves the leg to the locked point.
+  plant(side,swing,moving,ground,dt,other){
+   const f=feet[side],sign=side==='L'?-1:1;
+   const thigh=C['l'+side],shin=C['k'+side],boot=C['boot'+side];
+   if(ground<.6){f.on=false;f.step=-1;return}
+   boot.getWorldPosition(tmp);
+   const proc=fwd.copy(tmp),procYaw=C.g.rotation.y;
+   let target=f.cur,footYaw=procYaw,lift=0;
+   if(moving){
+    f.step=-1;
+    if(swing<=0){
+     // Touch down where the swing ended, then hold that point.
+     if(!f.on){f.on=true;f.pos.copy(f.cur.lengthSq()?f.cur:proc);f.pos.y=proc.y;f.yaw=procYaw}
+     target=f.pos;footYaw=f.yaw
+    }else{
+     if(f.on){f.on=false;f.from.copy(f.pos);f.fromYaw=f.yaw}
+     const s=smooth(swing,0,.72);
+     target=tmp.lerpVectors(f.from,proc,s);target.y=proc.y;
+     footYaw=f.fromYaw+Math.atan2(Math.sin(procYaw-f.fromYaw),Math.cos(procYaw-f.fromYaw))*s
+    }
+   }else{
+    // Standing. Hold the stance until the body has drifted off it, then
+    // take one short corrective step, never both feet at once.
+    if(f.step<0&&!f.on&&!f.cur.lengthSq()){f.on=true;f.pos.copy(proc);f.yaw=procYaw}
+    if(f.step<0&&(!f.on||f.pos.distanceTo(proc)>.17||Math.abs(Math.atan2(Math.sin(procYaw-f.yaw),Math.cos(procYaw-f.yaw)))>.55)&&!(other.step>=0)){
+     f.step=0;f.from.copy(f.on?f.pos:f.cur);f.fromYaw=f.on?f.yaw:procYaw;f.on=false
+    }
+    if(f.step>=0){
+     f.step=Math.min(1,f.step+dt/.38);
+     const s=smooth(f.step,0,1);
+     target=tmp.lerpVectors(f.from,proc,s);
+     target.y=THREE.MathUtils.lerp(f.from.y,proc.y,s)+.1*Math.sin(Math.PI*f.step);
+     footYaw=f.fromYaw+Math.atan2(Math.sin(procYaw-f.fromYaw),Math.cos(procYaw-f.fromYaw))*s;
+     lift=.25*Math.sin(Math.PI*f.step);
+     if(f.step>=1){f.step=-1;f.on=true;f.pos.copy(proc);f.yaw=procYaw}
+    }else if(f.on){target=f.pos;footYaw=f.yaw}
+   }
+   f.cur.copy(target);
+   // Blend in over takeoff and landing instead of snapping between solvers.
+   const weight=smooth(ground,.6,1);
+   if(weight<1)target=tmp.lerpVectors(proc,f.cur,weight);
+   const local=C.g.worldToLocal(tmp.copy(target));
+   const toe=boot.rotation.x+thigh.rotation.x+shin.rotation.x;
+   solveLimb(thigh,shin,boot.position,local.sub(thigh.position),new V(sign*.12,0,1));
+   const turn=Math.atan2(Math.sin(footYaw-procYaw),Math.cos(footYaw-procYaw));
+   boot.quaternion.copy(thigh.quaternion).multiply(shin.quaternion).invert()
+    .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(toe*(moving?1:0)+lift,turn,0,'YXZ')))
+  },
+  feet
+ };
+ return m
 }
 
 // The hide atlas scatters each garment over many islands. Dye in bind

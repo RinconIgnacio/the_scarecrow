@@ -1845,6 +1845,7 @@ function cUpdate(dt){
  else wingShadow.hide();
  animateCreature(dt,moved,air,see,pd);
 }
+const motionAt=new THREE.Vector3();
 function animateCreature(dt,moved,air,see,pd){
  const cycle=2*Math.PI,pace=2.8;
  // Ground motion follows distance travelled. Blend the joints through takeoff and landing.
@@ -1857,6 +1858,8 @@ function animateCreature(dt,moved,air,see,pd){
  // and dive timing intact as the wing tips trail the shoulder.
  const stroke=C.phase-.31*sw,flight=C.lift*(1-.84*C.dive);
  const fold=flight*THREE.MathUtils.smoothstep(Math.cos(stroke),-.37,.92);
+ // Momentum from how the body actually travelled this frame (see creatureMotion).
+ const M=C.motion.update(dt,motionAt.set(C.pos.x,C.y,C.pos.z),C.yaw,1-C.lift);
 
  const {lift,alert,stride}=C,step=Math.cos(C.phase-.42)*stride;
  const breach=C.state==='siege'&&C.mode==='climb'&&C.attack!=='puerta';
@@ -1864,14 +1867,15 @@ function animateCreature(dt,moved,air,see,pd){
  const breath=Math.sin(S.t*3.4);
  const stance=.357-.062*alert;
  const hip=1.134-stride*(.081+.018*alert-.03*Math.cos(2*C.phase-stance*cycle))-.075*C.stalk*(1-lift);
- C.coat.rotation.set(-.035+.048*step-.42*lift-.11*alert,.108*step,.028*stride*sw);
- C.hat.rotation.x=-.028+.024*stride*Math.sin(2*C.phase-.44)-.023*lift;
+ C.coat.rotation.set(-.035+.048*step-.42*lift-.11*alert+M.coatX-.6*M.pitch,.108*step+M.coatY,.028*stride*sw+M.coatZ-.5*M.roll);
+ C.hat.rotation.x=-.028+.024*stride*Math.sin(2*C.phase-.44)-.023*lift+M.hat;
  C.jaw.rotation.x=.008+.022*alert+.007*breath;
  C.tor.rotation.set(.062+.91*lift+(.204+.039*Math.sin(2*C.phase))*alert*(1-lift)+.018*breath,-.158*step+.036*breath,.047*step+.029*lift*sw);
  C.tor.rotation.z+=C.bank+.065*stride*Math.sin(C.phase)*(1-lift);C.tor.rotation.x+=.29*C.dive+.24*C.stalk*(1-lift);
- C.tor.position.set(-.046*step,hip+.008*breath-.062*flight*Math.sin(stroke-.48),.017*stride*Math.sin(C.phase*2));
+ C.tor.rotation.x+=M.pitch;C.tor.rotation.z+=M.roll;C.tor.rotation.y+=M.twist;
+ C.tor.position.set(-.046*step,hip+.008*breath-.062*flight*Math.sin(stroke-.48)+M.sink,.017*stride*Math.sin(C.phase*2)+.25*M.pitch);
  const turn=see?lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),1)-C.yaw:C.state==='search'?.72*Math.sin(S.t*2.5):0;
- C.head.rotation.y+=(clamp(turn,-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
+ C.head.rotation.y+=(clamp(turn+(see?0:M.look),-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
  C.twitch-=dt;
  if(C.twitch<0){C.twitch=rnd(.65,2.7);C.tilt=rnd(-.24,.21)}
  C.head.rotation.z+=((1-alert)*C.tilt+.42*lean-C.head.rotation.z)*blend;
@@ -1894,10 +1898,11 @@ function animateCreature(dt,moved,air,see,pd){
   const upper=.503,lower=.534;
   const flex=Math.acos(clamp((drop*drop+forward*forward-upper*upper-lower*lower)/(2*upper*lower),-1,1));
   const thigh=-Math.atan2(forward,drop)-Math.atan2(lower*Math.sin(flex),upper+lower*Math.cos(flex))+.011;
-  leg.position.y=hip;leg.rotation.z=-sign*.078;
-  knee.rotation.x=(flex-.095)*(1-lift)+.51*lift;
-  leg.rotation.x=thigh*(1-lift)+lift*(.55+.13*sign);
-  C['boot'+side].rotation.x=(toe-thigh-flex+.095)*(1-lift);
+  leg.position.set(sign*.12844,hip,0);
+  knee.rotation.set((flex-.095)*(1-lift)+.51*lift,0,0);
+  leg.rotation.set(thigh*(1-lift)+lift*(.55+.13*sign),0,-sign*.078);
+  C['boot'+side].rotation.set((toe-thigh-flex+.095)*(1-lift),0,0);
+  C['swing'+side]=swing;
   const armSwing=-sign*Math.cos(C.phase-.79)*stride;
   C['claw'+side].rotation.z=-sign*(.06+.12*alert+.13*armSwing+.07*breath);
   C['a'+side].rotation.set(-.28*lift+(1-lift)*(-.16*alert+armSwing*(.41+.26*alert)),.08*sign*alert,sign*(-.291+.16*alert+.09*lift+.05*sw*stride));
@@ -1914,12 +1919,19 @@ function animateCreature(dt,moved,air,see,pd){
   wing.rotation.set(-.16*lift+.09*drive*Math.cos(wingPhase),
    sign*(1.28*(1-spread)+.68*C.dive+.19*drive*recovery),
    sign*(-.98*(1-spread)+stroke+.032*breath+assist),'YXZ');
-  C['fan'+side].rotation.set(.13*lift+.19*drive*Math.cos(tip),
+  C['fan'+side].rotation.set(.13*lift+.19*drive*Math.cos(tip)+M.tipX,
    sign*(.085*lift+.33*drive*recovery),
-   sign*(drive*(.34*Math.sin(tip)-.18*recovery)-.19*C.dive));
+   sign*(drive*(.34*Math.sin(tip)-.18*recovery)-.19*C.dive)+M.tipZ);
   C['cheek'+side].rotation.y=-sign*.038*alert;
  }
  C.g.position.set(C.pos.x,C.y+(Z.farm&&!C.fly?Hollow.height(C.pos.x,C.pos.z):0),C.pos.z);C.g.rotation.y=C.yaw;
+ // Hold each boot where it landed while it carries the weight.
+ if(!breach&&C.g.visible&&dt>0){
+  C.g.updateMatrixWorld(true);
+  const moving=stride>.06,ground=1-lift;
+  C.motion.plant('L',C.swingL,moving,ground,dt,C.motion.feet.R);
+  C.motion.plant('R',C.swingR,moving,ground,dt,C.motion.feet.L);
+ }
  // The fingers cross the sill first. Only the final step of siegeStep admits the hunter.
  if(breach){
   const sill=boards[C.attack].position;
