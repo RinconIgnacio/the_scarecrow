@@ -363,7 +363,7 @@ function weatherAudio(room){
 }
 // Only a real footfall or wingbeat can move the mic meter.
 let micLevel=0;
-function creatureSound(duration,hz,volume){
+function creatureSound(duration,hz,volume,rate=1.18){
  if(P.zoom&&P.bat>0&&volume>.002){
   const dx=C.pos.x-camera.position.x,dz=C.pos.z-camera.position.z;
   const dy=C.y+1.6-camera.position.y;
@@ -375,8 +375,8 @@ function creatureSound(duration,hz,volume){
    micLevel=Math.min(1,Math.sqrt(volume*signal*3));
   }
  }
- const wall=C.y<2.5&&blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z);
- fx(hz===170?'boots'+Math.floor(Math.random()*3):'flap',volume*.78*(wall?WALL_GAIN:1),{pos:soundAt(C.pos,C.y+1.2),muffle:wall,rate:hz===170?.65:1.18})
+ const wall=C.y<2.5?blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z):!!bAt(P.pos);
+ fx(hz===170?'boots'+Math.floor(Math.random()*3):'flap',volume*.78*(wall?WALL_GAIN:1),{pos:soundAt(C.pos,C.y+1.2),muffle:wall,rate:hz===170?.65:rate})
 }
 // Roll once per search, never once per frame. Only count real walking time.
 function searchVoice(dt,moved,air,pd){
@@ -1053,7 +1053,7 @@ const CUES={
    fx('flap',.95,{rate:.62});fx('flap',.85,{rate:.7,delay:.3});fx('swish',.5,{rate:.6,delay:.15})},
   tick(dt,t){const k=clamp(t/1.7,0,1),previous=C.phase;
    C.y=.3+13*k*k;C.pos.z=46+9*k*k;C.phase+=dt*10;
-   if(Math.sin(C.phase)>=0&&Math.sin(previous)<0)fx('flap',.8*(1-.5*k),{rate:.68});
+   if(Math.sin(C.phase)<0&&Math.sin(previous)>=0)fx('flap',.8*(1-.5*k),{rate:.68});
    animateCreature(dt,0,true,false,12);
    wingShadow.show(C.pos.x+1.6,C.pos.z-1,Math.PI,C.phase,.85*(1-k),.22);
   }},
@@ -1562,23 +1562,28 @@ function cUpdate(dt){
  searchVoice(dt,moved,air,pd);
  const previousPhase=C.phase,beat=Math.floor(previousPhase/Math.PI);
  const unseenPass=C.state==='flyby'&&C.firstPass;
- // Slow the wing cycle and draw the elbows aft in the committed glide.
- // The unseen pass beats hard and fast so the wings are what the player hears.
- C.phase+=air?dt*(unseenPass?11:7)*(1-.76*C.dive):moved*pace;
+ // A long approach, one silent glide overhead, then a receding stroke.
+ // Flight stays on the original line even if the player stops or hides.
+ const glide=unseenPass?1-THREE.MathUtils.smoothstep(pd,5,16):C.dive;
+ C.phase+=air?dt*(unseenPass?7.8:7)*(1-.84*glide):moved*pace;
  if(!air&&Math.floor(C.phase/Math.PI)!==beat){
   creatureSound(.14,170,.5*Math.pow(clamp(1-pd/35,0,1),2))
  }
- if(air&&Math.sin(C.phase)>=0&&Math.sin(previousPhase)<0){
+ if(air&&Math.sin(C.phase)<0&&Math.sin(previousPhase)>=0){
   if(unseenPass){
-   // Heavy, deep wingbeats swelling out of the dark and right over the player's head.
-   const v=Math.pow(clamp(1-pd/42,0,1),1.4);
-   fx('flap',.95*v,{pan:panAt(C.pos),rate:.78});
-   if(pd<14)fx('flap',.7*v,{pan:panAt(C.pos),rate:.66,delay:.08});
-  }else creatureSound(.28,260,.6*Math.pow(clamp(1-pd/60,0,1),2));
+   const v=Math.pow(clamp(1-pd/55,0,1),1.35);
+   creatureSound(.44,260,v*(1-glide),C.pos.distanceTo(C.from)<40?.76:.62);
+  }else creatureSound(.28,260,.6*Math.pow(clamp(1-pd/60,0,1),2),.82);
  }
- if(unseenPass&&!C.passPeak&&pd<5){C.passPeak=true;fx('flap',1,{rate:.6,pan:panAt(C.pos)})}
- if(unseenPass)wingShadow.show(C.pos.x,C.pos.z,C.passYaw,C.phase,clamp(C.pos.distanceTo(C.from)/10,0,1)*clamp(Math.hypot(C.pos.x-C.to.x,C.pos.z-C.to.z)/10,0,1));
- else if(air&&C.g.visible&&C.y>2.5&&pd<45)wingShadow.show(C.pos.x,C.pos.z,C.yaw+Math.PI,C.phase,clamp((C.y-2.5)/3,0,1)*clamp(1-pd/45,0,1)*.8);
+ if(unseenPass&&!C.passPeak&&pd<7){
+  C.passPeak=true;
+  const roof=!!bAt(P.pos);
+  fx('swish',roof?.1:.42,{rate:.56,pos:soundAt(C.pos,C.y),muffle:roof})
+ }
+ if(unseenPass&&!bAt(P.pos)){
+  const fade=Math.min(1,C.pos.distanceTo(C.from)/10,C.pos.distanceTo(C.to)/10);
+  wingShadow.show(C.pos.x,C.pos.z,C.passYaw,C.phase,fade,.085,1.2,glide)
+ }else if(air&&C.g.visible&&C.y>2.5&&pd<45&&!bAt(P.pos))wingShadow.show(C.pos.x,C.pos.z,C.yaw+Math.PI,C.phase,clamp((C.y-2.5)/3,0,1)*clamp(1-pd/45,0,1)*.8);
  else wingShadow.hide();
  animateCreature(dt,moved,air,see,pd);
 }
@@ -1601,7 +1606,7 @@ function animateCreature(dt,moved,air,see,pd){
  C.jaw.rotation.x=.008+.022*alert+.007*breath;
  C.tor.rotation.set(.062+.91*lift+(.204+.039*Math.sin(2*C.phase))*alert*(1-lift)+.018*breath,-.158*step+.036*breath,.047*step+.029*lift*sw);
  C.tor.rotation.z+=C.bank+.065*stride*Math.sin(C.phase)*(1-lift);C.tor.rotation.x+=.29*C.dive+.24*C.stalk*(1-lift);
- C.tor.position.set(-.046*step,hip+.008*breath+.065*sw*lift,.017*stride*Math.sin(C.phase*2));
+ C.tor.position.set(-.046*step,hip+.008*breath-.052*Math.sin(C.phase-.52)*lift*(1-C.dive),.017*stride*Math.sin(C.phase*2));
  const turn=see?lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),1)-C.yaw:C.state==='search'?.72*Math.sin(S.t*2.5):0;
  C.head.rotation.y+=(clamp(turn,-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
  C.twitch-=dt;
@@ -1638,8 +1643,17 @@ function animateCreature(dt,moved,air,see,pd){
   // follow the downstroke with a delay, then fan out in flight.
   wing.scale.set(.74+.88*spread-.56*C.dive,.78+.46*spread-.17*C.dive,1);
   const assist=.42*alert*stride*(1-lift)*Math.sin(2*C.phase);
-  wing.rotation.set(-.16*lift,sign*(1.28*(1-spread)+.68*C.dive),sign*(-.98*(1-spread)+sw*.53*lift*(1-.84*C.dive)+.032*breath+assist),'YXZ');
-  C['fan'+side].rotation.set(.13*lift,sign*.085*lift,sign*(.28*lift*Math.sin(C.phase-1.17)-.19*C.dive));
+  // Fast power stroke, slower recovery. Fold the wrist into the airflow
+  // on the return and let the tip trail the shoulder through the reversal.
+  const drive=lift*(1-C.dive),wingPhase=C.phase-.21*sw;
+  const recovery=.5+.5*Math.cos(wingPhase),tip=wingPhase-.94;
+  const stroke=Math.sin(wingPhase)*drive*(.57+sign*.18*C.bank);
+  wing.rotation.set(-.16*lift+.09*drive*Math.cos(wingPhase),
+   sign*(1.28*(1-spread)+.68*C.dive+.19*drive*recovery),
+   sign*(-.98*(1-spread)+stroke+.032*breath+assist),'YXZ');
+  C['fan'+side].rotation.set(.13*lift+.19*drive*Math.cos(tip),
+   sign*(.085*lift+.33*drive*recovery),
+   sign*(drive*(.34*Math.sin(tip)-.18*recovery)-.19*C.dive));
   C['cheek'+side].rotation.y=-sign*.038*alert;
  }
  C.g.position.set(C.pos.x,C.y+(Z.farm&&!C.fly?Hollow.height(C.pos.x,C.pos.z):0),C.pos.z);C.g.rotation.y=C.yaw;

@@ -25,7 +25,12 @@ function createWingShadow(scene){
  g.beginPath();g.ellipse(256,66,23,19,0,0,Math.PI*2);g.fill();
  const tex=new THREE.CanvasTexture(c);
  const mat=new THREE.MeshBasicMaterial({map:tex,color:0x000000,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
- const plane=new THREE.Mesh(new THREE.PlaneGeometry(10.4,5.2),mat);
+ const plane=new THREE.Mesh(new THREE.PlaneGeometry(10.4,5.2,24,4),mat);
+ // Pin the torso. The wrist leads the distal membrane on each recovery.
+ const vertices=plane.geometry.attributes.position;
+ const rest=vertices.array.slice();
+ vertices.setUsage(THREE.DynamicDrawUsage);
+ plane.frustumCulled=false;
  plane.rotation.x=-Math.PI/2;plane.renderOrder=2;
  const group=new THREE.Group();group.add(plane);group.visible=false;scene.add(group);
  return {
@@ -33,11 +38,16 @@ function createWingShadow(scene){
   // x,z on the ground, yaw of travel, wing phase in radians, darkness 0..1.
   // Raise it (y) over tall grass so the blades do not swallow the shape.
   // size scales the whole shape: the true wingspan when the light is overhead.
-  show(x,z,yaw,phase,alpha,y=.07,size=1){
+  show(x,z,yaw,phase,alpha,y=.07,size=1,glide=0){
    group.visible=alpha>.01;group.position.set(x,y,z);group.rotation.y=yaw;
-   const open=.5+.5*Math.cos(phase);
-   plane.scale.set((.7+.3*open)*size,(.94+.06*open)*size,1);
-   mat.opacity=Math.max(0,Math.min(1,alpha))*(.64+.12*open);
+   for(let i=0;i<vertices.count;i++){
+    const x=rest[i*3],y0=rest[i*3+1],span=Math.max(0,(Math.abs(x)-.5)/4.7);
+    const lag=phase-span*1.1,fold=(.5+.5*Math.cos(lag))*(1-glide);
+    vertices.setXY(i,x*(1-.32*span*fold),y0-span*(.8*fold+.22*Math.sin(lag)))
+   }
+   vertices.needsUpdate=true;
+   plane.scale.setScalar(size);
+   mat.opacity=Math.max(0,Math.min(1,alpha))*(.77-.09*Math.cos(phase));
   },
   hide(){group.visible=false;mat.opacity=0}
  };

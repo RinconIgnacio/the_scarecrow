@@ -193,6 +193,7 @@ function runChecks(){
    check(C.state==='flyby'&&C.firstPass&&!C.g.visible&&n<40,`first pass starts on the road to the house (${(n/30).toFixed(1)} s)`)}
   {let closest=1e9,height=0,shown=false,shadow=false,t=0;
    for(let i=0;i<300&&C.state==='flyby';i++){tick();t++;const d=Math.hypot(C.pos.x-P.pos.x,C.pos.z-P.pos.z);if(d<closest){closest=d;height=C.y}shown||=C.state==='flyby'&&C.g.visible;shadow||=wingShadow.visible}
+   check([C.wL,C.wR,C.fanL,C.fanR].every(joint=>joint.quaternion.toArray().every(Number.isFinite)),'wing joints retain finite rotations through the flyby');
    check(closest<4&&!shown&&shadow&&height>10,`first pass crosses overhead, only its shadow seen (${closest.toFixed(1)} m, ${height.toFixed(1)} m up${shown?', shown':''})`);
    check(t<150&&C.passPeak,`first pass is a quick scare (${(t/30).toFixed(1)} s)`);
    check(C.state!=='flyby'&&C.g.visible&&!wingShadow.visible,'shadow ends with the first pass')}
