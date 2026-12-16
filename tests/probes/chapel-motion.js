@@ -18,9 +18,9 @@
  // distance used to turn the listening beat into a full face portrait.
  const distant=()=>camera.fov>=22&&camera.position.distanceTo(C.g.position)>20&&C.obscured;
  check(distant(),'first sighting stays on the road in silhouette');
- const lip=story.grate.getWorldPosition(new THREE.Vector3());
- const normal=new THREE.Vector3(0,1,0).transformDirection(story.grate.matrixWorld);
- check(lip.y>.8&&normal.z<-.3&&normal.x>.15&&!story.grate.visible,'raised open mouth tilts toward the carrier and the road');
+ const lip=story.lip.getWorldPosition(new THREE.Vector3());
+ const normal=new THREE.Vector3(0,1,0).transformDirection(story.lip.matrixWorld);
+ check(lip.y>.8&&normal.z<-.3&&normal.x>.15,'raised open mouth tilts toward the carrier and the road');
  check(story.rival.visible&&story.rival.position.distanceTo(story.drain.position)<6,'rival is parked beside the pipe');
  const savedSound=sound,cues=[];
  sound={play:name=>cues.push(name)};

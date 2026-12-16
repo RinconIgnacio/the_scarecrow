@@ -252,7 +252,7 @@ function buildCrypt(ctx){
  const haloMap=canvasTex(64,64,g=>{const a=g.createRadialGradient(32,32,0,32,32,32);
   for(const [r,v] of [[0,1],[.15,.45],[.45,.1],[1,0]])a.addColorStop(r,'rgba(255,255,255,'+v+')');g.fillStyle=a;g.fillRect(0,0,64,64)});
 
- // ---------- the drain pipe: faint storm light and rain from the grate ----------
+ // ---------- the drain pipe: faint storm light and rain through the open mouth ----------
  function shaft(x,z,bottom,top,m){
   const pipe=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,top-bottom,touch?14:22,4,true),m);
   m.side=THREE.BackSide;pipe.position.set(x,(top+bottom)/2,z);group.add(pipe);
@@ -260,8 +260,7 @@ function buildCrypt(ctx){
   collar.rotation.x=pi/2;collar.position.set(x,bottom+.36,z);group.add(collar)
  }
  shaft(0,0,2.95,8,surface('stone',0x4a4440,2,3));
- for(let i=-4;i<=4;i++)box(rusty,i*.22,7.85,0,.05,.06,2.1);
- box(rusty,0,7.85,0,2.1,.06,.06);
+
  const sky=new THREE.Mesh(new THREE.CircleGeometry(1.05,20),new THREE.MeshBasicMaterial({color:0x22323a,fog:false}));
  sky.rotation.x=pi/2;sky.position.set(0,7.95,0);group.add(sky);
  const beamMap=canvasTex(4,64,g=>{const a=g.createLinearGradient(0,0,0,64);a.addColorStop(0,'rgba(255,255,255,.9)');a.addColorStop(1,'rgba(255,255,255,.12)');g.fillStyle=a;g.fillRect(0,0,4,64)});

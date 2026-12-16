@@ -203,7 +203,7 @@ item('obj','pluma','Tomar la pluma',story.feather,-16.4,.04,-61.4,{only:['chapel
 item('use','drain','Revisar el desagüe',new THREE.Object3D(),-8.3,.89,-76.19,{only:['chapel']});
 item('use','phone','Usar el teléfono',story.phone,-38.75,1.45,28.4,{only:['house']});
 item('use','radio','Usar la radio',story.radio,-37.8,.9,34.9,{only:['house']});
-// Chapter 1: the ruts end in the east corn at a dropped sack; the chapel hides a bar for the grate.
+// Chapter 1: the ruts end in the east corn at a dropped sack; the chapel holds a clue to the shaft.
 item('obj','reloj','Tomar el reloj',story.dropped,70.6,.05,-97.4,{only:['chapel']});
 const spot=(id,label,x,y,z,c)=>item('use',id,label,new THREE.Object3D(),x,y,z,{only:[c]});
 spot('banca','Revisar las bancas',-16.2,.75,-70.5,'chapel');spot('pila','Revisar la pila bautismal',-10.4,.9,-65.4,'chapel');spot('sacristia','Revisar la sacristía',-17.4,1,-79.2,'chapel');
@@ -400,6 +400,7 @@ function searchVoice(dt,moved,air,pd){
  }else sound?.whistle(false);
 }
 function stopThreat(){
+ sound?.tension?.(0);
  sound?.whistle(false);
  sound?.hunt(false,true);
  C.whistleLeft=0;
@@ -1029,7 +1030,7 @@ function cineReset(){
  cab.visible=false;moon.color.setHex(0xa2d7f0);
  dawn=false;for(const h of hazards)h.visible=false;
  for(const g of [story.rival,story.reyes,story.nico,story.torch,story.victim,story.waiting,story.dressed])g.visible=false;
- story.rivalLights(false);story.grate.visible=true;story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
+ story.rivalLights(false);story.nico.upper.rotation.x=0;story.nico.head.rotation.x=0;for(const a of [...story.nico.arms,...story.nico.legs])a.rotation.set(0,0,0);
  if(C.obscured){
   C.resetPose();C.g.visible=false;
   C.tor.rotation.order=C.head.rotation.order='XYZ'
@@ -1074,7 +1075,7 @@ const CUES={
  // The chapel. Keep the wings folded and the face hidden in the window light.
  sighting:{start(){
    park(story.rival,-6.8,-81.3,.12);standAt(-7.95,-76.98,-.35);C.silhouette(true);
-   story.grate.visible=false;story.waiting.visible=true;
+   story.waiting.visible=true;
    cineLamp.position.set(-5.1,3.2,-77.6);cineLamp.intensity=2.85
   },tick(dt,t){chapelPose(C,story,t-cut.shot.dur)}},
  feed:{tick(dt,t){
@@ -1093,10 +1094,10 @@ const CUES={
  ram:{start(){story.rivalLights(true);fx('horn',.5,{delay:.3});fx('rev',.5)},
   tick(dt,t){rivalOnRoad(.8,camera.position.z-22+Math.min(t/3.4,1)*16.5);
    if(t>3.4){once('hit',()=>{fx('door',.7,{rate:.6});fx('glass',.5);fx('clatter',.45)});shake(.09*Math.max(0,1-(t-3.4)))}}},
- // The fall: Nico leans in, drops his flashlight, the grate gives.
+ // The fall: Nico leans in, drops his flashlight, Lucía slips over the lip.
  lean:{start(){park(story.nico,-8.1,-77.4,0);story.nico.upper.rotation.x=.75;for(const a of story.nico.arms)a.rotation.x=-1}},
  drop:{start(){CUES.lean.start();story.torch.visible=true},tick(dt,t){const k=Math.min(1,t/1.6);story.torch.position.set(-8-k*.3,1.05-k*k*4.6,-76.7+k*.7);story.torch.rotation.x+=dt*9}},
- fall:{start(){CUES.lean.start();story.grate.visible=false;fx('clatter',.5);fx('door',.5,{rate:.7})},tick(dt,t){shake(.035*Math.max(0,1-t/3))}},
+ fall:{start(){CUES.lean.start();fx('swish',.52,{rate:.65});fx('water1',.4,{delay:1.1})},tick(dt,t){shake(.035*Math.max(0,1-t/3))}},
  // Chapter 5: it lands on the roof, rolls off, is hit and stands back up.
  // The cab roof spans z 79 to 80.2 at y 2.28 (the truck parked at z 80); it lands crouched there, claws in the sheet metal.
  roofland:{start(){standAt(2.5,79.6,2.3);crouch(1.6);C.g.position.y=2.28-.45;C.tor.rotation.x=.75;for(const s of ['L','R']){C['a'+s].rotation.x=-.95;C['e'+s].rotation.x=-.55}
@@ -1166,7 +1167,11 @@ function nextShot(){
  Object.assign(cut,{shot,t:0,boomed:false,hit:false,thud:false,roar:false,wing:false,from:V3(shot.from),to:V3(shot.to),look:V3(shot.look),lookTo:V3(shot.lookTo||shot.look)});
  // weather.js strikes when (t+24)%31 reaches 0, so shift the storm clock to land one on cue.
  if(shot.flash!=null)cineOffset=((7-S.t-cut.clock-shot.flash)%31+31)%31;
- if(shot.line)subtitle(shot.line,shot.dur+.4);else dialogue?.stop();
+ // Let the score climb through the turn, then give Nico the silence.
+ const levels={chapelSighting:[.42,.65,.88,0],fall:[0,.42,.65],taken:[.35,.55,.7,.86,.26]};
+ if(levels[cut.name])sound?.tension?.((levels[cut.name][cut.i]||0)*Number($('musicVolume').value)/100);
+ if(shot.line)subtitle(shot.line,shot.dur+.4);
+ else{dialogue?.stop();subT=0;$('sub').classList.remove('on');$('sub').textContent=''}
  // `fov` narrows the lens for a zoomed shot; every other shot uses the cutscene default.
  camera.fov=shot.fov||48;camera.updateProjectionMatrix();
  setNV(false);// each shot starts from the zone's own fog and ambient; its cue may change them
@@ -1189,6 +1194,7 @@ function tickCut(dt){
  if(cut.t>=shot.dur)nextShot()
 }
 function endCut(){
+ sound?.tension?.(0);
  dialogue?.stop();
  const scene=cut;cut=null;cineOffset=0;recLight.visible=tape.visible=false;cineReset();wingShadow.hide();renderer.domElement.style.filter='';enterZone(scene.zone);$('brightness').oninput();
  document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;
@@ -2224,7 +2230,14 @@ function useGoal(id){
  const g=goalAt(id),o=itemFor(id);
  if(!g||g!==current())return msg(g?.early||'Todavía no.',2.5);
  const spot=g.kind==='collect';
- if(g.hold&&P.busy?.o!==o)return holdStart(o,id,g.hold);
+ if(g.hold&&P.busy?.o!==o){
+  if(g.record)cameraMode(true,false);
+  return holdStart(o,id,g.hold)
+ }
+ if(g.record){
+  fx('camera',.18);
+  for(const delay of [.12,.45,1.37])fx('door',.26,{rate:.62,delay,pos:soundAt(o.pos,-3),muffle:true})
+ }
  P.busy=null;fx('swish',.2);
  if(spot){
   P.got[id]=1;o.on=false;Z.use?.(id);
@@ -2233,7 +2246,7 @@ function useGoal(id){
   return advance();
  }
  if(g.note)narrate(g.note,4);if(Z.use?.(g.id))rebuildZoneNav();if(g.restore)Z.setPower?.(true);
- // A spot no later goal needs stops offering itself (the opened gate, the pried grate).
+ // A spot no later goal needs stops offering itself (e.g. the opened gate).
  if(!chap().goals.some(x=>x!==g&&!goalDone(x)&&x.kind==='use'&&(x.item||x.id)===id))o.on=false;
  return done(g.id);
 }

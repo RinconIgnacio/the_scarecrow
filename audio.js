@@ -134,6 +134,25 @@ function createSoundscape(ac,master){
   track?.then(s=>s?.stop(ac.currentTime+1.5));
   game();
  }
+ // The film mix keeps the original stereo image and shares the decoded song.
+ // A skipped shot may end before decode finishes.
+ const bed=ac.createGain();bed.gain.value=0;bed.connect(master);
+ let film=null,filmId=0;
+ async function tension(level){
+  const id=++filmId;
+  if(!level){
+   bed.gain.setTargetAtTime(0,ac.currentTime,.28);
+   if(film)film.stop(ac.currentTime+1.5);
+   film=null;return
+  }
+  const buffer=await load('music/hunt');
+  if(id!==filmId||!buffer)return;
+  if(!film){
+   film=ac.createBufferSource();film.buffer=buffer;
+   film.connect(bed);film.start(0,3.75%buffer.duration)
+  }
+  bed.gain.setTargetAtTime(level,ac.currentTime,1.15)
+ }
  // Separate buses let capture silence the chase without affecting the roar.
  function channel(name,loop,offset=0){
   const gain=ac.createGain(),lp=ac.createBiquadFilter(),pan=ac.createPanner?panner():ac.createStereoPanner();
@@ -173,7 +192,7 @@ function createSoundscape(ac,master){
   whistling=on;
   if(on){call.level(level,.045);call.position(pos,muffled)}
  }
- return {play,game,music,leave,filter,rain,hunt,whistle,duck};
+ return {play,game,music,leave,tension,filter,rain,hunt,whistle,duck};
 }
 
 // The hosted and offline builds share an MP3 bank. Decode the current

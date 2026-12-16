@@ -21,7 +21,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const metal=new THREE.MeshPhongMaterial({map:oxide,bumpMap:oxide,bumpScale:.002,
   specular:0x493a29,shininess:24,side:THREE.DoubleSide});
  // Curve the upper sleeve toward the carrier. Each ring follows the
- // tangent of the bend so the removable grate sits flush on the last rib.
+ // tangent of the bend so the rolled lip sits flush on the last rib.
  const profile=[],angle=.52;
  const bendAt=y=>angle*Math.max(0,y-.16)/.74;
  const offset=y=>.74*(1-Math.cos(bendAt(y)))/angle;
@@ -34,7 +34,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  }
  pipe.computeVertexNormals();
  const mouth=new THREE.Group();mouth.rotation.y=-.54;drain.add(mouth);
- // Shade the throat independently of the sunlit rim and removable bars.
+ // Shade the throat independently of the sunlit rim and outer ribs.
  const tones=[];
  for(let i=0;i<rings.count;i++){
   const ring=i%profile.length;
@@ -49,14 +49,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  // Cover the terrain at the bottom of the visible throat.
  const dark=new THREE.Mesh(new THREE.CircleGeometry(.52,48),new THREE.MeshBasicMaterial({color:0x010101}));
  dark.rotation.x=-Math.PI/2;dark.position.y=.065;drain.add(dark);
- const grate=new THREE.Group();grate.position.set(0,.901,-offset(.90));grate.rotation.x=-angle;mouth.add(grate);
- const rim=new THREE.Mesh(new THREE.TorusGeometry(.552,.028,8,48),metal);
- rim.rotation.x=Math.PI/2;grate.add(rim);
- for(let i=-3;i<=3;i++){
-  const x=i*.15;
-  cube(grate,metal,x,0,0,.038,.046,2*Math.sqrt(.552**2-x*x))
- }
- for(const z of [-.32,.32])cube(grate,metal,0,.022,z,.91,.032,.055);
+ const lip=new THREE.Object3D();lip.position.set(0,.90,-offset(.90));lip.rotation.x=-angle;mouth.add(lip);
  const grit=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),concrete,80);
  const stone=new THREE.Object3D();
  for(let i=0;i<80;i++){
@@ -303,5 +296,5 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const feather=new THREE.Group();cube(feather,black,0,.01,0,.05,.012,.62).rotation.y=-.7;
  const tracks=new THREE.Object3D();
 
- return {bell,drain,grate,rival,rivalLights,reyes,nico,double,watcher,torch,victim,carried,waiting,fallen,pool,lowerBody,dressed,phone,radio,dropped,cloth,feather,tracks};
+ return {bell,drain,lip,rival,rivalLights,reyes,nico,double,watcher,torch,victim,carried,waiting,fallen,pool,lowerBody,dressed,phone,radio,dropped,cloth,feather,tracks};
 }

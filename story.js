@@ -25,49 +25,48 @@ const STORY={
     {id:'walkBack',kind:'reach',at:[-4,-62],r:7,text:'Vuelve a pie a la capilla',
      say:['NICO (radio): Dejo las intermitentes. Si te pierdes, búscalas.','NICO (radio): ¿Lu? Dime algo cada tanto, ¿sí?','LUCÍA: Si se corta, como en casa. Dos golpes en la pared.','NICO (radio): Y yo doy el último.','NICO (radio): Cuando éramos chicos, Tomás decía que la capilla tenía un sótano. Nunca le creí.']},
     {id:'ruts',kind:'reach',at:[70,-97],r:5,text:'Sigue las huellas de la camioneta hacia el maíz',
-     say:['La camioneta ya no está. Las huellas cruzan el camino y se meten al maíz.','NICO (radio): ¿Lo vas a seguir? Lu, no.','LUCÍA: Solo hasta donde terminen las huellas.']},
+     say:['NICO (radio): ¿Lo vas a seguir? Lu, no.','LUCÍA: Solo hasta donde terminen las huellas.']},
     {id:'reloj',kind:'obj',text:'Revisa lo que dejó caer',
-     say:'Aquí se detuvo. Algo cayó de la caja: un costal reventado.',},
+     },
     {id:'evidence',kind:'collect',ids:['huellas','tela','pluma'],text:'Graba lo que dejó en el patio de la capilla',
      items:{huellas:['Detrás de la capilla','las huellas de llantas'],tela:['Cementerio','un jirón de costal'],pluma:['Escalones','una pluma negra']},
-     say:['Paja y un reloj de pulsera, parado a las 3:12. La correa está mordida.','NICO (radio): ¿Un reloj? Regresa a la capilla. Graba todo, Lu.']},
-    {id:'drain',kind:'use',text:'Revisa el desagüe junto al muro',note:'La reja está soldada de óxido. Necesito algo para hacer palanca.',
+     say:'NICO (radio): ¿Un reloj? Regresa a la capilla. Graba todo, Lu.'},
+    {id:'drain',kind:'use',text:'Revisa el desagüe junto al muro',
      say:'NICO (radio): Las huellas empiezan junto al muro. Busca dónde metió los costales.'},
-    {id:'bar',kind:'collect',ids:['banca','pila','sacristia'],hold:2.5,text:'Busca algo para hacer palanca en la capilla',
-     miss:'Nada que sirva.',note:'Una barra de hierro detrás del armario de la sacristía.',
-     say:['NICO (radio): Adentro de la capilla había herramientas. Papá arregló el techo una vez.','Huele a cera vieja. Las bancas están llenas de paja.']},
-    {id:'pry',kind:'use',item:'drain',hold:4,label:'Hacer palanca en la reja',text:'Haz palanca en la reja del desagüe',note:'La reja cede un poco. Abajo algo respira. O se queja.',
-     say:'LUCÍA: Nico, aquí hay alguien. Abajo.'},
+    // Keep bar and pry as checkpoint IDs for existing saves.
+    {id:'bar',kind:'collect',ids:['banca','pila','sacristia'],hold:2.5,text:'Busca rastros de Tomás dentro de la capilla',
+     miss:'Nada aquí.',note:'T. IBARRA · Dos golpes. Luego uno.'},
+    {id:'pry',kind:'use',item:'drain',hold:4,record:true,label:'Grabar el desagüe',text:'Graba el sonido del desagüe'},
     {id:'nico',kind:'reach',at:[-1.5,-60],r:3,blink:true,text:'Alumbra el camino para Nico',
-     say:['NICO (radio): ¡Voy! Alúmbrame el camino, no veo nada.','NICO (radio): Ya veo tu luz. Estoy en el camino.']},
+     say:['LUCÍA: Nico, aquí hay alguien. Abajo.','NICO (radio): ¡Voy! Alúmbrame el camino, no veo nada.','NICO (radio): Ya veo tu luz. Estoy en el camino.']},
     {id:'look',kind:'use',item:'drain',nico:true,label:'Mostrarle el desagüe a Nico',early:'Primero ve por Nico.',text:'Vuelve al desagüe con Nico',say:'NICO: ¿Dónde? ¿Aquí? Déjame ver.'}
    ],
    outro:'fall',next:'drain'},
   {id:'drain',chapter:2,title:'EL DESAGÜE',zone:'crypt',spawn:'start',creature:'wait',wake:600,
    goals:[
     {id:'torch',kind:'obj',text:'Recoge la linterna de Nico',
-     say:['NICO (desde arriba): ¡Lu! ¿Me oyes? ¡No veo nada!','Su linterna cayó conmigo. Todavía alumbra.']},
+     say:'NICO (desde arriba): ¡Lu! ¿Me oyes? ¡No veo nada!'},
     {id:'larder',kind:'reach',point:'larder',text:'Sigue el túnel bajo el patio',
      say:'LUCÍA: Estoy bien. Creo. El túnel sigue hacia el norte.'},
     {id:'effigies',reply:'floor',kind:'reach',point:'effigies',text:'Cruza la despensa hacia el este',
-     say:['Ganchos, costales, ropa de décadas. Alguien guarda todo esto.','NICO (desde arriba): Te oigo por las rejillas. Sigue hablando.','LUCÍA: ¿Oíste mis dos golpes?','NICO (desde arriba): Sí. Lu… el tercero vino de abajo.']},
+     say:['NICO (desde arriba): Te oigo por las rejillas. Sigue hablando.','LUCÍA: ¿Oíste mis dos golpes?','NICO (desde arriba): Sí. Lu… el tercero vino de abajo.']},
     {id:'jacket',kind:'obj',text:'Revisa los espantapájaros cosidos',
-     say:'Camisas, vestidos, chaquetas. Cosidos a mano. Uno lleva mezclilla.'},
+     },
     {id:'junction',kind:'reach',point:'junction',text:'Busca una salida en el cruce',
-     say:['Es la chaqueta de Tomás. Todavía huele a su tabaco. En el bolsillo, una batería.','NICO (desde arriba): ¿Tomás? ¿Dijiste Tomás?']},
+     say:'NICO (desde arriba): ¿Tomás? ¿Dijiste Tomás?'},
     {id:'key',kind:'collect',ids:['muneco1','muneco2','muneco3'],hold:2,text:'Busca la llave del portón entre los espantapájaros',
      miss:'Solo paja y botones.',note:'Una llave de hierro, cosida dentro de un bolsillo.',
-     say:['El oeste está derrumbado. El norte tiene un portón con candado. Al este no hay luz.','Algo tintineó cuando pasé junto a los espantapájaros.']},
+     },
     {id:'gate',kind:'use',hold:3,text:'Abre el portón del norte',note:'El candado cede. El portón chirría.',early:'El candado está cerrado.'},
     {id:'bidon',kind:'obj',text:'Busca combustible detrás del portón',
-     say:'Al fondo, un bidón. El generador del este lo va a necesitar.'},
+     },
     {id:'lamp',kind:'use',hold:2,label:'Encender la lámpara',text:'Enciende la lámpara del generador',early:'El generador está seco. Necesita combustible.',
-     say:'El cuarto del generador. Lleno el tanque.'},
+     },
     {id:'hide',kind:'survive',seconds:90,hide:true,creature:'stalk',text:'Escóndete hasta que se aleje',
-     say:['Pasos en el túnel. Ya volvió a casa.','Está entre las raíces y yo. No corras. Nos oye correr.']},
+     },
     {id:'shaft',kind:'exit',item:'shaft',spawn:'cellar',text:'Trepa por el pozo de raíces',
-     say:'La luz llega hasta las raíces. Hay un pozo hacia arriba.'},
-    {id:'upstairs',kind:'exit',item:'upstairs',text:'Sube a la casa',say:'Un sótano. Arriba se oye la lluvia en un techo de lámina.'}
+     },
+    {id:'upstairs',kind:'exit',item:'upstairs',text:'Sube a la casa',}
    ],
    next:'house'},
   {id:'house',chapter:3,title:'LA CASA',zone:'farm',spawn:{x:-35.5,z:30.5,yaw:Math.PI},creature:'off',
@@ -80,24 +79,24 @@ const STORY={
      miss:'Aquí no hay.',note:'Un fusible de vidrio. Sirve.',
      say:['NICO: Papá guardaba fusibles en el granero. O en el molino. O en la camioneta, no sé.','NICO: Yo me quedo aquí. Si veo algo, grito.','NICO: Lu, si oyes dos golpes, no abras.','LUCÍA: ¿Cómo sé que eres tú?','NICO: Voy a estar gritando.']},
     {id:'call',kind:'use',item:'radio',label:'Pedir ayuda por la radio',text:'Pide ayuda por la radio',early:'La radio no enciende sin fusible.',
-     note:'Canal nueve. Estática. Repito el nombre de la granja.',say:'Tengo el fusible. Vuelvo a la casa, a la radio.'},
+     note:'Canal nueve. Estática. Repito el nombre de la granja.',},
     {id:'board',kind:'collect',ids:['puerta','oeste1','oeste2','este','este2','este3'],hold:3,creature:'stalk',text:'Atranca la puerta y las ventanas',
      miss:'Otra más.',note:'La casa está cerrada. Lo que se pueda cerrar.',
      say:['REYES (radio): Aquí la ayudante Reyes. ¿Granja Ibarra?','REYES (radio): Quédense adentro. Cierren todo. Estoy a cuarenta minutos.','NICO: Hay tablas en el pasillo. Ayúdame.']},
     {id:'siege',kind:'survive',siege:true,seconds:120,text:'Aguanta adentro. Que no entre.',
-     say:['Algo prueba la puerta. Despacio. Como quien toca.','NICO: Golpea donde está débil. Sujeta esa tabla, Lu.'],
+     say:'NICO: Golpea donde está débil. Sujeta esa tabla, Lu.',
      leave:['REYES (radio): ...Ibarra... me oyen... el puente...','NICO: Se fue. Lo oí meterse al maíz.']}
    ],
    next:'harvest'},
   {id:'harvest',chapter:4,title:'LA COSECHA',zone:'farm',spawn:{x:.4,z:75,yaw:0},intro:'intro',creature:'wait',harvest:true,
-   say:'Sin correa no arranca. Busca las llaves, la gasolina y la correa.',
+
    goals:[
     {id:'loft',kind:'reach',at:[31,-9.5],r:3.2,nico:true,text:'Lleva a Nico al pajar del granero',
      say:['NICO: No me quedo solo en la camioneta. Ni loco.','LUCÍA: El pajar tiene escalera y una sola puerta. Ahí te quedas.']},
     {id:'parts',kind:'collect',ids:['llaves','gasolina','candado','correa'],text:'Repara la camioneta',
      items:{llaves:['Casa','las llaves'],gasolina:['Granero','el bidón de gasolina'],candado:['Cementerio','la llave del candado'],correa:['Capilla','la correa del ventilador']}},
     {id:'lie',reply:'glass',kind:'survive',seconds:45,hide:true,text:'Escóndete hasta que deje el camino',
-     say:['Sabe lo que vine a llevarme. Se queda en el camino, entre la camioneta y yo.','No me muevo. Cuento sus pasos.','Oigo dos golpes. Vienen de la camioneta.','Me muerdo los nudillos para no contestar.']},
+     },
     {id:'truck',kind:'use',text:'Vuelve a la camioneta',early:'Todavía no. Sigue en el camino.'}
    ],
    outro:'ending',next:'wings'},
@@ -106,11 +105,11 @@ const STORY={
     {id:'loft',kind:'reach',at:[31,-9.5],r:3.2,text:'Busca a Nico en el pajar del granero',
      say:['NICO (radio): Estoy en el pajar. Lo oigo en el techo, Lu.','NICO (radio): Ya no camina. Vuela.']},
     {id:'blink1',kind:'reach',at:[62,-40],r:4,blink:true,text:'Sigue la linterna de Nico entre el maíz',
-     say:['El pajar está vacío. Su gorra en la paja.','NICO (radio): Me salí. Estoy en el maíz. Te hago señas con la linterna.']},
+     say:'NICO (radio): Me salí. Estoy en el maíz. Te hago señas con la linterna.'},
     {id:'blink2',kind:'reach',at:[22,-88],r:4,blink:true,text:'Sigue la linterna de Nico',
-     say:['NICO (radio): Me moví. Pasó por encima. Mira al sur.','Tres destellos. Luego nada.']},
+     say:'NICO (radio): Me moví. Pasó por encima. Mira al sur.'},
     {id:'find',kind:'reach',at:[-62,57.5],r:3,blink:true,text:'Encuentra a Nico',
-     say:['NICO (radio): Estoy cerca del camino viejo. No hagas ruido.','Cuando vuela, el maíz se aplasta en círculos.']},
+     say:'NICO (radio): Estoy cerca del camino viejo. No hagas ruido.'},
     {id:'hide',kind:'survive',seconds:70,hide:true,nico:true,text:'Quédense agachados hasta que se aleje',
      say:['NICO: Aquí. Agáchate. Está dando vueltas.','NICO: Quieta. No corras.']},
     {id:'camp',kind:'reach',at:[-46.5,75.5],r:4,nico:true,text:'Vuelve al camino por el campamento viejo',
@@ -134,27 +133,27 @@ const STORY={
     {id:'story3',kind:'use',item:'prisoner',label:'Darle las llaves',text:'Llévale las llaves al preso',
      note:'«Quédatelas. La puerta de atrás abre con la misma. Escoge a uno, siempre al más joven.»'},
     {id:'interview',kind:'reach',point:'interview',text:'Esconde a Nico en la sala de interrogatorios',creature:'stalk',power:false,
-     say:['Se va la luz. Algo camina sobre el techo.','REYES (lejos): Voy a revisar atrás. No se muevan.']},
+     say:'REYES (lejos): Voy a revisar atrás. No se muevan.'},
     {id:'linterna',kind:'obj',text:'Busca a Reyes en el pasillo',
-     say:['Un golpe al fondo. Reyes no contesta.','NICO (susurro): No tardes. Por favor.']},
+     say:'NICO (susurro): No tardes. Por favor.'},
     {id:'dark',kind:'survive',seconds:70,text:'No dejes que te vea',
-     say:['La linterna de Reyes, encendida, en el piso. Ni rastro de ella.','Está adentro. Revisa los cuartos donde ya estuve.']},
+     },
     {id:'breaker',kind:'use',text:'Revisa la caja de fusibles',note:'Los fusibles están bien. Cortaron la línea afuera.'},
     {id:'parts',kind:'collect',ids:['fuel','plug'],text:'Busca combustible y una bujía',
-     items:{fuel:['Callejón','el bidón de combustible'],plug:['Archivo','la bujía']},say:'El generador del callejón. Le falta combustible y una bujía.'},
+     items:{fuel:['Callejón','el bidón de combustible'],plug:['Archivo','la bujía']},},
     {id:'pull',kind:'use',item:'generator',hold:2,text:'Arranca el generador',note:'Tose y se apaga. Lo oyó.'},
     {id:'noise',kind:'survive',seconds:45,hide:true,text:'Escóndete: viene a ver qué fue ese ruido',creature:'stalk',
-     say:['Pasos en el callejón. Se detiene junto al generador.','Huele el combustible. Huele mis manos.']},
-    {id:'generator',kind:'use',hold:3,text:'Vuelve y arranca el generador',restore:true,say:'Se fue hacia la calle. Otra vez. Ahora.'}
+     },
+    {id:'generator',kind:'use',hold:3,text:'Vuelve y arranca el generador',restore:true,}
    ],
    next:'bell'},
   {id:'bell',chapter:7,title:'LA CAMPANA',zone:'station',spawn:'shed',creature:'hunt',toll:true,
    goals:[
-    {id:'flee',kind:'reach',point:'passage',chase:true,text:'Huye por el pasillo lateral',say:['Prende el generador. Al otro lado de la calle, la campana empieza a sonar.','Viene detrás de mí.']},
-    {id:'church',kind:'reach',point:'bell',chase:true,text:'Cruza la calle hacia la campana',say:'La campana suena sola. Nadie en la torre.'},
-    {id:'west',kind:'reach',point:'west',chase:true,text:'Corre calle abajo, lejos de la comisaría',say:'Me sigue por los techos. La campana no para.'},
-    {id:'street',kind:'survive',seconds:50,text:'Piérdelo en la calle',say:['No dejes que te vea volver.','REYES (radio): Ibarra. Hay dos chicos en la sala.','LUCÍA: Pregúntele a Nico lo de los golpes.','REYES (radio): Ya les pregunté.']},
-    {id:'front',kind:'reach',point:'office',text:'Vuelve a entrar por la puerta principal',say:'Nico sigue en la sala de interrogatorios.'},
+    {id:'flee',kind:'reach',point:'passage',chase:true,text:'Huye por el pasillo lateral',},
+    {id:'church',kind:'reach',point:'bell',chase:true,text:'Cruza la calle hacia la campana',},
+    {id:'west',kind:'reach',point:'west',chase:true,text:'Corre calle abajo, lejos de la comisaría',},
+    {id:'street',kind:'survive',seconds:50,text:'Piérdelo en la calle',say:['REYES (radio): Ibarra. Hay dos chicos en la sala.','LUCÍA: Pregúntele a Nico lo de los golpes.','REYES (radio): Ya les pregunté.']},
+    {id:'front',kind:'reach',point:'office',text:'Vuelve a entrar por la puerta principal',},
     {id:'nico',kind:'reach',point:'interview',text:'Llega a la sala de interrogatorios'}
    ],
    outro:'taken',next:null}
@@ -181,76 +180,76 @@ const STORY={
   prologue:[
    {dur:6,from:[.8,1.3,-14],to:[.8,1.3,4],look:[.6,1.2,20],lookTo:[.6,1.2,38],fov:58,line:'NICO: Un año esta noche. ¿Crees que sigue por aquí?'},
    {dur:5,from:[.8,1.3,4],to:[.8,1.3,18],look:[.8,1.2,-14],lookTo:[.8,1.2,0],cue:'tailgate',line:'LUCÍA: Guarda eso, Nico. Y ponte el cinturón.'},
-   {dur:5,from:[.8,1.3,18],to:[.8,1.3,30],look:[-1.5,1.2,4],lookTo:[-1.5,1.2,60],cue:'pass',line:'Se nos pega, toca el claxon y nos rebasa.'},
-   {dur:4.5,from:[.8,1.3,30],to:[.8,1.3,36],look:[0,1.1,60],lookTo:[0,1.1,70],cue:'gone',line:'Sin placa. Las ventanas pintadas de negro.'},
+   {dur:5,from:[.8,1.3,18],to:[.8,1.3,30],look:[-1.5,1.2,4],lookTo:[-1.5,1.2,60],cue:'pass'},
+   {dur:4.5,from:[.8,1.3,30],to:[.8,1.3,36],look:[0,1.1,60],lookTo:[0,1.1,70],cue:'gone'},
    {dur:5.5,from:[-.7,1.62,39],to:[-.7,1.62,39],look:[-1.2,1.73,34.3],fov:23,cue:'freeze',line:'NICO: Lo grabé. Pausa... Mira. No hay nadie al volante.'}
   ],
   chapelSighting:[
-   {dur:6,from:[16.3,1.65,-89],to:[15.9,1.85,-81],look:[-12,6.9,-70],lookTo:[-10,2.8,-74],fov:42,cue:'sighting',flash:2,line:'La capilla de los Ibarra. La camioneta negra está detrás.'},
-   {dur:5,from:[15.9,2.15,-84],to:[15.9,1.94,-81.8],look:[-8,1.48,-77.9],lookTo:[-8,1.38,-77.65],fov:24,cue:'feed',line:'Algo alto, de abrigo y sombrero, deja caer un cuerpo por el desagüe.'},
-   {dur:4.5,from:[15.9,1.89,-81.8],to:[15.9,1.77,-73.5],look:[-8,1.38,-77.65],lookTo:[-7.2,1.38,-77.2],fov:24,cue:'turn',line:'Se detiene. Gira la cabeza hacia nosotros.'},
+   {dur:6,from:[16.3,1.65,-89],to:[15.9,1.85,-81],look:[-12,6.9,-70],lookTo:[-10,2.8,-74],fov:42,cue:'sighting',flash:2},
+   {dur:5,from:[15.9,2.15,-84],to:[15.9,1.94,-81.8],look:[-8,1.48,-77.9],lookTo:[-8,1.38,-77.65],fov:24,cue:'feed'},
+   {dur:4.5,from:[15.9,1.89,-81.8],to:[15.9,1.77,-73.5],look:[-8,1.38,-77.65],lookTo:[-7.2,1.38,-77.2],fov:24,cue:'turn'},
    {dur:3.5,from:[15.9,1.3,-74],to:[roadX(-60)+.9,1.3,-60],look:[roadX(-55),1.2,-55],lookTo:[roadX(-41),1.2,-41],line:'NICO: Arranca, Lu. ¡Arranca!'}
   ],
   ditch:[
-   {dur:4.5,from:[.8,1.3,56],to:[.8,1.3,68],look:[.8,1.2,40],lookTo:[.8,1.2,52],cue:'ram',line:'Los faros vuelven. Vienen directo.'},
-   {dur:4,from:[5.2,1,86],to:[4.8,.9,85.2],look:[2.5,.8,80],lookTo:[2.5,.7,79.6],cue:'sputter',flash:1.5,line:'Terminamos en la cuneta. El motor se muere.'},
+   {dur:4.5,from:[.8,1.3,56],to:[.8,1.3,68],look:[.8,1.2,40],lookTo:[.8,1.2,52],cue:'ram'},
+   {dur:4,from:[5.2,1,86],to:[4.8,.9,85.2],look:[2.5,.8,80],lookTo:[2.5,.7,79.6],cue:'sputter',flash:1.5},
    {dur:5,from:[5.4,1.5,84],to:[5.1,1.5,83.2],look:[4,1.45,79.6],lookTo:[4,1.4,79.4],cue:'stay',line:'NICO: Alguien va en esos costales, Lu. Tenemos que volver.'},
    {dur:4,from:[4.2,1.4,76],to:[4,1.4,76.6],look:[2.5,1.2,80],lookTo:[2.5,1.2,80],cue:'stay',line:'LUCÍA: Tú te quedas con las intermitentes. Yo voy.'}
   ],
   fall:[
    {dur:4.5,from:[-5.2,1.6,-73.8],to:[-5.6,1.6,-74.6],look:[-8.3,.9,-76.6],lookTo:[-8.4,.8,-76.6],cue:'lean',line:'NICO: ¿Hola? ¿Hay alguien ahí abajo?'},
-   {dur:3.5,from:[-6.4,1.7,-75],to:[-6.8,1.7,-75.4],look:[-8.3,0,-76],lookTo:[-8.3,-1,-76],cue:'drop',line:'Se le resbala la linterna. Cae girando hasta el fondo.'},
-   {dur:3.2,from:[-7.9,1.5,-76.2],to:[-8.3,-1.6,-76],look:[-8.3,-3,-76],lookTo:[-8.3,-4,-76],cue:'fall',line:'La reja cede bajo mis pies.'}
+   {dur:3.5,from:[-6.4,1.7,-75],to:[-6.8,1.7,-75.4],look:[-8.3,0,-76],lookTo:[-8.3,-1,-76],cue:'drop'},
+   {dur:3.2,from:[-7.9,1.5,-76.2],to:[-8.3,-1.6,-76],look:[-8.3,-3,-76],lookTo:[-8.3,-4,-76],cue:'fall'}
   ],
   // Chapter 4 begins at the truck after the long wait in the house.
   intro:[
-   {dur:5.5,from:[-16,19,100],to:[-6,12,92],look:[0,2,60],lookTo:[2,1,72],flash:.9,cue:'aerial',line:'Pasan cuarenta minutos. Luego una hora. Reyes ya no contesta.'},
-   {dur:4.6,from:[1.2,.75,66],to:[1.6,.9,70.5],look:[2.5,1,80],lookTo:[2.5,1.1,80],cue:'sputter',line:'La camioneta tose y se apaga. Sin correa no va a ningún lado.'},
-   {dur:5,from:[6.8,3.1,88],to:[5.8,3.4,85],look:[16,6,49],lookTo:[15,8.5,50],flash:2.2,line:'La granja Ibarra. Abandonada desde la sequía del 79.'},
+   {dur:5.5,from:[-16,19,100],to:[-6,12,92],look:[0,2,60],lookTo:[2,1,72],flash:.9,cue:'aerial'},
+   {dur:4.6,from:[1.2,.75,66],to:[1.6,.9,70.5],look:[2.5,1,80],lookTo:[2.5,1.1,80],cue:'sputter'},
+   {dur:5,from:[6.8,3.1,88],to:[5.8,3.4,85],look:[16,6,49],lookTo:[15,8.5,50],flash:2.2},
    // v18: the intro never shows it. The first sign comes later, on the road to the house: wingbeats and a shadow.
-   {dur:5.2,from:[.4,1.62,75],to:[.4,1.48,75.4],look:[.4,.3,66],lookTo:[.6,.2,56],flash:2.46,line:'Él decía que algo vivía en el maíz. Nunca le creí.'}
+   {dur:5.2,from:[.4,1.62,75],to:[.4,1.48,75.4],look:[.4,.3,66],lookTo:[.6,.2,56],flash:2.46}
   ],
   finale:[
-   {dur:4.4,from:[-22,1.2,-50],to:[-19,1.6,-55],look:[-14,9,-66],lookTo:[-14,10.5,-70],cue:'bell',flash:1.1,line:'La campana suena sola.'},
+   {dur:4.4,from:[-22,1.2,-50],to:[-19,1.6,-55],look:[-14,9,-66],lookTo:[-14,10.5,-70],cue:'bell',flash:1.1},
    // Never a clear look at it: its shadow unfolds on the grass, then a dark,
    // out-of-focus glimpse as it tears off into the sky.
-   {dur:3.6,from:[1.2,3.3,38.2],to:[1.3,3.1,38.9],look:[3,0,45.6],lookTo:[3,0,46],cue:'lurk',flash:2.9,line:'Ya sabe lo que viniste a llevarte.'},
+   {dur:3.6,from:[1.2,3.3,38.2],to:[1.3,3.1,38.9],look:[3,0,45.6],lookTo:[3,0,46],cue:'lurk',flash:2.9},
    {dur:1.7,from:[2.6,.5,41],to:[2.5,.45,41.2],look:[.6,2.2,46],lookTo:[.3,10,53],cue:'takeoff'}
   ],
   ending:[
-   {dur:3.6,from:[1.8,1.25,72.6],to:[1.9,1.3,73.6],look:[2.5,1,78],lookTo:[2.5,1,78],cue:'ignite',line:'El motor tose. Prende.'},
-   {dur:4.6,from:[-3.4,.9,50],to:[-3.6,1.1,52],look:[2.5,1.1,76],lookTo:[2.5,1,57],cue:'drive',line:'Los faros barren el maíz.'},
-   {dur:5,from:[5.2,1.45,41.6],to:[5,1.45,42.2],look:[3,1.5,43.4],lookTo:[3,1.45,43.6],cue:'brake',line:'Freno. El asiento de Nico está vacío. Sigue en el granero.'}
+   {dur:3.6,from:[1.8,1.25,72.6],to:[1.9,1.3,73.6],look:[2.5,1,78],lookTo:[2.5,1,78],cue:'ignite'},
+   {dur:4.6,from:[-3.4,.9,50],to:[-3.6,1.1,52],look:[2.5,1.1,76],lookTo:[2.5,1,57],cue:'drive'},
+   {dur:5,from:[5.2,1.45,41.6],to:[5,1.45,42.2],look:[3,1.5,43.4],lookTo:[3,1.45,43.6],cue:'brake'}
   ],
   roof:[
-   {dur:3.6,from:[1.8,1.25,72.6],to:[1.9,1.3,73.6],look:[2.5,1,78],lookTo:[2.5,1,78],cue:'ignite',line:'Arranca. Nico se tira al asiento de atrás.'},
-   {dur:4.5,from:[8,1.7,84.5],to:[7.4,1.8,83.8],look:[2.5,3.3,79],lookTo:[2.5,3.5,78.8],cue:'roofland',line:'Algo cae sobre el techo. Las garras atraviesan la lámina.'},
-   {dur:4,from:[2.6,1.4,66],to:[2.6,1.3,67],look:[2.5,1.6,77],lookTo:[2.5,.6,73],cue:'tumble',line:'Freno en seco. Rueda por el cofre hasta los faros.'},
-   {dur:3,from:[2.6,1.3,67],to:[2.7,1.3,67.4],look:[2.5,.6,73],lookTo:[2.5,.5,71],cue:'hit',line:'Acelero. Lo golpeo.'},
-   {dur:5,from:[4,1.2,67.5],to:[3.8,1.25,68],look:[2.4,.8,70.4],lookTo:[2.4,2,70.4],cue:'getup',line:'Se levanta. Por un segundo la cara se le abre, entera, mal.'},
-   {dur:3.5,from:[3.8,1.25,68],to:[3.8,1.3,68.3],look:[0,1.5,70],lookTo:[-8,1.5,70],cue:'flee',line:'Y se pierde en el maíz.'}
+   {dur:3.6,from:[1.8,1.25,72.6],to:[1.9,1.3,73.6],look:[2.5,1,78],lookTo:[2.5,1,78],cue:'ignite'},
+   {dur:4.5,from:[8,1.7,84.5],to:[7.4,1.8,83.8],look:[2.5,3.3,79],lookTo:[2.5,3.5,78.8],cue:'roofland'},
+   {dur:4,from:[2.6,1.4,66],to:[2.6,1.3,67],look:[2.5,1.6,77],lookTo:[2.5,.6,73],cue:'tumble'},
+   {dur:3,from:[2.6,1.3,67],to:[2.7,1.3,67.4],look:[2.5,.6,73],lookTo:[2.5,.5,71],cue:'hit'},
+   {dur:5,from:[4,1.2,67.5],to:[3.8,1.25,68],look:[2.4,.8,70.4],lookTo:[2.4,2,70.4],cue:'getup'},
+   {dur:3.5,from:[3.8,1.25,68],to:[3.8,1.3,68.3],look:[0,1.5,70],lookTo:[-8,1.5,70],cue:'flee'}
   ],
   cruiser:[
-   {dur:5,from:[-34,1.4,.5],to:[-29,1.4,0],look:[-19.5,1,-3.4],lookTo:[-19.5,1.1,-3],cue:'cruiser',line:'A la entrada del pueblo nos espera una patrulla.'},
+   {dur:5,from:[-34,1.4,.5],to:[-29,1.4,0],look:[-19.5,1,-3.4],lookTo:[-19.5,1.1,-3],cue:'cruiser'},
    {dur:5,from:[-15.6,1.55,-.4],to:[-16,1.55,-.8],look:[-18.8,1.4,-2],lookTo:[-18.8,1.45,-2.1],cue:'cruiser',line:'REYES: Suban. En la comisaría me cuentan todo.'}
   ],
   // Chapter 7 ends where it is played: the bell across the street, the interview room, the alley behind the station.
   taken:[
-   {dur:4.4,from:[-4.3,1.5,-7.2],to:[-4.6,1.55,-6.6],look:[-7.9,9.9,10.3],lookTo:[-7.9,10.1,10.3],fov:30,cue:'toll',flash:1,line:'Prenden las luces. La campana de enfrente no para.'},
-   {dur:5,from:[-1,1.6,-17.8],to:[-.9,1.62,-18.5],look:[-.4,2.1,-21.4],lookTo:[-.4,1.9,-21.4],cue:'breathe',line:'Está entre Nico y yo. Se inclina. Me respira.'},
-   {dur:5.8,from:[-3.4,1.5,-18],to:[-3.2,1.5,-18.4],look:[-.8,1.8,-21.1],lookTo:[-.8,2,-21.3],cue:'choose',line:'Me deja. Respira a Nico. Abre las alas.'},
-   {dur:6,from:[-6.5,1.55,-31.5],to:[-6.3,1.5,-31.8],look:[.4,5,-24.4],lookTo:[.4,25,-24.4],fov:20,flash:3.6,cue:'lift',line:'Se lo lleva por el techo, hacia la tormenta.'},
-   {dur:6,from:[-6.3,1.5,-31.8],to:[-6.1,1.45,-32],look:[.4,34,-24.4],lookTo:[.4,90,-24.4],fov:22,cue:'dies',line:'Grabo el cielo hasta que se acaba la batería.'}
+   {dur:4.4,from:[-4.3,1.5,-7.2],to:[-4.6,1.55,-6.6],look:[-7.9,9.9,10.3],lookTo:[-7.9,10.1,10.3],fov:30,cue:'toll',flash:1},
+   {dur:5,from:[-1,1.6,-17.8],to:[-.9,1.62,-18.5],look:[-.4,2.1,-21.4],lookTo:[-.4,1.9,-21.4],cue:'breathe'},
+   {dur:5.8,from:[-3.4,1.5,-18],to:[-3.2,1.5,-18.4],look:[-.8,1.8,-21.1],lookTo:[-.8,2,-21.3],cue:'choose'},
+   {dur:6,from:[-6.5,1.55,-31.5],to:[-6.3,1.5,-31.8],look:[.4,5,-24.4],lookTo:[.4,25,-24.4],fov:20,flash:3.6,cue:'lift'},
+   {dur:6,from:[-6.3,1.5,-31.8],to:[-6.1,1.45,-32],look:[.4,34,-24.4],lookTo:[.4,90,-24.4],fov:22,cue:'dies'}
   ],
   epilogue:[
-   {dur:5,from:[38,3,28],to:[44,2.9,33],look:[56.6,2.2,41.6],lookTo:[56.6,2,41.6],cue:'dawn',line:'Amanece sobre la granja Ibarra.'},
-   {dur:5,from:[49,3,36.5],to:[51.8,2.3,38.6],look:[56.6,2,41.6],lookTo:[56.6,2.2,41.6],cue:'dawn',line:'El poste del maizal ya no está vacío.'},
-   {dur:5,from:[54.4,1.9,39.6],to:[55,1.95,40.1],look:[56.6,2.2,41.6],lookTo:[56.6,2.3,41.6],cue:'dawn',line:'El espantapájaros nuevo lleva la chaqueta de Nico.'},
-   {dur:6,from:[54.6,.6,40.4],to:[55.1,.45,40.8],look:[55.9,.12,41.4],lookTo:[55.9,.1,41.4],cue:'rec',line:'En el pasto, a sus pies, la cámara sigue grabando.'}
+   {dur:5,from:[38,3,28],to:[44,2.9,33],look:[56.6,2.2,41.6],lookTo:[56.6,2,41.6],cue:'dawn'},
+   {dur:5,from:[49,3,36.5],to:[51.8,2.3,38.6],look:[56.6,2,41.6],lookTo:[56.6,2.2,41.6],cue:'dawn'},
+   {dur:5,from:[54.4,1.9,39.6],to:[55,1.95,40.1],look:[56.6,2.2,41.6],lookTo:[56.6,2.3,41.6],cue:'dawn'},
+   {dur:6,from:[54.6,.6,40.4],to:[55.1,.45,40.8],look:[55.9,.12,41.4],lookTo:[55.9,.1,41.4],cue:'rec'}
   ],
   // Only after all five of Tomás's tapes are found.
   truth:[
-   {dur:6,from:[42,1.45,40],to:[51.8,1.15,40.5],look:[56.6,1.6,41.6],lookTo:[56.6,.6,41.6],cue:'rec',line:'La cámara de Tomás. Un año de cinta y, al fondo de cada toma, la misma figura.'}
+   {dur:6,from:[42,1.45,40],to:[51.8,1.15,40.5],look:[56.6,1.6,41.6],lookTo:[56.6,.6,41.6],cue:'rec'}
   ]
  }
 };
@@ -262,7 +261,7 @@ STORY.night={
  ...harvest, chapter:1,title:'LA ÚLTIMA CINTA',intro:'return',outro:null,next:null,say:null,
  goals:[
   {id:'film',kind:'film',text:'Graba la marca en la casa con visión nocturna y zoom',
-   say:['TOMÁS (cinta): Lu, en la pared del fondo de la casa. A simple vista no se ve.','La casa está a la izquierda del camino. La marqué en el mapa.','TOMÁS (cinta): Dos golpes. Luego uno. Hasta dormido lo reconozco.','TOMÁS (cinta): Anoche lo dio alguien del otro lado de mi almohada.']},
+   say:['TOMÁS (cinta): Lu, en la pared del fondo de la casa. A simple vista no se ve.','TOMÁS (cinta): Dos golpes. Luego uno. Hasta dormido lo reconozco.','TOMÁS (cinta): Anoche lo dio alguien del otro lado de mi almohada.']},
   harvest.goals.find(g=>g.id==='parts'),
   {id:'truck',kind:'use',text:'Busca a Nico o arranca la camioneta',say:'NICO (radio): ¡Lu! Estoy en el maíz. ¿Me oyes?'}
  ],
@@ -275,23 +274,18 @@ STORY.night={
  alone:'Volví sola. Al amanecer encontré la chaqueta de Nico en el poste. Todavía tenía las llaves de casa en el bolsillo.',
  together:'Nico se durmió antes de llegar al puente. Al revisar la cinta oí la voz de Tomás. «Ya están los dos.»'
 };
-STORY.scenes.return=STORY.scenes.intro.map((shot,i)=>({...shot,line:[
- 'Hace un año, mi hermano Tomás desapareció en este camino.',
- 'Mi hermano menor, Nico, me dejó la cámara de Tomás y salió a buscarlo.',
- 'Encontré la camioneta de Nico en la granja. Sin llaves. Sin correa.',
- 'En la última cinta, Tomás me habla por mi nombre.'
-][i]}));
+STORY.scenes.return=STORY.scenes.intro.map(shot=>({...shot}));
 const [ignition,road]=STORY.scenes.ending;
 STORY.scenes.alone=[
- {...ignition,line:'Dejo la radio encendida. Por si vuelve a llamar.'},
+ {...ignition},
  {...road,line:'NICO (radio): Lu, veo tus luces. ¡Espera!'},
- {...STORY.scenes.epilogue[2],cue:'dawn',line:'A las seis vuelvo con la policía.'}
+ {...STORY.scenes.epilogue[2],cue:'dawn'}
 ];
 STORY.scenes.together=[
  {dur:4,from:[-1.1,1.5,74.1],to:[-1.6,1.49,74.75],look:[-1.72,1.52,77.25],cue:'beside',line:'NICO: Eran tres destellos. Así nos llamaba él para cenar.'},
  {...ignition,cue:'boardTruck',line:'LUCÍA: Sube. No mires atrás.'},
- {...road,line:'En el espejo solo veo maíz.'},
- {...STORY.scenes.epilogue[2],cue:'emptyPost',line:'En la pantalla, tres destellos junto al poste.'}
+ {...road},
+ {...STORY.scenes.epilogue[2],cue:'emptyPost'}
 ];
 
 STORY.finds={
@@ -308,21 +302,21 @@ STORY.night.passenger='A los cinco kilómetros me pidió que repitiera mi nombre
 STORY.scenes.lookout=[
  {dur:2.4,from:[-74,1.56,46.3],to:[-74,7.52,46.3],look:[-74,6,43],lookTo:[-74,8,43],cue:'ladder'},
  {dur:3.1,from:[-71.4,7.59,44.6],to:[-71.3,7.45,44.6],look:[0,1,80],cue:'farVoice',line:'LUCÍA: ¿Quién está junto a mi camioneta?'},
- {dur:3.65,from:[-6,1.7,73.7],to:[-5.9,1.6,73.7],look:[-2,1,77],lookTo:[-3.75,.65,74.4],fov:34,cue:'farDrop',line:'Lo vi bajar a cuatro patas. Llevaba la gorra de Nico.'}
+ {dur:3.65,from:[-6,1.7,73.7],to:[-5.9,1.6,73.7],look:[-2,1,77],lookTo:[-3.75,.65,74.4],fov:34,cue:'farDrop'}
 ];
 STORY.scenes.secondVoice=[
  {dur:3.3,from:[-1.1,1.5,74.1],to:[-1.6,1.49,74.75],look:[-1.72,1.52,77.25],cue:'silence',line:'NICO: Lu. Apaga la radio.'},
  {dur:4.3,from:[-71,1.52,9],to:[-70.2,1.25,8.5],look:[-69.3,1.25,8],cue:'code',line:'NICO (radio): Dos golpes. Luego uno. ¿Te acuerdas, Lu?'}
 ];
 STORY.scenes.below=[
- {dur:3,from:[-73,1.59,14],to:[-73,1.49,12],look:[-73,.4,7.2],cue:'under',line:'La señal venía del suelo de la caseta.'},
+ {dur:3,from:[-73,1.59,14],to:[-73,1.49,12],look:[-73,.4,7.2],cue:'under'},
  {dur:2.6,from:[.15,-18.48,-1.75],to:[.49,-18.48,-2.07],look:[.72,-18.54,-3.12],cue:'reels'},
  {dur:4.6,from:[0,-18.4,2.2],to:[.05,-18.53,1],look:[-.38,-18.68,-1.05],cue:'rescue',line:'NICO: Ahora corre. No le dejes oír tu voz.'},
  {...road,line:'LUCÍA (radio): Sube. No mires atrás.'}
 ];
 STORY.scenes.passenger=[
  {...ignition,cue:'boardTruck',line:'NICO: Lu. Apaga la radio.'},
- {...road,line:'En el retrovisor vi mi propia cara.'},
+ {...road},
  {dur:.96,from:[-1.69,1.63,76.17],to:[-1.73,1.63,76.28],look:[-1.96,1.66,76.91],lookTo:[-1.96,1.69,76.91],fov:36,cue:'grin'},
  {dur:2.29,from:[-2,1.59,73],to:[-2,1.28,73.1],look:[-2,1.29,77],lookTo:[-1.4,.41,75.5],cue:'mirror',line:'LUCÍA (radio): Sube. No mires atrás.'}
 ];
