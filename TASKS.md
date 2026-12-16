@@ -1,3 +1,5 @@
+- 16 dic · v44a. Alas: esfuerzo según subida, despegue con empuje y primer golpe completo, frenado con alas adelantadas, caída con gravedad e impacto amortiguado. Siguen el ataque y la prueba en teléfono físico. Publicar en main cuando el usuario lo apruebe.
+
 - 16 dic · v43b. Sin asignaciones por fotograma en los pies anclados. Fallos previos compartidos con main: foley, nav-reflood, zone-switch. Pendiente medir el coste JS de la capa de movimiento en hardware real.
 
 - 16 dic · v43b. Modo desarrollador (?dev=1 o cinco toques en el título) con todos los capítulos y salto de escena. Pendiente verificarlo en Pages tras publicar.

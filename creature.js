@@ -346,6 +346,9 @@ function creatureMotion(C){
    m.out.speed=speed;
    return m.out
   },
+  // Touchdown at v m/s: the pelvis gives, the chest pitches over, and the
+  // folded membranes, hem and hat overshoot.
+  impact(v){v=clamp(v,0,6);springs.sink.v-=.5*v;springs.pitch.v+=.55*v;springs.tipX.v+=.9*v;springs.coatX.v-=.5*v;springs.hat.v+=.3*v},
   // Lock each boot to the ground while it carries weight. side: 'L'/'R';
   // swing: 0 in stance, rising to 1 through the swing; moving: the gait
   // is active; ground: 1 standing. Solves the leg to the locked point.

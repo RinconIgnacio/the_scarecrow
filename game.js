@@ -2050,7 +2050,7 @@ function cUpdate(dt){
    let landing=(!goal||C.pos.distanceTo(goal)<5)&&flightHeight(null,0)===0;
    const at=goal||C.pos;if(landing&&C.state!=='hunt'&&!current()?.siege&&Math.min(pd,Math.hypot(at.x-P.pos.x,at.z-P.pos.z))<LAND_MIN){C.tgt=awayPick();goal=C.tgt;landing=false}   // only a hunt lands next to you; a search walks back in
    goalY=landing?0:8;
-   if(landing&&C.y<.6){C.fly=false;C.stuck=0;C.approach=null;if(C.state!=='hunt'){C.grace=Math.max(C.grace,LAND_GRACE);C.aware=Math.min(C.aware,GRACE_AWARE)}}
+   if(landing&&C.y<.6){C.fly=false;C.drop=true;C.fallV=-1.6*C.y;C.stuck=0;C.approach=null;if(C.state!=='hunt'){C.grace=Math.max(C.grace,LAND_GRACE);C.aware=Math.min(C.aware,GRACE_AWARE)}}
   }
  }
  if(C.fly&&!pass&&(!patrol||C.roost.phase==='approach')){
@@ -2059,7 +2059,10 @@ function cUpdate(dt){
   goalY=safe;
  }
  // move
- C.y+=(goalY-C.y)*Math.min(1,dt*(pass?7:C.state==='flyby'?1:1.6));if(!C.fly&&C.y<.05)C.y=0;
+ // The last half metre of a landing is a fall under gravity, so the touchdown carries weight.
+ if(C.fly)C.drop=false;
+ if(C.drop){C.fallV-=9.81*dt;C.y=Math.max(0,C.y+C.fallV*dt);if(C.y===0){C.drop=false;C.motion.impact(-C.fallV)}}
+ else{C.y+=(goalY-C.y)*Math.min(1,dt*(pass?7:C.state==='flyby'?1:1.6));if(!C.fly&&C.y<.05)C.y=0}
  let moved=0;
  if(goal&&speed>0){const tg=(pass||C.state==='flyby'||(C.fly&&C.y>3))?goal:nav(goal);const dx=tg.x-C.pos.x,dz=tg.z-C.pos.z,d=Math.hypot(dx,dz);
   if(d>.05){const st=Math.min(d,speed*dt*(!C.fly&&inCorn(C.pos)?.85:1)),ox=C.pos.x,oz=C.pos.z;C.pos.x+=dx/d*st;C.pos.z+=dz/d*st;if(!(C.fly&&C.y>2.5))collide(C.pos,.45);moved=Math.hypot(C.pos.x-ox,C.pos.z-oz);
@@ -2116,6 +2119,7 @@ const motionAt=new THREE.Vector3();
 // The ground a planted foot covers is bounded by the leg (.84 leg lengths
 // in this crouch), so the stride follows from the duty: 1.5 legs walking,
 // 2.8 running, as in the captures. Leg here is .91 m.
+const FLARE_SWEEP=.8;    // stroke plane tilt while braking for a landing
 const GAIT={leg:.91,reach:.84,walk:{duty:.56,bob:.016},run:{duty:.3,bob:-.05}};
 function animateCreature(dt,moved,air,see,pd){
  const cycle=2*Math.PI;
@@ -2131,9 +2135,20 @@ function animateCreature(dt,moved,air,see,pd){
  C.lift+=((air?1:0)-C.lift)*blend;
  C.alert+=((C.state==='hunt'?1:.6*C.aware)-C.alert)*blend;
  C.stalk=(C.stalk||0)+(((C.state==='search'&&!air)?1:0)-(C.stalk||0))*blend;
+ // Flight effort from the real climb rate. Takeoff: the legs finish their
+ // push and the first stroke starts from the top. Landing: the membranes
+ // flare forward to brake and the legs reach for the ground.
+ if(dt>0){C.climbV=(C.climbV||0)+((C.y-(C.lastY??C.y))/dt-(C.climbV||0))*(1-Math.exp(-dt/.1))}C.lastY=C.y;
+ if(air&&C.lift<.05&&C.y<.6){C.launch=1;C.phase+=((Math.PI/2-.2-C.phase)%cycle+cycle)%cycle}
+ C.launch=Math.max(0,(C.launch||0)-dt/.6);
+ const launch=C.launch*C.launch*(3-2*C.launch),climb=air?clamp(C.climbV/6,0,1):0;
+ const braking=C.drop?1:air?(1-THREE.MathUtils.smoothstep(C.y,.8,4))*clamp(-C.climbV/2,0,1):0;
+ C.flare=(C.flare||0)+(braking-(C.flare||0))*(1-Math.exp(-8*dt));
+ if(C.drop)C.wingAdd=(C.wingAdd||0)+dt*8;
+ const flare=C.flare,open=Math.max(C.lift,flare),effort=(1+.35*climb+.55*launch)*(1+.25*flare);
  // A slower recovery and a short loaded stroke. Keep the sound phase
  // and dive timing intact as the wing tips trail the shoulder.
- const stroke=C.phase-.31*sw,flight=C.lift*(1-.84*C.dive);
+ const stroke=C.phase-.31*sw,flight=open*(1-.84*C.dive);
  const fold=flight*THREE.MathUtils.smoothstep(Math.cos(stroke),-.37,.92);
  // Momentum from how the body actually travelled this frame (see creatureMotion).
  const M=C.motion.update(dt,motionAt.set(C.pos.x,C.y,C.pos.z),C.yaw,1-C.lift);
@@ -2149,7 +2164,7 @@ function animateCreature(dt,moved,air,see,pd){
  C.jaw.rotation.x=.008+.022*alert+.007*breath;
  C.tor.rotation.set(.062+.91*lift+(.204+.039*Math.sin(2*C.phase))*alert*(1-lift)+.018*breath,-.158*step+.036*breath,.047*step+.029*lift*sw);
  C.tor.rotation.z+=C.bank+.065*stride*Math.sin(C.phase)*(1-lift);C.tor.rotation.x+=.29*C.dive+.24*C.stalk*(1-lift);
- C.tor.rotation.x+=M.pitch;C.tor.rotation.z+=M.roll;C.tor.rotation.y+=M.twist;
+ C.tor.rotation.x+=M.pitch-.45*launch-.5*flare+.06*flight*Math.cos(stroke);C.tor.rotation.z+=M.roll;C.tor.rotation.y+=M.twist;
  C.tor.position.set(-.046*step,hip+.008*breath-.062*flight*Math.sin(stroke-.48)+M.sink,.017*stride*Math.sin(C.phase*2)+.25*M.pitch);
  const turn=see?lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),1)-C.yaw:C.state==='search'?.72*Math.sin(S.t*2.5):0;
  C.head.rotation.y+=(clamp(turn+(see?0:M.look),-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
@@ -2158,7 +2173,7 @@ function animateCreature(dt,moved,air,see,pd){
  C.head.rotation.z+=((1-alert)*C.tilt+.42*lean-C.head.rotation.z)*blend;
  C.head.rotation.x+=(-C.tor.rotation.x-.47*lean+Math.atan2(.37,see?Math.max(pd,1):14)+.038*breath+.25*lift-C.head.rotation.x)*blend;
  const confined=!Z.farm||bAt(C.pos)||blds.some(b=>Math.abs(C.pos.x-b.cx)<b.w/2+1.8&&Math.abs(C.pos.z-b.cz)<b.d/2+1.8);
- const spread=lift+(1-lift)*alert*(confined?.08:.54);
+ const spread=open+(1-open)*alert*(confined?.08:.54);
  for(const side of ['L','R']){
   const sign=side==='L'?-1:1,knee=C['k'+side],leg=C['l'+side],wing=C['w'+side];
   // The foot travels backwards at body speed in stance. Solve a two-link
@@ -2179,6 +2194,10 @@ function animateCreature(dt,moved,air,see,pd){
   knee.rotation.set((flex-.095)*(1-lift)+.51*lift,0,0);
   leg.rotation.set(thigh*(1-lift)+lift*(.55+.13*sign),0,-sign*.078);
   C['boot'+side].rotation.set((toe-thigh-flex+.095)*(1-lift),0,0);
+  // The push leaves the legs straight with the toes pointed; a landing
+  // reaches forward with soft knees.
+  if(launch>0){knee.rotation.x*=1-.85*launch;leg.rotation.x+=(-.2-leg.rotation.x)*launch;C['boot'+side].rotation.x+=(.7-C['boot'+side].rotation.x)*launch}
+  if(flare>0&&!C.roost){const reach=flare*(1-.6*(1-lift)*!C.drop);knee.rotation.x+=(.35-knee.rotation.x)*reach;leg.rotation.x+=(-.4+.06*sign-leg.rotation.x)*reach;C['boot'+side].rotation.x+=(.05-C['boot'+side].rotation.x)*reach}
   C['swing'+side]=swing;
   const armSwing=-sign*Math.cos(C.phase-.79)*stride;
   C['claw'+side].rotation.z=-sign*(.06+.12*alert+.13*armSwing+.07*breath);
@@ -2190,10 +2209,10 @@ function animateCreature(dt,moved,air,see,pd){
   const assist=.42*alert*stride*(1-lift)*Math.sin(2*C.phase);
   // Fast power stroke, slower recovery. Fold the wrist into the airflow
   // on the return and let the tip trail the shoulder through the reversal.
-  const drive=lift*(1-C.dive),wingPhase=C.phase-.21*sw;
+  const drive=open*(1-C.dive)*effort,wingPhase=C.phase+(C.wingAdd||0)-.21*sw;
   const recovery=.5+.5*Math.cos(wingPhase),tip=wingPhase-.94;
   const stroke=Math.sin(wingPhase)*drive*(.57+sign*.18*C.bank);
-  wing.rotation.set(-.16*lift+.09*drive*Math.cos(wingPhase),
+  wing.rotation.set(-.16*open+.09*drive*Math.cos(wingPhase)+FLARE_SWEEP*flare,
    sign*(1.28*(1-spread)+.68*C.dive+.19*drive*recovery),
    sign*(-.98*(1-spread)+stroke+.032*breath+assist),'YXZ');
   C['fan'+side].rotation.set(.13*lift+.19*drive*Math.cos(tip)+M.tipX,
@@ -2209,7 +2228,7 @@ function animateCreature(dt,moved,air,see,pd){
  }
  // Hold each boot where it landed while it carries the weight. A rooftop
  // crouch keeps its authored legs.
- else if(!breach&&C.g.visible&&dt>0){
+ else if(!breach&&C.g.visible&&dt>0&&!C.drop&&!(C.launch>0)){
   C.g.updateMatrixWorld(true);
   const moving=stride>.06,ground=1-lift;
   C.motion.plant('L',C.swingL,moving,ground,dt,C.motion.feet.R);
@@ -2732,7 +2751,7 @@ function hiddenSpot(retreat=0){
  const sp=Z.creature?.spawn||{x:clamp(P.pos.x+(P.pos.x>0?-30:30),-EDGE,EDGE),z:P.pos.z};return V3([sp.x,0,sp.z])}
 // The placement rule: asleep, flying, out of the world, or unseen and too close: moved to hiddenSpot(). Always a grace.
 function placeFair(force,retreat=0){const need=leadWalk();
- if(force||C.state==='wait'||C.state==='flyby'||!C.g.visible||unseen(C.pos)&&walkDist(C.pos,need)<need){const s=hiddenSpot(retreat);C.pos.set(s.x,0,s.z);C.y=0;C.fly=false;C.roost=null;C.approach=null;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity}
+ if(force||C.state==='wait'||C.state==='flyby'||!C.g.visible||unseen(C.pos)&&walkDist(C.pos,need)<need){const s=hiddenSpot(retreat);C.pos.set(s.x,0,s.z);C.y=0;C.fly=false;C.drop=false;C.roost=null;C.approach=null;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity}
  C.grace=current()?.kind==='survive'?Math.max(GRACE,need/3.3-REACT):GRACE}
 // inView is for vanishing (off screen is enough: you cannot see it leave behind your back); unseen is for appearing.
 const inView=v=>{if(unseen(v))return false;const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1,half=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect);return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(half)};
