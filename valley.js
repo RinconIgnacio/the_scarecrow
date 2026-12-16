@@ -2,7 +2,7 @@
 function buildValley({scene,camera,cols,canvasTex,touch},crowns,time){
  const group=new THREE.Group();
  scene.add(group);
- const loader=new THREE.TextureLoader(),pose=new THREE.Object3D();
+ const loader=new SurfaceLoader(),pose=new THREE.Object3D();
  // Repeat the same wildflower drifts on each visit.
  const rand=THREE.MathUtils.seededRandom;
  const range=(a,b)=>a+(b-a)*rand();

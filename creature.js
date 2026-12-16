@@ -1,8 +1,46 @@
+// Shared GLB and environment texture budget. iPad can report a fine pointer.
+const compactGraphics=matchMedia('(pointer:coarse)').matches||
+ (navigator.maxTouchPoints>1&&/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent));
+function compactImage(image,limit){
+ const scale=limit/Math.max(image.width,image.height);
+ if(!(scale<1))return image;
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(image.width*scale));
+ canvas.height=Math.max(1,Math.round(image.height*scale));
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return image;
+ ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ return canvas
+}
+class SurfaceLoader extends THREE.TextureLoader{
+ load(url,done,progress,fail){
+  if(!compactGraphics)return super.load(url,done,progress,fail);
+  return super.load(url,t=>{
+   t.image=compactImage(t.image,512);
+   done?.(t)
+  },progress,fail)
+ }
+}
+function compactModel(gltf,limit){
+ // Multiple material slots can share a bitmap. Close it only after rebinding all references.
+ const images=new Map(),materials=new Set();
+ for(const scene of gltf.scenes)scene.traverse(o=>{
+  if(o.material)for(const m of [].concat(o.material))materials.add(m)
+ });
+ for(const m of materials)for(const t of Object.values(m)){
+  if(!t?.isTexture||!t.image)continue;
+  const source=t.image;
+  if(!images.has(source))images.set(source,compactImage(source,limit));
+  t.image=images.get(source)
+ }
+ for(const [source,image] of images)if(source!==image)source.close?.()
+}
 // Retry the failed download only, before binding anything to the scene.
 async function loadActorModel(path){
  const loader=new THREE.GLTFLoader();
- try{return await loader.loadAsync(path)}
- catch{return loader.loadAsync(path)}
+ const gltf=await loader.loadAsync(path).catch(()=>loader.loadAsync(path));
+ if(compactGraphics)compactModel(gltf,path.includes('creeper.glb')?1024:512);
+ return gltf
 }
 
 // Joint pivots in local space. The game can reset and stage the actor
@@ -114,7 +152,7 @@ function buildCreature(C){
     const coat=mesh.material;
     coat.specular.setHex(0x302f2e);
     coat.shininess=36;
-    const rain=new THREE.TextureLoader().load('assets/coat-rain.webp?v=32a',undefined,undefined,()=>{
+    const rain=new SurfaceLoader().load('assets/coat-rain.webp?v=32a',undefined,undefined,()=>{
      coat.specularMap=null;coat.specular.setHex(0x0c0c0c);coat.needsUpdate=true
     });
     rain.flipY=false;

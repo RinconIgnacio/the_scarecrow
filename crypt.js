@@ -62,7 +62,7 @@ function buildCrypt(ctx){
  // ---------- materials ----------
  // The crypt scans (assets/crypt-CC0.txt) ship their normal maps as <name>_n.webp.
  function scan(name,color,shine=12,spec=0x181818){
-  const load=f=>{const t=new THREE.TextureLoader().load('assets/'+f+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
+  const load=f=>{const t=new SurfaceLoader().load('assets/'+f+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
   return new THREE.MeshPhongMaterial({color,map:load(name),normalMap:load(name+'_n'),shininess:shine,specular:spec})
  }
  const flagstone=scan('crypt_floor_wet_flagstone',0x88837a,58,0x68757a);
@@ -75,7 +75,7 @@ function buildCrypt(ctx){
  // Hessian: a painted coarse weave with fuzz and damp stains over the scan's normals, kept faint and
  // matte so the cloth never reads as wire mesh under the flashlight.
  function hessian(color,base,rep){
-  const n=new THREE.TextureLoader().load('assets/burlap_hessian_n.webp');n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.set(rep*2.5,rep*2.5);
+  const n=new SurfaceLoader().load('assets/burlap_hessian_n.webp');n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.set(rep*2.5,rep*2.5);
   const S=touch?128:256,map=canvasTex(S,S,(g,w,h)=>{
    g.fillStyle=base;g.fillRect(0,0,w,h);
    // Over-under weave: each 4 px cell shows a warp or a weft float, shaded a little at random.

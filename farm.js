@@ -5,7 +5,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
  const scanned=['boards','roof','soil','stone'];
  function surface(name,color,u=1,v=u,bump=.015,turn=0){
   const scan=scanned.includes(name),load=file=>{
-   const tex=new THREE.TextureLoader().load('assets/'+file+'.webp');
+   const tex=new SurfaceLoader().load('assets/'+file+'.webp');
    tex.wrapS=tex.wrapT=scan?THREE.RepeatWrapping:THREE.MirroredRepeatWrapping;
    tex.repeat.set(u,v);tex.rotation=turn;tex.anisotropy=4;return tex
   };
@@ -643,7 +643,7 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
     transformed.x+=position.y*position.y*.017*(sin(gust)+.4*sin(gust*2.6));
    `);
   };
-  const cutout=new THREE.TextureLoader().load('assets/maize.webp');
+  const cutout=new SurfaceLoader().load('assets/maize.webp');
   const far=new THREE.PlaneGeometry(1.82,2.86,1,3);far.translate(0,1.39,0);
   const dry=new THREE.MeshLambertMaterial({map:cutout,alphaTest:.46,side:THREE.DoubleSide});
   dry.onBeforeCompile=stalk.onBeforeCompile;

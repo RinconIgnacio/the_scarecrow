@@ -45,7 +45,7 @@ function buildSilos({scene,camera,cols,group,mesh,halo,canvasTex,iron,touch}){
    emissiveMap:spill,emissive:0x964218})
  }
  // Photo-scanned corrugation, turned to run in rings around each bin.
- const ribs=new THREE.TextureLoader().load('assets/roof-n.webp');
+ const ribs=new SurfaceLoader().load('assets/roof-n.webp');
  ribs.wrapS=ribs.wrapT=THREE.RepeatWrapping;ribs.repeat.set(6,10);ribs.rotation=pi/2;
  // Bake the light spill into the cladding instead of adding lights to every crop shader.
  const spill=canvasTex(256,256,g=>{

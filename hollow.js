@@ -144,7 +144,7 @@ function buildHollow({scene,farm,props,cols,camera,touch,dSeg}){
  // Both lanterns share a light. Keep the pool on the nearest one to limit shader variants.
  const glow=new THREE.PointLight(0xff963c,0,10,1.35);scene.add(glow);
  const bark=farm.surface('boards',0x453d31,1,3);
- const leaf=new THREE.MeshLambertMaterial({map:new THREE.TextureLoader().load('assets/crown.webp'),alphaTest:.41,side:THREE.DoubleSide,color:0x566457});
+ const leaf=new THREE.MeshLambertMaterial({map:new SurfaceLoader().load('assets/crown.webp'),alphaTest:.41,side:THREE.DoubleSide,color:0x566457});
  const matrix=new THREE.Object3D(),logs=[],crowns=[],stones=[],rushes=[];
  function add(batch,x,y,z,w,h,d,rx,ry,rz){
   matrix.position.set(x,y,z);matrix.rotation.set(rx,ry,rz,'YXZ');matrix.scale.set(w,h,d);matrix.updateMatrix();

@@ -1,6 +1,6 @@
 // The same cloud field lights the horizon and reflects in the wheel ruts.
 function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
- const time={value:0},flash={value:0},loader=new THREE.TextureLoader();
+ const time={value:0},flash={value:0},loader=new SurfaceLoader();
  const storm=loader.load('assets/storm.webp');
  const grain=canvasTex(256,256,g=>{
   const pixels=g.createImageData(256,256);

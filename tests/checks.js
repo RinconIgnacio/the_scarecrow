@@ -22,6 +22,12 @@ function runChecks(){
   tick(3);check(focus===o,'focus '+o.kind+' '+o.id+' actual '+focus?.id);button('E')
  }
  try{
+  if(LOWGFX){
+   check(!warmQ.length&&!Object.keys(warmed).length,'mobile launch skips hidden draws');
+   const maps=new Set();
+   C.g.traverse(o=>{if(o.material?.map)maps.add(o.material.map.image)});
+   check(maps.size>=2&&[...maps].every(i=>i.width>0&&i.height>0&&Math.max(i.width,i.height)<=1024),'mobile hunter texture budget');
+  }
   CH=chapterIndex('harvest');applyChapter();
   timing.clear();
   for(let i=0;i<130;i++)timing.record(1/10,true);
@@ -435,6 +441,7 @@ function runChecks(){
   const words=[...CAMPAIGN.flatMap(c=>[c.title,c.say,...c.goals.flatMap(g=>[g.text,g.say,g.note,g.early,g.label,g.miss,...(g.misses||[]),...Object.values(g.choices||{}),...Object.values(g.items||{}).flat()])]),...allItems.map(o=>o.label),...allItems.map(o=>o.note)].flat().filter(Boolean);
   document.querySelector('[data-lang=en]').click();const untranslated=words.filter(l=>tr(l)===l);document.querySelector('[data-lang=es]').click();
   check(!untranslated.length,'campaign translated '+untranslated.slice(0,3).join(' | '));
+  if(LOWGFX)check(!Object.keys(warmed).length,'zone changes never force mobile warm-up');
   return (TOUCH?'Touch':'Desktop')+' passed '+checks.length+' checks';
  }finally{document.querySelector("[data-lang="+originalLanguage+"]").click();renderer.render=render;clock.getDelta=delta;window.requestAnimationFrame=raf;S.running=false}
 }

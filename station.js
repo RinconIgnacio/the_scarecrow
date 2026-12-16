@@ -27,7 +27,7 @@ function buildStation(ctx){
  const boards=scan('boards',0x8a6e50,2),boardsDark=scan('boards',0x4a3a2c,1.6),tin=scan('roof',0x8f8a86,2.5);
  const mud=scan('dirt',0x564b42,2.5,40,0x3a3a3a),tracks=scan('tracks',0x6a6054,4);
  // Scanned CC0 wall and floor sets copied from the station asset pack (assets/station-CC0.txt).
- const load=f=>{const t=new THREE.TextureLoader().load('assets/'+f+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
+ const load=f=>{const t=new SurfaceLoader().load('assets/'+f+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
  const pack=(file,color,tile,shine=12)=>tiled(phong(color,shine,0x222222,{map:load(file),normalMap:load(file+'-n')}),tile);
  const paintLow=pack('station-cinderblock',0x8fa294,1.6),paintUp=pack('station-brick',0xe8e2d0,1.5),stripe=phong(0x2c3a33,30),cellWall=pack('station-brick',0xa49e8e,1.5);
  const lino=pack('station-checker',0xc8c4b8,.9,40),peel=pack('station-peeling',0xd6d2c6,1.4),linoBrown=pack('station-linobrown',0xb8ab98,1.5,30),grimeTile=pack('station-dirtytile',0xa8a49a,1.2,30);

@@ -10,8 +10,8 @@ $('harvestLabel').hidden=false;
 if(typeof THREE==='undefined'){$('note').textContent=tr('No se pudo cargar el motor 3D.');throw 0}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 // Picture quality follows the device; the controls follow the pointer the player last used (setTouch).
-const LOWGFX=matchMedia('(pointer:coarse)').matches;
-let TOUCH=LOWGFX;
+const LOWGFX=compactGraphics;
+let TOUCH=matchMedia('(pointer:coarse)').matches;
 if(TOUCH)document.documentElement.classList.add('touch');
 // ---------- render ----------
 const renderer=new THREE.WebGLRenderer({antialias:!LOWGFX});
@@ -2135,7 +2135,7 @@ function enterZone(id){
  }
  setNV(P.nv);
  // Play pressed before the title's warm-up finished: pay each pass once, here. Not at boot: assets are still loading.
- if(warmQ.length<5){warm(id);if(id==='farm')warm('truck');warm('rest')}
+ if(!LOWGFX&&warmQ.length<5){warm(id);if(id==='farm')warm('truck');warm('rest')}
 }
 const canFly=()=>Z.farm;
 function rebuildZoneNav(){cols.length=0;cols.push(...Z.cols);rebuildNav(Z.farm?null:Z.bounds);floodReach()}
@@ -2154,7 +2154,9 @@ function reveal(){
 }
 // Build every shader while the title is up: one hidden draw per zone and light set, forced visible and unculled.
 const WARM_FALLBACK_MS=8000;// starts the warm-up if onLoad never fires (nothing to load in an offline build)
-let warmQ=['farm','truck','rest','crypt','station'];const warmed={};
+// Mobile GPUs upload only what the camera sees. Never force hidden zones
+// or the capture stage into memory, even on a chapter change.
+let warmQ=LOWGFX?[]:['farm','truck','rest','crypt','station'];const warmed={};
 const warmRT=new THREE.WebGLRenderTarget(32,32,{encoding:renderer.outputEncoding});
 const under=(o,a)=>{for(let p=o.parent;p;p=p.parent)if(p===a)return true;return false};
 function predraw(stage,cam,roots,except){
