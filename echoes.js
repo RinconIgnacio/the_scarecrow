@@ -196,6 +196,7 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
   busLight.intensity=d<420?(steady?1.6:1.64+.12*Math.cos(t*9))*(1-d/420):0
  }
  return {step,reset,read,clear,lights,atWindow,saved:()=>[...notes],knows:()=>notes.has('pumpTape')&&notes.has('busTape'),
+  get busy(){return !!beat||!!protect},
   get monitor(){return seen.has('monitor')},
   get hushed(){return !!beat&&now<hush&&beat.kind!=='roof'}}
 }

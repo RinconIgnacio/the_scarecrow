@@ -3,6 +3,16 @@
 - 16 dic · v39b. Capilla con seguimiento horneado y anticipación del tirón (creature.js). Siguen alas, despegue, aterrizaje y ataque.
 
 - 16 dic · v39a. Locomoción del cazador con peso: pies anclados y capa de inercia (creature.js, game.js). Siguiente: capilla con cuerpo pesado, alas membranosas (batida, despegue, aterrizaje), ataque con anticipación y recuperación. Probar en teléfono físico.
+- 16 dic · v42a. Completadas 174 ejecuciones con 2765 comprobaciones correctas y 43 excepciones previas. Repetidas freefall tras ajustar la muestra y creature-17-popin-farm tras agotar el tiempo. Campaña adicional, 418 de escritorio y 421 táctiles emuladas. Probada la copia sin conexión con teclado.
+
+- 16 dic · v42a. Verificados con teclado y entrada táctil emulada el aterrizaje en la casa, la cobertura y la esquiva. Se corrigió el instante de muestreo del gesto de Nico en freefall y se añadieron pruebas de las otras cumbreras y del sonido al pasar el camión. Validación completa en curso.
+
+- 16 dic · v42a. El prólogo dura 55,3 s hasta la zanja. Se puede acercar la cámara también al llegar a la capilla. Primera pasada de apertura y controles en escritorio y táctil completada.
+
+- 16 dic · v41a. Tras las repeticiones pasaron 172 ensayos, 2717 comprobaciones y 44 excepciones ya documentadas. Campaña 418 en escritorio y 421 táctiles. Se comprobaron las tres reacciones táctiles y una aparición al azar en la versión sin conexión. Pendientes Pages y pruebas con teléfono físico.
+
+- 16 dic · v41a. Verificados el encuadre y la cuenta atrás en PC y pantalla táctil emulada. Campaña inicial 418 y 421 controles. Se corrigieron interferencias en la salida del desagüe, la sombra inicial y la búsqueda de Nico. Pasaron 50 comprobaciones de esas rutas. Faltan validar los sorteos, las muertes y las repeticiones del recorrido completo.
+
 - 16 dic · v40a. Pasaron 170 ensayos incluidas las repeticiones, con 2650 controles y 43 excepciones previas. Los 65 objetivos tienen indicaciones y estado comprobados. Campaña 418 en PC y 421 táctiles. Verificados en pantalla los pasos, captura, aviso bilingüe y recuperación sin conexión. Pendiente comprobar Pages y teléfono físico.
 
 - 16 dic · v40a. La campaña pasó 418 controles de escritorio y 421 táctiles antes del cambio de rumbo. En curso las pruebas del HUD, los capítulos y el ritmo de los pasos. Falta ajustar en pantalla y verificar Pages.

@@ -171,23 +171,23 @@ const STORY={
    {dur:4.8,from:[-28.4,1.6,30],to:[-27.8,1.6,30],look:[-24,1.55,30],fov:43,cue:'outsideVoice',line:'NICO (radio): ¡Lu! Estoy en el maíz. ¿Me oyes?'}
   ],
   prologue:[
-   {dur:6,from:[.8,1.3,-14],to:[.8,1.3,4],look:[.6,1.2,20],lookTo:[.6,1.2,38],fov:58,line:'NICO: Un año esta noche. ¿Crees que sigue por aquí?'},
-   {dur:5,from:[.8,1.3,4],to:[.8,1.3,18],look:[.8,1.2,-14],lookTo:[.8,1.2,0],cue:'tailgate',line:'LUCÍA: Guarda eso, Nico. Y ponte el cinturón.'},
+   {dur:6,from:[.8,1.3,-14],to:[.8,1.3,4],look:[.6,1.2,20],lookTo:[.6,1.2,38],fov:58,cue:'overpass',line:'NICO: Un año esta noche. ¿Crees que sigue por aquí?'},
+   {dur:3.8,from:[.8,1.3,4],to:[.8,1.3,18],look:[.8,1.2,-14],lookTo:[.8,1.2,0],cue:'tailgate',line:'LUCÍA: Guarda eso, Nico. Y ponte el cinturón.'},
    {dur:5,from:[.8,1.3,18],to:[.8,1.3,30],look:[-1.5,1.2,4],lookTo:[-1.5,1.2,60],cue:'pass'},
-   {dur:4.5,from:[.8,1.3,30],to:[.8,1.3,36],look:[0,1.1,60],lookTo:[0,1.1,70],cue:'gone'},
+   {dur:1.35,from:[.8,1.3,30],to:[.8,1.3,36],look:[0,1.1,60],lookTo:[0,1.1,70],cue:'gone'},
    {dur:5.5,from:[-.7,1.62,39],to:[-.7,1.62,39],look:[-1.2,1.73,34.3],fov:23,cue:'freeze',line:'NICO: Lo grabé. Pausa... Mira. No hay nadie al volante.'}
   ],
   chapelSighting:[
-   {dur:6,from:[16.3,1.65,-89],to:[15.9,1.85,-81],look:[-12,6.9,-70],lookTo:[-10,2.8,-74],fov:42,cue:'sighting',flash:2},
+   {dur:6,from:[16.3,1.88,-83.8],to:[15.9,1.85,-81],look:[-10,3.85,-74],lookTo:[-9,2.35,-76],fov:42,cue:'sighting',flash:2},
    {dur:5,from:[15.9,2.15,-84],to:[15.9,1.94,-81.8],look:[-8,1.48,-77.9],lookTo:[-8,1.38,-77.65],fov:24,cue:'feed'},
    {dur:4.5,from:[15.9,1.89,-81.8],to:[15.9,1.77,-73.5],look:[-8,1.38,-77.65],lookTo:[-7.2,1.38,-77.2],fov:24,cue:'turn'},
-   {dur:3.5,from:[15.9,1.3,-74],to:[roadX(-60)+.9,1.3,-60],look:[roadX(-55),1.2,-55],lookTo:[roadX(-41),1.2,-41],line:'NICO: Arranca, Lu. ¡Arranca!'}
+   {dur:2.9,from:[15.9,1.3,-74],to:[roadX(-60)+.9,1.3,-60],look:[roadX(-55),1.2,-55],lookTo:[roadX(-41),1.2,-41],line:'NICO: Arranca, Lu. ¡Arranca!'}
   ],
   ditch:[
    {dur:4.5,from:[.8,1.3,56],to:[.8,1.3,68],look:[.8,1.2,40],lookTo:[.8,1.2,52],cue:'ram'},
-   {dur:4,from:[5.2,1,86],to:[4.8,.9,85.2],look:[2.5,.8,80],lookTo:[2.5,.7,79.6],cue:'sputter',flash:1.5},
+   {dur:2.2,from:[5.2,1,86],to:[4.8,.9,85.2],look:[2.5,.8,80],lookTo:[2.5,.7,79.6],cue:'sputter',flash:1.5},
    {dur:5,from:[5.55,1.59,82.25],to:[4.94,1.66,81.42],look:[3.94,1.45,79.46],lookTo:[4.08,1.58,79.44],fov:35,cue:'stay',line:'NICO: Alguien va en esos costales, Lu. Tenemos que volver.'},
-   {dur:4,from:[5.95,1.57,77.56],to:[6.26,1.46,76.52],look:[3.83,1.42,79.6],lookTo:[3.41,1.25,79.75],fov:39,cue:'stay',line:'LUCÍA: Tú te quedas con las intermitentes. Yo voy.'}
+   {dur:3.55,from:[5.95,1.57,77.56],to:[6.26,1.46,76.52],look:[3.83,1.42,79.6],lookTo:[3.41,1.25,79.75],fov:39,cue:'stay',line:'LUCÍA: Tú te quedas con las intermitentes. Yo voy.'}
   ],
   fall:[
    {dur:4.5,from:[-5.32,1.65,-74.53],to:[-6.46,1.38,-75.23],look:[-8.12,1.09,-76.78],lookTo:[-8.1,1.04,-76.38],fov:36,cue:'lean',line:'NICO: ¿Hola? ¿Hay alguien ahí abajo?'},

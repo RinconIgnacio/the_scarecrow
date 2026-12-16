@@ -2,6 +2,19 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  'Acerca la imagen · Graba la figura':'Zoom in · Film the figure',
+  'Acerca la imagen · Graba el volante':'Zoom in · Film the wheel',
+  'Mantén la figura en el centro':'Keep the figure centered',
+  'Centra el volante':'Center the wheel',
+  'Grabado · +20% de batería':'Recorded · +20% battery',
+  'Ruta 9 · Un hombre en mitad del camino. Al abrir las alas, tapó todo el parabrisas.':'Route 9 · A man in the road. When he spread his wings, the whole windshield went dark.',
+  'Ruta 9 · La imagen está en pausa. El volante sigue girando.':'Route 9 · The tape is paused. The steering wheel keeps turning.',
+  'Baja la cámara':'Lower the camera',
+  'Quédate agachada':'Stay crouched',
+  'Aparta la mirada':'Look away',
+  'No podía dejar de mirarlo. La próxima vez, mira al suelo o date la vuelta.':'I couldn’t stop staring. Next time, look down or turn away.',
+  'La cara estaba dentro de la imagen. Baja la cámara en cuanto aparezca.':'The face was inside the picture. Lower the camera as soon as it appears.',
+  'Las alas rozaron el suelo. Agáchate y espera a que pasen.':'The wings skimmed the ground. Crouch until they pass.',
   'Había dos pares de pasos en la cinta. Cuando oigas los otros, detente o agáchate.':'There were two sets of footsteps on the tape. When you hear the other pair, stop or crouch.',
   'Ruido':'Noise','Ruido alto':'Loud steps',
   'Otros pasos · camina':'More footsteps · walk',

@@ -456,3 +456,19 @@ html.touch .top.right #musicToggle{min-height:44px;min-width:44px}
 #footsteps.close i{margin:.35em auto 0}
 html.touch #footsteps:not(.close){top:calc(72px + env(safe-area-inset-top));max-width:38vw}
 @media(orientation:portrait){html.touch #footsteps:not(.close){top:calc(129px + env(safe-area-inset-top))}}
+
+#omen{position:absolute;top:21%;left:50%;transform:translateX(-50%);padding:.48em .85em;background:#180a08e6;color:#ffc1a0;white-space:nowrap;font:clamp(15px,1.4vw,21px) Mono,monospace;text-transform:uppercase;letter-spacing:.045em}
+#omenBar{display:block;background:#ff6c51;height:3px;margin-top:.3em}
+#hud.interference:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 18vmin #350402bd;background:repeating-linear-gradient(0deg,#1001003d 0 1px,transparent 1px 4px)}
+@media(orientation:landscape) and (max-height:480px){#omen{top:22%;font-size:13px}}
+
+/* Nico's viewfinder. Keep both the wheel and the road visible through the guide. */
+#roadShot{position:fixed;inset:0;pointer-events:none;z-index:6;color:#fff3d9;font:clamp(14px,1.4vw,22px) Mono,monospace;text-align:center;text-shadow:0 1px 4px #000}
+#roadHint{position:absolute;top:calc(12vh + 14px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:.35em .72em;background:#101112c7}
+#roadShot.saved #roadHint{color:#f1d390}
+#roadShot.saved #roadHint:before{content:'● ';color:var(--rec)}
+#roadFrame{position:absolute;inset:39% 43%;background:linear-gradient(#fff9,#fff9) left top,linear-gradient(#fff9,#fff9) left bottom,linear-gradient(#fff9,#fff9) right top,linear-gradient(#fff9,#fff9) right bottom;background-size:2px 18%;background-repeat:no-repeat}
+#roadFrame:before,#roadFrame:after{content:'';position:absolute;top:0;bottom:0;left:0;width:11%;border-block:2px solid #fff9}
+#roadFrame:after{left:auto;right:0}
+#roadProgress{display:block;height:3px;width:0;background:var(--rec);position:absolute;left:0;bottom:-6px}
+@media(orientation:portrait){#roadFrame{inset:40% 32%}#roadHint{top:24%;font-size:13px}}

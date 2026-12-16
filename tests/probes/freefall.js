@@ -17,7 +17,7 @@
  check(Math.abs(turn-n.head.rotation.y)>.22&&cineLamp.intensity>0,'Nico turns to Lucía in the hazard light');
  sample(4.999);const shoulder=n.arms[1].rotation.x;
  nextShot();check(Math.abs(n.arms[1].rotation.x-shoulder)<.005,'match the shoulder across the reverse angle');
- sample(3.7);check(Math.abs(n.arms[1].rotation.x-shoulder)>.15,'he lowers the arm as she answers');
+ sample(cut.shot.dur-.05);check(Math.abs(n.arms[1].rotation.x-shoulder)>.15,'he lowers the arm as she answers');
  endCut();
  let done=0;
  for(const skip of [true,false]){

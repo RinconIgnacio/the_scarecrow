@@ -1,6 +1,6 @@
 // A sound is a single event. A scent is an old patch of ground. Neither
 // provides velocity or a live target to a predator that cannot see the player.
-function createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,soundAt}){
+function createPredator({C,P,bAt,inCorn,blocked,lookoutBlocked,airObstacles,rnd,msg,fx,soundAt}){
  const {clamp,smoothstep}=THREE.MathUtils;
  const tracks=[];
  let sound=null,stamp=0,sniff=0,cooldown=0,flight=null,warned=false;
@@ -11,7 +11,7 @@ function createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,soundAt}
   pulse.hidden=true;
  }
  function audible(at,radius){
-  const range=radius*(blocked(C.pos.x,C.pos.z,at.x,at.z)?.45:1);
+  const range=radius*(lookoutBlocked(at)?.45:1);
   return radius>0&&Math.hypot(C.pos.x-at.x,C.pos.z-at.z,C.y)<=range;
  }
  function noise(at,radius){
