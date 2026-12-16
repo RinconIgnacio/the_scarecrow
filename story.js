@@ -350,6 +350,7 @@ STORY.aftervoices={
   goals:[
    {id:'field',kind:'event',text:'Usa el zoom o la visión nocturna. Mira al final de los faros.'},
    {id:'dani',kind:'use',item:'dani',label:'Detener a Dani',text:'Escucha el techo. Que nadie abra la puerta.'},
+   {id:'window',kind:'event',text:'Vigila las ventanas.'},
    {id:'choose',kind:'use',choices:{horn:'Tocar el claxon',rear:'Salir por la puerta de emergencia'},text:'Decide: el claxon de Ramón o la puerta trasera'},
    {id:'house',kind:'reach',at:[-37,22],r:6,text:'Lleva al grupo a la casa con luz, al suroeste'}
   ]}];

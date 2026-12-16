@@ -3,6 +3,14 @@
 const language=(()=>{
  const english={
   // Development prototype: the stranded bus (bus.js).
+ 'Acércate a Dani y detenlo.':'Get close and stop Dani.',
+ 'Dani se queda contigo.':'Dani stays with you.',
+ 'Ramón se queda. Sal por atrás.':'Ramón stays. Get out through the back.',
+ 'Agáchate y no te muevas.':'Crouch and hold still.',
+ '[Cruje el vidrio a la derecha]':'[Glass cracking on the right]',
+ '[Cruje el vidrio a la izquierda]':'[Glass cracking on the left]',
+ '[Pasos en el techo hacia el frente]':'[Footsteps overhead, moving forward]',
+ 'Vigila las ventanas.':'Watch the windows.',
  'Tocar el claxon':'Sound the horn',
  'Salir por la puerta de emergencia':'Leave by the emergency door',
  'Detener a Dani':'Stop Dani',

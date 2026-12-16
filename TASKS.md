@@ -1,3 +1,5 @@
+- 16 dic · v45h. Guion de enlace listo para revisión. Menú, avisos y cuatro rutas táctiles simuladas probados. Falta revisar en teléfono físico, actuación de los pasajeros, persecución tras el vuelo y vídeo con sonido. Mantener la propuesta fuera de la campaña y de main hasta la aprobación. Integrar los avances de la capilla de main antes de una publicación.
+
 - 16 dic · v45g. Corregidos el acceso, reinicio y seguimiento de Nico. Pruebas de menú y recorrido táctil automatizado correctas. Pendientes el guion de enlace, prueba en teléfono real, pasajeros, persecución y aprobación antes de publicar.
 
 - 16 dic · v45f. Vídeo del recorrido completo grabado (solo local, sin audio: Chromium sin cabeza no lo captura; subtítulos quemados). Pendiente del propietario: jugar el prototipo y decidir. Siguen: pasajeros con modelo humano real en vez de maniquíes, persecución más presente tras la pasada, prueba táctil completa del prototipo, publicación en main solo con aprobación.

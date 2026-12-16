@@ -44,34 +44,38 @@
   const o=itemFor(id);face(o.pos.x,o.pos.z);frame();
   until(()=>focus?.id===id,'prompt '+id,8);tap('tbE');frame()
  }
- for(const [choice,move,initial] of [['rear',false,1],['horn',false,2],['rear',true,3]])try{
+ for(const [choice,move,initial,stop=true] of [['rear',false,1],['horn',false,2],['rear',true,3],['rear',false,4,false]])try{
   let seed=initial;
   Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  lines.push('route '+choice+(move?' walking':' still'));
+  lines.push('route '+choice+(move?' walking':' still')+(stop?'':' Dani leaves'));
   if(P.won)$('again').click();else startProto('start');
   until(()=>C.g.visible,'road sighting');
   tap('tbZoom');check(P.zoom,'touch zoom at the windshield');
   until(()=>coachDir.state==='pass','follow road figure');tap('tbZoom');
   walk(16.6,-87.6);
   until(()=>coachDir.people.dani.panic,'Dani leaves his seat');
-  useSpot('dani');
+  check($('msg').textContent===tr('Acércate a Dani y detenlo.'),'warn as Dani gets up');
+  if(stop)useSpot('dani');
+  until(()=>coachDir.state==='window','watch the glass');
+  check(current()?.id==='window'&&!offered(itemFor('rear'))&&!offered(itemFor('horn')),'no false exit prompts during the window attack');
   until(()=>coachDir.state==='choose','window break');
-  check(coachDir.people.dani.alive&&coach.windows.some(w=>w.broken),'keep Dani aboard through the broken window');
-  if(choice==='horn'){walk(16.6,-94.6);useSpot('horn');walk(16.6,-85.15)}
+  check(coachDir.people.dani.alive===stop&&coach.windows.some(w=>w.broken),'Dani only stays if stopped before the window breaks');
+  if(choice==='horn'){walk(16.6,-94.6);useSpot('horn');check($('msg').textContent===tr('Ramón se queda. Sal por atrás.'),'horn directs the player back');walk(16.6,-85.15)}
   else{walk(16.6,-85.15);useSpot('rear')}
-  check(coachDir.summary().decision===choice,'choose '+choice);
+  check(coachDir.summary().decision===choice&&current()?.id==='house','choose '+choice+' once and show the destination');
   tap('tbC');walk(13,-85.15);walk(3,-70);
   until(()=>coachDir.state==='over','low pass');
+  check($('msg').textContent===tr('Agáchate y no te muevas.'),'show the low pass warning before the dive');
   if(move){tap('tbC');forward(true)}
   check(P.crouch!==move,'crouch toggle at the low pass');
   until(()=>coachDir.state==='escape','let the hunter pass');
   if(move){forward(false);tap('tbC')}
-  check(coachDir.summary().taken.includes('Dani')===move,'low pass takes the last passenger only on the walking route');
+  check(coachDir.summary().taken.includes('Dani')===(!stop||move),'Dani is taken if he leaves or the group walks during the low pass');
   walk(-4,-55);walk(-30,-13);walk(-37,22,1);
   const r=coachDir.summary();
   lines.push(JSON.stringify(r));
   const party=Object.values(coachDir.people).filter(p=>r.alive.includes(p.name));
-  const expected=move||choice==='horn'?3:4;
+  const expected=4-Number(move||!stop)-Number(choice==='horn');
   check(P.won&&r.alive.length===expected,'reach the lit house with the expected passengers');
   check(r.stayed.includes('Ramón')===(choice==='horn'),'Ramón stays behind only for the horn');
   check(party.every(p=>p.fig.visible&&p.fig.position.distanceTo(P.pos)<10),'everyone counted as safe is physically with Lucía');
