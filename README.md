@@ -4,7 +4,7 @@ A first-person horror game that runs in the browser, built with **Three.js** and
 
 ## The Last Harvest
 
-A year after Tomás vanished on Route 9, Lucía and Nico drive past the farm with his camera. A truck overtakes them. On the recording, the driver’s seat is empty.
+A year after Tomás vanished on Route 9, Lucía and Nico drive past the farm with Lucía’s camera. A truck overtakes them. On the recording, the driver’s seat is empty.
 
 Press **Play** to follow a single story through the chapel, the drain, the farmhouse, the harvest, the cornfield, Last Light Diner, the station, the bell and the mill. **Chapters** unlocks as you play. This campaign uses its own saves.
 
@@ -65,9 +65,11 @@ Tomás hid **five tapes**. Check the tunnels and farm as you explore. The Harves
 | F | Night vision |
 | E | Use an item, open or close doors, enter or leave a hiding place |
 | G | Throw a bottle |
-| Q | Raise / lower camera |
+| Q | Raise or lower the camera, or toggle Nico’s flashlight while the camera is broken |
 | Z | Toggle 2× optical zoom and directional listening |
 | Esc | Pause, check the map or resume |
+
+In the drain, pick up the flashlight and follow the red light to the valve. The flashlight button replaces the camera button until you find Tomás’s camera. The recording can be skipped.
 
 **On phones / tablets:** left joystick to move, swipe the screen to look, and silhouette buttons: a running figure (run), a jumping figure, a crouching figure, the camcorder under a moon (night vision), an open hand (use / hide) and a bottle (throw). At the top, the camcorder raises or lowers the camera, the bars pause and the magnifier toggles zoom. Best in landscape.
 

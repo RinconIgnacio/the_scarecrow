@@ -34,6 +34,8 @@ Hold the chapel sighting across the fence. The window picks out the hat and the 
 of the coat. Even lightning must leave the face in silhouette. Keep all three views with the
 hunter at road distance, including the end of the turn. Check with reduced motion too.
 
+In the drain, leave the task and interaction prompt visible after the feed fails. The flashlight takes the camera button’s place until playback. Keep the last recording fixed to the valve shelf, with the counter inside the picture and steady mode free of tracking jitter.
+
 In the crypt the player can see the jacket without power. Raising night vision adds a stitched
 79 and the same figure as the first passage mark. The mark rewards optional observation.
 Keep the center of the viewfinder clear when stamina is full.

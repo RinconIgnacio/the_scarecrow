@@ -31,7 +31,7 @@ async function dressCast(story){
   actor.head.add(part(fake?'hollow':actor===story.reyes?'deputy':'head',skin),part('mouth'),part('lashes'));
   if(hat)actor.head.add(part(hat,hat==='baseball'?0xb09986:0xcaad94));
   if(fake)actor.head.add(part('stitches'));
-  else if(!hat)actor.head.add(part('temple'));
+  else if(!hat&&actor!==story.tomas)actor.head.add(part('temple'));
   for(const o of actor.upper.children.slice())if(o.isMesh)actor.upper.remove(o);
   actor.upper.add(part(coat,coat==='upper'?sleeves:coat==='uniform'?0xc8b59b:0xb4a293),part('seams'),part('gussets',sleeves));
   if(coat==='upper')actor.upper.add(part('collar'),part('soaked'));
@@ -63,6 +63,7 @@ async function dressCast(story){
   })
  }
  dress(story.nico,'jacket',0xc6ac9c,0xffe0cd,'baseball');
+ dress(story.tomas,'upper',0x58768f,0xc89676);
  dress(story.double,'jacket',0xa99488,0xd2d3cf,'baseball');
  dress(story.reyes,'uniform',0xa29883,0xe5bb99,'officerHat');
  story.reyes.head.scale.set(1.07,1.04,1.04);

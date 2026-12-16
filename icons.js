@@ -18,6 +18,7 @@ const TOUCH_ICONS=(()=>{
   tbP:svg(`<rect class="f" x="6.4" y="5" width="3.8" height="14" rx="1"/><rect class="f" x="13.8" y="5" width="3.8" height="14" rx="1"/>`),
   // Throw: a bottle tilted in flight with two motion lines.
   tbG:svg(`<g transform="rotate(32 12 12)"><path class="f" d="M10.8 2.4h2.4v4.4c1.6.6 2.6 2 2.6 3.7v9.3c0 .9-.7 1.6-1.6 1.6H9.8c-.9 0-1.6-.7-1.6-1.6v-9.3c0-1.7 1-3.1 2.6-3.7z"/></g><path class="g" d="M3 9.6h3.4M2.2 13.4h3.4"/>`),
+  torch:svg('<g transform="rotate(36 12 12)"><path d="M6 7h12l-3 5v9H9v-9zM9 12h6M12 4V1M6 4 4 2M18 4l2-2"/></g>'),
   tbCamera:svg(cam),
   // Zoom: a magnifier with a plus.
   tbZoom:svg(`<circle cx="10" cy="10" r="6"/><path d="M14.4 14.4 20.6 20.6M10 7.2v5.6M7.2 10h5.6"/>`)

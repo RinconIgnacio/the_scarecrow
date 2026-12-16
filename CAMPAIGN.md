@@ -1,13 +1,12 @@
 # The Scarecrow · The Last Harvest
 
-A year after Tomás disappears on Route 9, Lucía and Nico drive back with his camcorder. By morning Lucía has learned what else has been listening. The script includes both endings.
+A year after Tomás disappears on Route 9, Lucía and Nico drive back with Lucía’s camcorder. By morning Lucía has learned what else has been listening. The script includes both endings.
 
 The opening leads into nine playable chapters. The direct route with cutscenes takes about 26½ minutes in the navigation estimate. That leaves out searching, pursuit detours and deaths. The original design target was 105 minutes.
 
 ## Cast
 
-- **Lucía Ibarra** (player, 24). Drives. Careful. Carries the camcorder that belonged to her
-  older brother Tomás, who vanished on Route 9 a year ago tonight.
+- **Lucía Ibarra** (player, 24). Drives. Careful. Her older brother Tomás vanished on Route 9 a year ago tonight. She brings a camera to retrace his route.
 - **Nico Ibarra** (19). Her younger brother. Curious, loud, can't leave a thing alone.
   He talks to her over the whole game: through the truck window, down a drain, over a radio.
 - **Tomás Ibarra** (gone). His five tapes are hidden along the way. They are the lore.
@@ -36,7 +35,9 @@ Nico films from the truck at sunset. The player can pan and zoom. An unmarked tr
 
 ### 2. The Drain
 
-- Pick up Nico’s fallen flashlight. Follow the old irrigation tunnel under the chapel. Lucía taps twice, and something below her answers before Nico can.
+- The fall breaks Lucía’s camera. Pick up Nico’s flashlight. Follow the red light to the valve shelf in the irrigation tunnel.
+- Pick up Tomás’s camcorder. Its final recording plays from that same shelf. He hears two knocks, then one. The hunter catches him from behind and pulls him down the tunnel. Two more knocks sound beside the unattended microphone.
+- Watching or skipping the recording restores the camera, zoom and night vision. The five optional tapes still count separately. Lucía taps twice, and something below her answers before Nico can.
 - Five dead adults lie on the shelves and the worktable or against the wall. A name tag identifies the jacket hanging nearby. Before taking it, use infrared and zoom on the repaired pocket to recover a recording of Tomás.
 - A locked gate forces Lucía back to the bodies. A family photo, a night-shift badge from the mill, then the key. Start the generator and hide. The roots lead to the cellar.
 

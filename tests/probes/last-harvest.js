@@ -7,7 +7,7 @@
   check(!/espantapájaros|Solo paja|Cosidos a mano/.test(JSON.stringify(CAMPAIGN[1].goals.map(g=>g.say))),'No scarecrow dialogue in the crypt');
   check(!!zones.mill&&!!zones.diner,'Both new sets load');
   const skip=()=>{while(cut)endCut()};
-  const scenes=['ledger','lastLight','coffee','call','millArrival','lastTape','blackout','openLeft','openRight','home'];
+  const scenes=['lostTape','ledger','lastLight','coffee','call','millArrival','lastTape','blackout','openLeft','openRight','home'];
   document.querySelector('[data-lang=en]').click();
   const captions=scenes.flatMap(n=>STORY.scenes[n].map(s=>s.caption||s.line)).filter(Boolean);
   check(captions.every(l=>tr(l)!==l),'All new cinematic text translates');
