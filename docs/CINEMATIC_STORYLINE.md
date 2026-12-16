@@ -1,177 +1,105 @@
-# THE SCARECROW — The Last Harvest: repository-aware creative direction
+# THE SCARECROW — Quality reset / playable horror redesign
+**Owner directive, 16 December 2026.** The owner played the current game and is dissatisfied with the story, repetitive objectives, map, visual identity, lighting, animation weight, fear mechanics and creature appearance. This replaces the previous creative roadmap, NOT the game's code. Stop expanding chapters. Build and test a genuinely compelling short section before expanding the rest. Prior approvals of the previous story are not approval of its current implementation. The owner's approved original creature appearance, camcorder and music remain protected.
 
-**Owner request (2026-12-15):** review the actual game, retain its night-vision camcorder, adapt the preferred film-inspired story and visual design, support transitions to larger maps, and avoid accumulating duplicate content. This document replaces the previous hypothetical Godot design. It is the handoff to Codex, not a claim that gameplay has been implemented or tested in this review.
+## 0. Actual project and continuation
+Remote main inspected at 93dcf8be0f5485deb8fa6b04aa71e773ac64ab8d. Claude branch inspected at b3819a4e4c57f4d7d3a8c0db8f2e3a1e4d46161c; dev/cinematic-route9 at d5ec1f8d22bad9ec417485dad59f12ce4ce7ec7e. Check actual branch and unpublished local changes first; remote may advance. Read AGENTS.md, HANDOFF.md, TASKS.md, CAMPAIGN.md, DESIGN.md and ZONES.md. Do not restore an old entire tree, force push or overwrite others. Use a new or existing suitable dev branch, not main, and checkpoint frequently per AGENTS.md. Keep one handoff, one task list, one game. No duplicate scenes/assets, no extra campaign modes. Current CAMPAIGN.md documents a consolidated nine-chapter story and two endings; do not resurrect the previously separate modes or introduce another storyline alongside it. Existing engine Three.js r128 + JS, Web Audio and Blender GLBs. Preserve shared game systems, camera controls (F NV, Q raise/lower, Z zoom/mic), save compatibility, ES/EN, music, voices and licensed assets. This is an original creative direction, not a request to recreate a copyrighted game or movie.
 
-## 0. Read this first — no duplicate game or engine migration
-- The actual engine is **Three.js r128 / plain JavaScript / Web Audio / HTML/CSS**, with Blender-authored GLB assets and an optional standalone HTML build. NOT Godot. Continue the actual engine and use AGENTS.md's continuity protocol.
-- Preserve Lucía, Nico, Tomás Ibarra, Deputy Reyes, Route 9, the 1979 harvest legend, the original camcorder, localized dialogue/voice bank, current creature model and original music, and working gameplay. Do not introduce Ethan/Sarah or another fictional mythology alongside them. The preferred new story and geography are a migration of their existing campaign, not a second parallel campaign.
-- There are already two intentionally selectable modes, original campaign and La última cinta, with separate saves. Do not delete or silently merge either. Reuse the mechanics and story ideas from both; consolidate shared code and resources; propose any mode merger or retirement explicitly to the owner. No third mode.
-- Reuse, modify in place, replace where beneficial, then retire obsolete resources only after dependency checks and approval. No duplicate camcorders/HUD/AI, no copy of every scene, no backup folders or duplicate GLBs. Git history is recovery; private source assets stay private. Existing assets and credit/licensing records are preserved.
-- Inspect actual working branch, git status, unpublished commits, remote changes and HANDOFF.md/TASKS.md before editing. This audit is based on remote main at c738c592fa6a556659997b46ec24d8c39bc7ceaf; Codex's current local branch may differ. Do not reset, overwrite uncommitted edits or force-push. Development on a branch per AGENTS.md, main reserved for verified stable versions. Before broad or destructive changes, present migration matrix with file paths, compatibility, estimates/risks, and get owner approval. Once agreed, implement one small testable slice at a time, not all new locations at once.
-- Checkpoint every meaningful change and every 5–10 min of effective work per AGENTS.md. Update existing HANDOFF.md/TASKS.md in place; no new per-session documents. Commit and push to authorized branch; verify remote SHA. No false claims of visual testing.
+## 1. Creature identity — P0 visual regression, before creative changes
+User reports skin looks different. Do not assume cause. Last recorded changes to assets/creeper.glb include bd9c67bc7e (download recovery), 2b903ffc5e (claws/foot placement), 4e59c6593a (rig checkpoint). Current creature.js loads separate desktop and mobile GLBs; material path uses MeshPhongMaterial, linear encoding, normalScale .4, skin/coat specular, coat rain specular and hunterFace shader. Inspect geometry, embedded textures, vertex colors/tints, material color spaces, normals, lighting, shader and desktop/mobile asset parity. Compare with an owner-approved screenshot or actual earlier reference version, not an arbitrary oldest model. Render three neutral-light matched angles and an in-game moonlight/NV comparison at same pose, camera, exposure and device. Report culprit only if demonstrated; selectively revert appearance changes without reverting improved rig, foot planting, IK, CMU gait or stable gameplay. Do not replace the approved creature with a new model, recolor or redesign it without explicit approval. Maintain bat-like membranous wings. If the approved reference cannot be identified, show A/B versions for the owner's choice; do not guess. Keep temporary comparisons outside public repo.
 
-## 1. Verified repository inventory (static review)
-| Existing component | Evidence | Keep / adapt |
+## 2. Visual reference board — read and study the actual galleries/videos
+These are links to reference material, not licensed game assets. Do not download or redistribute third-party game models, textures, footage, or dialogue. Study composition, architecture, material response, light sources, pacing and player affordances; produce original artwork. No AAA fidelity claims; prioritize high-quality framing and authored atmosphere within browser budget.
+
+| Reference | Visual source | Specific translation to The Scarecrow |
 |---|---|---|
-| Browser engine + portable build | README.md, index.html, bundle.py | Keep. No Godot migration. |
-| Campaign | CAMPAIGN.md, story.js (STORY.campaign, scenes, stage); seven chapters + prologue and epilogue | Adapt existing chapter definitions, cinematic shots and transitions rather than create a new campaign. The script doc may lag actual story.js; code wins for current behavior. |
-| Characters/lore | CAMPAIGN.md: Lucía/Nico/Tomás Ibarra, Deputy Reyes, 1979 drought, harvest ritual | Keep canon; expand through tapes and existing mimicry. |
-| Alternate story | README.md, STORY.night, game.js: ?night=1, separate saves, evidence and choices | Keep mode compatible; reuse its clues, double, monitor, receiver, knock motif and ending logic where appropriate. No third campaign. |
-| Camcorder | firstperson.js (camcorder + hands scene); game.js setNV, cameraMode, powerDraw, drainCamera, updateTape; index.html/style.css HUD | Central mechanic. F NV, Q raise/lower, Z 2x optical zoom and powered directional mic; REC/timestamp/battery. Keep accessibility and touch. |
-| Evidence | game.js makeMark/updateTape, fieldmap.js, STORY.tapes | Preserve five tapes, film marks and rewards; use them to justify investigation and carry lore. |
-| Current map | farm.js, route9.js, hollow.js, rooms.js, cellar.js, orchard.js, valley.js, silo.js, places.js | Farm, Route 9, chapel/cemetery, house/barn, creek/bridge/pump shed, woodland/corn, bus/lookout. Reuse. |
-| Zones | ZONES.md, crypt.js, station.js, game.js addZone/enterZone | Farm/crypt/station already supported. One visible at once; current other groups remain built in memory. Add independent zones only when justified; true lazy loading/disposal is a separate performance change requiring tests. |
-| Cinematics | story.js scenes including prologue, chapelSighting, ditch, fall, intro, roof, cruiser, taken, epilogue/ending-related scenes; game.js cinematic staging | Modify existing shot definitions and cues. Chapel sighting ALREADY exists (~19 sec from 6+5+4.5+3.5 s shots), including bundle drop and head turn. No duplicate sequence. |
-| Actor | creature.js loads assets/creeper.glb?v=16, skinned actor, Wing_L/R and WingTip_L/R, coat/hat/head/jaw; LOD index | Keep rig and model. Inspect membrane geometry and actual motion; no assumption that additional finger bones exist. Bat-like flaps are required. |
-| Hunt / stealth | predator.js, game.js, wingshadow.js, doors.js, crows.js | Keep sensory model, memory, crouch, noise, hiding, flyby, warnings and fair escape. Expand carefully. |
-| Mimic and voices | echoes.js, mimic.js, storyprops.js, face.js, audio.js, assets/voices.js, language.js | Use existing double, family knocks, monitor and original voice acting. 228 lines/locale per README; don't invent new voice bank. |
-| Sky and audio | weather.js storm/rain/dawn, farm.js materials, audio.js Web Audio HRTF, original music and audio credits | Preserve rain, accessibility and audio. New daylight profile is proposal for prologue/church only; keep the established night look elsewhere. |
-| Tests and continuity | tests/README.md, tests/probe.sh, tests/probes.sh, tests/night.js, AGENTS.md, HANDOFF.md, TASKS.md | Run real browser and both input paths, verify live visuals, document results. Prior test results in HANDOFF are not results of this review. |
+| Resident Evil 7 | [Capcom official concept gallery article](https://game.capcom.com/residentevil/it/news_topics-201702211000.html), [Capcom plantation house screenshots/trailer](https://news.capcomusa.com/capkel/blog/2016/08/17/new-found-footage-surfaces-for-resident-evil-7-biohazard) | Realistic domestic proportions; cohesive room layouts; recognizable stair, kitchen, porch; stains localized at leaks, hand-contact wear, objects arranged for plausible human use. Doors and windows communicate routes. |
+| Outlast 2 | [Red Barrels official game page](https://redbarrelsgames.com/games/outlast-2/), [publisher screenshot gallery](https://thegameextras.com/game/outlast-ii/screenshots/) | Rural isolation, camcorder POV, NV grain and darkness; landmarks and readable paths; player vulnerability and meaningful camera use. No copied cult, maps or HUD. |
+| Alien: Isolation | [Creative Assembly developer article](https://blog.playstation.com/archive/2014/10/07/creative-assembly-brought-iconic-monster-life-alien-isolation), [GDC Building Fear talk](https://www.gdcvault.com/play/1021852/Building-Fear-in-Aliens) | Systemic predator, investigation of noise/last known position, tension and relief, distinct search behavior; no teleporting in view or omniscience. Build on existing predator.js/game.js. |
+| Alan Wake 2 | [Remedy official screenshots](https://www.remedygames.com/games/alan-wake-2), [Northlight rendering breakdown](https://www.remedygames.com/article/how-northlight-makes-alan-wake-2-shine), [environment artist forest gallery](https://jazapataa.artstation.com/projects/QX6zbr), [art direction forest gallery](https://juhanijokinen.artstation.com/projects/g0vK48) | Layered forest silhouettes, varied vegetation, restrained fog, wet rough surfaces and motivated practical lights, warm/cool separation, authored vistas. Do not attempt path tracing or copy their engine. |
+| Jeepers Creepers (2001) | [Film location photography](https://horror-explorer.com/2022/05/18/jeepers-creepers-2001/), [film location then/now](https://www.thennowmovielocations.com/2018/06/jeepers-creepers.html) | Lonely rural road, disturbing distant church silhouette, dark subterranean contrast, ordinary refuge, gradual escalation; original story, creature, scene layout and shots. |
 
-Camcorder implementation details: powerDraw currently drains NV at 1/82 per second and zoom at 1/328; optical zoom remains available without power. The emergency charge recovery up to 12% with camera lowered is conditional on night mode; don't blindly change campaign balance. Filming marks and battery rewards already exist. Preserve authored hint logic and no mandatory evidence requiring impossible power. A collected flashlight is an existing plot prop; do not turn it into a replacement for night vision. Test battery-zero accessibility, camera transitions and evidence line of sight.
+### Art direction / scene brief
+Rural America around the early 2000s. A plausible inhabited county abandoned in a hurry, not a random procedural sandbox. The Ibarra farm has recognizable local history, family photos and utility infrastructure. Landmark silhouettes: whitewashed Gothic chapel with dark bell tower; farmhouse porch lit by one warm lamp; mill beyond tree line; old utility poles following Route 9. Dry grass under cloudy sunset, weathered wood with varied boards, moss where water collects, chipped paint at handles, gravel transitioning to mud. No uniform brown color or random grime on every surface. Vary terrain elevations, tree species/density and sightlines. Build foreground/midground/background. Each room has a practical function, readable circulation, intentional clutter and an identifiable focal point. Keep interiors proportionate, with plausible furniture and construction.
 
-## 2. Film reference study and visual board
-Jeepers Creepers (2001) uses a recognizable ordinary rural environment, open daylight tension, an ominous truck, isolated church and exterior drainage pipe, underground discovery, diner, warning from a stranger, police encounter, isolated house, station and industrial end image. Use the emotional functions rather than copying the exact plot, shot choreography, dialogue, film song, costume, truck markings or monster mythology. We retain the Ibarra story and its own harvest ritual. Sources: [contemporary review (LA Times)](https://www.latimes.com/archives/la-xpm-2001-aug-31-ca-40364-story.html), [film plot and production overview](https://en.wikipedia.org/wiki/Jeepers_Creepers_%282001_film%29), [filming locations with images](https://horror-explorer.com/2022/05/18/jeepers-creepers-2001/), [local production reporting](https://www.ocala-news.com/2025/03/21/jeepers-creepers-was-filmed-in-marion-county-25-years-ago/), [then/now location photographs](https://www.thennowmovielocations.com/2018/06/jeepers-creepers.html). Reference review is based on published sources, not a frame-by-frame playback of the film.
+Lighting targets (illustrative, not fixed shader constants): dusk sky #A6A9A1; warm horizon #C7A276; grass #6D7350; chapel wood #9C9586; storm ambient #202D38; warm lamps #D8A16B; NV deep shadow #101C12, midtones #557B4D, highlights #B2CBA1. Use real light sources, ambient fill, contact shadows, controlled fog depth, limited bloom, restrained grain, no excessive green outside NV. Audit renderer color pipeline before touching textures. Reuse existing weather.js. Prefer optimized baked AO/lightmaps, practical point/spot lighting and selective shadows, after measuring. Keep silhouettes readable on both mobile and desktop. Render before/after from same positions, with NV off and on. Darkness should conceal the threat, not conceal every doorway.
 
-### Visuals for Codex — reference-only, no binary copies
-These are external reference images, not assets approved for redistribution or screenshots of the game. Use the source page if remote embedding fails. Do not download film frames into the project or trace exact sets; create original geometry and use licensed/own textures.
+## 3. Gameplay pillars — every interaction must have purpose
+1. Investigate because the player wants to know what happened, not because a checklist says collect three items.
+2. Information is a resource: viewfinder, zoom, directional mic, footage, sound patterns. Each clue changes a decision or understanding, not just increments a counter.
+3. Physical actions have costs: noisy grate, slow door, sprint, heavy object, limited camera battery. Clear feedback before danger.
+4. The creature is a living presence, not a timer or guaranteed jumpscare. It watches, listens, probes and occasionally withdraws. Its cues and escape rules are readable, but its exact behavior is not predictable.
+5. A memorable map is made by routes, landmarks, composition and consequences, not square kilometres. Multiple linked zones allowed; transition by car, stair, door, fall or narrative travel. Existing enterZone/addZone and fieldmap systems should be reused.
+6. Narrative motivation: Lucía wants closure about Tomás; Nico wants evidence and believes he may be alive. Their disagreement changes decisions. Keep existing identities/voices and original song, but rewrite story beats that are boring. The 1979 ritual is optional background evidence, not a lecture.
+7. Remove fake searches: no inspect A then B then guaranteed C, no randomizing that exact chore as a substitute. If an item is essential, give environmental hints to its plausible location and permit direct discovery in any order. Optional clues genuinely optional; no hidden objective locks. Never add collectible count solely to pad time. Existing key/parts loops should be cut or compressed when they contribute nothing.
 
-**Road composition / openness**
-![Road and old utility vehicle, film reference](https://www.ecartelera.com/images/sets/23900/23974.jpg)
-Source: [eCartelera film reference](https://www.ecartelera.com/noticias/curiosidades-jeepers-creepers-41756/). Read the open horizon, ordinary daylight, tiny human scale, and threatening vehicle silhouette. Keep our Route 9 curves and actual vehicle assets.
+## 4. Proposed playable script: ROUTE 9 — A VOICE IN THE DRAIN
+15–25 minutes target, not a timer. Reuse existing opening, chapel, crypt and farmhouse arrival. This script is a replacement for the repetitive opening goals; not a new mode. The owner may change it after playing. Spanish lines below are draft; use existing voiced lines where semantically compatible and both locale subtitles for any new lines, no fake claim of voice production. Avoid a scene-by-scene recreation of Jeepers Creepers.
 
-**Church silhouette / isolation**
-![Churchyard and roof cross, film reference](https://image.tmdb.org/t/p/original/fHx2yp18edAFxXR54N0opI6UBfn.jpg)
-Source: [film image listing](https://www.cinebymovies.com/movie/8922/jeepers-creepers). Read the lonely tree clearing, aged roof, cross and crows. Our chapel already exists; enhance it into an imposing original rural Gothic landmark, not a film replica.
+### Beat A — Ordinary world (2–3 min)
+Exterior: wide shot of Route 9 as sunset gives way to a distant storm. Warm horizon, roadside fence, trees, recognizable tower in distance. Cabin interior: dashboard, worn fabric, soft motor vibration. Allow player to look/zoom rather than prolonged forced cinematic. Nico holds camera, Lucía drives. A family photo on visor makes their relationship tangible.
+NICO: «¿Te acuerdas de lo que dijo Tomás antes de venir?»
+LUCÍA: «Que iba a estar de vuelta antes de cenar.»
+NICO: «Entonces no vamos a irnos sin saber.»
+A utility truck approaches, radio momentarily loses signal, vehicle passes. Player can record the empty seat or miss it without failing. Footage becomes optional evidence. Chapel appears in a clearing; creature a distant dark shape manipulating a cloth-wrapped bundle. The siblings disagree on what they saw. A sudden road hazard/encounter strands them. Use existing route/ditch shots and keep mystery; avoid needless exposition, prolonged forced camera motions and exact film copy.
+LUCÍA: «Quédate con las luces encendidas. Voy a buscar ayuda.»
+NICO: «Lu… creo que alguien estaba pidiendo ayuda.»
 
-**Diner / threshold from safety to isolation**
-![Roadside diner film location then and now](https://2.bp.blogspot.com/-KlLInnKkqS4/Wxt9cEBU-DI/AAAAAAAAIkE/Uk-TcIAZgFwE00CUNSQJ9g6TMR9GONgoQCLcBGAs/s1600/Screenshot%2B%25284567%2529.png)
-Source: [Then & Now Movie Locations](https://www.thennowmovielocations.com/2018/06/jeepers-creepers.html). Small low building, broad gravel parking apron, warm windows, fuel forecourt and surrounding darkness. Build original version, not same signage/layout.
+### Beat B — The chapel yard (3–5 min)
+Layout: road at a distance, truck in ditch, footpath into churchyard. Three meaningful landmarks — bell tower, porch, drainage embankment. A stone wall and broken fence form believable alternate routes; bushes and tree lines create sightlines rather than maze filler. Strong establishing shot, no obstructing tree; approach allows deliberate choices. The tower is always a useful guide.
+Only main objective: «Averigua de dónde viene la voz.» Not three mandatory searches. Player hears two knocks, then one, from an intermittent direction. Footprints or disturbed grass suggest the rear; a piece of familiar fabric catches on a railing. Use zoom/mic to locate the sound; subtitles/visual vibration offer equivalent accessibility. Player who already spots drain can go straight there. Optional chapel interior reveals family photo/1979 mark, but does not gate entry.
+At drain: iron grate is physically damaged. Existing interaction adapts into either a quiet longer effort using its loose hinge or a louder short action with an obvious existing tool. Prototype only if grounded in current collision system; offer alternate valid route through a side access if feasible. No arbitrary key hunt. Noise raises suspicion only if creature is within its authored perception rules; signal outcome with scrape/footsteps. Creature can be glimpsed beyond the cemetery, not automatically chase.
+NICO (radio): «He oído a alguien. ¿Estás bien?»
+A faint voice from below: «Lu…»
+LUCÍA: «¿Nico?»
+NICO (radio): «Estoy en la camioneta.»
+Lucía has a credible reason to investigate: the voice may be Tomás. Use current fall or a deliberate descent with visible ledge, not forced stupidity; preserve cinematic skip and correct spawn.
 
-**Visual art targets (original):** day road: warm straw #B6A473, oak #536444, weathered asphalt #77766F, sky #D3D5CB; chapel: faded ivory #B7AA95, oxidized roof #74564A, timber #66574A; night: cool #19292E, warm lamps #D7A86C, existing REC #FF5039; NV: phosphor green reserved for camcorder, deep blacks and readable midtones; mill: oxidized steel #686B68, rusty orange #80503A, sparse amber industrial lamps. Color values are design targets, not mandatory new shaders.
+### Beat C — Beneath the chapel (5–8 min)
+Layout: small entry chamber, service passage with partial overhead light, central storage/effigy chamber, branching service corridor and a root shaft exit. Use crypt.js, not another crypt. Wet masonry, shallow water, rust, roots, belongings and empty hooks. Quiet moment to let player absorb geography. Existing camera recovery story: if current fall breaks camera, retain recovery of Tomás's camcorder but remove gratuitous steps before meaningful use. NV is core, not a constant filter. One optional frame shows Tomás's stitching and evidence log. Existing recording on shelf reveals his last known direction, using existing voice bank as possible.
+Environmental puzzle: an illuminated cable leads to a jammed gate; player can follow cable to accessible breaker and understand its mechanism. Alternate crawl/service route with distinct noise/exposure tradeoff if existing geometry permits. No arbitrary fuel/key/photo/badge chain and no forced backtracking to the same objects. If alternate route exceeds scope, one clear environmental solution is enough. The puzzle remains solvable with depleted battery through fixed light/visual cues.
+A sound repeats the family knock. It stops when player stops. An unfamiliar shape passes behind grating; optional evidence can be recorded. It returns in an unexpected direction but never spawns in view. Dynamic encounter gives player control: hide behind cover, retreat, or carefully slip past while it inspects a sound. No mandatory 90-second wait; progress when threat has genuinely moved or player creates a viable route. If spotted, readable chase warning and at least one viable escape. Do not script guaranteed death.
+NICO (radio): «Dos golpes, Lu. Como antes.»
+VOICE (from farther in tunnel): «Dos golpes, Lu.»
+LUCÍA (whisper): «No puede ser.»
+Silence, then a familiar object in the exit shaft provides a meaningful revelation that Tomás reached the house. The player chooses whether to record another clue or leave, without artificial punishment.
 
-## 3. Multi-map architecture — one campaign, several zones
-Four conceptual map groups, not a mandate to create four new files. Our existing farm is the core and existing crypt/station are independent zone builders. The county can contain more than one independently loaded zone. First inspect current scale, nav bounds, geometry and transition hooks.
+### Beat D — Home is no longer safe (3–5 min)
+Root shaft leads to existing Ibarra cellar. Map transition preserves state and direction; no new manager. Warm lamp from upstairs contrasts green NV. The house feels familiar: family photos, furniture, old dishes, shoes near entry, meaningful room layout. Nico reunites with Lucía. A working or partially working CB contact offers one believable path to help; no repeated fuse fetch chain. If power restoration needed, make breaker accessible with obvious cable/labels and physical interaction. Let the player freely examine two optional family artifacts that illuminate Tomás.
+LUCÍA: «Tenías razón. Estuvo aquí.»
+NICO: «¿Encontraste su cámara?»
+LUCÍA: «Encontré algo que sabe cómo hablaba.»
+Two knocks on exterior window while Nico stands inside. Hold silence for a moment. An optional glance reveals a still silhouette in reflected glass or a shadow under porch light. No mandatory jumpscare. End slice on dilemma: trust radio signal or stay with Nico. No new ending or full chapter extension until owner sees playable result.
 
+## 5. Map and pacing storyboard
 ```mermaid
 flowchart TD
-  A["01 • ROUTE 9 — compact prologue / existing road"] --> B["02 • CHAPEL — existing chapel and cemetery"]
-  B --> C["CRYPT — existing crypt.js"]
-  C --> D["03 • IBARRA COUNTY — existing farm as main exploration hub"]
-  D --> E["Diner / fuel stop — optional new small zone"]
-  D --> F["Farmhouse / barn / creek / corn / bus — existing"]
-  E --> G["Sheriff station — existing station.js"]
-  F --> G
-  G --> H["04 • MILL — proposed new finale zone"]
-  H --> I["Dawn epilogue — reuse existing farm or road"]
+ R["Route 9 / dusk / playable cabin"] --> D["Stranded truck / ditch"]
+ D --> Y["Chapel yard / bell tower / sound"]
+ Y --> P["Drain / loud or quiet interaction"]
+ Y -. optional clue .-> I["Chapel interior"]
+ I --> P
+ P --> C["Crypt entry / recover camera"]
+ C --> E["Effigy chamber / Tomás evidence"]
+ E --> G["Gate / visible cable / breaker"]
+ E -. optional alternate .-> S["Service crawl / higher exposure"]
+ G --> H["Root shaft"]
+ S --> H
+ H --> F["Farmhouse / familiar refuge"]
+ F --> X["Two knocks / suspense"]
 ```
+Use recognizable landmarks, distinct color and sound signatures, wide exterior then tight interior then safe warm room. Main path ~15–25 min of natural exploration, not artificially prolonged. Later approved campaign arc: ordinary diner refuge, rural station blackout, industrial mill finale, emotional choice based on evidence. These locations already exist in current campaign; improve/rewrite in place rather than append. Future larger county map may load separately. Do not expand now.
 
-- Highway: existing road geometry and prologue shots first; separate lightweight travel stage only if it measurably improves performance or staging. Do not duplicate road meshes/vehicles.
-- Chapel & crypt: chapel and cemetery already sit on farm; preserve coordinates or explicitly migrate associated tape/goal/door/nav/map references. Existing chapel and crypt may remain two distinct scenes with cinematic fall transition. No redundant church.
-- County: reuse farm as largest semi-open hub. Keep Ibarra house, barn, corn, creek/bridge, pump shed, bus, lookout, orchard/woods and existing repair loop. Diner or larger town stretch can load after travel rather than enlarge the farm beyond current navigation limits. Sheriff's station remains a dedicated existing zone. Connect narrative by radio, road or travel cutscenes.
-- Mill: genuinely new industrial level only after core migration works; compact, detailed, no vast empty terrain. If silo assets already exist, inspect reuse (silo.js). Use own scene identity.
-- Existing enterZone swaps group visibility, colliders, wardrobes, marks, nav/fog and NV settings; preserve this contract. Current canFly is farm-only; inspect whether additional outdoor zones need explicit flight capability rather than treating new interiors as farm. Current bounds ±110m, 1 unit = 1m, zone geometry budgets in ZONES.md; don't arbitrarily stretch global grid. No new competing manager. Update goals/spawns/points, item IDs, zone IDs, stage maps, save schema/version and chapter select deliberately. Lazy loading is optional if measured memory requires it; reuse existing group system first. For major changes, offer migration or clear fallback for old saves rather than silently deleting them.
+## 6. Fear, animation and physics implementation
+Existing creature has authored skeletal animation, foot planting, limb IK and CMU gait calibration. Preserve improvements. Audit before adding systems. One small, high-quality set of interactions: planted feet with no visible slide, pelvis shifts over support foot, head leads turns, knees absorb stops/landing, grips maintain contact, object reacts to gravity after release, secondary coat/hair motion where existing rig supports it. Bat wing roots/tips coordinated, powerful downstroke, folded recovery, glide/landing momentum. No feathered flapping; no excessive camera shake or sudden acceleration. Use baked Blender clips for complex acting when warranted, lightweight spring damping and fixed/substep simulation for physical props, use existing collision system. Don't change original creature look as a side effect. Sound on contact frames, varied footstep surfaces, door creak, breath, spatial HRTF, deliberate silence. Do not create new heavy physics engine without measured benefit.
+Fear system: keep existing noise/LOS/hunt/roof mechanics, tune director with low tension → uncertain sign → search → threat → relief, not relentless loop. Observations, sounds and shadows can be decoupled from actual attack, with consistent rules. No arbitrary instant kill, no teleport visible, no omniscient hunter, no repetitive waiting. Quiet times matter. Subtitles communicate direction and family knock pattern for accessibility. Avoid flashing effects when reduced motion enabled.
 
-```mermaid
-flowchart LR
-  S["story.js: chapters / scenes"] --> E["game.js: enterZone / campaign runner"]
-  E --> F["farm"]
-  E --> C["crypt"]
-  E --> P["station"]
-  E -. approved future .-> N["diner / mill"]
-  K["Existing camcorder • AI • audio • saves • UI"] --- E
-```
+## 7. First implementation tasks and acceptance
+A. Capture matching creature comparisons, establish original look, identify regression and restore only approved appearance. Keep animation improvements.
+B. Graybox chapel/crypt/house route in existing scene modules; remove/replace redundant objective chains in story.js, ensure goals reflect player intent and existing save/rewind logic. Prototype an environmental puzzle and one real encounter, not 10 new mechanics. Keep actual map coordinates/zone IDs unless justified; update fieldmap, spawns and navigation if changed.
+C. Art pass on one small section: lighting, geometry proportions, surfaces, props and environmental storytelling. Show before/after actual gameplay shots of road, church, NV crypt and house. Study reference galleries before creating art. Validate desktop/mobile GPU cost, readable darkness, no visual plastic sheen.
+D. Animation/foley pass: show body-weight interactions in motion, synchronized sound; video normal/slow speed with close view and actual playable camera. Do not use unapproved model swaps.
+E. Run automated regressions and human-style playthrough (without teleport or debug assistance) twice on separate seeds if applicable. Note real bugs and actual untested items. Player should understand why each objective matters, find solution from clues, feel suspense and relief, and have a viable escape. Ask a human to play blind; test if they can describe the map and story and identify moments of genuine fear vs boredom. Passing tests does NOT prove fun. No scripted claims of quality.
+F. Deliver playable private/local browser version and portable build, short gameplay video with actual sound, matched screenshots. Keep generated captures/builds outside public git. Stop at stable checkpoint and let owner judge before adding chapters. Do not deploy unfinished work to main. Use meaningful commits every 5–10 minutes when pending per AGENTS.md, push to active development branch, verify remote SHA, update existing HANDOFF.md/TASKS.md. Never fabricate test results or claim to have watched a reference video if not accessible.
 
-Transitions should feel like part of the film: car window shot, engine/radio fade, fall into crypt, door crossing, travel or blackout. Preserve battery, inventory, tapes, checkpoint, companion state and locale according to existing chapter rules; no accidental duplicate actors or sounds. Test skip, pause, reload, rewind, chapter select, both modes and touch.
-
-## 4. Story and cinematic redesign — preferred direction, adapted to actual canon
-**Working subtitle: The Last Harvest / La última cosecha**. Keep title The Scarecrow. Original characters and 1979 ritual. Lucía and Nico return a year after Tomás disappeared; Tomás's camcorder and five tapes are central. The entity's mimicry learns voices and memories, but not perfectly. Foreshadow mismatched family knocks and phrases using existing double mechanics. Preserve actual current endings until approved replacement; a false-survivor finale may adapt the existing double ending rather than add another redundant ending. Current campaign target is ~1h45 by CAMPAIGN.md; don't impose previous 3–5h target. Focus quality and pacing first.
-
-### A. Route 9 — enhance existing prologue / ditch
-Existing: story.js prologue/tailgate/pass/freeze and ditch/ram/stay; actual opening is stormy night, not daylight. Proposal: start at late-afternoon or overcast golden light to capture the movie's daylight unease, then gradually introduce storm before or after chapel. Keep night prologue if owner or tests favor it; preserve one-night mode's night lighting. Existing weather.js supports storm and dawn, daylight is not verified feature.
-Setting: narrow rural road, broad open pasture, wire fences, power lines, old oaks, ditch, worn road paint, sparse houses, wind pump and vehicle silhouettes. Keep existing Route 9 shape and props. Original car/truck assets. No exact film license plate.
-Camera: 28mm-equivalent wide horizon, 35–50mm interior, mirror/hand insert, distant compressed silhouette; adjust FOV to actual aspect. Existing prologue 26s approx, extend only where performance/voice timings allow. Lucía drives and Nico films with Tomás's camera; calm sibling exchange establishes relationship. Truck approaches and vanishes. The recorded frame reveals nobody visible at the wheel. Preserve the existing dialogue unless a targeted replacement is needed. Windshield reflections, suspension, eye lines and hands, horn/motor/road sound, static, no full monster reveal. Ditch sequence uses same existing truck staging and restores controls at valid spawn.
-
-### B. Ibarra Chapel — refine chapelSighting, no second cinematic
-Existing: four shots (sighting, feed, turn, departing) with camera coordinates, FOV, dialogue, flash and actor cues in story.js; game.js stages them. Actual chapel/drain/evidence goals already exist. Improve the single existing sequence.
-Environment: original Gothic rural chapel with stronger bell-tower silhouette, weathered wood, stone footing, steep roof, pointed windows, damaged glass, ivy and damp steps. Keep cemetery/altar/fan-belt/key puzzle, exits and paths usable. A clearing reveals the side of the chapel from the existing road. Corrugated drain mouth beside wall, rust, moss, damp gravel and shadows; keep actual collision and grate geometry. No extra cathedral.
-Storyboard targets, adaptable to current shot timing:
-| Shot | Framing and animation | Sound/lighting |
-|---|---|---|
-| Sighting | Moving car view; chapel, parked vehicle, branches in foreground, distant figure | Ordinary wind/insects in day or rain in night; building silhouette readable |
-| Feed | Medium-long view of figure adjusting cloth-wrapped bundle and releasing it at drain; believable hands, spine, knees, gravity and prop motion | Fabric, gravel, hollow metallic echo; no graphic close-up |
-| Turn | Moment of complete stillness followed by independent head turn; coat and pale hair if model supports them; silhouette over face | Sudden environmental lull; restrained sting, voice timing intact |
-| Departure | Return to car and eyeline; road curves away, figure lost behind chapel; optional REC/zoom framing | Engine, wind, Nico's existing warning |
-Maintain safe prop cleanup on skip/rewind. Existing feed and turn animation should be refined, not removed/recreated in another file. No shot-for-shot film reproduction.
-
-### C. The Drain — expand camera-driven exploration in crypt.js
-Existing: fall cinematic, torch plot pickup, larder, effigy chamber, Tomás's jacket, blocked routes, key/gate/fuel/generator, hide/survive, root shaft to cellar. Preserve goal chain or intentionally tune it; no separate duplicate crypt.
-Visuals: brick vaults, wet roots, shallow water, old iron pipes, cloth bundles/effigies, clothes and watches, photographs and cassette labels. Keep existing larder and scarecrow motif rather than copy the movie's body mural. Use phosphor-green NV image with grain, REC and battery HUD; normal view dark but navigable. Warm generator lamp gives real contrast and orientation.
-Design: record evidence, examine Tomás's jacket and tapes, hear Nico from above then wrong-direction voice/knock. Use existing spatial mic and echoes where appropriate; distinguish true and false calls by known family knock pattern, subtitles and observable clues. Avoid spending required battery on impossible objectives. Keep stealth, escape via root shaft into Ibarra cellar; no replacement flashlight UI.
-Camera: camcorder POV for discovery, one restrained close view of jacket, silhouette beyond grating, then return input. Drips, echo, wet footsteps, cloth movement, breathing and noise that affects AI. No arbitrary forced death.
-
-### D. The House / The Harvest — existing farm as main playable county core
-Existing house fuse/radio call to Reyes, barricades and siege; repair truck with key/gas/fan belt and cemetery key; barn, corn, bridges, creek, pump shed, bus, lookout, recordings. This is already the large core. Keep and enrich.
-House: aged family photos, Tomás's room, worn floorboards, CB radio in warm lamplight, rattling windows. Use existing family knock/audio mimic from La última cinta; don't add a second dialogue system. A false Nico call comes from the wrong side of house; show silhouette only briefly; player identifies mismatch with captions/audio. Existing barricade and survival timing tested by probes.
-Harvest: keep keys, gas, chapel altar belt, chase/hide, optional tape exploration, existing clear pathways and cover. Improve material detail/lighting and cinematic landmarks without multiplying props/triangles. Route 9 and corn paths stay legible. Use crows, wing shadows, weather and brief calm intervals. Optional old radio operator contact (voice or existing NPC) rather than an entirely new farmhouse: delivers local ritual warning through evidence. No forced extra fetch quests.
-
-### E. The Wings — existing chapter and roof sequence
-Existing Nico lantern trail, reunion, escape, roof/vehicle attack, aerial AI. Preserve the creature's mystery until the first clear flight reveal. Current actor already has wing roots and tips; use current pose and animation code. Do not make a second skinned actor.
-Bat-like wing target: folded leathery membranes close to back, unfold through shoulder and tip articulation, coordinated chest/legs, strong downstroke with delayed tip, folded recovery upstroke, bank/glide and flare/landing. Membranes flex through skinning; inspect actual rig before asking for additional joints. No feather-flapping or bird particles. Crows are separate ambience. Keep silhouette and hat/coat details currently present, but avoid further copying film design.
-Sound: existing flap/flight sounds inspected via audio.js and predator.js; improve only if visual/audio reference shows it is needed. Deep air displacement and leathery flaps, wind, claw contact, impact with readable warning. Keep current flight warning, dodge and fixed dive path fairness. Camera zoom and mic can foreshadow movement; never make hearing mandatory without visual/subtitle cue.
-
-### F. Last Light Diner — new short zone only if approved
-Film reference function: ordinary refuge. Insert after truck repair/escape and before sheriff arrival, or use a brief stop in a town travel cinematic if scope is smaller. Original diner with fuel canopy, old booths, coffee, phone, local flyers, parking gravel, warm fluorescent light and neon. A clerk/dispatcher receives a contradictory call using Nico or Reyes's voice; use current voices if compatible, otherwise subtitles and a small number of new authorized lines. Let player recover and examine one tape/clue; avoid repeated repair tasks. The scene adds a new location and contrast, not a second hub or alternate mode. Use existing asset helpers and one new zone builder only if needed.
-
-### G. A Road Without Help / The Station — enhance existing station
-Existing cruiser arrival, prisoner story, state police radio, missing Reyes, hidden Nico, generator fuel/spark plug, street pursuit and bell. Already a substantial location and story; don't rebuild.
-Travel reference: wet rural junction, washed-out bridge, emergency lights, interrupted radio. Use current existing cruiser shot and radio plot (bridge washed out) to imply a wider county instead of requiring kilometers of road.
-Station: preserve office, records, holding cells, interview room, back corridor, shed and street. Improve recognizable lighting, monitors/dispatch audio, signs, grounded props and suspense. Existing prisoner lore ties 1979 ritual and family knock together. Power goes off: camcorder NV and mic become useful; lamp/monitor silhouettes and doors create tension. Use existing two-voice motif and monitor/echo logic. Keep current generator and shelter/escape fairness, don't add duplicate power puzzle. The Bell's two boys in interview room is a natural existing setup for false survivor. After station, proposed mill trail via tape/radio evidence; adapt taken/ending cinematic only if owner approves new finale, preserve current ending until then.
-
-### H. The Last Harvest — proposed industrial finale
-Film inspiration: industrial isolation at dawn, emotionally unsettling resolution. Original mill/silo complex, corrugated metal sheds, loading dock, silos, old conveyors, steel stairs/catwalks, machinery, records room, relay cabinet and overgrown exterior. Inspect silo.js and reusable props. Compact zone with well-marked objectives, not huge factory.
-Plot: Lucía follows Nico's evidence after station; finds Tomás's remaining recording and learns the entity can mimic a person but fails on family-specific memory/knock. Use existing double model/poses rather than another creature. Evidence distinguishes Nico's authentic voice from mimic. Final choice rescue/escape or existing sacrifice/disappearance logic; do not arbitrarily expand ending count.
-Cinematics: distant mill at storm's end, slow traversal through metal corridors, radio needle, REC close-up, contradictory voice, reveal or restrained silhouette, dawn aftermath. Audio: metal reverb, drips, electrical noise, original music motif. No film eye-removal recreation. Keep existing ending motif of Nico's jacket on post and still-recording camera, or replace with approved false-survivor variation: Lucía and apparent Nico leave at dawn, a familiar knock or memory response is subtly wrong, original musical motif on radio, cut to REC/static. The existing passenger/double ending already has related material; reuse it. No unsupported shape-shift rule; establish through current double evidence first.
-
-## 5. Camera grammar and visual storyboard concepts
-```mermaid
-flowchart LR
-  A["Open landscape / vehicle"] --> B["Distant chapel silhouette"]
-  B --> C["Bundle / stillness / head turn"]
-  C --> D["REC POV / green crypt"]
-  D --> E["Warm safe interior / radio"]
-  E --> F["Dark station / contradictory voices"]
-  F --> G["Membrane silhouette / flight"]
-  G --> H["Industrial dawn / REC ending"]
-```
-Visual rule: begin wide and ordinary, hold distant ambiguous threat, then increasingly restrict viewpoint; use camera only when motivated. Do not overuse shakes, jumpscares, zoom, constant rain flash, sudden cuts or same chase loop. Existing reduced motion setting must work in added shots. Dialogue timing must match bilingual voice clips. Use film-inspired art, not film footage.
-
-| Shot environment | Composition / color | Camera use |
-|---|---|---|
-| Highway | Wide open horizon, warm natural light to storm | Camcorder in Nico's hands, occasional mirror insert |
-| Chapel | Bell tower, cross silhouette, foliage, worn wood | Distant optical framing and subtle REC |
-| Crypt | Black masonry, phosphor green, isolated warm generator | Player NV, evidence framing, sound localization |
-| Farm | Warm lamps against blue-gray storm, corn silhouettes | Raised/lowered camera meaningful, existing HUD |
-| Diner | Warm booth / dark windows, neon reflection | Stable conversation, no gratuitous handheld |
-| Station | Fluorescent office -> blackout -> generator | NV in dark, monitor/receiver close view |
-| Flight | Backlit membrane silhouette, wing shadow on ground | Follow without violent shake, existing warning |
-| Mill | Rust and steel, amber lights, dawn beyond doorway | REC and evidence; final camera view ties back to Tomás |
-
-### Existing visual implementation and shot validation
-Use existing scene assets and test screenshot scripts rather than importing a folder of reference images. tests/beat-shots.js, tests/shots.js, tests/crypt-shots.js, tests/station-shots.js, tests/title.py and current browser workflow can capture actual before/after frames. Store transient screenshots outside public repo unless owner approves; compare same camera/seed/viewport. Deliver actual rendered screenshots and short clips to owner for visual approval; this handoff has reference imagery, not actual gameplay captures. Preserve title video/cover and existing original models/audio.
-
-## 6. Technical migration and test plan
-| Priority | Actual files to inspect / modify | Acceptance |
-|---|---|---|
-| P0 audit | AGENTS.md, HANDOFF.md, TASKS.md, CAMPAIGN.md, DESIGN.md, ZONES.md, story.js, game.js | Report real branch, code vs docs, no duplicate or destructive action; owner agrees scope |
-| P1 prologue/chapel | story.js scenes, game.js cinematic cues, farm.js, weather.js, storyprops.js | Existing cinematic enhanced, bundle/hands/head movement believable, no broken goals or skip state; desktop + touch |
-| P2 crypt and camera | crypt.js, firstperson.js, game.js NV/marks, fieldmap.js, audio.js | Night vision central; battery/marks/tapes reachable; all existing exit and checkpoint paths still work |
-| P3 farm/flight | farm.js, route9.js, hollow.js, rooms.js, predator.js, creature.js, wingshadow.js, echoes.js, mimic.js | Existing map and AI work; bat-like motion visually verified; no new rig unless needed |
-| P4 county transitions / diner | game.js enterZone/addZone, story.js, ZONES.md, fieldmap.js, index.html, bundle.py, language.js | Only add new zone if approved; correct transitions and saves, no duplicate shared systems |
-| P5 station and mill | station.js, story.js, game.js, existing assets, optional mill builder | Existing station preserved; new finale justified, coherent lore and actual tested endings |
-| P6 consolidation | Existing docs, asset refs, source licenses, tests | Remove only approved verified-unused assets; no regressions or obsolete instructions, both modes functional |
-
-Run tests/probe.sh tests/checks.js both, tests/probe.sh tests/pacing.js, tests/probes.sh (see tests/README.md), relevant camera/zone/flight/language/voices/ending probes, tests/night.js for separate night mode, standalone build and Pages only when authorized. Verify desktop and physical phone when possible, not just emulation. Check camera battery at zone boundaries, save migration/rewind, skip cleanup, world bounds, doors, map accuracy, frame time, rendering and memory. No claiming a test was run if not run. Existing HANDOFF notes prior voice/campaign test results; respect pending physical device and publication verification.
-
-## 7. First assignment to Codex
-Read this doc and AGENTS.md, inspect actual branch and current scene/cinematic state, then present a migration matrix with exact files and specific changes, plus actual existing before screenshots where possible. Start with chapelSighting, crypt NV and the Route 9 mood; propose a modest multi-zone roadmap that reuses the existing farm and station. Do not implement all chapters or remove the two modes without approval. After approved milestone, show real before/after visuals, playtest, checkpoint and push the development branch. Update CAMPAIGN.md, DESIGN.md, ZONES.md and README only when their canonical implementation changes; update HANDOFF.md/TASKS.md per protocol, do not accumulate redundant design versions. This document is the only new creative handoff and supersedes earlier Godot/alternate-character assumptions.
+## 8. Technical review points
+story.js / CAMPAIGN.md for goals and dialogue; game.js for goals, camera, save, zone transitions and predator behavior; farm.js/route9.js/hollow.js/rooms.js/crypt.js/cellar.js/weather.js for geography and light; creature.js, predator.js, capture.js, storyprops.js, firstperson.js for animation and appearance; echoes.js/mimic.js/audio.js/language.js for voice and evidence; fieldmap.js/index.html/style.css for UI; existing test probes, bundle.py. Inspect current working tree before choosing changes. No new parallel system, no asset accumulation. Use Git for historical recovery and retain private originals. Reconcile stale docs after actual implementation, not by rewriting history.
