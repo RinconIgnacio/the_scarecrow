@@ -1,3 +1,5 @@
+- 16 dic · v44a. El distintivo y la casilla para saltar la introducción solo aparecen en el modo desarrollador. Se recupera el espacio de la portada en teléfonos con una partida guardada.
+
 - 16 dic · v44a. En la casa se desprende polvo debajo de las pisadas. Las vigas avisan qué lado vigilar. En IV y V correr bajo el cazador aumenta la posibilidad de que rompa un cristal y entre. Tras saltar busca desde el alféizar. Cada cristal se rompe una sola vez por intento.
 
 - 16 dic · v44a. Pasos sobre la cocina, cruces del tejado en el asedio y bajada hasta la ventana desde las patrullas de La cosecha y Las alas. Se mantiene la marcha de v43b. Pendiente unir la entrada por la ventana.

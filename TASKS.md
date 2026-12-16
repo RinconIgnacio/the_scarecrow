@@ -1,3 +1,5 @@
+- 16 dic · v44a. Comprobados el menú de capítulos y la portada en ambos modos, en español e inglés. Pasan las 258 comprobaciones de idioma y distribución, incluidas las de 375 por 667 con partida guardada.
+
 - 16 dic · v44a. Verificados el sonido espacial, los cristales, la entrada y la persecución. Al alargar el cruce del asedio la estrategia lenta y atenta ganó 10 de 10 en escritorio y 9 de 10 en táctil emulado. Se mantienen los límites de la prueba. Falta revisar la campaña completa.
 
 - 16 dic · v44a. En escritorio y táctil emulado pasan los 14 controles de patrulla tras respetar el tiempo de aviso. En revisión la duración de los cruces del asedio y la entrada por la ventana.
