@@ -211,8 +211,9 @@ body.cine.paused #paused{display:block}
 #ts{display:none}
 #obj{max-width:min(44vw,38em);text-wrap:balance}
 #obj:not(.on) .tapes,#obj.checklist>div:not(.tapes),#pauseObj .task{display:none}
-#guide:not(:empty){display:block;font-size:.96em;line-height:1.4;color:#f0d292;font-variant-numeric:tabular-nums}
-#guide{margin-top:.25em;text-shadow:0 1px 4px #000,0 0 8px #000}
+#obj .guide::after{content:attr(data-bearing)}
+#obj .guide:not([data-bearing=""]){display:block;font-size:.96em;line-height:1.4;color:#f0d292;font-variant-numeric:tabular-nums}
+#obj .guide{margin-top:.25em;text-shadow:0 1px 4px #000,0 0 8px #000}
 @media(orientation:portrait){html.touch #obj{max-width:56vw}}
 #pauseObj{line-height:1.6;margin:.6em 0}
 #musicToggle{font:inherit;font-size:1.28em;background:none;color:inherit;padding:.25em;line-height:1;border:0}

@@ -135,9 +135,16 @@ try{
  let total=0,same=0;const differing=new Set(),needPos=[];
  for(const [ci,c] of CAMPAIGN.entries()){
   // A: real play
-  const A=[],realC=[],realPos=[];P.tapes=[];startChapter(ci);skipScenes();
+  const A=[],realC=[],realPos=[],bearings=[];P.tapes=[];startChapter(ci);skipScenes();
   for(let n=0;n<40&&chap()===c&&current()&&!P.won;n++){
    const g=current();A[c.goals.indexOf(g)]=snap();realC[c.goals.indexOf(g)]=cdesc();realPos[c.goals.indexOf(g)]=P.pos.x.toFixed(1)+','+P.pos.z.toFixed(1);
+   // Record the actual first hint for each objective at the position where it starts.
+   // Survival timers and the final decision intentionally give no direction.
+   const hint=guideTo(g),spots=goalSpots(g),directed=g.kind!=='survive'&&!g.choices;
+   const close=spots.some(p=>Math.hypot(p.x-P.pos.x,p.z-P.pos.z)<=.35);
+   bearings[c.goals.indexOf(g)]=hint;
+   ok(directed?spots.length>0&&(close||/[↑↗→↘↓↙←↖] [0-9]+ m/.test(hint)):!hint,
+      'compass '+c.id+'/'+g.id, hint||(close?'in reach':'no bearing'));
    playGoal(g);skipScenes();
   }
   $('win').classList.add('hide');
@@ -149,7 +156,7 @@ try{
    total++;if(!diff.length&&A[N])same++;for(const d of diff)differing.add(d);
    if(tg&&fromSpawn===false)needPos.push(c.id+':'+g.id);
    const flags=['creature','power','nico','blink','restore','hold','spawn','seconds'].filter(k=>g[k]!=null).map(k=>k+'='+g[k]).join(' ');
-   log(`${String(N+1).padStart(2)} ${g.id.padEnd(9)} ${g.kind.padEnd(7)} ${flags.padEnd(28)} rebuild=${!A[N]?'NO-REAL-SNAPSHOT':diff.length?'DIFF '+diff.map(k=>k+': real='+A[N][k]+' rebuilt='+B[k]).join(' ; '):'same'} | began at (${realPos[N]}) | walk to its target from the chapter spawn: ${fromSpawn===null?'-':fromSpawn===false?'NO WAY':'<='+fromSpawn+' m'}${fromPlaced!==fromSpawn?', from the exit spawn: <='+fromPlaced+' m':''} | creature: real play ${realC[N]} / after resume ${cdesc()} timer=${isFinite(C.timer)?C.timer.toFixed(0):C.timer}`);
+   log(`${String(N+1).padStart(2)} ${g.id.padEnd(9)} ${g.kind.padEnd(7)} ${flags.padEnd(28)} rebuild=${!A[N]?'NO-REAL-SNAPSHOT':diff.length?'DIFF '+diff.map(k=>k+': real='+A[N][k]+' rebuilt='+B[k]).join(' ; '):'same'} | hint ${bearings[N]||"-"} | began at (${realPos[N]}) | walk to its target from the chapter spawn: ${fromSpawn===null?'-':fromSpawn===false?'NO WAY':'<='+fromSpawn+' m'}${fromPlaced!==fromSpawn?', from the exit spawn: <='+fromPlaced+' m':''} | creature: real play ${realC[N]} / after resume ${cdesc()} timer=${isFinite(C.timer)?C.timer.toFixed(0):C.timer}`);
   }
  }
  ok(same===total,'replaying the existing hooks in goal order rebuilds every goal-driven field at every goal',`${same}/${total} goals identical; fields that differed: ${[...differing].join(',')||'none'}`);

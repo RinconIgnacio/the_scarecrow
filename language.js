@@ -3,7 +3,7 @@
 const language=(()=>{
  const english={
   'Había dos pares de pasos en la cinta. Cuando oigas los otros, detente o agáchate.':'There were two sets of footsteps on the tape. When you hear the other pair, stop or crouch.',
-  'Ruido':'Noise',
+  'Ruido':'Noise','Ruido alto':'Loud steps',
   'Otros pasos · camina':'More footsteps · walk',
   '¡Detente o agáchate!':'Stop or crouch!',
   "El mismo hilo que en la chaqueta de Tomás. La cosecha del 79.":"The same thread as on Tomás’s jacket. The harvest of ’79.",

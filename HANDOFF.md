@@ -1,3 +1,5 @@
+- 16 dic · v40a. El perseguidor deja ver su silueta si te vuelves. Solo contesta en tramos tranquilos. Con el cazador activo aumenta el alcance del ruido sin duplicar el ataque. Se corrigieron las capturas en rutas de escape y la comparación del rumbo al rebobinar. El laboratorio de tools/footsteps.html usa la mezcla y la presión reales. El mapa de pruebas imprime cada rumbo.
+
 - 16 dic · v40a. game.js y predator.js añaden pasos que contestan al correr y una captura evitable. El rumbo marca la distancia directa. El mapa conserva la lista completa. Se reutilizan las botas, los golpes y la respiración. HUD bilingüe en index.html, style.css y language.js.
 
 - 16 dic · v39a. La toma fija comienza al lado de la válvula. Se ven los pasos, la reacción a los golpes y el secuestro de Tomás. Al terminar o saltar la grabación queda recorder en el inventario para que coincidan los puntos de control. Se corrigieron el encuadre inicial y los rótulos en los dos idiomas.

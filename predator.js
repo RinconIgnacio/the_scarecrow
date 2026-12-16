@@ -115,27 +115,28 @@ function createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,soundAt}
 // The extra footsteps on the tape. Only real footfalls build pressure. Audio
 // playback may be muted or still loading, so no game timing depends on it.
 function createFootsteps(fx){
- let level,echo,beat,side,still;
- function reset(){level=beat=still=0;echo=null;side=1}
+ let level,echo,beat,side,still,knocked;
+ function reset(){level=beat=still=0;echo=null;side=1;knocked=false}
  reset();
- function step(surface,sprint,crouch,landing,loud,corn){
+ function step(surface,sprint,crouch,landing,loud,corn,answer){
   const hard=loud||surface==='water'||surface==='wood',soft=surface==='grass'||surface==='straw';
   if(!landing&&crouch)return 0;
   if(!landing&&!sprint)return hard?15:corn?10:soft?6:8;
-  const before=level;
   level=Math.min(1,level+(landing?.18:hard?.105:soft?.074:.086));
-  if(before<.32&&level>=.32){
+  if(answer&&!knocked&&level>=.32){
+   knocked=true;
    fx('pipe',.22,{rate:.62,pan:-.65});
    fx('pipe',.19,{rate:.56,pan:-.59,delay:.21});
    beat=.46
   }
-  if(level===1&&echo===null){
+  if(answer&&level===1&&echo===null){
    echo=2.8;beat=0;
    fx('secondBreath',.3,{rate:.74,pan:.66});
   }
   return Math.round((hard?30:soft?21:25)+level*19)
  }
- function tick(dt,quiet,running){
+ function tick(dt,quiet,running,answer){
+  if(!answer)echo=null;
   if(quiet){
    still+=dt;
    if(echo!==null&&still>=.65){
@@ -146,7 +147,8 @@ function createFootsteps(fx){
    if(echo!==null)echo=Math.max(0,echo-dt)
   }
   if(echo===null)level=Math.max(0,level-dt*(quiet?.55:running?.012:.23));
-  if(level>=.32&&(beat-=dt)<=0){
+  if(level<.14)knocked=false;
+  if(answer&&level>=.32&&(beat-=dt)<=0){
    // A heavier gait, deliberately off the beat. Close from behind on alternating sides.
    const near=echo===null?level*.5:1-echo/5.6;
    side*=-1;

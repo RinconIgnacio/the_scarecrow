@@ -1,3 +1,5 @@
+- 16 dic · v40a. Pasaron 170 ensayos incluidas las repeticiones, con 2650 controles y 43 excepciones previas. Los 65 objetivos tienen indicaciones y estado comprobados. Campaña 418 en PC y 421 táctiles. Verificados en pantalla los pasos, captura, aviso bilingüe y recuperación sin conexión. Pendiente comprobar Pages y teléfono físico.
+
 - 16 dic · v40a. La campaña pasó 418 controles de escritorio y 421 táctiles antes del cambio de rumbo. En curso las pruebas del HUD, los capítulos y el ritmo de los pasos. Falta ajustar en pantalla y verificar Pages.
 
 - 16 dic · v39a. Pasaron las 168 pruebas, incluidas las repeticiones, con 2535 comprobaciones y 43 excepciones previas. Los 65 objetivos reconstruyen el mismo estado. Campaña con 418 comprobaciones en PC y 421 táctiles. Reproducción sin conexión desde una partida de prueba sin carga. Pendiente la prueba en un teléfono físico.

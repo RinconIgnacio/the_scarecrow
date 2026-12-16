@@ -573,7 +573,7 @@ function timecode(seconds){
  return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,Math.floor(seconds)%60].map(n=>String(n).padStart(2,'0')).join(':')
 }
 let objT=0,guideT=0;
-const guide=document.createElement('span');guide.id='guide';
+const guide=document.createElement('span');guide.className='guide';
 // This is a bearing, like the pin on the pause map. It must not use the
 // creature's routes (which exclude crawl spaces and some doors).
 function guideTo(g){
@@ -594,13 +594,13 @@ function guideTo(g){
   if(g.items?.[id])parts.push(g.items[id].map(tr).join(' · '));
   else if(id&&d<8)parts.push(labelOf(itemFor(id)))
  }
- if(g.hold)parts.push(tr('Mantén')+' E · '+g.hold+' s');
+ if(g.hold)parts.push(tr('Mantén')+(TOUCH?' ':' E · ')+g.hold+' s');
  if(d>.35)parts.push(arrow+' '+Math.max(1,Math.round(d))+' m');
  return parts.join('  ·  ')
 }
 function updateGuide(dt){
  if($('obj').hidden||(guideT-=dt)>0)return;
- guideT=.15;put(guide,'textContent',guideTo(current()))
+ guideT=.15;put(guide.dataset,'bearing',guideTo(current()))
 }
 const siegeClock=g=>{const s=Math.ceil(Math.max(0,g.seconds-goalT));return ' · '+(s/60|0)+':'+String(s%60).padStart(2,'0')+(siegeWhy?' · '+tr(siegeWhy):'')};
 function updObj(){
@@ -1087,6 +1087,9 @@ function ditched(on){farm.truck.rotation.set(on?.05:0,0,on?-.11:0);farm.truck.po
 function moveTruck(d){farm.truck.position.z-=d;head.position.z-=d;head.target.position.z-=d}
 function standAt(x,z,yaw){
  Object.assign(C,{y:0,yaw,fly:false,approach:null});C.pos.set(x,0,z);C.g.visible=true;
+ standingPose(x,z,yaw)
+}
+function standingPose(x,z,yaw){
  C.g.position.set(x,0,z);C.g.rotation.y=yaw;C.resetPose();
  C.g.rotation.x=C.g.rotation.z=0;C.hat.visible=true;wings(0);
  C.tor.position.set(0,1.148,0);C.tor.rotation.set(.043,0,0);C.head.rotation.set(-.034,0,.029);
@@ -1567,7 +1570,6 @@ function showLog(){
  $('pauseTime').textContent=timecode(campaignT);
  {const c=chap();$('pauseChapter').textContent=storyTitle(c)}   // the chapter's own title, as Chapters lists it; the beat cards are chapterLabel()
  $('pauseObj').innerHTML=$('obj').innerHTML;
- $('pauseObj').querySelector('#guide')?.remove();
  $('tapeCount').textContent=P.tapes.length+'/'+STORY.tapes.length;
  $('emptyTapes').hidden=!!P.tapes.length||!inter.some(o=>o.kind==='tape'&&o.on);
  $('emptyTapes').textContent=tr(night?'Las cintas de Tomás están repartidas por la granja.':'Tomás escondió sus cintas donde grababa. En este capítulo hay una.');
@@ -2053,14 +2055,30 @@ let lastStep=-1,stepPan=.11,nextBreath=0;
 const STEPS={gravel:['gravel',1,1],grass:['grass',1,1],wood:['wood',1,1],water:['water',1,1],
  stone:['gravel',.8,.8],straw:['grass',.85,.9],asphalt:['water',.45,1.15]};
 const footsteps=createFootsteps(fx);
-function silence(){footsteps.reset();put($('footsteps'),'hidden',true)}
+// Remember two actual prints. When the player turns, the figure freezes on
+// the older one. Borrow the dormant rig only for the draw, never the AI position.
+let lastPrint=null,pursuer=null;
+function silence(){footsteps.reset();lastPrint=pursuer=null;put($('footsteps'),'hidden',true)}
+function glimpse(){
+ if(!pursuer||P.dead||cut||C.g.visible||!canEcho()||!inView(pursuer))return false;
+ const dx=P.pos.x-pursuer.x,dz=P.pos.z-pursuer.z;
+ if(dx*dx+dz*dz<1)return false;
+ $('chapter').classList.remove('on');
+ standingPose(pursuer.x,pursuer.z,Math.atan2(dx,dz));
+ C.tor.rotation.x=.19;C.head.rotation.set(-.17,0,.31+.018*Math.sin(S.t*4));
+ C.jaw.rotation.x=.18;C.g.visible=true;
+ return true
+}
+// A live hunter already investigates the sampled footfall. The tape answers
+// only during long quiet stretches, never on a forced run or a safe exit.
 function canEcho(){
  const g=current();
- return g&&!g.chase&&!g.siege&&Z.id!=='diner'&&C.state!=='hunt'&&!(C.firstPass&&C.state==='flyby')&&!C.hold
+ return C.state==='wait'&&C.timer>20&&!chap().harvest&&Z.id!=='diner'&&g&&!g.chase&&g.kind!=='survive'&&g.kind!=='exit'
 }
 function followSteps(dt){
- if(P.hidden||!canEcho()){silence();return}
- if(footsteps.tick(dt,!P.airTime&&(!P.moving||P.crouch),P.sprint)){
+ if(P.hidden){silence();return}
+ const echo=canEcho();
+ if(footsteps.tick(dt,!P.airTime&&(!P.moving||P.crouch),P.sprint,echo)){
   // The second pair is right behind you. Give the capture shot a clear line even in a corner.
   for(const offset of [0,Math.PI/2,-Math.PI/2,Math.PI]){
    const x=P.pos.x+1.17*Math.sin(P.yaw+offset),z=P.pos.z+1.17*Math.cos(P.yaw+offset);
@@ -2070,10 +2088,12 @@ function followSteps(dt){
   die();deathAt='steps';return
  }
  const meter=$('footsteps'),n=footsteps.remaining,l=footsteps.level;
+ if(n!==null)$('chapter').classList.remove('on');
+ if(!echo||l<.32)lastPrint=pursuer=null;
  put(meter,'hidden',l<=0);
  if(l<=0)return;
  put(meter,'className',n!==null?'close':l>=.32?'answer':'');
- put($('stepLabel'),'textContent',n!==null?tr('¡Detente o agáchate!')+' '+Math.ceil(n):l>=.32?tr('Otros pasos · camina'):tr('Ruido'));
+ put($('stepLabel'),'textContent',n!==null?tr('¡Detente o agáchate!')+' '+Math.ceil(n):l<.32?tr('Ruido'):echo?tr('Otros pasos · camina'):tr('Ruido alto'));
  put($('stepFill').style,'width',Math.ceil(l*12)*100/12+'%')
 }
 function footfall(room,corn){
@@ -2082,8 +2102,12 @@ function footfall(room,corn){
   name=!Z.farm?Z.surfaceAt?.(x,z)||(room?'stone':'gravel')
    :Hollow.surface(x,z)??(room?(room.name==='capilla'?'straw':'wood'):corn?'grass':road&&Math.abs(Math.abs(x-roadX(z))-1.15)<.47?'water'
    :road||paths.some(p=>dSeg(x,z,...p)<.9)?'gravel':'grass');
- const loud=Z.farm&&Hollow.surface(x,z);
- predator.noise(P.pos,footsteps.step(name,P.sprint,P.crouch,P.land>.95,loud,corn));
+ const loud=Z.farm&&Hollow.surface(x,z),answer=canEcho();
+ predator.noise(P.pos,footsteps.step(name,P.sprint,P.crouch,P.land>.95,loud,corn,answer));
+ if(footsteps.level>=.32&&answer&&!P.crouch){
+  if(lastPrint&&lastPrint.distanceToSquared(P.pos)>2&&!inView(lastPrint)&&(!pursuer||!inView(pursuer)))pursuer=lastPrint;
+  lastPrint=P.pos.clone()
+ }
  const [sample,level,rate]=STEPS[name]||STEPS.gravel,strength=P.crouch?.052:P.sprint?.21:.13;
  // Rotate variants without adding random draws to the hunter simulation.
  lastStep=(lastStep+1+Math.floor(Math.random()*2))%3;
@@ -3037,6 +3061,9 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  }
  put($('batfill').style,'width',Math.round(P.bat*100)+'%');put($('batfill').style,'backgroundColor',P.bat<.2?'var(--rec)':'white');
  if(P.raised&&!ncv.hidden&&T-grainTime>=1/24){grainTime=T;nctx.setTransform(1,0,0,1,-Math.random()*256,-Math.random()*256);nctx.fillStyle=grains[Math.random()*3|0];nctx.fillRect(0,0,ncv.width+256,ncv.height+256)}
- renderer.render(scene,camera);if(!P.dead&&!P.broken)hands.render()}
+ const seen=glimpse();
+ renderer.render(scene,camera);
+ if(seen)C.g.visible=false;
+ if(!P.dead&&!P.broken)hands.render()}
 frame();
 }
