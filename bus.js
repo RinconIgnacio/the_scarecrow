@@ -9,9 +9,9 @@ function buildCoach(g){
  const y0=height(X,Z0),root=new THREE.Group();root.position.set(X,y0,Z0);root.visible=false;scene.add(root);
  const phong=(color,o={})=>new THREE.MeshPhongMaterial({color,specular:0x111111,shininess:14,...o});
  const M={
-  paint:phong(0xb7b09f,{specular:0x2a2a2a,shininess:34}),stripe:phong(0x2b4f4f,{specular:0x222222,shininess:30}),
+  paint:phong(0x9b9585,{specular:0x1e1e1e,shininess:26}),stripe:phong(0x2b4f4f,{specular:0x222222,shininess:30}),
   skirt:phong(0x2a2b2c),tyre:phong(0x141414),rim:phong(0x777a7c,{specular:0x444444,shininess:50}),
-  glass:new THREE.MeshPhongMaterial({color:0x0b1216,specular:0x0c0f10,shininess:30,transparent:true,opacity:.38,depthWrite:false,side:THREE.DoubleSide}),
+  glass:new THREE.MeshPhongMaterial({color:0x1b2428,specular:0x0c0f10,shininess:30,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide}),
   cracked:new THREE.MeshPhongMaterial({color:0x8a9496,specular:0xbfcacc,shininess:60,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide}),
   seat:phong(0x3a3430),cover:phong(0x8a8475),floor:phong(0x2a2724),wall:phong(0x6f6c63),ceil:phong(0xa9a69c),
   lamp:new THREE.MeshBasicMaterial({color:0xdfeae4}),amber:new THREE.MeshBasicMaterial({color:0x2a1600}),red:new THREE.MeshBasicMaterial({color:0x3a0504}),
@@ -34,6 +34,11 @@ function buildCoach(g){
  const tails=sides.map(s=>box(.22,.4,.04,M.red,s*.98,1.05,L/2+.05));
  box(W,.95,.1,M.paint,0,.95,-L/2);box(W,.32,.1,M.skirt,0,.38,-L/2);box(W,.35,.1,M.paint,0,2.55,-L/2);
  const heads=sides.map(s=>box(.32,.16,.04,M.head,s*.86,.78,-L/2-.06));
+ // Bumper, destination sign and mirrors give the front its silhouette.
+ box(W+.06,.18,.16,M.skirt,0,.42,-L/2-.08);box(W+.06,.18,.16,M.skirt,0,.42,L/2+.08);
+ const sign=box(1.7,.2,.03,new THREE.MeshBasicMaterial({color:0xff9b3a}),0,2.58,-L/2-.06);
+ for(const s of sides){box(.05,.05,.55,M.skirt,s*(W/2+.25),2.25,-L/2-.1);box(.06,.38,.2,M.skirt,s*(W/2+.5),2.05,-L/2-.35)}
+ box(1.3,.22,2.2,M.skirt,0,2.94,1.2);   // roof air conditioner
  const hazards=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([s,e])=>box(.12,.08,.12,M.amber,s*(W/2+.01),2.62,e*(L/2-.1)));
  // Windows: one pane per bay, so one can crack and one can break.
  const windows=[];
@@ -116,15 +121,18 @@ function coachDirector(g){
   ines:{fig:figure(g.lambert(0x6a2f2a),g.lambert(0x2c2a33),null),name:'Inés'},
   dani:{fig:figure(g.lambert(0x4b5a3a),g.lambert(0x31353b),null),name:'Dani'}
  };
- const spots={nico:[0,3.3],ramon:[-.2,-4.6],ines:[.1,-1.6],dani:[0,.9]};
+ const spots={nico:[0,3.3],ramon:[-.2,-4.6],ines:[.76,-.95],dani:[-.76,1.45]};
  let st,t,beat,saved,lead,taken,decision,watchT,roofZ,windowAt,stepT,dust,flick,quiet;
  const world=(x,z)=>here.set(coach.X+x,0,coach.Z0+z);
- function put(id,x,z,yaw){const p=people[id];world(x,z);p.fig.position.set(here.x,g.height(here.x,here.z),here.z);p.fig.rotation.set(0,yaw,0);p.fig.visible=true;p.alive=true;p.follow=false}
+ function put(id,x,z,yaw){const p=people[id];world(x,z);p.fig.position.set(here.x,g.height(here.x,here.z),here.z);p.fig.rotation.set(0,yaw,0);p.fig.visible=true;p.alive=true;p.follow=false;p.stayed=false;p.panic=false;p.cower=false;sit(p,false)}
+ // Seated: hips at the cushion, thighs forward, the shins hidden by the seat in front.
+ function sit(p,on){p.seated=on;p.fig.upper.position.y=on?.5:.92;for(const l of p.fig.legs){l.position.y=on?.52:.94;l.rotation.x=on?-1.45:0}}
  function reset(){
+  coach.leaving=false;coach.rearOpen=false;
   st='settle';t=0;beat=0;saved=null;lead=null;taken=[];decision=null;watchT=0;roofZ=coach.L/2;windowAt=null;stepT=0;flick=0;quiet=0;
   coach.reset();coach.setActive(true);coach.openFront(false);coach.openRear(false);
   for(const [id,[x,z]] of Object.entries(spots))put(id,x,z,id==='ramon'?0:Math.PI);
-  people.ramon.fig.rotation.y=Math.PI;people.dani.fig.rotation.y=0;
+  people.ramon.fig.rotation.y=Math.PI;sit(people.ines,true);sit(people.dani,true);people.ines.fig.rotation.y=people.dani.fig.rotation.y=Math.PI;
   C.g.visible=false;C.fly=false;C.y=0;C.state='wait';C.timer=Infinity;
  }
  const owns=()=>st!=='escape'&&st!=='end';
@@ -137,9 +145,10 @@ function coachDirector(g){
    const look=attention?Math.atan2(attention.x-f.position.x,attention.z-f.position.z)-f.rotation.y:Math.atan2(P.pos.x-f.position.x,P.pos.z-f.position.z)-f.rotation.y;
    const a=Math.atan2(Math.sin(look),Math.cos(look));f.head.rotation.y+=(THREE.MathUtils.clamp(a,-1.1,1.1)-f.head.rotation.y)*Math.min(1,dt*(attention?6:2));
    if(p.follow){
+    if(p.seated){sit(p,false);f.position.x=coach.X}
     const target=p.follow===true?P.pos:people[p.follow].fig.position,dx=target.x-f.position.x,dz=target.z-f.position.z,d=Math.hypot(dx,dz);
     const want=p.follow===true?1.7:1.5;
-    if(d>want){const s=Math.min(d-want,dt*(d>5?4.6:3.2)),nx=f.position.x+dx/d*s,nz=f.position.z+dz/d*s;tmp.set(nx,0,nz);g.collide(tmp,.25);f.position.x=tmp.x;f.position.z=tmp.z;
+    if(d>want){const s=Math.min(d-want,dt*(p.slow?1.6:d>5?4.6:3.2)),nx=f.position.x+dx/d*s,nz=f.position.z+dz/d*s;tmp.set(nx,0,nz);g.collide(tmp,.25);f.position.x=tmp.x;f.position.z=tmp.z;
      f.rotation.y=Math.atan2(dx,dz);const sw=Math.sin(g.now()*9)*.5;f.legs[0].rotation.x=sw;f.legs[1].rotation.x=-sw;f.arms[0].rotation.x=-sw*.6;f.arms[1].rotation.x=sw*.6}
     else{f.legs[0].rotation.x*=.85;f.legs[1].rotation.x*=.85}
     f.position.y=g.height(f.position.x,f.position.z)
@@ -198,6 +207,7 @@ function coachDirector(g){
     if(roofZ<=-1.5&&beat<4){beat=4;speak(['DANI: Está encima. Abran la puerta, me voy.','RAMÓN: ¡Siéntate! Afuera no hay nada que hacer.']);g.goal('dani');people.dani.panic=true}
     if(people.dani.panic&&!decision){
      // Dani heads for the front door unless Lucía stops him.
+     if(people.dani.seated){sit(people.dani,false);people.dani.fig.position.x=coach.X;fx('cloth',.2,{pos:soundAt(people.dani.fig.position,1)})}
      const f=people.dani.fig,door=world(.6,-coach.L/2+1.4),dx=door.x-f.position.x,dz=door.z-f.position.z,d=Math.hypot(dx,dz);
      if(d>.3){const s=Math.min(d,dt*1.1);f.position.x+=dx/d*s;f.position.z+=dz/d*s;f.rotation.y=Math.atan2(dx,dz)}
      else{decision='dani-left';coach.openFront(true);fx('door',.3,{pos:soundAt(f.position,1.2)});people.dani.leave=0}
@@ -246,13 +256,16 @@ function coachDirector(g){
    if(t>4.4&&!w.broken)smash(w);
    if(t>1.5&&t<12&&Math.floor(t/1.6)!==Math.floor((t-dt)/1.6))fx('horn',.45,{pos:soundAt(world(0,-coach.L/2),1),length:.7});
    if(!coach.rearOpen&&t>1.8){coach.rearOpen=true;coach.openRear(true);fx('door',.25,{pos:soundAt(coach.doorAt.rear,1)})}
-   if(!inside&&t>2){escape('horn');}
+   // The group follows Lucía out at once; the hunter stays on the hood
+   // while the horn lasts, then turns to the field.
+   if(!inside&&!coach.leaving){coach.leaving=true;let prev=true;for(const id of ['nico','ines','dani']){const p=people[id];if(!p.alive)continue;p.follow=prev;prev=id}}
+   if(t>11||coach.leaving&&Math.hypot(P.pos.x-coach.X,P.pos.z-coach.Z0)>30)escape('horn');
    return
   }
  }
  function escape(how){
-  st='escape';C.roofWalk=false;attention=null;
-  let prev=true;for(const id of ['nico','ines','ramon','dani']){const p=people[id];if(!p.alive||!p.fig.visible)continue;if(id==='ramon'&&how==='horn'){p.fig.position.copy(world(-.7,-coach.L/2+1.4));continue}p.follow=prev;prev=id}
+  st='escape';C.roofWalk=false;attention=null;coach.leaving=false;
+  let prev=true;for(const id of ['nico','ines','ramon','dani']){const p=people[id];if(!p.alive||!p.fig.visible)continue;if(id==='ramon'&&how==='horn'){p.fig.position.copy(world(-.7,-coach.L/2+1.4));p.stayed=true;continue}p.follow=prev;prev=id}
   if(how==='horn'){
    // It is busy at the front. It turns to the field when the horn stops.
    Object.assign(C,{state:'search',search:25,aware:.4,fly:false,y:0,check:null,approach:null});C.tgt.copy(world(0,-coach.L/2-2));C.last.copy(C.tgt);C.g.visible=true
@@ -263,8 +276,15 @@ function coachDirector(g){
  }
  // While outside, a companion caught in the open is taken and the hunter
  // leaves with them: one loss, then relief before it comes back.
+ let noiseT=6;
  function escapeTick(dt){
   idle(dt);lights(dt);
+  // Four people through dry corn are heard. Crouched, the group slows and
+  // the sound carries less; out on the road or the grass it carries least.
+  noiseT-=dt;
+  if(noiseT<=0&&P.moving){const group=Object.values(people).filter(p=>p.alive&&p.follow).length,corn=g.inCorn(P.pos);
+   noiseT=P.crouch?6:3.5;if(group)g.noise(P.pos.clone(),(corn?16:9)*(P.crouch?.5:1)+2*group)}
+  for(const p of Object.values(people))if(p.follow)p.slow=P.crouch;
   if(C.g.visible&&C.y<1.6)for(const [id,p] of Object.entries(people)){
    if(!p.alive||!p.follow||!p.fig.visible)continue;
    if(Math.hypot(p.fig.position.x-C.pos.x,p.fig.position.z-C.pos.z)<1.3){
@@ -285,8 +305,8 @@ function coachDirector(g){
   return false
  }
  function summary(){
-  const alive=Object.entries(people).filter(([,p])=>p.alive).map(([,p])=>p.name);
-  return {alive,taken:taken.map(id=>people[id].name),decision}
+  const alive=Object.entries(people).filter(([,p])=>p.alive&&!p.stayed).map(([,p])=>p.name),stayed=Object.values(people).filter(p=>p.stayed).map(p=>p.name);
+  return {alive,stayed,taken:taken.map(id=>people[id].name),decision}
  }
  return {reset,tick,escapeTick,owns,use,summary,people,get state(){return st},end(){st='end'}}
 }

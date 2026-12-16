@@ -3412,7 +3412,7 @@ function startProto(screen){
  const c=STORY.prototypes[0];
  proto=c;coachDir=coachDir||coachDirector({coach,C,P,fx,speak,msg,soundAt,inView,figure:story.figure,THREE,nico:story.nico,
   lambert:c=>new THREE.MeshLambertMaterial({color:c}),height:(x,z)=>Hollow.height(x,z),collide,now:()=>S.t,
-  looking:(v,cone)=>{const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(cone)},animate:animateCreature,done,silence:on=>{},goal:()=>{},dust:coachDust});
+  looking:(v,cone)=>{const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(cone)},noise:(p,r)=>predator.noise(p,r),inCorn,animate:animateCreature,done,silence:on=>{},goal:()=>{},dust:coachDust});
  reset(true);P.bat=.8;applyChapter();coachDir.reset();
  if(screen)begin(screen);
  place(spawnPoint(c));resumePlay();card('PROTOTIPO','SIN CAMINO A CASA');advance();
@@ -3422,7 +3422,7 @@ function leaveProto(){if(!proto)return;proto=null;coachIn=0;setNV(P.nv);coach.se
 function protoEnd(){
  const r=coachDir.summary();coachDir.end();P.won=true;S.running=false;
  const alive=r.alive.join(', ')||'nadie',lost=r.taken.length?r.taken.join(', '):'nadie';
- $('winStory').textContent=tr('Llegaron a la casa con luz')+': '+alive+'. '+tr('Se lo llevó')+': '+lost+'.';showWin()
+ $('winStory').textContent=tr('Llegaron a la casa con luz')+': '+alive+'. '+(r.stayed.length?tr('Se quedó en el autobús')+': '+r.stayed.join(', ')+'. ':'')+tr('Se lo llevó')+': '+lost+'.';showWin()
 }
 function applyChapter(){
  const c=chap();
