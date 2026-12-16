@@ -1,3 +1,5 @@
+- 16 dic · v42a. El prólogo dura 55,3 s hasta la zanja. Se puede acercar la cámara también al llegar a la capilla. Primera pasada de apertura y controles en escritorio y táctil completada.
+
 - 16 dic · v41a. Tras las repeticiones pasaron 172 ensayos, 2717 comprobaciones y 44 excepciones ya documentadas. Campaña 418 en escritorio y 421 táctiles. Se comprobaron las tres reacciones táctiles y una aparición al azar en la versión sin conexión. Pendientes Pages y pruebas con teléfono físico.
 
 - 16 dic · v41a. Verificados el encuadre y la cuenta atrás en PC y pantalla táctil emulada. Campaña inicial 418 y 421 controles. Se corrigieron interferencias en la salida del desagüe, la sombra inicial y la búsqueda de Nico. Pasaron 50 comprobaciones de esas rutas. Faltan validar los sorteos, las muertes y las repeticiones del recorrido completo.

@@ -158,7 +158,8 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const blind=new THREE.Mesh(new THREE.PlaneGeometry(1,.36),paint);
  blind.position.set(0,1.8,-1.22);blind.rotation.set(.61,Math.PI,0);rival.add(blind);
  for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.62,.36),paint);p.position.set(s*.76,1.82,-.72);p.rotation.order='ZYX';p.rotation.set(0,s*Math.PI/2,s*.3);rival.add(p)}
- function inspectCab(on){inspect.value=emptyCab.visible=on;blind.visible=!on}
+ const wheel=new THREE.Group();
+ function inspectCab(on){inspect.value=emptyCab.visible=on;blind.visible=!on;wheel.rotation.z=0}
  {
   const cloth=canvasTex(256,256,g=>{
    const wear=g.createRadialGradient(126,108,15,127,119,151);
@@ -202,7 +203,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   }
   pad(rubber,0,1.53,-1.02,1.4,.17,.24,.041);
   pad(rubber,-.34,1.571,-.999,.37,.15,.18,.05);
-  const wheel=new THREE.Group();wheel.position.set(-.34,1.682,-.811);wheel.rotation.x=-.43;emptyCab.add(wheel);
+  wheel.position.set(-.34,1.682,-.811);wheel.rotation.x=-.43;emptyCab.add(wheel);
   wheel.add(new THREE.Mesh(new THREE.TorusGeometry(.17,.015,10,42),rubber));
   rod(wheel,rubber,[0,0,-.2],[0,0,.016],.037,.049,16);
   for(const s of [-1,1])rod(wheel,rubber,[0,0,0],[s*.165,.032,0],.024,.013);
@@ -407,5 +408,5 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const feather=new THREE.Group();cube(feather,black,0,.01,0,.05,.012,.62).rotation.y=-.7;
  const tracks=new THREE.Object3D();
 
- return {bell,drain,growth,lip,rungs,rival,rivalLights,emptyCab,inspectCab,reyes,nico,tomas,double,watcher,torch,victim,carried,waiting,fallen,lowerBody,dressed,phone,radio,dropped,cloth,feather,tracks};
+ return {bell,drain,growth,lip,rungs,rival,rivalLights,emptyCab,wheel,inspectCab,reyes,nico,tomas,double,watcher,torch,victim,carried,waiting,fallen,lowerBody,dressed,phone,radio,dropped,cloth,feather,tracks};
 }

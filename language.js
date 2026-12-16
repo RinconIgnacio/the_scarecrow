@@ -2,6 +2,13 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  'Acerca la imagen · Graba la figura':'Zoom in · Film the figure',
+  'Acerca la imagen · Graba el volante':'Zoom in · Film the wheel',
+  'Mantén la figura en el centro':'Keep the figure centered',
+  'Centra el volante':'Center the wheel',
+  'Grabado · +20% de batería':'Recorded · +20% battery',
+  'Ruta 9 · Un hombre en mitad del camino. Al abrir las alas, tapó todo el parabrisas.':'Route 9 · A man in the road. When he spread his wings, the whole windshield went dark.',
+  'Ruta 9 · La imagen está en pausa. El volante sigue girando.':'Route 9 · The tape is paused. The steering wheel keeps turning.',
   'Baja la cámara':'Lower the camera',
   'Quédate agachada':'Stay crouched',
   'Aparta la mirada':'Look away',

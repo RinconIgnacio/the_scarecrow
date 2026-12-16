@@ -1136,7 +1136,7 @@ function cineReset(){
   story.tomas.visible=false;$('tapePlay').hidden=true;
   C.resetPose();C.g.visible=false;C.g.position.copy(C.pos);C.g.rotation.set(0,C.yaw,0)
  }
- $('roadLens').hidden=true;
+ $('roadLens').hidden=$('roadShot').hidden=true;
  story.inspectCab(false);story.nico.speak?.(0);story.reyes.speak?.(0);
  cellar.room.visible=false;echoes.clear();poseDouble(story.nico,'reset',0);
  cab.visible=false;moon.color.setHex(0xa2d7f0);
@@ -1254,7 +1254,35 @@ function abduction(dt,t){
  amb.intensity=.14+.26*turn;
  if(!still&&t>6.64&&t<6.96)camera.rotateZ(.023*Math.sin((t-6.64)*29));
 }
+// A silhouette at the bend catches the headlights, then clears the cab.
+function overpass(t){
+ const ease=THREE.MathUtils.smoothstep,coil=ease(t,1.6,2.7),leap=ease(t,2.75,3.45);
+ const air=clamp((t-3.15)/1.9,0,1),beat=Math.sin(air*Math.PI*3);
+ const x=.22+.48*air,z=11-16*air*air,y=leap*.44+air*air*3.45;
+ C.g.position.set(x,y,z);C.g.visible=t<5.1;
+ C.tor.rotation.x=.21+.35*coil+.47*leap;
+ C.head.rotation.set(-.17-.68*leap,.32*(1-ease(t,.4,1.7)),.28*coil*(1-leap));
+ C.tor.position.y=1.15-.23*coil*(1-leap);
+ const spread=ease(t,1.7,3.02);
+ for(const s of ['L','R']){
+  const sign=s==='L'?-1:1,w=C['w'+s];
+  w.scale.set(.74+1.02*spread,.78+.47*spread,1);
+  w.rotation.set(-.12*leap,sign*(1.28-1.09*spread),sign*(-.98+1.18*spread+.54*beat*leap),'YXZ');
+  C['a'+s].rotation.set(-.6*leap,0,-sign*(.08+.35*spread));
+  C['l'+s].rotation.x=-.65*coil+leap*1.41;
+  C['k'+s].rotation.x=1.31*coil-.73*leap
+ }
+ if(t>1.65)once('unfold',()=>fx('cloth',.31,{rate:.58,pan:-.42}));
+ if(t>2.79)once('lift',()=>fx('downstroke',.47,{rate:.71,pos:[-.4,1,-5]}));
+ if(t>4.25)once('rush',()=>fx('wings',.55,{rate:.76,pos:[.5,2,-1]}));
+ if(t>4.7)once('roof',()=>{fx('slam',.36,{rate:.56,pos:[0,1.2,.3]});fx('rattle',.29,{rate:.72,delay:.11})});
+ if(t>4.7&&!$('steady').checked&&!reduced.matches)camera.rotateX(-.065*Math.sin((t-4.7)*21)*Math.exp(-5*(t-4.7)))
+}
+function clearOverpass(){
+ C.g.visible=false;C.silhouette(false);C.resetPose();C.g.position.copy(C.pos);C.g.rotation.set(0,C.yaw,0)
+}
 const CUES={
+ overpass:{start(){standAt(.22,11,Math.PI);C.silhouette(true)},tick(dt,t){overpass(t)}},
  abduction:{start(){
   $('tapePlay').hidden=false;story.tomas.visible=C.g.visible=true;
   C.resetPose();C.g.rotation.set(0,-.15,0);wings(0);
@@ -1363,7 +1391,7 @@ const CUES={
     story.inspectCab(true);
     cineLamp.position.set(-.6,2.2,35.6);cineLamp.intensity=.4;
     cut.from.set(-.93,1.86,39);cut.to.copy(cut.from);
-    cut.look.set(-1.12,1.77,34.38);cut.lookTo.copy(cut.look)
+    cut.look.set(-.92,1.76,34.38);cut.lookTo.copy(cut.look)
    }else{cineLamp.position.set(-1.2,1.3,40);cineLamp.intensity=.35}
    document.body.classList.add('paused');fx('cassette',.2,{rate:.87})
   }},
@@ -1465,13 +1493,40 @@ const CUES={
  stay:{start(){ditched(true);park(story.nico,4.1,79.4,.3)},tick(dt,t){roadside((cut.i===2?0:5)+t)}}
 };
 // Nico can frame the passing truck before handing the tape to Lucía.
+// Road clips are bonus notes for Chapter I, separate from the five collectible tapes.
+const roadAim=new THREE.Vector3();
+function roadShot(lens,dt){
+ const wing=cut.shot.cue==='overpass',cab=cut.shot.cue==='freeze',id=wing?'roadWing':'roadCab';
+ const panel=$('roadShot'),frame=$('roadFrame');
+ put(panel,'hidden',(!wing&&!cab)||(wing&&cut.t>4.2&&!P.got[id]));
+ if(panel.hidden)return;
+ const saved=!!P.got[id];
+ if(!saved){
+  camera.updateMatrixWorld();
+  if(wing)roadAim.copy(C.g.position).y+=1.32;
+  else story.wheel.getWorldPosition(roadAim);
+  roadAim.project(camera);
+  const centered=roadAim.z<1&&Math.abs(roadAim.x)<.35&&Math.abs(roadAim.y)<.44;
+  lens.lock=lens.zoom&&centered?Math.min(1,lens.lock+dt/.65):0;
+  put($('roadProgress').style,'width',Math.round(lens.lock*100)+'%');
+  if(lens.lock>=1){
+   P.got[id]=1;P.bat=Math.min(1,P.bat+.2);fx('cassette',.23,{rate:1.13})
+  }
+ }
+ put(frame,'hidden',!!P.got[id]);
+ panel.classList.toggle('saved',!!P.got[id]);
+ const hint=P.got[id]?'Grabado · +20% de batería':lens.zoom?
+  wing?'Mantén la figura en el centro':'Centra el volante':
+  wing?'Acerca la imagen · Graba la figura':'Acerca la imagen · Graba el volante';
+ put($('roadHint'),'textContent',tr(hint))
+}
 function panRoad(dx,dy){
- const lens=cut.lens,limit=cut.shot.cue==='freeze'?.085:.38;
+ const lens=cut.lens,limit=cut.shot.cue==='freeze'?.085:cut.name==='chapelSighting'?.14:.38;
  lens.yaw=clamp(lens.yaw-dx*.0018,-limit,limit);
  lens.pitch=clamp(lens.pitch-dy*.0018*lookDirection(),-limit*.55,limit*.55)
 }
 function zoomRoad(){
- if(!cut?.lens)return;
+ if(!cut?.lens||$('roadLens').hidden)return;
  const lens=cut.lens;lens.zoom=!lens.zoom;
  $('roadLens').setAttribute('aria-pressed',String(lens.zoom));fx('servo',.16,{rate:lens.zoom?1.12:.82,detail:true})
 }
@@ -1483,7 +1538,7 @@ function play(name,done){
  stopThreat();predator.cancel();
 const zone=Z.id,stage=STORY.stage[name]||'farm';if(zone!==stage)enterZone(stage);
  cut={name,shots:STORY.scenes[name],i:-1,clock:0,done,zone};
- if(cinematic&&name==='prologue'){
+ if(cinematic&&(name==='prologue'||name==='chapelSighting')){
   cut.lens={zoom:false,yaw:0,pitch:0};$('roadLens').hidden=false;
   $('roadLens').setAttribute('aria-pressed','false')
  }
@@ -1492,6 +1547,7 @@ const zone=Z.id,stage=STORY.stage[name]||'farm';if(zone!==stage)enterZone(stage)
  nextShot()
 }
 function nextShot(){
+ if(cut.shot?.cue==='overpass')clearOverpass();
  if(cut.shot?.cue==='rescue'){
   cellar.room.visible=story.nico.visible=false;cineLamp.intensity=0;
  }
@@ -1509,7 +1565,9 @@ function nextShot(){
  dialogue?.prefetch?.(cut.shots.slice(cut.i+1,cut.i+4).map(s=>s.line),language.current);
  // `fov` narrows the lens for a zoomed shot; every other shot uses the cutscene default.
  if(cut.lens){
-  cut.lens.yaw=cut.lens.pitch=0;
+  cut.lens.yaw=cut.lens.pitch=cut.lens.lock=0;
+  $('roadLens').hidden=cut.name==='chapelSighting'&&!shot.cue;
+  if(shot.cue==='tailgate'||$('roadLens').hidden)cut.lens.zoom=false;
   if(shot.cue==='freeze')cut.lens.zoom=false;
   $('roadLens').setAttribute('aria-pressed',String(cut.lens.zoom))
  }
@@ -1537,15 +1595,17 @@ function tickCut(dt){
  if(story.reyes.visible)story.reyes.speak?.(voice.startsWith('REYES:')?dialogue?.jaw()||0:0);
  if(cut.lens){
   const lens=cut.lens,replay=shot.cue==='freeze';
-  if(replay&&cut.t>=2.5&&!lens.used){lens.yaw=lens.pitch=0;zoomRoad()}
-  if(replay&&lens.zoom)lens.used=true;
+  // The frame is paused. Only the steering wheel moves.
+  if(replay)story.wheel.rotation.z=1.44*THREE.MathUtils.smoothstep(cut.t,1.3,2.86)-.46*THREE.MathUtils.smoothstep(cut.t,3,3.56);
   camera.rotateY(lens.yaw);camera.rotateX(lens.pitch);
-  const target=replay?(lens.zoom?13.5:24):(lens.zoom?25:(shot.fov||48));
-  camera.fov+=(target-camera.fov)*Math.min(1,dt*9);camera.updateProjectionMatrix()
+  const wide=shot.fov||48,close=cut.name==='chapelSighting'?Math.max(18,wide*.63):25;
+  const target=replay?(lens.zoom?13.5:24):(lens.zoom?close:wide);
+  camera.fov+=(target-camera.fov)*Math.min(1,dt*9);camera.updateProjectionMatrix();roadShot(lens,dt)
  }
  if(cut.t>=shot.dur)nextShot()
 }
 function endCut(skipped=true){
+ if(cut.shot?.cue==='overpass')clearOverpass();
  if(skipped)sound?.clearEffects?.();
  sound?.background?.(null);sound?.space?.(null);shelter=null;
  sound?.tension?.(0);
@@ -1595,6 +1655,8 @@ function showLog(){
   :drawZoneSketch($('fieldMap'),P,Z,Z.seen,tr,title,goals);
  const entries=P.tapes.map(i=>STORY.tapes[i].line);
  const found=echoes.saved().map(id=>STORY.finds[id][1]);
+ if(P.got.roadWing)found.push('Ruta 9 · Un hombre en mitad del camino. Al abrir las alas, tapó todo el parabrisas.');
+ if(P.got.roadCab)found.push('Ruta 9 · La imagen está en pausa. El volante sigue girando.');
  zones.crypt.marks.forEach((mark,i)=>{
   if(mark.clue&&filmed.has('crypt:'+i))found.push(mark.clue)
  });
