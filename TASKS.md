@@ -1,9 +1,26 @@
+- 16 dic · v46a. Publicación autorizada. Pendiente acceso directo desde la portada, pulido del grupo, persecución y pruebas de la integración.
+
 - 16 dic · v45a. Pasaron 418 controles de escritorio y 421 táctiles. La copia sin conexión permite responder y filmar. Dos simulaciones largas del conjunto general superaron 180 segundos y se repiten por separado. El código jugable es el de c9500ed.
 
 - 16 dic · v45a. Pasaron 707 controles en 24 pruebas específicas, incluido el recorrido hasta la caída, rebobinar sin extras y retomar el reloj en la posición anterior. Se comprobó la mano táctil con el poste y la pila. Falta cerrar la regresión completa y comprobar la publicación y la copia sin conexión.
 
 - 16 dic · v45a. El recorrido a pie en escritorio llega hasta la caída. Se corrigieron el nombre que interfería con la escena inicial, el giro de la carretera y las bancas. Quedan la prueba táctil, el repaso visual y la regresión completa antes de publicar.
 
+- 16 dic · v45h. Guion de enlace listo para revisión. Menú, avisos y cuatro rutas táctiles simuladas probados. Falta revisar en teléfono físico, actuación de los pasajeros, persecución tras el vuelo y vídeo con sonido. Mantener la propuesta fuera de la campaña y de main hasta la aprobación. Integrar los avances de la capilla de main antes de una publicación.
+
+- 16 dic · v45g. Corregidos el acceso, reinicio y seguimiento de Nico. Pruebas de menú y recorrido táctil automatizado correctas. Pendientes el guion de enlace, prueba en teléfono real, pasajeros, persecución y aprobación antes de publicar.
+
+- 16 dic · v45f. Vídeo del recorrido completo grabado (solo local, sin audio: Chromium sin cabeza no lo captura; subtítulos quemados). Pendiente del propietario: jugar el prototipo y decidir. Siguen: pasajeros con modelo humano real en vez de maniquíes, persecución más presente tras la pasada, prueba táctil completa del prototipo, publicación en main solo con aprobación.
+
+- 16 dic · v45e. Huida: pasada aérea con decisión agacharse o seguir (se lleva al último de la fila). Diálogo ya no pisa los golpes. Siguen: figuras de pasajeros (maniquíes), vídeo final, prueba táctil del prototipo.
+
+- 16 dic · v45c. Avistamiento movido a la carretera delante del autobús (antes invisible dentro del maíz). Siguen: vídeo del recorrido completo, persecución en la huida, actuación de pasajeros.
+
+- 16 dic · v45b. Prototipo del autobús jugable en modo desarrollador (bus.js). Siguen: verificar todo el recorrido, pasajeros sentados y con más vida, iluminación interior y exterior, vídeo con sonido, prueba automática del prototipo.
+
+- 16 dic · v45a. Piel del cazador restaurada al modelo aprobado (sin tintes de weatherHunter ni shader de cara). En curso: prototipo jugable del autobús varado según docs/CINEMATIC_STORYLINE.md §4 Acto IV.
+
+- 16 dic · v44a. Alas: esfuerzo según subida, despegue con empuje y primer golpe completo, frenado con alas adelantadas, caída con gravedad e impacto amortiguado. Siguen el ataque y la prueba en teléfono físico. Publicar en main cuando el usuario lo apruebe.
 - 16 dic · v44a. Comprobados el menú de capítulos y la portada en ambos modos, en español e inglés. Pasan las 258 comprobaciones de idioma y distribución, incluidas las de 375 por 667 con partida guardada.
 
 - 16 dic · v44a. Verificados el sonido espacial, los cristales, la entrada y la persecución. Al alargar el cruce del asedio la estrategia lenta y atenta ganó 10 de 10 en escritorio y 9 de 10 en táctil emulado. Se mantienen los límites de la prueba. Falta revisar la campaña completa.

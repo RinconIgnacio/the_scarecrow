@@ -95,9 +95,9 @@ const schoolBus={name:'bus',cx:19,cz:27,w:3,d:10,height:6,dIn:new THREE.Vector3(
 const insideBus=(x,z)=>Math.abs(x-19)<1.5&&Math.abs(z-27)<5;
 const pumpHouse={name:'pump',cx:-73,cz:8,w:8,d:6,height:9,dIn:new THREE.Vector3(-73,0,9.5),dOut:new THREE.Vector3(-73,0,13)};
 const inPump=(x,z)=>Math.abs(x-pumpHouse.cx)<4&&Math.abs(z-pumpHouse.cz)<3;
-const bAt=p=>!Z.farm?null:insideBus(p.x,p.z)?schoolBus:inPump(p.x,p.z)?pumpHouse:blds.find(b=>Math.abs(p.x-b.cx)<b.w/2&&Math.abs(p.z-b.cz)<b.d/2)||null;
+const bAt=p=>!Z.farm?null:proto&&coach.inside(p.x,p.z)?coachBld:insideBus(p.x,p.z)?schoolBus:inPump(p.x,p.z)?pumpHouse:blds.find(b=>Math.abs(p.x-b.cx)<b.w/2&&Math.abs(p.z-b.cz)<b.d/2)||null;
 // The lowest thing over (x,z) on the farm: a front door lintel (2.6 m), else a building's ceiling; Infinity outside.
-function farmCeiling(x,z){if(insideBus(x,z))return 2.55;if(inPump(x,z))return 3.1;for(const b of blds){const dx=Math.abs(x-b.cx),dz=z-b.cz;
+function farmCeiling(x,z){if(proto&&coach.inside(x,z))return 2.55;if(insideBus(x,z))return 2.55;if(inPump(x,z))return 3.1;for(const b of blds){const dx=Math.abs(x-b.cx),dz=z-b.cz;
  if(dx<1.2&&Math.abs(dz-b.d/2)<.25)return 2.6;if(dx<b.w/2+.15&&Math.abs(dz)<b.d/2+.15)return b.h}return Infinity}
 building('casa',-32,30,14,12,3.2,M.white,3.5);
 building('granero',36,-12,18,14,5,M.rust,6);
@@ -138,7 +138,7 @@ const crows=createCrows(scene,blds,flushCrow);
 const wingShadow=createWingShadow(scene);
 // The farm's first crossing (crossing()) is never seen: only its wingbeat and the shadow of its
 // spread wings sweeping the ground under the player.
-const grass=buildGrass({scene,camera,touch:LOWGFX,rnd,bare:(x,z)=>Hollow.surface(x,z)||inPump(x,z)||insideBus(x,z)||Math.abs(x-roadX(z))<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
+const grass=buildGrass({scene,camera,touch:LOWGFX,rnd,bare:(x,z)=>Hollow.surface(x,z)||inPump(x,z)||insideBus(x,z)||Math.abs(x-16.6)<1.7&&Math.abs(z+90)<6.5||Math.abs(x-roadX(z))<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
  blds.some(b=>Math.abs(x-b.cx)<b.w/2+.4&&Math.abs(z-b.cz)<b.d/2+.4)||cols.some(c=>x>c.x0-.15&&x<c.x1+.15&&z>c.z0-.15&&z<c.z1+.15)});
 // ---------- interactables ----------
 // Each interactable belongs to one zone; `only` limits a farm item to some chapters.
@@ -203,6 +203,13 @@ const beacon=new THREE.Mesh(new THREE.SphereGeometry(.072,8,6),new THREE.MeshBas
 const callGlow=farm.halo(beacon,0,0,0,1.6,0xff3417,.85);
 const signal=item('look','signal','Contestar con un golpe',beacon,2.55,1.61,60,{only:['chapel']});
 let heardBox=false,filmTime=0;
+// Development prototype (docs/CINEMATIC_STORYLINE.md, Act IV): the stranded
+// charter bus on the county road. Off the campaign: only developer mode opens it.
+const coach=buildCoach({scene,cols,figure:story.figure,touch:LOWGFX,height:(x,z)=>Hollow.height(x,z)});coach.setActive(false);
+const coachBld={name:'coach',cx:coach.X,cz:coach.Z0,w:coach.W,d:coach.L,height:3,dIn:coach.doorAt.rear.clone(),dOut:coach.doorAt.rear.clone()};
+{const s=coach.root.localToWorld.bind(coach.root),v=(x,y,z)=>{coach.root.updateMatrixWorld(true);return s(new THREE.Vector3(x,y,z))};
+ for(const [id,label,x,y,z] of [['horn','Tocar el claxon',-coach.W/2+.6,1.25,-coach.L/2+.85],['rear','Salir por la puerta de emergencia',-coach.W/2+.35,1.2,coach.L/2-1.15]]){const at=v(x,y,z);item('use',id,label,new THREE.Object3D(),at.x,at.y,at.z,{only:['bus']})}
+ item('use','dani','Detener a Dani',new THREE.Object3D(),coach.X,1.3,coach.Z0,{only:['bus']})}
 item('obj','huellas','Grabar las huellas',story.tracks,-9.5,.1,-88.2,{only:['chapel']});
 item('obj','tela','Tomar el jirón de costal',story.cloth,-22.4,.04,-77.2,{only:['chapel']});
 item('obj','pluma','Tomar la pluma',story.feather,-16.4,.04,-61.4,{only:['chapel']});
@@ -786,7 +793,7 @@ function updObj(){
  const before=$('obj').innerHTML,c=chap(),line=(ok,text)=>`<div class="${ok?'ok':''}">${text}</div>`;
  $('obj').innerHTML=(c.any?c.goals:[current()].filter(Boolean)).map(g=>g.kind==='collect'&&!g.items?line(false,tr(g.text)+` ${g.ids.filter(gotId).length}/${g.ids.length}`):g.kind==='collect'?
   '<span class="task">'+tr(g.text)+' '+g.ids.filter(gotId).length+'/'+g.ids.length+'</span>'+g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(night&&marks[3].done?'Lleva a Nico a la camioneta':g.text)+(g.siege?siegeClock(g):g.kind==='survive'&&g===started?survBar(g):''))).join('')
-  +(night?(marks[3].done?'':`<div class="tapes">${tr(nightLead())}</div>`):`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`)
+  +(proto?'':night?(marks[3].done?'':`<div class="tapes">${tr(nightLead())}</div>`):`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`)
   +(P.bottles?`<div class="tapes">${tr('Botellas')} ${P.bottles} · ${TOUCH?'G':'[G]'} ${tr('lanzar')}</div>`:'');
  $('tbG').dataset.count=String(P.bottles);
  $('tbG').disabled=!P.bottles;
@@ -1035,7 +1042,7 @@ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElemen
 function begin(id){away=false;$(id).classList.add('hide');disarmAll();$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
 $('go').onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress($('go')))return;newRun();startChapter(0,'start')};
 $('resume').onclick=()=>begin('pause');
-$('retry').onclick=()=>cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{newRun();startChapter(0,'win')};
+$('retry').onclick=()=>proto?startProto('over'):cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{if(proto)return startProto('win');newRun();startChapter(0,'win')};
 renderer.domElement.addEventListener('click',()=>{
  // While the mouse is captured the lens button cannot receive a click.
  if(cut?.lens&&document.pointerLockElement===renderer.domElement)zoomRoad();
@@ -2362,7 +2369,7 @@ function cUpdate(dt){
    let landing=(!goal||C.pos.distanceTo(goal)<5)&&flightHeight(null,0)===0;
    const at=goal||C.pos;if(landing&&C.state!=='hunt'&&!current()?.siege&&Math.min(pd,Math.hypot(at.x-P.pos.x,at.z-P.pos.z))<LAND_MIN){C.tgt=awayPick();goal=C.tgt;landing=false}   // only a hunt lands next to you; a search walks back in
    goalY=landing?0:8;
-   if(landing&&C.y<.6){C.fly=false;C.stuck=0;C.approach=null;if(C.state!=='hunt'){C.grace=Math.max(C.grace,LAND_GRACE);C.aware=Math.min(C.aware,GRACE_AWARE)}}
+   if(landing&&C.y<.6){C.fly=false;C.drop=true;C.fallV=-1.6*C.y;C.stuck=0;C.approach=null;if(C.state!=='hunt'){C.grace=Math.max(C.grace,LAND_GRACE);C.aware=Math.min(C.aware,GRACE_AWARE)}}
   }
  }
  if(C.fly&&!pass&&(!patrol||C.roost?.phase==='approach')){
@@ -2371,7 +2378,10 @@ function cUpdate(dt){
   goalY=safe;
  }
  // move
- C.y+=(goalY-C.y)*Math.min(1,dt*(pass?7:C.state==='flyby'?1:1.6));if(!C.fly&&C.y<.05)C.y=0;
+ // The last half metre of a landing is a fall under gravity, so the touchdown carries weight.
+ if(C.fly)C.drop=false;
+ if(C.drop){C.fallV-=9.81*dt;C.y=Math.max(0,C.y+C.fallV*dt);if(C.y===0){C.drop=false;C.motion.impact(-C.fallV)}}
+ else{C.y+=(goalY-C.y)*Math.min(1,dt*(pass?7:C.state==='flyby'?1:1.6));if(!C.fly&&C.y<.05)C.y=0}
  let moved=0;
  if(goal&&speed>0){const tg=(pass||C.state==='flyby'||(C.fly&&C.y>3))?goal:nav(goal);const dx=tg.x-C.pos.x,dz=tg.z-C.pos.z,d=Math.hypot(dx,dz);
   if(d>.05){const st=Math.min(d,speed*dt*(!C.fly&&inCorn(C.pos)?.85:1)),ox=C.pos.x,oz=C.pos.z;C.pos.x+=dx/d*st;C.pos.z+=dz/d*st;if(!(C.fly&&C.y>2.5))collide(C.pos,.45);moved=Math.hypot(C.pos.x-ox,C.pos.z-oz);
@@ -2428,6 +2438,7 @@ const motionAt=new THREE.Vector3();
 // The ground a planted foot covers is bounded by the leg (.84 leg lengths
 // in this crouch), so the stride follows from the duty: 1.5 legs walking,
 // 2.8 running, as in the captures. Leg here is .91 m.
+const FLARE_SWEEP=.8;    // stroke plane tilt while braking for a landing
 const GAIT={leg:.91,reach:.84,walk:{duty:.56,bob:.016},run:{duty:.3,bob:-.05}};
 function animateCreature(dt,moved,air,see,pd){
  const cycle=2*Math.PI;
@@ -2443,9 +2454,20 @@ function animateCreature(dt,moved,air,see,pd){
  C.lift+=((air?1:0)-C.lift)*blend;
  C.alert+=((C.state==='hunt'?1:.6*C.aware)-C.alert)*blend;
  C.stalk=(C.stalk||0)+(((C.state==='search'&&!air)?1:0)-(C.stalk||0))*blend;
+ // Flight effort from the real climb rate. Takeoff: the legs finish their
+ // push and the first stroke starts from the top. Landing: the membranes
+ // flare forward to brake and the legs reach for the ground.
+ if(dt>0){C.climbV=(C.climbV||0)+((C.y-(C.lastY??C.y))/dt-(C.climbV||0))*(1-Math.exp(-dt/.1))}C.lastY=C.y;
+ if(air&&C.lift<.05&&C.y<.6){C.launch=1;C.phase+=((Math.PI/2-.2-C.phase)%cycle+cycle)%cycle}
+ C.launch=Math.max(0,(C.launch||0)-dt/.6);
+ const launch=C.launch*C.launch*(3-2*C.launch),rising=air?clamp(C.climbV/6,0,1):0;
+ const braking=C.drop?1:air?(1-THREE.MathUtils.smoothstep(C.y,.8,4))*clamp(-C.climbV/2,0,1):0;
+ C.flare=(C.flare||0)+(braking-(C.flare||0))*(1-Math.exp(-8*dt));
+ if(C.drop)C.wingAdd=(C.wingAdd||0)+dt*8;
+ const flare=C.flare,open=Math.max(C.lift,flare),effort=(1+.35*rising+.55*launch)*(1+.25*flare);
  // A slower recovery and a short loaded stroke. Keep the sound phase
  // and dive timing intact as the wing tips trail the shoulder.
- const stroke=C.phase-.31*sw,flight=C.lift*(1-.84*C.dive);
+ const stroke=C.phase-.31*sw,flight=open*(1-.84*C.dive);
  const fold=flight*THREE.MathUtils.smoothstep(Math.cos(stroke),-.37,.92);
  // Momentum from how the body actually travelled this frame (see creatureMotion).
  const M=C.motion.update(dt,motionAt.set(C.pos.x,C.y,C.pos.z),C.yaw,1-C.lift);
@@ -2462,7 +2484,7 @@ function animateCreature(dt,moved,air,see,pd){
  C.jaw.rotation.x=.008+.022*alert+.007*breath;
  C.tor.rotation.set(.062+.91*lift+(.204+.039*Math.sin(2*C.phase))*alert*(1-lift)+.018*breath,-.158*step+.036*breath,.047*step+.029*lift*sw);
  C.tor.rotation.z+=C.bank+.065*stride*Math.sin(C.phase)*(1-lift);C.tor.rotation.x+=.29*C.dive+.24*C.stalk*(1-lift);
- C.tor.rotation.x+=M.pitch;C.tor.rotation.z+=M.roll;C.tor.rotation.y+=M.twist;
+ C.tor.rotation.x+=M.pitch-.45*launch-.5*flare+.06*flight*Math.cos(stroke);C.tor.rotation.z+=M.roll;C.tor.rotation.y+=M.twist;
  C.tor.position.set(-.046*step,hip+.008*breath-.062*flight*Math.sin(stroke-.48)+M.sink,.017*stride*Math.sin(C.phase*2)+.25*M.pitch);
  const turn=see?lerpA(C.yaw,Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z),1)-C.yaw:C.state==='search'?.72*Math.sin(S.t*2.5):0;
  C.head.rotation.y+=(clamp(turn+(see?0:M.look),-.8,.8)-C.tor.rotation.y-C.head.rotation.y)*blend;
@@ -2471,7 +2493,7 @@ function animateCreature(dt,moved,air,see,pd){
  C.head.rotation.z+=((1-alert)*C.tilt+.42*lean-C.head.rotation.z)*blend;
  C.head.rotation.x+=(-C.tor.rotation.x-.47*lean+Math.atan2(.37,see?Math.max(pd,1):14)+.038*breath+.25*lift-C.head.rotation.x)*blend;
  const confined=!Z.farm||bAt(C.pos)||blds.some(b=>Math.abs(C.pos.x-b.cx)<b.w/2+1.8&&Math.abs(C.pos.z-b.cz)<b.d/2+1.8);
- const spread=lift+(1-lift)*alert*(confined?.08:.54);
+ const spread=open+(1-open)*alert*(confined?.08:.54);
  for(const side of ['L','R']){
   const sign=side==='L'?-1:1,knee=C['k'+side],leg=C['l'+side],wing=C['w'+side];
   // The foot travels backwards at body speed in stance. Solve a two-link
@@ -2492,6 +2514,10 @@ function animateCreature(dt,moved,air,see,pd){
   knee.rotation.set((flex-.095)*(1-lift)+.51*lift,0,0);
   leg.rotation.set(thigh*(1-lift)+lift*(.55+.13*sign),0,-sign*.078);
   C['boot'+side].rotation.set((toe-thigh-flex+.095)*(1-lift),0,0);
+  // The push leaves the legs straight with the toes pointed; a landing
+  // reaches forward with soft knees.
+  if(launch>0){knee.rotation.x*=1-.85*launch;leg.rotation.x+=(-.2-leg.rotation.x)*launch;C['boot'+side].rotation.x+=(.7-C['boot'+side].rotation.x)*launch}
+  if(flare>0&&!C.roost){const reach=flare*(1-.6*(1-lift)*!C.drop);knee.rotation.x+=(.35-knee.rotation.x)*reach;leg.rotation.x+=(-.4+.06*sign-leg.rotation.x)*reach;C['boot'+side].rotation.x+=(.05-C['boot'+side].rotation.x)*reach}
   C['swing'+side]=swing;
   const armSwing=-sign*Math.cos(C.phase-.79)*stride;
   C['claw'+side].rotation.z=-sign*(.06+.12*alert+.13*armSwing+.07*breath);
@@ -2503,10 +2529,10 @@ function animateCreature(dt,moved,air,see,pd){
   const assist=.42*alert*stride*(1-lift)*Math.sin(2*C.phase);
   // Fast power stroke, slower recovery. Fold the wrist into the airflow
   // on the return and let the tip trail the shoulder through the reversal.
-  const drive=lift*(1-C.dive),wingPhase=C.phase-.21*sw;
+  const drive=open*(1-C.dive)*effort,wingPhase=C.phase+(C.wingAdd||0)-.21*sw;
   const recovery=.5+.5*Math.cos(wingPhase),tip=wingPhase-.94;
   const stroke=Math.sin(wingPhase)*drive*(.57+sign*.18*C.bank);
-  wing.rotation.set(-.16*lift+.09*drive*Math.cos(wingPhase),
+  wing.rotation.set(-.16*open+.09*drive*Math.cos(wingPhase)+FLARE_SWEEP*flare,
    sign*(1.28*(1-spread)+.68*C.dive+.19*drive*recovery),
    sign*(-.98*(1-spread)+stroke+.032*breath+assist),'YXZ');
   C['fan'+side].rotation.set(.13*lift+.19*drive*Math.cos(tip)+M.tipX,
@@ -2522,7 +2548,7 @@ function animateCreature(dt,moved,air,see,pd){
  }
  // Hold each boot where it landed while it carries the weight. A rooftop
  // crouch keeps its authored legs.
- else if(!breach&&C.g.visible&&dt>0){
+ else if(!breach&&C.g.visible&&dt>0&&!C.drop&&!(C.launch>0)){
   C.g.updateMatrixWorld(true);
   const moving=stride>.06,ground=1-lift;
   C.motion.plant('L',C.swingL,moving,ground,dt,C.motion.feet.R);
@@ -2572,7 +2598,7 @@ function glimpse(){
 // only during long quiet stretches, never on a forced run or a safe exit.
 function canEcho(){
  const g=current();
- return C.state==='wait'&&C.timer>20&&!chap().harvest&&Z.id!=='diner'&&g&&!g.chase&&g.kind!=='survive'&&g.kind!=='exit'
+ return !proto&&C.state==='wait'&&C.timer>20&&!chap().harvest&&Z.id!=='diner'&&g&&!g.chase&&g.kind!=='survive'&&g.kind!=='exit'
 }
 // Shuffle only the entries that fit this stretch of the route. A rewind
 // clears the danger but keeps the draw history, so it can't replay the trap.
@@ -3053,7 +3079,7 @@ function hiddenSpot(retreat=0){
  const sp=Z.creature?.spawn||{x:clamp(P.pos.x+(P.pos.x>0?-30:30),-EDGE,EDGE),z:P.pos.z};return V3([sp.x,0,sp.z])}
 // The placement rule: asleep, flying, out of the world, or unseen and too close: moved to hiddenSpot(). Always a grace.
 function placeFair(force,retreat=0){const need=leadWalk();
- if(force||C.state==='wait'||C.state==='flyby'||!C.g.visible||unseen(C.pos)&&walkDist(C.pos,need)<need){const s=hiddenSpot(retreat);C.pos.set(s.x,0,s.z);C.y=0;C.fly=false;C.roost=null;C.approach=null;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity}
+ if(force||C.state==='wait'||C.state==='flyby'||!C.g.visible||unseen(C.pos)&&walkDist(C.pos,need)<need){const s=hiddenSpot(retreat);C.pos.set(s.x,0,s.z);C.y=0;C.fly=false;C.drop=false;C.roost=null;C.approach=null;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity}
  C.grace=current()?.kind==='survive'?Math.max(GRACE,need/3.3-REACT):GRACE}
 // inView is for vanishing (off screen is enough: you cannot see it leave behind your back); unseen is for appearing.
 const inView=v=>{if(unseen(v))return false;const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1,half=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect);return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(half)};
@@ -3085,18 +3111,18 @@ function appear(mode){
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX'];
 let CH=cinematic?0:chapterIndex('harvest'),started=null,goalT=0,survShown='',fullT=0,campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0,tapeRun=null,cpWant=false,cpWaitT=0,gateMsgT=0;
 const CP_GRACE=8,CP_AWARE=.025,CP_WAIT_MAX=15,CP_FAR=20,CP_GROUND=1;
-const chap=()=>CAMPAIGN[CH];
+let proto=null,coachDir=null;const chap=()=>proto||CAMPAIGN[CH];
 const gotId=id=>id==='candado'?P.unlocked:!!P.got[id];
 const goalDone=g=>!!P.done?.[g.id];
 const current=()=>chap().goals.find(g=>!goalDone(g));
 const savePrefix='the-scarecrow.harvest.';
-const store=(k,v)=>{try{localStorage.setItem(savePrefix+k,JSON.stringify(v))}catch(e){}};
+const store=(k,v)=>{if(proto&&(k==='run'||k==='chapter'))return;try{localStorage.setItem(savePrefix+k,JSON.stringify(v))}catch(e){}};
 const stored=(k,v)=>{try{return JSON.parse(localStorage.getItem(savePrefix+k))??v}catch(e){return v}};
 // Tape ids are indexes into STORY.tapes; a stored list that is not an array, or holds anything else, is cleaned up.
 const tapeIds=v=>Array.isArray(v)?[...new Set(v.filter(i=>Number.isInteger(i)&&i>=0&&i<STORY.tapes.length))]:[];
 function loadTapes(){P.tapes=tapeIds(stored('tapes',[]))}
 function saveTapes(){store('tapes',tapeIds([...tapeIds(stored('tapes',[])),...P.tapes]))}
-function storyTitle(c){return (night?tr('RUTA 9'):tr('CAPÍTULO '+ROMAN[c.chapter-1]))+' · '+tr(c.title)}
+function storyTitle(c){return (c===proto?tr('Prototipo'):night?tr('RUTA 9'):tr('CAPÍTULO '+ROMAN[c.chapter-1]))+' · '+tr(c.title)}
 function chapterLabel(){const c=chap();if(night)return ['RUTA 9',c.title];return c.harvest?STORY.chapters[Math.min(parts(),3)]:['CAPÍTULO '+ROMAN[c.chapter-1],c.title]}
 // Collect and pick-up goals finish on their own; the rest are finished by done().
 function finished(g){if(g.kind==='film')return marks[0].done;return g.kind==='collect'?g.ids.every(gotId):g.kind==='obj'?gotId(g.id):false}
@@ -3213,6 +3239,7 @@ function onGoal(g){
  if(skipping)console.warn('campaign: no way to finish goal '+g.id+' in zone '+Z.id+'; skipping it');
  if(g.say&&!(night&&marks[3].done))speak(g.say);
  if(g.id==='jacket'&&pocket&&!pocket.done)msg(TOUCH?'Graba las puntadas del bolsillo · NV + 2×':'Graba las puntadas del bolsillo · F + Z',6);
+ if(proto)return; // The coach director owns Nico, including after the group splits.
  const escort=g.nico||night&&marks[3].done;
  story.nico.visible=!!escort&&Z.farm;if(escort&&!story.nico.userData.near)meetNico();
  story.nico.userData.near=!!escort;
@@ -3384,6 +3411,7 @@ function resolveGoal(g){
  })
 }
 function useGoal(id){
+ if(proto&&coachDir.use(id))return;
  if(id==='puerta'&&!barFrom(P.pos)){P.busy=null;return msg('Párate adentro, frente a la puerta.',2)}   // never lock yourself out
  const sg=current(),sb=boards[id];
  if(sg?.siege&&sb){const o=itemFor(id);if(C.entry||sb.hp>=sb.max)return;   // the spot is off then anyway
@@ -3441,6 +3469,7 @@ function leave(o){
 }
 function completeChapter(){
  if(chapterOver)return;chapterOver=true;
+ if(proto)return protoEnd();
  const c=chap(),next=c.next?chapterIndex(c.next):-1;
  if(next>stored('chapter',0))store('chapter',next);showChapters();
  const go=()=>next>=0?startChapter(next):finish();
@@ -3466,12 +3495,51 @@ function finish(){
 function newRun(){campaignT=0;filmed.clear();P.bat=.6;P.bottles=0}
 // A chapter start carries the battery and bottles held now; newRun() sets the defaults first. Tapes carry over.
 function startChapter(i,screen){
+ leaveProto();
  const bat=P.bat,bottles=P.bottles;
  CH=i;const c=chap();
  reset(true);P.bat=bat;P.bottles=bottles;
  applyChapter();
  if(screen)begin(screen);
  if(c.intro)playAll([].concat(c.intro),afterIntro);else afterIntro();
+}
+// The bus prototype runs as a chapter object outside CAMPAIGN: no save, no
+// progress, no change to the nine-chapter campaign or its tests.
+const dustPool=[];
+function coachDust(p,y){
+ const n=LOWGFX?10:22,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3);
+ for(let i=0;i<n;i++){pos[i*3]=p.x+rnd(-.35,.35);pos[i*3+1]=y+rnd(0,.15);pos[i*3+2]=p.z+rnd(-.35,.35)}
+ geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:.018,color:0xbfb6a2,transparent:true,opacity:.7,depthWrite:false}));scene.add(pts);dustPool.push({pts,t:0})
+}
+function coachTick(dt){
+ coachDir.tick(dt);coachLight(dt);
+ const d=itemFor('dani'),f=coachDir.people.dani.fig;if(d){d.pos.set(f.position.x,f.position.y+1.3,f.position.z);d.mesh.position.copy(d.pos)}
+ for(let i=dustPool.length-1;i>=0;i--){const q=dustPool[i];q.t+=dt;const a=q.pts.geometry.attributes.position;for(let j=0;j<a.count;j++)a.setY(j,a.getY(j)-dt*(.5+.3*(j%3)));a.needsUpdate=true;q.pts.material.opacity=.7*(1-q.t/1.6);if(q.t>1.6){scene.remove(q.pts);q.pts.geometry.dispose();q.pts.material.dispose();dustPool.splice(i,1)}}
+}
+// Inside the bus the sky fill drops and the strip lights carry the scene;
+// night vision keeps its own levels.
+let coachIn=0;
+function coachLight(dt){
+ coachIn+=((coach.inside(P.pos.x,P.pos.z)?1:0)-coachIn)*Math.min(1,dt*3);
+ if(!P.nv)amb.intensity=.63*(1-.72*coachIn);
+ for(const id of ['horn','rear','dani'])itemFor(id)?.mesh.traverse(m=>{if(m.name==='pickup')m.visible=false});
+}
+function startProto(screen){
+ newRun();tapeRun=null;
+ const c=STORY.prototypes[0];
+ proto=c;coachDir=coachDir||coachDirector({coach,C,P,fx,speak,msg,soundAt,inView,figure:story.figure,THREE,nico:story.nico,
+  lambert:c=>new THREE.MeshLambertMaterial({color:c}),height:(x,z)=>Hollow.height(x,z),collide,now:()=>S.t,
+  looking:(v,cone)=>{const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(cone)},talking:()=>!!sayNow||sayQ.length>0,noise:(p,r)=>predator.noise(p,r),inCorn,animate:animateCreature,done,silence:on=>{},goal:()=>{},dust:coachDust});
+ reset(true);P.bat=.8;applyChapter();coachDir.reset();
+ if(screen)begin(screen);
+ place(spawnPoint(c));resumePlay();card('PROTOTIPO','SIN CAMINO A CASA');advance();
+}
+function leaveProto(){if(!proto)return;coachDir.end();proto=null;coachIn=0;setNV(P.nv);coach.setActive(false);for(const p of Object.values(coachDir.people))p.fig.visible=false;C.roofWalk=false}
+function protoEnd(){
+ const r=coachDir.summary();coachDir.end();P.won=true;S.running=false;
+ const alive=r.alive.join(', ')||'nadie',lost=r.taken.length?r.taken.join(', '):'nadie';
+ $('winStory').textContent=tr('Llegaron a la casa con luz')+': '+alive+'. '+(r.stayed.length?tr('Se quedó en el autobús')+': '+r.stayed.join(', ')+'. ':'')+tr('Se lo llevó')+': '+lost+'.';showWin()
 }
 function applyChapter(){
  const c=chap();
@@ -3512,10 +3580,12 @@ $('chapters').onclick=()=>{
  const furthest=devMode?CAMPAIGN.length:stored('chapter',0);
  $('chapterList').replaceChildren(...CAMPAIGN.map((c,i)=>{
   const li=document.createElement('li'),b=document.createElement('button'),label=document.createElement('span'),arm=document.createElement('span');
-  label.textContent=(devMode?(i+1)+'. ':'')+storyTitle(c);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
+  b.className='campaignEntry';label.textContent=(devMode?(i+1)+'. ':'')+storyTitle(c);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
   b.onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress(b))return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start');
    if(devMode&&$('devSkip').checked)while(cut)endCut()};
-  li.append(b);return li}));
+  li.append(b);return li}),
+  ...(devMode?STORY.prototypes.map(c=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=tr('Prototipo')+' · '+tr(c.title);
+   b.onclick=()=>{if(!modelsReady())return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');startProto('start')};li.append(b);return li}):[]));
  chapterMenu.showModal();
 };
 showDev();showChapters();
@@ -3529,6 +3599,7 @@ function showContinue(){const r=savedRun(),c=r&&CAMPAIGN[chapterIndex(r.ch)];$('
 $('continue').onclick=()=>{const r=savedRun();if(!r||!modelsReady())return;tapeRun=r;CH=chapterIndex(r.ch);cpRestore(r.cp,'start')};
 // Menú principal: the run stays at its last checkpoint; Continuar picks it up.
 function toTitle(){
+ leaveProto();
  for(const id of ['pause','over','win'])$(id).classList.add('hide');disarmAll();
  S.running=S.started=false;stopThreat();AC?.suspend();clearInput();
  clearHud();   // no message or caption left over the title
@@ -3543,12 +3614,16 @@ for(const b of document.querySelectorAll('.pickChapter'))b.onclick=$('chapters')
 // the first swaps the button's label (its first span) for its warning (its second span), which stays until a click
 // lands anywhere else or its screen closes. No timer: a warning that undid itself made the next press arm it again.
 function disarm(b){const [label,arm]=b.querySelectorAll(':scope>span');label.hidden=false;arm.hidden=true}
-function disarmAll(){for(const b of document.querySelectorAll('.restart,#go,#chapterList button'))disarm(b)}
+function disarmAll(except){for(const b of document.querySelectorAll('.restart,#go,.campaignEntry'))if(b!==except)disarm(b)}
 function secondPress(b){
  const [label,arm]=b.querySelectorAll(':scope>span'),armed=!arm.hidden;disarm(b);if(armed)return true;
  label.hidden=true;arm.hidden=false;return false}
-document.addEventListener('click',e=>{const t=e.target.closest?.('button');for(const b of document.querySelectorAll('.restart,#go,#chapterList button'))if(b!==t)disarm(b)},true);
-for(const b of document.querySelectorAll('.restart'))b.onclick=()=>{if(secondPress(b))cpRestore(tapeRun.start,b.closest('.scr').id)};
+document.addEventListener('click',e=>disarmAll(e.target.closest?.('button')),true);
+for(const b of document.querySelectorAll('.restart'))b.onclick=()=>{
+ if(!secondPress(b))return;
+ const screen=b.closest('.scr').id;
+ if(proto)startProto(screen);else cpRestore(tapeRun.start,screen)
+};
 showContinue();focusTitle();
 function playAll(names,done){const [first,...rest]=names;play(first,rest.length?()=>playAll(rest,done):done)}
 function afterIntro(){
@@ -3655,7 +3730,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  timing.record(real,S.running&&!cut&&!P.dead&&!P.won&&!document.hidden);
  if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
- if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);followSteps(dt);if(P.dead)return;if(!Z.farm)reveal();cUpdate(dt);if(P.dead)return;updateThrows(dt);stepGoals(dt);updateGuide(dt);
+ if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);followSteps(dt);if(P.dead)return;if(!Z.farm)reveal();if(proto&&coachDir.owns())coachTick(dt);else{if(proto)coachDir.escapeTick(dt);coachLight(dt);cUpdate(dt)}if(P.dead)return;updateThrows(dt);stepGoals(dt);updateGuide(dt);
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
   focus=pick();
@@ -3676,7 +3751,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   const va=Math.round((C.state==='hunt'?1:C.aware)*20)/20;if(va!==vigA){vigA=va;$('vig').style.setProperty('--aware',va)}
   const stress=Math.max(P.fear,danger*.76);
   encounters.tick(dt);if(P.dead)return;
-  if(Z.farm&&S.running&&!cut&&!encounters.active)echoes.step(S.t,dt,stress,!!current()?.siege,$('steady').checked||reduced.matches,chap().id);
+  if(!proto&&Z.farm&&S.running&&!cut&&!encounters.active)echoes.step(S.t,dt,stress,!!current()?.siege,$('steady').checked||reduced.matches,chap().id);
   hb-=dt;if(stress>.15&&hb<0){heart(.29+stress*.63);hb=1.13-stress*.61}
   // Mute ambience at the output. Skipping the random draws would change the hunter’s next move.
   const ambience=echoes.hushed?0:1;
@@ -3721,7 +3796,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
    $('over').classList.remove('hide');
    const line=OVER_LINES[deathAt]||OVER_LINES.field;
    $('overLine').textContent=tr(line);dialogue?.play(line,language.current);
-   $('overCp').textContent=tr('La cinta vuelve a: «{goal}»').replace('{goal}',tr(chap().goals.find(g=>g.id===tapeRun?.cp.g)?.text||''));$('retry').focus({preventScroll:true})}}
+   $('overCp').textContent=proto?storyTitle(proto):tr('La cinta vuelve a: «{goal}»').replace('{goal}',tr(chap().goals.find(g=>g.id===tapeRun?.cp.g)?.text||''));$('retry').focus({preventScroll:true})}}
 
  if(!P.dead){
   camera.rotation.set(P.pitch,P.yaw,0);
