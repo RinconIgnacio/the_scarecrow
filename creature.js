@@ -357,9 +357,13 @@ function creatureMotion(C){
    let target=f.cur,footYaw=procYaw,lift=0;
    if(moving){
     f.step=-1;
-    if(swing<=0){
+    // The last stretch of the swing already meets the ground: plant there,
+    // or a stop that freezes the cycle would drag the heel back.
+    // Ankle height over flat ground in the authored stance (game.js animateCreature).
+    const ground=C.g.position.y+(sign<0?.141:.137)*C.g.scale.y;
+    if(swing<=0||swing>.92&&proc.y<ground+.03){
      // Touch down where the swing ended, then hold that point.
-     if(!f.on){f.on=true;f.pos.copy(f.cur.lengthSq()?f.cur:proc);f.pos.y=proc.y;f.yaw=procYaw}
+     if(!f.on){f.on=true;f.pos.copy(f.cur.lengthSq()?f.cur:proc);f.pos.y=Math.min(proc.y,ground)-.004;f.yaw=procYaw}
      target=f.pos;footYaw=f.yaw
     }else{
      if(f.on){f.on=false;f.from.copy(f.pos);f.fromYaw=f.yaw}

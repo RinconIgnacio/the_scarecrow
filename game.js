@@ -1423,7 +1423,7 @@ const CUES={
    if(t>.25)once('thud',()=>{fx('slam',.63,{rate:.64});fx('roar',.35)});if(t<1)shake(.04)}},
  getup:{start(){standAt(2.4,70.4,2.58);wings(.15);cineLamp.position.set(3.3,2.4,68.9);cineLamp.intensity=1.3},tick(dt,t){const k=THREE.MathUtils.smoothstep(t,.6,3.4);C.g.rotation.x=-1.5*(1-k);
    C.cheekL.rotation.y=.7*k;C.cheekR.rotation.y=-.7*k;C.head.rotation.z=k>.95?.35*Math.sin(t*23):0;if(k>.9)once('roar',()=>fx('roar',.45))}},
- flee:{start(){standAt(2.4,70.4,-Math.PI/2)},tick(dt,t){const moved=dt*3.2;C.pos.x-=moved;C.phase+=moved*2.8;animateCreature(dt,moved,false,false,10);C.g.visible=C.pos.x>-8.6}},// gone into the corn edge
+ flee:{start(){standAt(2.4,70.4,-Math.PI/2)},tick(dt,t){const moved=dt*3.2;C.pos.x-=moved;C.phase+=moved*(C.gaitPace||2.8);animateCreature(dt,moved,false,false,10);C.g.visible=C.pos.x>-8.6}},// gone into the corn edge
  // Chapter 6: Reyes waits by the station's own cruiser, its light bar washing the street red and blue.
  cruiser:{start(){park(story.reyes,-18.8,-1.9,1.17);cineLamp.position.set(-19.8,2.4,-2.2);cineLamp.intensity=1.4},
   tick(dt,t){const on=t%.5<.25;Z.siren[0].emissive.setHex(on?0xff2010:0);Z.siren[1].emissive.setHex(on?0:0x2040ff);cineLamp.color.setHex(on?0xff3020:0x3050ff)}},
@@ -1932,7 +1932,7 @@ function cUpdate(dt){
  // A dive misses a player under a roof or crouched in the corn, and only connects on its line (1.16 m).
  if(!P.hidden&&(!predator.locked||!bAt(P.pos)&&!(P.crouch&&inCorn(P.pos)))&&C.y<1.2&&C.state==='hunt'&&C.pos.distanceTo(P.pos)<(predator.locked?1.16:CONTACT)&&!blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z,true))return die();
  // sounds
- const air=C.fly||C.state==='flyby',pace=2.8;
+ const air=C.fly||C.state==='flyby',pace=C.gaitPace||2.8;
  sound?.hunt(C.state==='hunt'&&!cut&&!P.dead&&!P.won);
  searchVoice(dt,moved,air,pd);
  const previousPhase=C.phase,beat=Math.floor(previousPhase/Math.PI);
@@ -1963,8 +1963,22 @@ function cUpdate(dt){
  animateCreature(dt,moved,air,see,pd);
 }
 const motionAt=new THREE.Vector3();
+// Gait from the CMU motion capture walks and runs (mocap.cs.cmu.edu, see README):
+// a walk keeps a foot down (duty about .56, pelvis highest at mid-stance) and
+// a run has a flight phase (duty .25 sprinting to .4 jogging; .3 here, pelvis
+// lowest at mid-stance).
+// The ground a planted foot covers is bounded by the leg (.84 leg lengths
+// in this crouch), so the stride follows from the duty: 1.5 legs walking,
+// 2.8 running, as in the captures. Leg here is .91 m.
+const GAIT={leg:.91,reach:.84,walk:{duty:.56,bob:.016},run:{duty:.3,bob:-.05}};
 function animateCreature(dt,moved,air,see,pd){
- const cycle=2*Math.PI,pace=2.8;
+ const cycle=2*Math.PI;
+ // Walk below a Froude number of .4, run above 1. The phase advance uses
+ // the same pace next frame, so planted feet cover exactly one stride.
+ const froude=C.motion.out.speed**2/(9.81*GAIT.leg);
+ C.run=(C.run||0)+((air?C.run||0:THREE.MathUtils.smoothstep(froude,.4,1))-(C.run||0))*(1-Math.exp(-4*dt));
+ const gait=k=>THREE.MathUtils.lerp(GAIT.walk[k],GAIT.run[k],C.run);
+ const pace=C.gaitPace=cycle*gait('duty')/(GAIT.reach*GAIT.leg);
  // Ground motion follows distance travelled. Blend the joints through takeoff and landing.
  const blend=1-Math.exp(-10*dt),sw=Math.sin(C.phase);
  C.stride+=((air||!dt?0:clamp(moved/(dt*2.2),0,1))-C.stride)*blend;
@@ -1982,8 +1996,8 @@ function animateCreature(dt,moved,air,see,pd){
  const breach=C.state==='siege'&&C.mode==='climb'&&C.attack!=='puerta';
  const lean=breach?THREE.MathUtils.smoothstep(SIEGE.climb-C.st,.32,2.48):0;
  const breath=Math.sin(S.t*3.4);
- const stance=.357-.062*alert;
- const hip=1.134-stride*(.081+.018*alert-.03*Math.cos(2*C.phase-stance*cycle))-.075*C.stalk*(1-lift);
+ const stance=gait('duty');
+ const hip=1.134-stride*(.081+.018*alert-gait('bob')*GAIT.leg/creatureScale*Math.cos(2*C.phase-stance*cycle))-.075*C.stalk*(1-lift);
  C.coat.rotation.set(-.035+.048*step-.42*lift-.11*alert+M.coatX-.6*M.pitch,.108*step+M.coatY,.028*stride*sw+M.coatZ-.5*M.roll);
  C.hat.rotation.x=-.028+.024*stride*Math.sin(2*C.phase-.44)-.023*lift+M.hat;
  C.jaw.rotation.x=.008+.022*alert+.007*breath;

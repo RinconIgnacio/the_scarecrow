@@ -256,6 +256,8 @@ function runChecks(){
    reset(true);C.y=0;C.pos.setScalar(0);C.stride=1;C.alert=speed>4?1:0;C.state=C.alert?'hunt':'roam';
    let worst=1,contact=0,peak=0;
    for(let n=0;n<24;n++){
+    // The gait reads the body's real speed, so move it at the speed under test.
+    C.pos.z+=speed/30;
     C.phase=n*Math.PI/12;animateCreature(1/30,speed/30,false,false,30);C.g.updateMatrixWorld(true);
     feet.forEach((indices,side)=>{
      let y=Infinity;

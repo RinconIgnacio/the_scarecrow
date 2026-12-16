@@ -1,3 +1,5 @@
+- 16 dic · v39c. Marcha del cazador calibrada con CMU mocap, main integrada. Siguen alas membranosas, despegue y aterrizaje, ataque y prueba en teléfono físico.
+
 - 16 dic · v39b. Capilla con seguimiento horneado y anticipación del tirón (creature.js). Siguen alas, despegue, aterrizaje y ataque.
 
 - 16 dic · v39a. Locomoción del cazador con peso: pies anclados y capa de inercia (creature.js, game.js). Siguiente: capilla con cuerpo pesado, alas membranosas (batida, despegue, aterrizaje), ataque con anticipación y recuperación. Probar en teléfono físico.

@@ -117,7 +117,7 @@ Designed and iterated with AI-assisted development (Claude). I directed the game
 - Using AI as a development partner while staying responsible for testing and design decisions
 
 ## Note
-The current visual pass includes AI-generated artwork and a rigged creature adapted from the supplied Blender model. See [character credits](assets/character-credits.txt) for the hands, traveler and creature. Three.js r128 uses the MIT license. Anton, Barlow Condensed, Lacquer and Share Tech Mono are bundled under the SIL Open Font License. See the notices in assets/.
+The current visual pass includes AI-generated artwork and a rigged creature adapted from the supplied Blender model. See [character credits](assets/character-credits.txt) for the hands, traveler and creature, including the gait measurements taken from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu). Three.js r128 uses the MIT license. Anton, Barlow Condensed, Lacquer and Share Tech Mono are bundled under the SIL Open Font License. See the notices in assets/.
 
 ### Crows and sound
 
