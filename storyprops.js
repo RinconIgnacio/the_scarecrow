@@ -408,5 +408,5 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const feather=new THREE.Group();cube(feather,black,0,.01,0,.05,.012,.62).rotation.y=-.7;
  const tracks=new THREE.Object3D();
 
- return {bell,drain,growth,lip,rungs,rival,rivalLights,emptyCab,wheel,inspectCab,reyes,nico,tomas,double,watcher,torch,victim,carried,waiting,fallen,lowerBody,dressed,phone,radio,dropped,cloth,feather,tracks};
+ return {figure,bell,drain,growth,lip,rungs,rival,rivalLights,emptyCab,wheel,inspectCab,reyes,nico,tomas,double,watcher,torch,victim,carried,waiting,fallen,lowerBody,dressed,phone,radio,dropped,cloth,feather,tracks};
 }

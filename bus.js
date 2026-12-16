@@ -1,0 +1,292 @@
+// The stranded charter bus: a playable set piece on the county road north of
+// the Ibarra farm (docs/CINEMATIC_STORYLINE.md, Act IV, development prototype).
+// Built from boxes like the farm buildings and kept on the z axis, so every
+// collider stays an axis-aligned box. The director below owns the hunter
+// until the group leaves the bus; then the regular predator AI takes over.
+function buildCoach(g){
+ const {scene,cols,figure,touch,height}=g;
+ const X=16.6,Z0=-90,L=12,W=2.55,H=3.1,front=Z0-L/2,rear=Z0+L/2;
+ const y0=height(X,Z0),root=new THREE.Group();root.position.set(X,y0,Z0);root.visible=false;scene.add(root);
+ const phong=(color,o={})=>new THREE.MeshPhongMaterial({color,specular:0x111111,shininess:14,...o});
+ const M={
+  paint:phong(0xb7b09f,{specular:0x2a2a2a,shininess:34}),stripe:phong(0x2b4f4f,{specular:0x222222,shininess:30}),
+  skirt:phong(0x2a2b2c),tyre:phong(0x141414),rim:phong(0x777a7c,{specular:0x444444,shininess:50}),
+  glass:new THREE.MeshPhongMaterial({color:0x0b1216,specular:0x0c0f10,shininess:30,transparent:true,opacity:.38,depthWrite:false,side:THREE.DoubleSide}),
+  cracked:new THREE.MeshPhongMaterial({color:0x8a9496,specular:0xbfcacc,shininess:60,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide}),
+  seat:phong(0x3a3430),cover:phong(0x8a8475),floor:phong(0x2a2724),wall:phong(0x6f6c63),ceil:phong(0xa9a69c),
+  lamp:new THREE.MeshBasicMaterial({color:0xdfeae4}),amber:new THREE.MeshBasicMaterial({color:0x2a1600}),red:new THREE.MeshBasicMaterial({color:0x3a0504}),
+  head:new THREE.MeshBasicMaterial({color:0xfff3d6}),dash:phong(0x1c1d1f),led:new THREE.MeshBasicMaterial({color:0x1a3a12})
+ };
+ const box=(w,h,d,m,x,y,z,p=root)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=!touch||m!==M.glass;p.add(o);return o};
+ // Body: skirt, lower panels with the county line stripe, window band, upper
+ // panel and a roof with rounded shoulders.
+ const sides=[-1,1];
+ for(const s of sides){
+  box(.06,.55,L,M.skirt,s*W/2,.42,0);
+  box(.06,.62,L,M.paint,s*W/2,.99,0);
+  box(.065,.1,L,M.stripe,s*(W/2+.002),1.2,0);
+  box(.06,.42,L,M.paint,s*W/2,2.5,0);
+ }
+ box(W,.12,L,M.paint,0,2.77,0);
+ for(const s of sides){const r=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,L,8,1,false,s>0?0:Math.PI,Math.PI/2),M.paint);r.rotation.x=Math.PI/2;r.rotation.y=s>0?0:0;r.position.set(s*(W/2-.16),2.66,0);r.castShadow=true;root.add(r)}
+ // Rear wall with tail lights; front with windscreen and headlights.
+ box(W,2.25,.08,M.paint,0,1.6,L/2);box(W,.45,.1,M.skirt,0,.42,L/2);
+ const tails=sides.map(s=>box(.22,.4,.04,M.red,s*.98,1.05,L/2+.05));
+ box(W,.95,.1,M.paint,0,.95,-L/2);box(W,.32,.1,M.skirt,0,.38,-L/2);box(W,.35,.1,M.paint,0,2.55,-L/2);
+ const heads=sides.map(s=>box(.32,.16,.04,M.head,s*.86,.78,-L/2-.06));
+ const hazards=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([s,e])=>box(.12,.08,.12,M.amber,s*(W/2+.01),2.62,e*(L/2-.1)));
+ // Windows: one pane per bay, so one can crack and one can break.
+ const windows=[];
+ const bay=1.2,first=-L/2+1.9;
+ for(const s of sides)for(let i=0;i<8;i++){
+  const z=first+i*bay+bay/2;if(s>0&&z<-L/2+2.2)continue;
+  const pane=box(.02,.88,bay-.12,M.glass,s*(W/2+.005),1.74,z);pane.castShadow=false;
+  box(.07,.92,.1,M.skirt,s*W/2,1.74,z-bay/2);
+  windows.push({pane,side:s,z:Z0+z,x:X+s*W/2,broken:false,cracked:false})
+ }
+ for(const s of sides)box(.07,.92,.1,M.skirt,s*W/2,1.74,first+8*bay);
+ const screen=box(W-.1,1.05,.02,M.glass,0,1.95,-L/2-.02);screen.castShadow=false;
+ windows.push({pane:screen,side:0,z:front,x:X,broken:false,cracked:false,front:true});
+ // Front door (east side) and the rear emergency door (west side).
+ const door=new THREE.Group();door.position.set(W/2,0,-L/2+.6);root.add(door);
+ const leaf=box(.05,2.1,1,M.glass,0,1.3,.5,door);box(.06,2.12,.06,M.skirt,0,1.3,0,door);box(.06,2.12,.06,M.skirt,0,1.3,1,door);
+ const hatch=new THREE.Group();hatch.position.set(-W/2,0,L/2-1.6);root.add(hatch);
+ box(.06,1.9,.9,M.paint,0,1.2,.45,hatch);box(.07,.08,.5,M.red,-.01,1.95,.45,hatch);
+ // Wheels: the rear pair sits flat on cut tyres.
+ const wheel=new THREE.CylinderGeometry(.5,.5,.32,16);wheel.rotateZ(Math.PI/2);
+ for(const s of sides)for(const [z,flat] of [[-L/2+2.1,false],[L/2-2.6,true]]){
+  const t=new THREE.Mesh(wheel,M.tyre);t.position.set(s*(W/2-.12),flat?.4:.5,z);if(flat)t.scale.set(1,.8,1);t.castShadow=true;root.add(t);
+  const r=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.34,10).rotateZ(Math.PI/2),M.rim);r.position.copy(t.position);root.add(r)
+ }
+ for(const s of sides)for(const z of [-L/2+2.1,L/2-2.6])box(.52,.5,1.25,M.wall,s*(W/2-.32),.6,z);   // wheel arches inside
+ // Interior: floor, ceiling, wall lining, luggage racks and two banks of seats.
+ box(W-.12,.04,L-.2,M.floor,0,.04,0);box(W-.12,.04,L-.2,M.ceil,0,2.6,0);
+ for(const s of sides){box(.03,.62,L-.3,M.wall,s*(W/2-.05),1,0);box(.4,.05,L-1.8,M.wall,s*(W/2-.26),2.3,.7)}
+ const rows=10,pitch=.8,start=-L/2+2.3;
+ const cushion=new THREE.InstancedMesh(new THREE.BoxGeometry(.86,.16,.46),M.seat,rows*2),back=new THREE.InstancedMesh(new THREE.BoxGeometry(.86,.72,.1),M.seat,rows*2),top=new THREE.InstancedMesh(new THREE.BoxGeometry(.86,.16,.13),M.cover,rows*2);
+ const m4=new THREE.Matrix4(),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.14,0,0)),one=new THREE.Vector3(1,1,1),v=new THREE.Vector3();let n=0;
+ for(let r=0;r<rows;r++)for(const s of sides){
+  const x=s*(W/2-.52),z=start+r*pitch;
+  cushion.setMatrixAt(n,m4.compose(v.set(x,.5,z),new THREE.Quaternion(),one));back.setMatrixAt(n,m4.compose(v.set(x,.9,z+.27),q,one));top.setMatrixAt(n,m4.compose(v.set(x,1.3,z+.33),q,one));n++
+ }
+ for(const o of [cushion,back,top]){o.castShadow=o.receiveShadow=true;root.add(o)}
+ // The driver's corner: seat, wheel, dash with the CB radio.
+ box(.5,.5,.5,M.seat,-W/2+.6,.5,-L/2+1.3);box(.5,.8,.1,M.seat,-W/2+.6,1,-L/2+1.55);
+ box(W-.2,.25,.5,M.dash,0,1.12,-L/2+.35);
+ const steer=new THREE.Mesh(new THREE.TorusGeometry(.22,.025,6,18),M.dash);steer.position.set(-W/2+.6,1.25,-L/2+.85);steer.rotation.x=-1.1;root.add(steer);
+ const radio=box(.3,.09,.2,M.dash,.25,1.3,-L/2+.45),led=box(.03,.02,.01,M.led,.33,1.31,-L/2+.34);
+ // Practical light: two strips that can flicker and fail in stages.
+ const strips=[-3.2,1.6].map(z=>box(.14,.03,2.4,M.lamp,0,2.57,z));
+ const cabin=[-3.2,1.6].map((z,i)=>{const l=new THREE.PointLight(0xe9efe4,i?1:1.15,8.5,2);l.position.set(0,2.35,z);root.add(l);return l});
+ if(touch)cabin[1].visible=false;
+ const beam=new THREE.SpotLight(0xfff0d0,2.2,42,.42,.6,1.4);beam.position.set(0,.9,-L/2-.2);beam.target.position.set(0,0,-L/2-20);root.add(beam,beam.target);
+ const blink=new THREE.PointLight(0xff9a2a,0,10,2);blink.position.set(0,2.9,0);root.add(blink);
+ // Colliders (world space): the shell with its two doorways, and the seat banks.
+ const wx=a=>X+a,wz=b=>Z0+b,c=(x0,x1,z0,z1,o={})=>{const e={x0:wx(x0),x1:wx(x1),z0:wz(z0),z1:wz(z1),...o};cols.push(e);return e};
+ const shell=[
+  c(-W/2-.05,-W/2+.05,-L/2,L/2-1.6),c(-W/2-.05,-W/2+.05,L/2-.7,L/2),
+  c(W/2-.05,W/2+.05,-L/2+1.6,L/2),c(-W/2,W/2,-L/2-.05,-L/2+.05),c(-W/2,W/2,L/2-.05,L/2+.05),
+  c(-W/2,W/2,-L/2,-L/2+.6,{low:1,top:1.25})
+ ];
+ const frontGap=c(W/2-.05,W/2+.05,-L/2+.6,-L/2+1.6),rearGap=c(-W/2-.05,-W/2+.05,L/2-1.6,L/2-.7);
+ const banks=sides.map(s=>c(s>0?W/2-.95:-W/2+.05,s>0?W/2-.05:-W/2+.95,start-.25,start+(rows-1)*pitch+.4,{low:1,top:1.35}));
+ const away={x0:1e9,x1:1e9,z0:1e9,z1:1e9};
+ const all=[...shell,frontGap,rearGap,...banks],saved=all.map(e=>({...e}));
+ const setGap=(e,open)=>{const i=all.indexOf(e);Object.assign(e,open?away:saved[i])};
+ return {root,X,Z0,L,W,H,front,rear,windows,door,leaf,hatch,cabin,strips,beam,blink,hazards,heads,tails,radio,led,M,
+  inside:(x,z)=>Math.abs(x-X)<W/2-.04&&Math.abs(z-Z0)<L/2-.04,
+  doorAt:{front:new THREE.Vector3(X+W/2+1,0,front+1.1),rear:new THREE.Vector3(X-W/2-1,0,rear-1.15)},
+  setActive(on){root.visible=on;for(const e of all){const i=all.indexOf(e);Object.assign(e,on?saved[i]:away)}},
+  openFront(on){setGap(frontGap,on);door.rotation.y=on?-1.3:0},
+  openRear(on){setGap(rearGap,on);hatch.rotation.y=on?1.4:0},
+  reset(){for(const w of windows){w.broken=w.cracked=false;w.pane.visible=true;w.pane.material=M.glass}door.rotation.y=0;hatch.rotation.y=0}
+ }
+}
+
+// The night on the bus as a small state machine. Beats advance on what the
+// player and the hunter actually do (a sighting through the camera, a door, a
+// horn), never on a countdown dressed up as a task. g: the game's helpers.
+function coachDirector(g){
+ const {coach,C,P,fx,speak,msg,soundAt,inView,figure,THREE}=g;
+ const V=THREE.Vector3,here=new V(),tmp=new V();
+ // Four people besides Lucía. Nico is the existing cast figure.
+ const people={
+  nico:{fig:g.nico,name:'Nico'},
+  ramon:{fig:figure(g.lambert(0x3b4552),g.lambert(0x26272a),'cap'),name:'Ramón'},
+  ines:{fig:figure(g.lambert(0x6a2f2a),g.lambert(0x2c2a33),null),name:'Inés'},
+  dani:{fig:figure(g.lambert(0x4b5a3a),g.lambert(0x31353b),null),name:'Dani'}
+ };
+ const spots={nico:[0,3.3],ramon:[-.2,-4.6],ines:[.1,-1.6],dani:[0,.9]};
+ let st,t,beat,saved,lead,taken,decision,watchT,roofZ,windowAt,stepT,dust,flick,quiet;
+ const world=(x,z)=>here.set(coach.X+x,0,coach.Z0+z);
+ function put(id,x,z,yaw){const p=people[id];world(x,z);p.fig.position.set(here.x,g.height(here.x,here.z),here.z);p.fig.rotation.set(0,yaw,0);p.fig.visible=true;p.alive=true;p.follow=false}
+ function reset(){
+  st='settle';t=0;beat=0;saved=null;lead=null;taken=[];decision=null;watchT=0;roofZ=coach.L/2;windowAt=null;stepT=0;flick=0;quiet=0;
+  coach.reset();coach.setActive(true);coach.openFront(false);coach.openRear(false);
+  for(const [id,[x,z]] of Object.entries(spots))put(id,x,z,id==='ramon'?0:Math.PI);
+  people.ramon.fig.rotation.y=Math.PI;people.dani.fig.rotation.y=0;
+  C.g.visible=false;C.fly=false;C.y=0;C.state='wait';C.timer=Infinity;
+ }
+ const owns=()=>st!=='escape'&&st!=='end';
+ // Idle life: breathing, small weight shifts and heads that turn to a sound.
+ let attention=null;
+ function idle(dt){
+  for(const [id,p] of Object.entries(people)){
+   if(!p.alive||!p.fig.visible)continue;const f=p.fig,k=g.now()*(1.6+id.length*.13);
+   f.upper.rotation.x=.04+.018*Math.sin(k*1.7)+(p.cower?.38:0);f.upper.rotation.z=.02*Math.sin(k*.6);
+   const look=attention?Math.atan2(attention.x-f.position.x,attention.z-f.position.z)-f.rotation.y:Math.atan2(P.pos.x-f.position.x,P.pos.z-f.position.z)-f.rotation.y;
+   const a=Math.atan2(Math.sin(look),Math.cos(look));f.head.rotation.y+=(THREE.MathUtils.clamp(a,-1.1,1.1)-f.head.rotation.y)*Math.min(1,dt*(attention?6:2));
+   if(p.follow){
+    const target=p.follow===true?P.pos:people[p.follow].fig.position,dx=target.x-f.position.x,dz=target.z-f.position.z,d=Math.hypot(dx,dz);
+    const want=p.follow===true?1.7:1.5;
+    if(d>want){const s=Math.min(d-want,dt*(d>5?4.6:3.2)),nx=f.position.x+dx/d*s,nz=f.position.z+dz/d*s;tmp.set(nx,0,nz);g.collide(tmp,.25);f.position.x=tmp.x;f.position.z=tmp.z;
+     f.rotation.y=Math.atan2(dx,dz);const sw=Math.sin(g.now()*9)*.5;f.legs[0].rotation.x=sw;f.legs[1].rotation.x=-sw;f.arms[0].rotation.x=-sw*.6;f.arms[1].rotation.x=sw*.6}
+    else{f.legs[0].rotation.x*=.85;f.legs[1].rotation.x*=.85}
+    f.position.y=g.height(f.position.x,f.position.z)
+   }
+  }
+ }
+ const look=(x,z,y=0)=>{attention=new V(x,y,z)};
+ // The hunter, staged: standing in the field, crossing over, on the roof, at a window.
+ function stage(x,y,z,yaw,fly){C.pos.set(x,0,z);C.y=y;C.yaw=yaw;C.fly=fly;C.g.visible=true}
+ function animate(dt,moved,air){g.animate(dt,moved,air,false,Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z))}
+ function lights(dt){
+  // The hazards tick on the roof corners; the strips buzz and dip when weight lands above.
+  const on=g.now()%1.1<.55;for(const h of coach.hazards)h.material.color.setHex(on?0xff8a1c:0x2a1600);coach.blink.intensity=on?.8:0;
+  flick=Math.max(0,flick-dt);const dip=flick>0?(Math.random()<.5?.1:1):1;
+  coach.cabin.forEach((l,i)=>{const dead=beat>=3&&i===0||beat>=5;l.intensity=dead?0:(i?1:1.15)*dip;coach.strips[i].material.color.setHex(dead?0x202322:0xdfeae4)})
+ }
+ function crack(w){if(w.cracked||w.broken)return;w.cracked=true;w.pane.material=coach.M.cracked;fx('glass',.2,{pos:soundAt(tmp.set(w.x,0,w.z),1.7),rate:1.25})}
+ function smash(w){w.broken=true;w.pane.visible=false;fx('glass',.6,{pos:soundAt(tmp.set(w.x,0,w.z),1.7),rate:.8});fx('roar',.35,{pos:soundAt(tmp,1.5),rate:.9})}
+ function tick(dt){
+  t+=dt;idle(dt);lights(dt);
+  const inside=coach.inside(P.pos.x,P.pos.z);
+  if(st==='settle'){
+   if(t>1.5&&beat===0){beat=1;speak(['RAMÓN: Las dos de atrás. Algo las cortó, no fue un clavo.','RAMÓN: La radio llega a la central a ratos. Dicen que una grúa sale al amanecer.']);look(coach.X,coach.front)}
+   if(t>9&&beat===1){beat=2;speak(['INÉS: Hay alguien parado en el maíz. Del lado de la puerta.','DANI: No veo nada. ¿Dónde?']);attention=world(18,6).clone();g.goal('field')}
+   // The figure stands 26 m out in the corn. It stays while it is watched
+   // and only leaves when nobody is looking at that spot.
+   if(beat>=2&&beat<3){
+    if(!C.g.visible)stage(coach.X+24,0,coach.Z0+5,-Math.PI/2,false);
+    animate(dt,0,false);
+    const seen=g.looking(C.pos,P.zoom?.12:.07)&&(P.zoom||P.nv);
+    if(seen)watchT+=dt;
+    if((watchT>1.2||t>40)&&!g.looking(C.pos,.6)){C.g.visible=false;beat=3;st='pass';t=0;attention=null;
+     speak(watchT>1.2?['LUCÍA: Ya no está.','INÉS: Estaba ahí. Lo viste tú también.']:['INÉS: Ya no está. Estaba ahí, te lo juro.']);g.done('field')}
+   }
+   return
+  }
+  if(st==='pass'){
+   // A long silence, then something heavy crosses over the roof.
+   if(t>4&&!quiet){quiet=1;g.silence(true)}
+   if(t>6.5){
+    const k=(t-6.5)/2.4;
+    stage(coach.X+40-80*k,9-3*Math.sin(Math.PI*k),coach.Z0+10-20*k,-Math.PI/2-.3,true);C.phase+=dt*7;animate(dt,0,true);
+    if(k>.42&&!saved){saved=1;flick=.8;fx('flap',.7,{pos:soundAt(world(0,0),3.4),rate:.6});fx('wood0',.4,{pos:soundAt(world(0,0),3),rate:.55});look(coach.X,coach.Z0,3)}
+    if(k>=1){C.g.visible=false;st='roof';t=0;g.silence(false);speak(['DANI: ¿Qué fue eso? ¿Qué fue eso?','RAMÓN: Un búho. Es un búho, muchacho.']);g.goal('roof')}
+   }
+   return
+  }
+  if(st==='roof'){
+   // Footsteps walk the roof from the back toward the driver. Dust sifts
+   // down where each one lands. The cabin stays lit until the front strip fails.
+   if(t>5){
+    stepT-=dt;
+    if(stepT<=0&&roofZ>-coach.L/2+1){stepT=.85+Math.random()*.4;roofZ-=.9;const p=world(.3*Math.sin(roofZ),roofZ);
+     fx('boots'+(Math.floor(-roofZ*3)%3+3)%3,.34,{pos:soundAt(p,coach.H),rate:.62,muffle:true});fx('wood0',.18,{pos:soundAt(p,coach.H),rate:.5,delay:.12});
+     flick=.25;look(p.x,p.z,3);g.dust(p,coach.H-.4)}
+    if(roofZ<=-1.5&&beat<4){beat=4;speak(['DANI: Está encima. Abran la puerta, me voy.','RAMÓN: ¡Siéntate! Afuera no hay nada que hacer.']);g.goal('dani');people.dani.panic=true}
+    if(people.dani.panic&&!decision){
+     // Dani heads for the front door unless Lucía stops him.
+     const f=people.dani.fig,door=world(.6,-coach.L/2+1.4),dx=door.x-f.position.x,dz=door.z-f.position.z,d=Math.hypot(dx,dz);
+     if(d>.3){const s=Math.min(d,dt*1.1);f.position.x+=dx/d*s;f.position.z+=dz/d*s;f.rotation.y=Math.atan2(dx,dz)}
+     else{decision='dani-left';coach.openFront(true);fx('door',.3,{pos:soundAt(f.position,1.2)});people.dani.leave=0}
+    }
+    if(decision==='dani-left'){
+     const f=people.dani.fig,p=people.dani;p.leave+=dt;f.position.x+=dt*2.6;f.rotation.y=Math.PI/2;
+     if(p.leave>2.4&&p.alive){p.alive=false;f.visible=false;taken.push('dani');fx('cutCry',.4,{pos:soundAt(f.position,1.5)});fx('flap',.6,{pos:soundAt(f.position,4)});coach.openFront(false);
+      speak(['INÉS: ¡Dani!','RAMÓN: Cierren. Cierren la puerta.']);g.done('dani');st='window';t=0}
+    }
+    if(decision==='dani-stayed'){g.done('dani');st='window';t=0}
+    return
+   }
+   return
+  }
+  if(st==='window'){
+   // It comes down the side where people are, puts a hand on the glass,
+   // and breaks one pane. Then it lets go, and the front strip dies.
+   if(!windowAt){
+    let best=null,score=-1;
+    for(const w of coach.windows){if(w.front||w.side<=0)continue;let s=0;for(const p of Object.values(people))if(p.alive&&p.fig.visible)s+=1/(1+Math.abs(p.fig.position.z-w.z));if(s>score){score=s;best=w}}
+    windowAt=best||coach.windows[0];
+   }
+   const w=windowAt;
+   if(t>3&&t<9){stage(w.x+.55*w.side,.0,w.z,-Math.PI/2*w.side,false);animate(dt,0,false);look(w.x,w.z,1.7)}
+   if(t>4.2&&!w.cracked){crack(w);beat=5}
+   if(t>6.6&&!w.broken){smash(w);flick=1.2;for(const p of Object.values(people))if(p.alive)p.cower=true}
+   if(t>9&&C.g.visible){C.g.visible=false;fx('flap',.55,{pos:soundAt(tmp.set(w.x,4,w.z),4),rate:.66});attention=null}
+   if(t>11){st='choose';t=0;for(const p of Object.values(people))p.cower=false;
+    speak(['INÉS: La casa con la luz. Cruzando el maíz, al suroeste. Tendrán teléfono.','RAMÓN: Yo no dejo mi autobús. Si toco el claxon viene adelante, por mí.','NICO: Lu. O nos vamos ahora o no nos vamos.']);g.goal('choose')}
+   return
+  }
+  if(st==='choose'){
+   // Either sound the horn (it comes to the front, Ramón stays at the wheel)
+   // or slip out of the rear door now, all together, with it on the roof.
+   if(!C.g.visible){stage(coach.X+.2,coach.H+.05,coach.Z0+1.2,Math.PI,false);C.roofWalk=true;C.g.visible=false}
+   if(t>45&&!decision){decision='late';speak('INÉS: Se está moviendo otra vez. Decide, Lucía.')}
+   return
+  }
+  if(st==='horn'){
+   // The hunter drops onto the hood and tears at the windscreen while the
+   // others leave by the back.
+   const w=coach.windows.find(x=>x.front);
+   if(t<.3){fx('horn',.6,{pos:soundAt(world(0,-coach.L/2),1)});}
+   if(t>1.2){stage(coach.X,0,coach.front-1.3,0,false);animate(dt,0,false)}
+   if(t>2.6&&!w.cracked)crack(w);
+   if(t>4.4&&!w.broken)smash(w);
+   if(t>1.5&&t<12&&Math.floor(t/1.6)!==Math.floor((t-dt)/1.6))fx('horn',.45,{pos:soundAt(world(0,-coach.L/2),1),length:.7});
+   if(!coach.rearOpen&&t>1.8){coach.rearOpen=true;coach.openRear(true);fx('door',.25,{pos:soundAt(coach.doorAt.rear,1)})}
+   if(!inside&&t>2){escape('horn');}
+   return
+  }
+ }
+ function escape(how){
+  st='escape';C.roofWalk=false;attention=null;
+  let prev=true;for(const id of ['nico','ines','ramon','dani']){const p=people[id];if(!p.alive||!p.fig.visible)continue;if(id==='ramon'&&how==='horn'){p.fig.position.copy(world(-.7,-coach.L/2+1.4));continue}p.follow=prev;prev=id}
+  if(how==='horn'){
+   // It is busy at the front. It turns to the field when the horn stops.
+   Object.assign(C,{state:'search',search:25,aware:.4,fly:false,y:0,check:null,approach:null});C.tgt.copy(world(0,-coach.L/2-2));C.last.copy(C.tgt);C.g.visible=true
+  }else{
+   Object.assign(C,{state:'search',search:30,aware:.55,fly:true,y:coach.H+.2,check:null,approach:null});C.pos.copy(world(0,1));C.tgt.copy(coach.doorAt.rear);C.last.copy(C.tgt);C.g.visible=true
+  }
+  g.done('choose');g.goal('house')
+ }
+ // While outside, a companion caught in the open is taken and the hunter
+ // leaves with them: one loss, then relief before it comes back.
+ function escapeTick(dt){
+  idle(dt);lights(dt);
+  if(C.g.visible&&C.y<1.6)for(const [id,p] of Object.entries(people)){
+   if(!p.alive||!p.follow||!p.fig.visible)continue;
+   if(Math.hypot(p.fig.position.x-C.pos.x,p.fig.position.z-C.pos.z)<1.3){
+    p.alive=false;p.fig.visible=false;taken.push(id);fx('cutCry',.45,{pos:soundAt(p.fig.position,1.5)});
+    for(const q of Object.values(people))if(q.follow===id)q.follow=p.follow;
+    speak(id==='nico'?'LUCÍA: ¡Nico! ¡NICO!':people[id].name.toUpperCase()+': ¡Lucía!');
+    Object.assign(C,{state:'wait',timer:14,fly:true,y:12});C.g.visible=false;break
+   }
+  }
+ }
+ function use(id){
+  if(st==='roof'&&id==='dani'&&people.dani.panic&&!decision){decision='dani-stayed';people.dani.panic=false;speak(['LUCÍA: Dani. Mírame. Afuera es donde quiere que estés.','DANI: … Está bien. Está bien.']);return true}
+  if(st==='choose'&&id==='horn'){decision='horn';st='horn';t=0;speak(['RAMÓN: Váyanse por atrás. Yo lo entretengo.','LUCÍA: Ramón…','RAMÓN: ¡Ya!']);return true}
+  if(st==='choose'&&id==='rear'){decision='rear';coach.openRear(true);fx('door',.22,{pos:soundAt(coach.doorAt.rear,1)});speak(['NICO: Despacio. Uno por uno.','RAMÓN: Voy con ustedes. No me dejen atrás.']);escape('rear');return true}
+  if(id==='dani'){msg('Dani tiembla, pero no se mueve. Todavía.',2);return true}
+  if(id==='horn'||id==='rear'){msg('Todavía no.',1.5);return true}
+  if(id==='radio'){fx('static',.25,{pos:soundAt(world(.25,-coach.L/2+.45),1.3)});speak(st==='settle'?'CENTRAL (radio): …unidad doce, repita su… …grúa al amanecer…':'CENTRAL (radio): …no se muevan del vehículo… …repito…');return true}
+  return false
+ }
+ function summary(){
+  const alive=Object.entries(people).filter(([,p])=>p.alive).map(([,p])=>p.name);
+  return {alive,taken:taken.map(id=>people[id].name),decision}
+ }
+ return {reset,tick,escapeTick,owns,use,summary,people,get state(){return st},end(){st='end'}}
+}

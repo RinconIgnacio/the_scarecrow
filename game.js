@@ -95,9 +95,9 @@ const schoolBus={name:'bus',cx:19,cz:27,w:3,d:10,height:6,dIn:new THREE.Vector3(
 const insideBus=(x,z)=>Math.abs(x-19)<1.5&&Math.abs(z-27)<5;
 const pumpHouse={name:'pump',cx:-73,cz:8,w:8,d:6,height:9,dIn:new THREE.Vector3(-73,0,9.5),dOut:new THREE.Vector3(-73,0,13)};
 const inPump=(x,z)=>Math.abs(x-pumpHouse.cx)<4&&Math.abs(z-pumpHouse.cz)<3;
-const bAt=p=>!Z.farm?null:insideBus(p.x,p.z)?schoolBus:inPump(p.x,p.z)?pumpHouse:blds.find(b=>Math.abs(p.x-b.cx)<b.w/2&&Math.abs(p.z-b.cz)<b.d/2)||null;
+const bAt=p=>!Z.farm?null:proto&&coach.inside(p.x,p.z)?coachBld:insideBus(p.x,p.z)?schoolBus:inPump(p.x,p.z)?pumpHouse:blds.find(b=>Math.abs(p.x-b.cx)<b.w/2&&Math.abs(p.z-b.cz)<b.d/2)||null;
 // The lowest thing over (x,z) on the farm: a front door lintel (2.6 m), else a building's ceiling; Infinity outside.
-function farmCeiling(x,z){if(insideBus(x,z))return 2.55;if(inPump(x,z))return 3.1;for(const b of blds){const dx=Math.abs(x-b.cx),dz=z-b.cz;
+function farmCeiling(x,z){if(proto&&coach.inside(x,z))return 2.55;if(insideBus(x,z))return 2.55;if(inPump(x,z))return 3.1;for(const b of blds){const dx=Math.abs(x-b.cx),dz=z-b.cz;
  if(dx<1.2&&Math.abs(dz-b.d/2)<.25)return 2.6;if(dx<b.w/2+.15&&Math.abs(dz)<b.d/2+.15)return b.h}return Infinity}
 building('casa',-32,30,14,12,3.2,M.white,3.5);
 building('granero',36,-12,18,14,5,M.rust,6);
@@ -138,7 +138,7 @@ const crows=createCrows(scene,blds,flushCrow);
 const wingShadow=createWingShadow(scene);
 // The farm's first crossing (crossing()) is never seen: only its wingbeat and the shadow of its
 // spread wings sweeping the ground under the player.
-const grass=buildGrass({scene,camera,touch:LOWGFX,rnd,bare:(x,z)=>Hollow.surface(x,z)||inPump(x,z)||insideBus(x,z)||Math.abs(x-roadX(z))<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
+const grass=buildGrass({scene,camera,touch:LOWGFX,rnd,bare:(x,z)=>Hollow.surface(x,z)||inPump(x,z)||insideBus(x,z)||Math.abs(x-16.6)<1.7&&Math.abs(z+90)<6.5||Math.abs(x-roadX(z))<2.4||Math.hypot(x+8.3,z+76)<1.5||cornAt(x,z)||paths.some(p=>dSeg(x,z,...p)<.9)||
  blds.some(b=>Math.abs(x-b.cx)<b.w/2+.4&&Math.abs(z-b.cz)<b.d/2+.4)||cols.some(c=>x>c.x0-.15&&x<c.x1+.15&&z>c.z0-.15&&z<c.z1+.15)});
 // ---------- interactables ----------
 // Each interactable belongs to one zone; `only` limits a farm item to some chapters.
@@ -191,6 +191,13 @@ recLight.position.set(-.55,.076,-.45);recLight.visible=false;post.add(recLight);
 farm.halo(recLight,0,0,0,.5,0xff2a1a,.9);
 // ---------- campaign pieces on the farm ----------
 const story=buildStoryProps({scene,farm,props,M,cols,touch:LOWGFX,canvasTex});post.add(story.dressed);
+// Development prototype (docs/CINEMATIC_STORYLINE.md, Act IV): the stranded
+// charter bus on the county road. Off the campaign: only developer mode opens it.
+const coach=buildCoach({scene,cols,figure:story.figure,touch:LOWGFX,height:(x,z)=>Hollow.height(x,z)});coach.setActive(false);
+const coachBld={name:'coach',cx:coach.X,cz:coach.Z0,w:coach.W,d:coach.L,height:3,dIn:coach.doorAt.rear.clone(),dOut:coach.doorAt.rear.clone()};
+{const s=coach.root.localToWorld.bind(coach.root),v=(x,y,z)=>{coach.root.updateMatrixWorld(true);return s(new THREE.Vector3(x,y,z))};
+ for(const [id,label,x,y,z] of [['horn','Tocar el claxon',-coach.W/2+.6,1.25,-coach.L/2+.85],['rear','Salir por la puerta de emergencia',-coach.W/2+.35,1.2,coach.L/2-1.15]]){const at=v(x,y,z);item('use',id,label,new THREE.Object3D(),at.x,at.y,at.z,{only:['bus']})}
+ item('use','dani','Detener a Dani',new THREE.Object3D(),coach.X,1.3,coach.Z0,{only:['bus']})}
 item('obj','huellas','Grabar las huellas',story.tracks,-9.5,.1,-88.2,{only:['chapel']});
 item('obj','tela','Tomar el jirón de costal',story.cloth,-22.4,.04,-77.2,{only:['chapel']});
 item('obj','pluma','Tomar la pluma',story.feather,-16.4,.04,-61.4,{only:['chapel']});
@@ -932,7 +939,7 @@ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElemen
 function begin(id){away=false;$(id).classList.add('hide');disarmAll();$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
 $('go').onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress($('go')))return;newRun();startChapter(0,'start')};
 $('resume').onclick=()=>begin('pause');
-$('retry').onclick=()=>cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{newRun();startChapter(0,'win')};
+$('retry').onclick=()=>proto?startProto('over'):cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{newRun();startChapter(0,'win')};
 renderer.domElement.addEventListener('click',()=>{
  // While the mouse is captured the lens button cannot receive a click.
  if(cut?.lens&&document.pointerLockElement===renderer.domElement)zoomRoad();
@@ -2989,12 +2996,12 @@ function appear(mode){
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX'];
 let CH=cinematic?0:chapterIndex('harvest'),started=null,goalT=0,survShown='',fullT=0,campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0,tapeRun=null,cpWant=false,cpWaitT=0,gateMsgT=0;
 const CP_GRACE=8,CP_AWARE=.025,CP_WAIT_MAX=15,CP_FAR=20,CP_GROUND=1;
-const chap=()=>CAMPAIGN[CH];
+let proto=null,coachDir=null;const chap=()=>proto||CAMPAIGN[CH];
 const gotId=id=>id==='candado'?P.unlocked:!!P.got[id];
 const goalDone=g=>!!P.done?.[g.id];
 const current=()=>chap().goals.find(g=>!goalDone(g));
 const savePrefix='the-scarecrow.harvest.';
-const store=(k,v)=>{try{localStorage.setItem(savePrefix+k,JSON.stringify(v))}catch(e){}};
+const store=(k,v)=>{if(proto&&(k==='run'||k==='chapter'))return;try{localStorage.setItem(savePrefix+k,JSON.stringify(v))}catch(e){}};
 const stored=(k,v)=>{try{return JSON.parse(localStorage.getItem(savePrefix+k))??v}catch(e){return v}};
 // Tape ids are indexes into STORY.tapes; a stored list that is not an array, or holds anything else, is cleaned up.
 const tapeIds=v=>Array.isArray(v)?[...new Set(v.filter(i=>Number.isInteger(i)&&i>=0&&i<STORY.tapes.length))]:[];
@@ -3288,6 +3295,7 @@ function resolveGoal(g){
  })
 }
 function useGoal(id){
+ if(proto&&coachDir.use(id))return;
  if(id==='puerta'&&!barFrom(P.pos)){P.busy=null;return msg('Párate adentro, frente a la puerta.',2)}   // never lock yourself out
  const sg=current(),sb=boards[id];
  if(sg?.siege&&sb){const o=itemFor(id);if(C.entry||sb.hp>=sb.max)return;   // the spot is off then anyway
@@ -3344,6 +3352,7 @@ function leave(o){
 }
 function completeChapter(){
  if(chapterOver)return;chapterOver=true;
+ if(proto)return protoEnd();
  const c=chap(),next=c.next?chapterIndex(c.next):-1;
  if(next>stored('chapter',0))store('chapter',next);showChapters();
  const go=()=>next>=0?startChapter(next):finish();
@@ -3369,12 +3378,51 @@ function finish(){
 function newRun(){campaignT=0;filmed.clear();P.bat=.6;P.bottles=0}
 // A chapter start carries the battery and bottles held now; newRun() sets the defaults first. Tapes carry over.
 function startChapter(i,screen){
+ leaveProto();
  const bat=P.bat,bottles=P.bottles;
  CH=i;const c=chap();
  reset(true);P.bat=bat;P.bottles=bottles;
  applyChapter();
  if(screen)begin(screen);
  if(c.intro)playAll([].concat(c.intro),afterIntro);else afterIntro();
+}
+// The bus prototype runs as a chapter object outside CAMPAIGN: no save, no
+// progress, no change to the nine-chapter campaign or its tests.
+const dustPool=[];
+function coachDust(p,y){
+ const n=LOWGFX?10:22,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3);
+ for(let i=0;i<n;i++){pos[i*3]=p.x+rnd(-.35,.35);pos[i*3+1]=y+rnd(0,.15);pos[i*3+2]=p.z+rnd(-.35,.35)}
+ geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:.018,color:0xbfb6a2,transparent:true,opacity:.7,depthWrite:false}));scene.add(pts);dustPool.push({pts,t:0})
+}
+function coachTick(dt){
+ coachDir.tick(dt);coachLight(dt);
+ const d=itemFor('dani'),f=coachDir.people.dani.fig;if(d){d.pos.set(f.position.x,f.position.y+1.3,f.position.z);d.mesh.position.copy(d.pos)}
+ for(let i=dustPool.length-1;i>=0;i--){const q=dustPool[i];q.t+=dt;const a=q.pts.geometry.attributes.position;for(let j=0;j<a.count;j++)a.setY(j,a.getY(j)-dt*(.5+.3*(j%3)));a.needsUpdate=true;q.pts.material.opacity=.7*(1-q.t/1.6);if(q.t>1.6){scene.remove(q.pts);q.pts.geometry.dispose();q.pts.material.dispose();dustPool.splice(i,1)}}
+}
+// Inside the bus the sky fill drops and the strip lights carry the scene;
+// night vision keeps its own levels.
+let coachIn=0;
+function coachLight(dt){
+ coachIn+=((coach.inside(P.pos.x,P.pos.z)?1:0)-coachIn)*Math.min(1,dt*3);
+ if(!P.nv)amb.intensity=.63*(1-.72*coachIn);
+ for(const id of ['horn','rear','dani'])itemFor(id)?.mesh.traverse(m=>{if(m.name==='pickup')m.visible=false});
+}
+function startProto(screen){
+ const c=STORY.prototypes[0];
+ proto=c;coachDir=coachDir||coachDirector({coach,C,P,fx,speak,msg,soundAt,inView,figure:story.figure,THREE,nico:story.nico,
+  lambert:c=>new THREE.MeshLambertMaterial({color:c}),height:(x,z)=>Hollow.height(x,z),collide,now:()=>S.t,
+  looking:(v,cone)=>{const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(cone)},animate:animateCreature,done,silence:on=>{},goal:()=>{},dust:coachDust});
+ reset(true);P.bat=.8;applyChapter();coachDir.reset();
+ if(screen)begin(screen);
+ place(spawnPoint(c));resumePlay();card('PROTOTIPO','SIN CAMINO A CASA');advance();
+ tapeRun=null;
+}
+function leaveProto(){if(!proto)return;proto=null;coachIn=0;setNV(P.nv);coach.setActive(false);for(const p of Object.values(coachDir.people))p.fig.visible=false;C.roofWalk=false}
+function protoEnd(){
+ const r=coachDir.summary();coachDir.end();P.won=true;S.running=false;
+ const alive=r.alive.join(', ')||'nadie',lost=r.taken.length?r.taken.join(', '):'nadie';
+ $('winStory').textContent=tr('Llegaron a la casa con luz')+': '+alive+'. '+tr('Se lo llevó')+': '+lost+'.';showWin()
 }
 function applyChapter(){
  const c=chap();
@@ -3417,7 +3465,9 @@ $('chapters').onclick=()=>{
   label.textContent=(devMode?(i+1)+'. ':'')+storyTitle(c);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
   b.onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress(b))return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start');
    if(devMode&&$('devSkip').checked)while(cut)endCut()};
-  li.append(b);return li}));
+  li.append(b);return li}),
+  ...(devMode?STORY.prototypes.map(c=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=tr('Prototipo')+' · '+tr(c.title);
+   b.onclick=()=>{if(!modelsReady())return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startProto('start')};li.append(b);return li}):[]));
  chapterMenu.showModal();
 };
 showDev();showChapters();
@@ -3557,7 +3607,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  timing.record(real,S.running&&!cut&&!P.dead&&!P.won&&!document.hidden);
  if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
- if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);followSteps(dt);if(P.dead)return;if(!Z.farm)reveal();cUpdate(dt);if(P.dead)return;updateThrows(dt);stepGoals(dt);updateGuide(dt);
+ if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);followSteps(dt);if(P.dead)return;if(!Z.farm)reveal();if(proto&&coachDir.owns())coachTick(dt);else{if(proto)coachDir.escapeTick(dt);coachLight(dt);cUpdate(dt)}if(P.dead)return;updateThrows(dt);stepGoals(dt);updateGuide(dt);
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
   focus=pick();
