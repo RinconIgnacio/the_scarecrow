@@ -2,6 +2,7 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  'Pasos en el tejado.':'Footsteps on the roof.',
   'Acerca la imagen · Graba la figura':'Zoom in · Film the figure',
   'Acerca la imagen · Graba el volante':'Zoom in · Film the wheel',
   'Mantén la figura en el centro':'Keep the figure centered',

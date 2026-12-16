@@ -553,7 +553,7 @@ const echoes=buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundA
  }});
 function reset(first){
  encounters.reset();
- C.roost=C.lastRidge=null;
+ C.roost=C.lastRidge=C.roofWalk=null;C.kitchenStep=0;
  roadPass=null;
  sound?.clearEffects?.();
  echoes.reset();
@@ -1687,7 +1687,7 @@ $('skip').onclick=()=>{if(cut)endCut()};
 const PASS_RADIUS=14,PASS_DELAY=.8,PASS_HEIGHT=13,PASS_SPEED=20;
 const TORCH=4,EDGE=105,GATE_EASE=4,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,GONE_FAR=24,CLOSING=.05,NEAR_V=.5,FULL_WAIT=8,AWAY_T=30,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6,NOTICE=1,STRIKE_NEAR=2.5;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
-function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
+function sees(ignoreHide){if(C.roofWalk)return false;if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
  if(!lampLit())r*=.76;                      // the lamp is off: camera lowered, or infrared night vision
  if(C.y>3&&bAt(P.pos))return false;
@@ -1794,6 +1794,89 @@ const ridges=blds.flatMap(b=>(b.name==='capilla'?[-1]:[-1,1]).map(side=>({
  at:new THREE.Vector3(b.cx,0,b.cz+side*(b.d/2-.35)),
  launch:new THREE.Vector3(b.cx,0,b.cz+side*(b.d/2+5))
 })));
+// A boot compresses a plank, then the loose fitting under it answers.
+// Keep the impact over the listener even when the camera is facing away.
+const houseRoof=blds.find(b=>b.name==='casa');
+function roofStep(at,h,n){
+ const inside=inHouse(P.pos),gain=clamp(1-at.distanceTo(P.pos)/(inside?24:30),0,1)*(inside?1:.42);
+ if(!gain)return;
+ const pos=soundAt(at,h),rate=[.68,.58,.63][n%3];
+ fx('boots'+n%3,.52*gain,{pos,rate,muffle:inside});
+ fx('wood'+n%3,.34*gain,{pos,rate:rate*.82,delay:.038});
+ if(n%3===1)fx('rattle',.16*gain,{pos,rate:.56,delay:.15,muffle:true})
+}
+// The first visit is still safe. A few steps pass over the kitchen,
+// hesitate above the phone and recede before the line goes dead.
+const firstSteps=[2.6,3.21,3.85,4.41,5.19,6.76,7.34,7.85,8.33];
+function kitchenSteps(){
+ const i=C.kitchenStep||0;
+ if(i>=firstSteps.length||S.t<firstSteps[i])return;
+ C.kitchenStep=i+1;
+ if(!inHouse(P.pos)||encounters.active)return;
+ const at=new THREE.Vector3(-37+1.2*i,0,31-.42*i);
+ roofStep(at,6.94-Math.abs(at.x+32)*.5,i);
+ if(!i&&msgT<=0)msg('Pasos en el tejado.',2)
+}
+// The same roof joins the siege windows and the farm patrol's lookout.
+// Choose an intact pane before crossing. Never steer it toward a hiding spot.
+function crossHouse(id,siege){
+ const end=boards[id].out,from=C.pos.clone(),side=Math.sign(end.x-houseRoof.cx);
+ const a=siege?new THREE.Vector3(houseRoof.cx-side*6,0,from.z):from.clone();
+ const b=new THREE.Vector3(houseRoof.cx+side*6,0,end.z);
+ C.roofWalk={id,siege,from,a,b,end,t:0,duration:a.distanceTo(b)/(siege?1.85:1.33),steps:0,noise:0};
+ C.roost=null;C.fly=true;C.aware=0;C.approach=null;
+ if(siege)fx('flap',.28,{pos:soundAt(from),rate:.7});
+ else if(msgT<=0)msg('Pasos en el tejado.',2)
+}
+function rooftopPatrol(){
+ const windows=Object.keys(boards).filter(id=>id!=='puerta'&&!boards[id].shattered);
+ if(!windows.length)return;
+ crossHouse(windows[Math.floor(Math.random()*windows.length)],false)
+}
+function walkHouse(dt){
+ const w=C.roofWalk,{from,a,b,end,siege,duration,id}=w;
+ if(C.state!==(siege?'siege':'roam')||!C.fly||!Z.farm||!siege&&(C.awayT>0||current()?.kind==='survive')){
+  C.roofWalk=null;return false
+ }
+ const oldX=C.pos.x,oldZ=C.pos.z;
+ const t=(w.t+=dt)-(siege?1.05:0),u=clamp(t/duration,0,1);
+ const air=t<0||t>=duration;
+ if(t<0){
+  const k=1+t/1.05;
+  C.pos.lerpVectors(from,a,k*k);C.y=3.86*(1-(1-k)**3)+1.62*Math.sin(k*Math.PI)
+ }else if(t<duration){
+  C.pos.lerpVectors(a,b,u);
+  // Clear the crooked chimney on the west pitch.
+  const bend=clamp(1-Math.abs(C.pos.x+35.5)/2.1,0,1);
+  C.pos.z+=bend*Math.max(0,29.6-C.pos.z);
+  C.y=6.86-.5*Math.abs(C.pos.x-houseRoof.cx);
+  if(!siege&&inHouse(P.pos)&&P.sprint)w.noise+=dt
+ }else{
+  if(!siege&&w.enter==null){
+   w.enter=inHouse(P.pos)&&!boards[id].shattered&&Math.random()<(w.noise>.5?.85:.48);
+   if(!w.enter){
+    C.roofWalk=null;C.tgt=awayPick();C.flyT=rnd(12,21);
+    fx('downstroke',.42,{pos:soundAt(C.pos,C.y),rate:.68});return false
+   }
+  }
+  const k=Math.min(1,(t-duration)/.96);
+  C.pos.lerpVectors(b,end,1-(1-k)**2);C.y=3.86*(1-k*k)+.6*Math.sin(k*Math.PI);
+  if(k===1){
+   C.roofWalk=null;C.fly=false;C.y=0;C.stuck=0;C.approach=null;
+   fx('sole',.38,{pos:soundAt(end,.2),rate:.53});
+   if(!siege){C.flyT=rnd(12,21);startWindowRaid(id)}
+   return true
+  }
+ }
+ const dx=C.pos.x-oldX,dz=C.pos.z-oldZ,d=Math.hypot(dx,dz);
+ if(d>.0001)C.yaw=lerpA(C.yaw,Math.atan2(dx,dz),dt*9);
+ const beat=Math.floor(C.phase/Math.PI);
+ C.phase+=air?dt*7:d*(C.gaitPace||4.6);
+ if(!air&&Math.floor(C.phase/Math.PI)!==beat)roofStep(C.pos,C.y,w.steps++);
+ animateCreature(dt,d,air,false,C.pos.distanceTo(P.pos));
+ wingShadow.hide();
+ return true
+}
 function patrolRoof(){
  // Rotate lookouts. Prefer roofs near the patrol route; don't use the
  // player's current position to face the lookout once it has settled.
@@ -1838,6 +1921,10 @@ function roofFlight(dt,see,pd){
  }
  if(r.phase==='watch'){
   r.time+=dt;
+  if(r.time>2.25&&r.ridge.b===houseRoof&&inHouse(P.pos)&&!r.checked){
+   r.checked=true;rooftopPatrol();
+   if(C.roofWalk)return {goal:null,speed:0,height}
+  }
   if(r.time<7||see||C.aware){
    if(!see)C.yaw=lerpA(C.yaw,(side===1?0:Math.PI)+1.06*Math.sin(1.17*r.time),dt*3);
    return {goal:null,speed:0,height}
@@ -1886,7 +1973,12 @@ const inHouse=p=>bAt(p)?.name==='casa';
 // is offered only here, so a hold that is offered always bars it.
 const barFrom=p=>inHouse(p)&&!(casaDoor.open&&p.z>35.4);
 const houseHolds=()=>inHouse(P.pos)&&!C.entry&&Object.values(boards).every(b=>b.hp>0);
-const siegeGo=id=>Object.assign(C,{attack:id,mode:'walk'});
+function siegeGo(id){
+ const old=boards[C.attack];
+ if(!C.roofWalk&&C.visits>1&&id!=='puerta'&&old&&C.attack!=='puerta'&&
+    C.pos.distanceTo(old.out)<1&&(old.out.x+32)*(boards[id].out.x+32)<0)crossHouse(id,true);
+ C.attack=id;C.mode='walk'
+}
 const nearestBoard=p=>Object.keys(boards).reduce((a,b)=>p.distanceTo(boards[b].out)<p.distanceTo(boards[a].out)?b:a);
 function siegePick(){
  C.visits++;
@@ -1896,6 +1988,7 @@ function siegePick(){
  return w.reduce((a,b)=>P.pos.distanceTo(boards[b].out)>P.pos.distanceTo(boards[a].out)?b:a);   // the farthest one
 }
 function siegeStart(){
+ C.roofWalk=null;
  // A flyby directly above the house is still outside the boarded door.
  const inside=!C.fly&&C.y<3&&inHouse(C.pos);
  Object.assign(C,{aware:0,fly:false,approach:null,sawHide:false,check:null,stuck:0,y:0,visits:0,entry:null,
@@ -1957,7 +2050,9 @@ function cUpdate(dt){
  if(Z.farm&&doors.update(dt))rebuildNav();
  const items=parts(),pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);let goal=null,speed=0,goalY=0;
  if(dt){const v=(C.gap-pd)/dt;C.closing=Math.abs(v)>20?0:C.closing+(v-C.closing)*Math.min(1,dt);C.gap=pd;C.awayT=Math.max(0,C.awayT-dt)}   // m/s it closes on you, smoothed over about a second; a jump (placed, moved) restarts it
+ if(C.roofWalk&&walkHouse(dt))return;
  if(C.state==='wait'){
+  if(chap().id==='house'&&current()?.id!=='siege')kitchenSteps();
   if(chap().id==='chapel')chapelShadow(dt);
   // Waiting beside the truck in The Harvest, even after skipping the intro, never triggers a reveal: it comes PASS_DELAY s after you set off.
   if(Z.farm&&chap().harvest&&!items&&Math.hypot(P.pos.x-.4,P.pos.z-75)<PASS_RADIUS)return;
@@ -1998,10 +2093,11 @@ function cUpdate(dt){
   if(C.state==='roam'){
    if(!C.fly&&canFly()&&['harvest','wings'].includes(chap().id)&&!C.awayT&&current()?.kind!=='survive'){
     if(!Number.isFinite(C.flyT))C.flyT=rnd(12,21);
+    if(C.flyT>13&&inHouse(P.pos))C.flyT=13;
     if((C.flyT-=dt)<0&&!see&&!C.aware&&pd>16&&!bAt(C.pos)&&!flightHeight(null,0))patrolRoof()
    }
    if(see){speed=0;goal=null;C.face=P.pos}else{if(C.wait>0){C.wait-=dt}else{goal=C.tgt;speed=2.3;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.5){C.tgt=roamPick();if(Math.random()<.35)C.wait=rnd(2,5)}}}}
-  else if(C.state==='siege'){goal=siegeStep(dt);speed=goal?SIEGE.walk:0}
+  else if(C.state==='siege'){goal=siegeStep(dt);if(C.roofWalk)return;speed=goal?SIEGE.walk:0}
   else if(C.state==='search'&&C.check){goal=C.check.front;speed=3.3;
    if(!C.fly&&C.pos.distanceTo(goal)<1.3){const w=C.check;goal=null;C.face=w.pos;if(!C.inspectTime)C.knew=!!w.inspected;C.inspectTime+=dt;
     if(P.hidden===w&&(C.sawHide||(w.used>1||C.knew)&&C.inspectTime>.85))return die();   // it watched you get in; or, after a moment's look, a second check or one it already looked inside
@@ -2053,7 +2149,7 @@ function cUpdate(dt){
    if(landing&&C.y<.6){C.fly=false;C.stuck=0;C.approach=null;if(C.state!=='hunt'){C.grace=Math.max(C.grace,LAND_GRACE);C.aware=Math.min(C.aware,GRACE_AWARE)}}
   }
  }
- if(C.fly&&!pass&&(!patrol||C.roost.phase==='approach')){
+ if(C.fly&&!pass&&(!patrol||C.roost?.phase==='approach')){
   const safe=flightHeight(goalY===0?null:goal,goalY);
   if(safe>goalY&&C.y<safe-2)speed*=.35;
   goalY=safe;
@@ -2741,6 +2837,7 @@ function sendAway(){if(C.state==='hunt'||C.state==='wait'||!C.g.visible)return;c
  Object.assign(C,{state:'roam',aware:0,check:null,wait:0,grace:GRACE,awayT:LEAVE_LEAD+AWAY_T});C.tgt=far?far.clone():roamPick()}
 // ---------- creature modes ----------
 function wake(mode){
+ if(mode==='off'||mode==='wait')C.roofWalk=null;
  // An awake creature in sight, hunting, flying by or already far enough keeps its place.
  if(mode!=='off'&&mode!=='wait'&&C.g.visible&&C.state!=='wait'){const need=leadWalk();if(C.state==='hunt'||C.state==='flyby'||!unseen(C.pos)||walkDist(C.pos,need)>=need){C.grace=Math.max(C.grace,GRACE);return}}
  Object.assign(C,{aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,check:null,breakOff:false,hold:0});
@@ -2806,7 +2903,7 @@ function onFloor(p){const c=cellIndex(p.x,p.z),k=CP_GROUND*2;for(let j=-k;j<=k;j
 function cpSafe(){
  const g=current(),at=P.hidden?P.hidden.front:P.pos;
  return !P.dead&&!P.won&&!cut&&!chapterOver&&!P.airTime&&!P.altitude&&!P.busy&&!!g&&(g.kind!=='survive'||started===g&&goalT===0)
-  &&onFloor(at)
+  &&!C.roofWalk&&onFloor(at)
   &&(C.state!=='hunt'&&C.state!=='search'&&C.aware<CP_AWARE||cpWaitT>CP_WAIT_MAX&&!sees(true)&&C.pos.distanceTo(P.pos)>CP_FAR);
 }
 function cpTake(){cpWant=false;cpWaitT=0;tapeRun.cp=cpSnap();store('run',tapeRun)}

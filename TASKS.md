@@ -1,3 +1,5 @@
+- 16 dic · v44a. En escritorio y táctil emulado pasan los 14 controles de patrulla tras respetar el tiempo de aviso. En revisión la duración de los cruces del asedio y la entrada por la ventana.
+
 - 16 dic · v43b. Sin asignaciones por fotograma en los pies anclados. Fallos previos compartidos con main: foley, nav-reflood, zone-switch. Pendiente medir el coste JS de la capa de movimiento en hardware real.
 
 - 16 dic · v43b. Modo desarrollador (?dev=1 o cinco toques en el título) con todos los capítulos y salto de escena. Pendiente verificarlo en Pages tras publicar.
