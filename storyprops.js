@@ -34,7 +34,16 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  }
  pipe.computeVertexNormals();
  const mouth=new THREE.Group();mouth.rotation.y=-.54;drain.add(mouth);
- mouth.add(new THREE.Mesh(pipe,metal));
+ // Shade the throat independently of the sunlit rim and removable bars.
+ const tones=[];
+ for(let i=0;i<rings.count;i++){
+  const ring=i%profile.length;
+  const light=ring===profile.length-1?.026:ring===profile.length-2?.19:ring===profile.length-3?.54:ring<21?.4+ring*.028:1;
+  tones.push(light,light,light)
+ }
+ pipe.setAttribute('color',new THREE.Float32BufferAttribute(tones,3));
+ const sleeve=metal.clone();sleeve.vertexColors=true;
+ mouth.add(new THREE.Mesh(pipe,sleeve));
  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.51,.51,4,32,1,true),new THREE.MeshBasicMaterial({color:0x090705,side:THREE.BackSide}));
  shaft.position.y=-1.93;drain.add(shaft);
  // Cover the terrain at the bottom of the visible throat.
@@ -88,12 +97,19 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  // Keep the same chassis, cab and wheelbase in every shot.
  const enamel=canvasTex(512,256,g=>{
   g.fillStyle='#3e4444';g.fillRect(0,0,512,256);
+  const drip=g.createLinearGradient(0,0,0,256);
+  drip.addColorStop(0,'#a6876f77');drip.addColorStop(.12,'#13161900');
+  drip.addColorStop(.63,'#18171300');drip.addColorStop(1,'#23160de0');
+  g.fillStyle=drip;g.fillRect(0,0,512,256);
   g.fillStyle='#783a26';g.fillRect(0,96,512,12);
   g.fillStyle='#aa7654';g.fillRect(0,94,512,2);
+  // Local noise keeps the patina stable without consuming gameplay RNG.
+  let seed=479;
+  const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   for(let i=1;i<5500;i++){
-   const x=(i*173)%512,y=(i*61+Math.floor(i/512)*39)%256;
+   const x=noise()*512,y=noise()*256;
    g.fillStyle=y>200?'#32180850':i%4?'#181a1921':'#ad63393a';
-   g.fillRect(x,y,1+i%6,1+(i*i)%37)
+   g.fillRect(x,y,1+i%6,1+noise()**3*52)
   }
  });
  const shell=new THREE.MeshPhongMaterial({map:enamel,bumpMap:oxide,bumpScale:.002,shininess:8,specular:0x151413});
