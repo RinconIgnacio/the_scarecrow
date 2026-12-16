@@ -215,6 +215,76 @@ for(const [id,label,x,z,side,ox,oz,call] of [['puerta','Atrancar la puerta',-32,
  spot(id,label,x+(side?(x<-32?.5:-.5):0),1.4,z+(side?0:-.5),'house');
  Object.assign(g,{hp:0,max:id==='puerta'?SIEGE.hpDoor:SIEGE.hpWindow,label,call,in:new THREE.Vector3(x+(side?(x<-32?.5:-.5):0),0,z+(side?0:-.5)),out:new THREE.Vector3(ox,0,oz)});
 }
+// The interior panes are batched with the wall. A broken pane covers the
+// crossbars and leaves the jagged rim visible until the chapter resets.
+const brokenPane=new THREE.Mesh(new THREE.PlaneGeometry(1.24,1.44),new THREE.MeshBasicMaterial({
+ map:canvasTex(128,152,g=>{
+  const sky=g.createLinearGradient(0,0,24,152);
+  sky.addColorStop(0,'#172c40');sky.addColorStop(.62,'#080f15');sky.addColorStop(1,'#020306');
+  g.fillStyle=sky;g.fillRect(0,0,128,152);
+  g.translate(64,76);
+  const rim=t=>Math.min(64/Math.abs(Math.cos(t)),76/Math.abs(Math.sin(t)));
+  const point=(t,d)=>g.lineTo(Math.cos(t)*d,Math.sin(t)*d);
+  for(let i=0;i<32;i++){
+   const a=i*Math.PI/16,b=a+Math.PI/16,tip=a+.08+.15*Math.sin(i*1.6);
+   g.fillStyle=i%3?'#213645':'#344f60';g.strokeStyle=i%4?'#66869b':'#aec6ca';
+   g.beginPath();point(a,rim(a));point(tip,rim(tip)-15-12*Math.cos(i*7));
+   point(b,rim(b));g.stroke();point(b,120);point(a,120);g.fill()
+  }
+ })
+}));
+const splinters=new THREE.InstancedMesh(new THREE.ConeGeometry(.028,.16,3),new THREE.MeshBasicMaterial({color:0x9dbecf}),16);
+const shard=new THREE.Object3D();splinters.frustumCulled=false;
+splinters.visible=false;scene.add(splinters);
+function shatterWindow(b){
+ if(b.shattered)return;
+ b.shattered=true;
+ const side=Math.sign(b.in.x-b.out.x);
+ if(!b.hole){
+  b.hole=brokenPane.clone();
+  b.hole.position.set(b.position.x-side*.18,1.8,b.position.z);
+  b.hole.rotation.y=side*Math.PI/2;farmRoot.add(b.hole)
+ }
+ b.hole.visible=true;
+ splinters.position.copy(b.hole.position);splinters.rotation.y=b.hole.rotation.y;
+ splinters.visible=true;splinters.time=0;fallGlass(0);
+ const pos=soundAt(b.position,1.8);
+ fx('glass',.6,{pos});fx('clatter',.26,{pos,delay:.53,rate:1.31})
+}
+function fallGlass(dt){
+ const t=splinters.time+=dt;
+ if(t>1.1){splinters.visible=false;return}
+ for(let i=0;i<splinters.count;i++){
+  const h=.46*Math.cos(3.9*i)+t*(i%4*.69)-4.9*t*t;
+  shard.scale.setScalar(h>-1.74?.65+.5*(i%3):0);
+  shard.position.set(Math.sin(i*5)*(.49+t),h,.07+(1+i%5*.59)*t);
+  shard.rotation.set(i+t*13,i*2+t*6,t*(12-i));
+  shard.updateMatrix();splinters.setMatrixAt(i,shard.matrix)
+ }
+ splinters.instanceMatrix.needsUpdate=true
+}
+function startWindowRaid(id){
+ const b=boards[id];
+ if(!b||id==='puerta'||b.shattered||b.hp||!inHouse(P.pos)||C.raid||C.state!=='roam'||current()?.kind==='survive')return false;
+ C.raid={b,t:0};C.yaw=Math.sign(b.in.x-b.out.x)*Math.PI/2;
+ C.aware=0;C.sawHide=false;C.contact=false;
+ fx('rattle',.54,{rate:.73,pos:soundAt(b.position,1.8)});
+ msg('¡Entra por la ventana! Escóndete.',2.65);
+ return true
+}
+function climbWindow(dt,pd){
+ const {b}=C.raid,t=C.raid.t+=dt;
+ if(t>=1.1&&!b.shattered){
+  fx('slam',.52,{rate:.7,pos:soundAt(b.position,1.7)});shatterWindow(b)
+ }
+ animateCreature(dt,0,false,false,pd);
+ if(t<4.4)return;
+ C.raid=null;C.pos.copy(b.in);C.grace=Math.max(C.grace,1.1);C.stuck=0;
+ fx('boots1',.51,{rate:.67,pos:soundAt(b.in,.1)});
+ // Search from the sill. Only sight or a sound gives away a hiding place.
+ searchAt(b.in,SIEGE.inSearch,'sound');
+ if(sees())C.aware=.5
+}
 // The west middle window was nailed shut long before the siege, so the six spots above are every opening left.
 {const g=new THREE.Group();g.position.set(-38.45,0,30);scene.add(g);
  for(const [y,r] of [[1.25,-.06],[1.75,.1],[2.2,-.04]])farm.cube(g,M.wood2,0,y,0,.05,.17,1.6).rotation.x=r}
@@ -553,7 +623,8 @@ const echoes=buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundA
  }});
 function reset(first){
  encounters.reset();
- C.roost=C.lastRidge=null;
+ C.roost=C.lastRidge=C.roofWalk=null;C.kitchenStep=0;
+ C.raid=null;splinters.visible=roofDust.visible=false;
  roadPass=null;
  sound?.clearEffects?.();
  echoes.reset();
@@ -1536,6 +1607,7 @@ function zoomRoad(){
 }
 $('roadLens').onclick=zoomRoad;
 function play(name,done){
+ C.raid=C.roofWalk=null;splinters.visible=roofDust.visible=false;
  encounters.clear();silence();
  echoes.clear();
  shelve();
@@ -1687,7 +1759,7 @@ $('skip').onclick=()=>{if(cut)endCut()};
 const PASS_RADIUS=14,PASS_DELAY=.8,PASS_HEIGHT=13,PASS_SPEED=20;
 const TORCH=4,EDGE=105,GATE_EASE=4,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN_FAR=24,GRACE=3,GRACE_AWARE=.5,REACT=2,SURV_OFF=15,LEAVE_LEAD=12,GONE_FAR=24,CLOSING=.05,NEAR_V=.5,FULL_WAIT=8,AWAY_T=30,LAND_MIN=30,LAND_GRACE=8,HUNT_FLY=40,OPEN_HOLD=3,HEARD=30,CHASE_GAP=10,CHASE_CLOSE=3.6,CHASE_FAST=6.6,NOTICE=1,STRIKE_NEAR=2.5;
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
-function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
+function sees(ignoreHide){if(C.roofWalk)return false;if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
  if(!lampLit())r*=.76;                      // the lamp is off: camera lowered, or infrared night vision
  if(C.y>3&&bAt(P.pos))return false;
@@ -1794,6 +1866,112 @@ const ridges=blds.flatMap(b=>(b.name==='capilla'?[-1]:[-1,1]).map(side=>({
  at:new THREE.Vector3(b.cx,0,b.cz+side*(b.d/2-.35)),
  launch:new THREE.Vector3(b.cx,0,b.cz+side*(b.d/2+5))
 })));
+// A boot compresses a plank, then the loose fitting under it answers.
+// Keep the impact over the listener even when the camera is facing away.
+const houseRoof=blds.find(b=>b.name==='casa');
+// A little plaster sifts out of the ceiling directly below each boot.
+const dustPosition=new THREE.BufferAttribute(new Float32Array(24*3),3);
+const roofDust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',dustPosition),
+ new THREE.PointsMaterial({size:.021,color:0xe1c395,transparent:true,depthWrite:false}));
+roofDust.visible=false;roofDust.frustumCulled=false;scene.add(roofDust);
+function siftDust(dt){
+ const t=roofDust.age+=dt;
+ if(t>.76||!inHouse(P.pos)){roofDust.visible=false;return}
+ roofDust.material.opacity=.74*(1-t/.76);
+ for(let i=0;i<dustPosition.count;i++){
+  const a=i*2.4,r=.07+.065*(i%7)+.36*t;
+  dustPosition.setXYZ(i,r*Math.cos(a),-t*(.5+i%5*.36+2.2*t),r*Math.sin(a))
+ }
+ dustPosition.needsUpdate=true
+}
+function roofStep(at,h,n){
+ const inside=inHouse(P.pos),gain=clamp(1-at.distanceTo(P.pos)/(inside?24:30),0,1)*(inside?1:.42);
+ if(!gain)return;
+ if(inside&&!roofDust.visible){
+  roofDust.position.set(at.x,houseRoof.h-.08,at.z);
+  roofDust.visible=true;roofDust.age=0;siftDust(0)
+ }
+ const pos=soundAt(at,h),rate=[.68,.58,.63][n%3];
+ fx('boots'+n%3,.52*gain,{pos,rate,muffle:inside});
+ fx('wood'+n%3,.34*gain,{pos,rate:rate*.82,delay:.038});
+ if(n%3===1)fx('rattle',.16*gain,{pos,rate:.56,delay:.15,muffle:true})
+}
+// The first visit is still safe. A few steps pass over the kitchen,
+// hesitate above the phone and recede before the line goes dead.
+const firstSteps=[2.6,3.21,3.85,4.41,5.19,6.76,7.34,7.85,8.33];
+function kitchenSteps(){
+ const i=C.kitchenStep||0;
+ if(i>=firstSteps.length||S.t<firstSteps[i])return;
+ C.kitchenStep=i+1;
+ if(!inHouse(P.pos)||encounters.active)return;
+ const at=new THREE.Vector3(-37+1.2*i,0,33.6-.54*i);
+ roofStep(at,6.94-Math.abs(at.x+32)*.5,i);
+ if(!i&&msgT<=0)msg('Pasos en el tejado.',2)
+}
+// The same roof joins the siege windows and the farm patrol's lookout.
+// Choose an intact pane before crossing. Never steer it toward a hiding spot.
+function crossHouse(id,siege){
+ const end=boards[id].out,from=C.pos.clone(),side=Math.sign(end.x-houseRoof.cx);
+ const a=siege?new THREE.Vector3(houseRoof.cx-side*6,0,from.z):from.clone();
+ const b=new THREE.Vector3(houseRoof.cx+side*6,0,end.z);
+ C.roofWalk={id,siege,from,a,b,end,t:0,duration:a.distanceTo(b)/(siege?1.52:1.33),steps:0,noise:0};
+ C.roost=null;C.fly=true;C.aware=0;C.approach=null;
+ if(siege)fx('flap',.28,{pos:soundAt(from),rate:.7});
+ else if(msgT<=0)msg('Pasos en el tejado.',2)
+}
+function rooftopPatrol(){
+ const windows=Object.keys(boards).filter(id=>id!=='puerta'&&!boards[id].shattered);
+ if(!windows.length)return;
+ crossHouse(windows[Math.floor(Math.random()*windows.length)],false)
+}
+function walkHouse(dt){
+ const w=C.roofWalk,{from,a,b,end,siege,duration,id}=w;
+ if(C.state!==(siege?'siege':'roam')||!C.fly||!Z.farm||!siege&&(C.awayT>0||current()?.kind==='survive')){
+  C.roofWalk=null;return false
+ }
+ const oldX=C.pos.x,oldZ=C.pos.z;
+ const t=(w.t+=dt)-(siege?1.05:0),u=clamp(t/duration,0,1);
+ const air=t<0||t>=duration;
+ if(t<0){
+  const k=1+t/1.05;
+  C.pos.lerpVectors(from,a,k*k);C.y=3.86*(1-(1-k)**3)+1.62*Math.sin(k*Math.PI)
+ }else if(t<duration){
+  C.pos.lerpVectors(a,b,u);
+  // Clear the crooked chimney on the west pitch.
+  const bend=clamp(1-Math.abs(C.pos.x+35.5)/2.1,0,1);
+  C.pos.z+=bend*Math.max(0,29.6-C.pos.z);
+  C.y=6.86-.5*Math.abs(C.pos.x-houseRoof.cx);
+  if(!siege&&inHouse(P.pos)&&P.sprint)w.noise+=dt;
+  if(u>.55&&!w.warned&&inHouse(P.pos)){
+   w.warned=true;
+   if(msgT<=0&&(!siege||C.attack===id))msg(end.x<houseRoof.cx?'Cruje el lado de la radio.':'Cruje el lado del ropero.',2.4)
+  }
+ }else{
+  if(!siege&&w.enter==null){
+   w.enter=inHouse(P.pos)&&!boards[id].shattered&&Math.random()<(w.noise>.5?.85:.48);
+   if(!w.enter){
+    C.roofWalk=null;C.tgt=awayPick();C.flyT=rnd(12,21);
+    fx('downstroke',.42,{pos:soundAt(C.pos,C.y),rate:.68});return false
+   }
+  }
+  const k=Math.min(1,(t-duration)/.96);
+  C.pos.lerpVectors(b,end,1-(1-k)**2);C.y=3.86*(1-k*k)+.6*Math.sin(k*Math.PI);
+  if(k===1){
+   C.roofWalk=null;C.fly=false;C.y=0;C.stuck=0;C.approach=null;
+   fx('sole',.38,{pos:soundAt(end,.2),rate:.53});
+   if(!siege){C.flyT=rnd(12,21);startWindowRaid(id)}
+   return true
+  }
+ }
+ const dx=C.pos.x-oldX,dz=C.pos.z-oldZ,d=Math.hypot(dx,dz);
+ if(d>.0001)C.yaw=lerpA(C.yaw,Math.atan2(dx,dz),dt*9);
+ const beat=Math.floor(C.phase/Math.PI);
+ C.phase+=air?dt*7:d*(C.gaitPace||4.6);
+ if(!air&&Math.floor(C.phase/Math.PI)!==beat)roofStep(C.pos,C.y,w.steps++);
+ animateCreature(dt,d,air,false,C.pos.distanceTo(P.pos));
+ wingShadow.hide();
+ return true
+}
 function patrolRoof(){
  // Rotate lookouts. Prefer roofs near the patrol route; don't use the
  // player's current position to face the lookout once it has settled.
@@ -1838,6 +2016,10 @@ function roofFlight(dt,see,pd){
  }
  if(r.phase==='watch'){
   r.time+=dt;
+  if(r.time>2.25&&r.ridge.b===houseRoof&&inHouse(P.pos)&&!r.checked){
+   r.checked=true;rooftopPatrol();
+   if(C.roofWalk)return {goal:null,speed:0,height}
+  }
   if(r.time<7||see||C.aware){
    if(!see)C.yaw=lerpA(C.yaw,(side===1?0:Math.PI)+1.06*Math.sin(1.17*r.time),dt*3);
    return {goal:null,speed:0,height}
@@ -1886,7 +2068,12 @@ const inHouse=p=>bAt(p)?.name==='casa';
 // is offered only here, so a hold that is offered always bars it.
 const barFrom=p=>inHouse(p)&&!(casaDoor.open&&p.z>35.4);
 const houseHolds=()=>inHouse(P.pos)&&!C.entry&&Object.values(boards).every(b=>b.hp>0);
-const siegeGo=id=>Object.assign(C,{attack:id,mode:'walk'});
+function siegeGo(id){
+ const old=boards[C.attack];
+ if(!C.roofWalk&&C.visits>1&&id!=='puerta'&&old&&C.attack!=='puerta'&&
+    C.pos.distanceTo(old.out)<1&&(old.out.x+32)*(boards[id].out.x+32)<0)crossHouse(id,true);
+ C.attack=id;C.mode='walk'
+}
 const nearestBoard=p=>Object.keys(boards).reduce((a,b)=>p.distanceTo(boards[b].out)<p.distanceTo(boards[a].out)?b:a);
 function siegePick(){
  C.visits++;
@@ -1896,6 +2083,7 @@ function siegePick(){
  return w.reduce((a,b)=>P.pos.distanceTo(boards[b].out)>P.pos.distanceTo(boards[a].out)?b:a);   // the farthest one
 }
 function siegeStart(){
+ C.roofWalk=null;
  // A flyby directly above the house is still outside the boarded door.
  const inside=!C.fly&&C.y<3&&inHouse(C.pos);
  Object.assign(C,{aware:0,fly:false,approach:null,sawHide:false,check:null,stuck:0,y:0,visits:0,entry:null,
@@ -1955,9 +2143,17 @@ function chapelShadow(dt){
 function cUpdate(dt){
  if(!C.fly||C.state==='wait'||C.state==='siege')C.roost=null;
  if(Z.farm&&doors.update(dt))rebuildNav();
+ if(splinters.visible)fallGlass(dt);
+ if(roofDust.visible)siftDust(dt);
  const items=parts(),pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);let goal=null,speed=0,goalY=0;
  if(dt){const v=(C.gap-pd)/dt;C.closing=Math.abs(v)>20?0:C.closing+(v-C.closing)*Math.min(1,dt);C.gap=pd;C.awayT=Math.max(0,C.awayT-dt)}   // m/s it closes on you, smoothed over about a second; a jump (placed, moved) restarts it
+ if(C.roofWalk&&walkHouse(dt))return;
+ if(C.raid){
+  if(C.state==='roam'&&Z.farm&&!C.fly&&!C.awayT&&current()?.kind!=='survive')return climbWindow(dt,pd);
+  C.raid=null
+ }
  if(C.state==='wait'){
+  if(chap().id==='house'&&current()?.id!=='siege')kitchenSteps();
   if(chap().id==='chapel')chapelShadow(dt);
   // Waiting beside the truck in The Harvest, even after skipping the intro, never triggers a reveal: it comes PASS_DELAY s after you set off.
   if(Z.farm&&chap().harvest&&!items&&Math.hypot(P.pos.x-.4,P.pos.z-75)<PASS_RADIUS)return;
@@ -1998,10 +2194,11 @@ function cUpdate(dt){
   if(C.state==='roam'){
    if(!C.fly&&canFly()&&['harvest','wings'].includes(chap().id)&&!C.awayT&&current()?.kind!=='survive'){
     if(!Number.isFinite(C.flyT))C.flyT=rnd(12,21);
+    if(C.flyT>13&&inHouse(P.pos))C.flyT=13;
     if((C.flyT-=dt)<0&&!see&&!C.aware&&pd>16&&!bAt(C.pos)&&!flightHeight(null,0))patrolRoof()
    }
    if(see){speed=0;goal=null;C.face=P.pos}else{if(C.wait>0){C.wait-=dt}else{goal=C.tgt;speed=2.3;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.5){C.tgt=roamPick();if(Math.random()<.35)C.wait=rnd(2,5)}}}}
-  else if(C.state==='siege'){goal=siegeStep(dt);speed=goal?SIEGE.walk:0}
+  else if(C.state==='siege'){goal=siegeStep(dt);if(C.roofWalk)return;speed=goal?SIEGE.walk:0}
   else if(C.state==='search'&&C.check){goal=C.check.front;speed=3.3;
    if(!C.fly&&C.pos.distanceTo(goal)<1.3){const w=C.check;goal=null;C.face=w.pos;if(!C.inspectTime)C.knew=!!w.inspected;C.inspectTime+=dt;
     if(P.hidden===w&&(C.sawHide||(w.used>1||C.knew)&&C.inspectTime>.85))return die();   // it watched you get in; or, after a moment's look, a second check or one it already looked inside
@@ -2053,7 +2250,7 @@ function cUpdate(dt){
    if(landing&&C.y<.6){C.fly=false;C.drop=true;C.fallV=-1.6*C.y;C.stuck=0;C.approach=null;if(C.state!=='hunt'){C.grace=Math.max(C.grace,LAND_GRACE);C.aware=Math.min(C.aware,GRACE_AWARE)}}
   }
  }
- if(C.fly&&!pass&&(!patrol||C.roost.phase==='approach')){
+ if(C.fly&&!pass&&(!patrol||C.roost?.phase==='approach')){
   const safe=flightHeight(goalY===0?null:goal,goalY);
   if(safe>goalY&&C.y<safe-2)speed*=.35;
   goalY=safe;
@@ -2141,11 +2338,11 @@ function animateCreature(dt,moved,air,see,pd){
  if(dt>0){C.climbV=(C.climbV||0)+((C.y-(C.lastY??C.y))/dt-(C.climbV||0))*(1-Math.exp(-dt/.1))}C.lastY=C.y;
  if(air&&C.lift<.05&&C.y<.6){C.launch=1;C.phase+=((Math.PI/2-.2-C.phase)%cycle+cycle)%cycle}
  C.launch=Math.max(0,(C.launch||0)-dt/.6);
- const launch=C.launch*C.launch*(3-2*C.launch),climb=air?clamp(C.climbV/6,0,1):0;
+ const launch=C.launch*C.launch*(3-2*C.launch),rising=air?clamp(C.climbV/6,0,1):0;
  const braking=C.drop?1:air?(1-THREE.MathUtils.smoothstep(C.y,.8,4))*clamp(-C.climbV/2,0,1):0;
  C.flare=(C.flare||0)+(braking-(C.flare||0))*(1-Math.exp(-8*dt));
  if(C.drop)C.wingAdd=(C.wingAdd||0)+dt*8;
- const flare=C.flare,open=Math.max(C.lift,flare),effort=(1+.35*climb+.55*launch)*(1+.25*flare);
+ const flare=C.flare,open=Math.max(C.lift,flare),effort=(1+.35*rising+.55*launch)*(1+.25*flare);
  // A slower recovery and a short loaded stroke. Keep the sound phase
  // and dive timing intact as the wing tips trail the shoulder.
  const stroke=C.phase-.31*sw,flight=open*(1-.84*C.dive);
@@ -2154,8 +2351,9 @@ function animateCreature(dt,moved,air,see,pd){
  const M=C.motion.update(dt,motionAt.set(C.pos.x,C.y,C.pos.z),C.yaw,1-C.lift);
 
  const {lift,alert,stride}=C,step=Math.cos(C.phase-.42)*stride;
- const breach=C.state==='siege'&&C.mode==='climb'&&C.attack!=='puerta';
- const lean=breach?THREE.MathUtils.smoothstep(SIEGE.climb-C.st,.32,2.48):0;
+ const breach=!!C.raid||C.state==='siege'&&C.mode==='climb'&&C.attack!=='puerta';
+ const climb=C.raid?C.raid.t:SIEGE.climb-C.st;
+ const lean=breach?THREE.MathUtils.smoothstep(climb,.32,2.48):0;
  const breath=Math.sin(S.t*3.4);
  const stance=gait('duty');
  const hip=1.134-stride*(.081+.018*alert-gait('bob')*GAIT.leg/creatureScale*Math.cos(2*C.phase-stance*cycle))-.075*C.stalk*(1-lift);
@@ -2234,15 +2432,23 @@ function animateCreature(dt,moved,air,see,pd){
   C.motion.plant('L',C.swingL,moving,ground,dt,C.motion.feet.R);
   C.motion.plant('R',C.swingR,moving,ground,dt,C.motion.feet.L);
  }
- // The fingers cross the sill first. Only the final step of siegeStep admits the hunter.
+ // Only the rendered pose reaches through the sill. The AI stays outside until landing.
  if(breach){
-  const sill=boards[C.attack].position;
-  const reach=THREE.MathUtils.smoothstep(SIEGE.climb-C.st,2.65,3.96);
+  const sill=(C.raid?.b||boards[C.attack]).position;
+  const reach=THREE.MathUtils.smoothstep(climb,2.65,3.96);
   C.g.position.lerp(sill,.55*lean+.41*reach);
-  C.g.position.y+=.47*reach;
-  C.tor.rotation.x+=.55*lean;
-  C.aL.rotation.x-=1.52*lean;C.aR.rotation.x-=1.37*reach;
-  C.lR.rotation.x-=.96*reach;C.kR.rotation.x+=1.19*reach
+  const land=C.raid?THREE.MathUtils.smoothstep(climb,3.78,4.4):0;
+  const tuck=C.raid?reach*(1-land):0;
+  C.g.position.y+=.47*reach+.18*tuck;
+  if(C.raid){
+   C.g.position.lerp(C.raid.b.in,land);
+   C.tor.rotation.x+=.45*tuck;
+   C.lL.rotation.x-=1.29*tuck;C.kL.rotation.x+=2.18*tuck;
+   C.lR.rotation.x-=.58*tuck;C.kR.rotation.x+=1.1*tuck
+  }
+  C.tor.rotation.x+=.55*lean*(1-land);
+  C.aL.rotation.x-=1.52*lean*(1-land);C.aR.rotation.x-=1.37*reach*(1-land);
+  C.lR.rotation.x-=.96*reach*(1-land);C.kR.rotation.x+=1.19*reach*(1-land)
  }
 }
 function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*Math.min(1,t)}
@@ -2597,8 +2803,8 @@ function planks(b){const k=Math.ceil(b.hp*3/b.max);b.children.forEach((m,i)=>m.v
 function boardUp(id){const b=boards[id];if(!b)return;b.hp=b.max;planks(b);
  if(id==='puerta'){if(casaDoor.open)doors.toggle(casaDoor,C,true);casaDoor.locked=true}}
 function breakBoard(id){const b=boards[id];b.hp=0;planks(b);const pos=soundAt(b.position);
- if(id==='puerta'){casaDoor.locked=false;if(!casaDoor.open)doors.toggle(casaDoor,C,true);fx('clatter',.6,{pos})}else fx('glass',.6,{pos})}
-Object.assign(zones.farm,{use:boardUp,reset(){for(const b of Object.values(boards)){b.hp=0;planks(b);b.rotation.set(0,0,0)}casaDoor.locked=false}});
+ if(id==='puerta'){casaDoor.locked=false;if(!casaDoor.open)doors.toggle(casaDoor,C,true);fx('clatter',.6,{pos})}else shatterWindow(b)}
+Object.assign(zones.farm,{use:boardUp,reset(){for(const b of Object.values(boards)){b.hp=0;planks(b);b.rotation.set(0,0,0);b.shattered=false;if(b.hole)b.hole.visible=false}casaDoor.locked=false}});
 const zoneCtx={camcorder:hands.camcorder,scene,markMap,touch:LOWGFX,canvasTex,surface:farm.surface,sky:farm.sky,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
 // A hiding place the zone built itself keeps its mesh; otherwise it gets a wardrobe.
 function hideSpot(h,z){
@@ -2760,6 +2966,7 @@ function sendAway(){if(C.state==='hunt'||C.state==='wait'||!C.g.visible)return;c
  Object.assign(C,{state:'roam',aware:0,check:null,wait:0,grace:GRACE,awayT:LEAVE_LEAD+AWAY_T});C.tgt=far?far.clone():roamPick()}
 // ---------- creature modes ----------
 function wake(mode){
+ if(mode==='off'||mode==='wait')C.roofWalk=null;
  // An awake creature in sight, hunting, flying by or already far enough keeps its place.
  if(mode!=='off'&&mode!=='wait'&&C.g.visible&&C.state!=='wait'){const need=leadWalk();if(C.state==='hunt'||C.state==='flyby'||!unseen(C.pos)||walkDist(C.pos,need)>=need){C.grace=Math.max(C.grace,GRACE);return}}
  Object.assign(C,{aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,check:null,breakOff:false,hold:0});
@@ -2825,7 +3032,7 @@ function onFloor(p){const c=cellIndex(p.x,p.z),k=CP_GROUND*2;for(let j=-k;j<=k;j
 function cpSafe(){
  const g=current(),at=P.hidden?P.hidden.front:P.pos;
  return !P.dead&&!P.won&&!cut&&!chapterOver&&!P.airTime&&!P.altitude&&!P.busy&&!!g&&(g.kind!=='survive'||started===g&&goalT===0)
-  &&onFloor(at)
+  &&!C.raid&&!C.roofWalk&&onFloor(at)
   &&(C.state!=='hunt'&&C.state!=='search'&&C.aware<CP_AWARE||cpWaitT>CP_WAIT_MAX&&!sees(true)&&C.pos.distanceTo(P.pos)>CP_FAR);
 }
 function cpTake(){cpWant=false;cpWaitT=0;tapeRun.cp=cpSnap();store('run',tapeRun)}

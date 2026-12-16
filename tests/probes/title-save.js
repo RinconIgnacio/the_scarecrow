@@ -6,6 +6,12 @@
  try{
   newRun();startChapter(0,'start');while(cut)endCut();pauseGame();toTitle();
   store('chapter',CAMPAIGN.length-1);showChapters();
+  const devVisible=()=>['devBadge','devIntro'].some(id=>getComputedStyle($(id)).display!=='none');
+  check(!devVisible(),'Regular play hides both developer controls');
+  devMode=true;showDev();
+  check(['devBadge','devIntro'].every(id=>getComputedStyle($(id)).display!=='none'),'Developer mode reveals both controls');
+  devMode=false;showDev();
+  check(!devVisible(),'Turning developer mode off reclaims the space');
   const before=localStorage.getItem(savePrefix+'run');
   check(before&&!resume.hidden&&document.activeElement===resume,'Continue has focus when a checkpoint exists');
   for(const [lang,newLabel,retry] of [['es','Nueva partida','Reintentar'],['en','New game','Retry']]){
