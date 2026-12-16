@@ -482,7 +482,8 @@ html.touch #footsteps:not(.close){top:calc(72px + env(safe-area-inset-top));max-
 
 /* The road remains legible with the camcorder lowered. */
 #hud.lowered:not(.fault)>#obj.chapel{display:block}
-#obj.chapel{padding:.32em .66em;border-right:2px solid #f0d292aa;background:linear-gradient(90deg,transparent,#0a0a0ac9);line-height:1.38}
-#obj.chapel .tapes{display:none}
-#trail{position:absolute;left:-5px;top:-5px;width:9px;height:9px;border:1px solid #ffe2a4;box-shadow:0 0 5px #000,inset 0 0 4px #000;background:#e5ab4826;pointer-events:none}
+#obj.chapel{font-size:clamp(15px,1.25vw,20px);padding:.32em .66em;border-right:2px solid #f0d292aa;background:linear-gradient(90deg,transparent,#0a0a0ac9);line-height:1.38}
+#obj.chapel .guide+.tapes{display:none}
+#obj.chapel .guide{color:#ffda8f}
+#trail{position:absolute;left:-5px;top:-5px;width:9px;height:9px;border:1.5px solid #ffe2a4;box-shadow:0 0 5px #000,inset 0 0 4px #000;background:#e5ab4826;pointer-events:none}
 #trail:after{content:'';position:absolute;inset:3px;background:#ffde93}

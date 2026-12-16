@@ -71,6 +71,33 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   plant.receiveShadow=true;
   drain.add(plant)
  }).catch(()=>{}); // The drain is playable without the decorative mesh.
+ // A chipped font, a signed pew and the diagram pinned in the vestry.
+ const font=new THREE.Group();scene.add(font);font.position.set(-10.4,0,-65.4);
+ rod(font,concrete,[0,0,0],[0,.15,0],.33,.22);
+ rod(font,concrete,[0,.15,0],[0,.69,0],.15,.13);
+ rod(font,concrete,[0,.69,0],[0,.94,0],.19,.39);
+ rod(font,black,[0,.94,0],[0,.951,0],.32,.32);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.35,.044,6,8,Math.PI*1.91),concrete);
+ rim.rotation.x=-Math.PI/2;rim.rotation.z=-1.55;rim.position.y=.95;font.add(rim);
+ cube(font,glow(0xe5ca8c),-.073,.905,.344,.017,.122,.015).rotation.x=.51;
+ function inscription(x,y,z,w,h,draw){
+  const map=canvasTex(256,160,draw);
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map,transparent:true,emissiveMap:map,emissive:0x473b28}));
+  face.position.set(x,y,z);face.rotation.z=.046;scene.add(face)
+ }
+ inscription(-16.2,.68,-69.69,.54,.28,g=>{
+  g.fillStyle='#ecc995';g.font='bold 78px serif';g.fillText('T. I.',8,108);
+  g.rotate(.12);for(const x of [201,231])g.fillRect(x,-9,7,115)
+ });
+ inscription(-17.96,1.34,-80.73,.92,.58,g=>{
+  g.fillStyle='#cbb783';g.fillRect(0,0,256,160);
+  g.strokeStyle=g.fillStyle='#482e20';g.lineWidth=5;
+  g.beginPath();g.ellipse(73,65,49,44,.12,0,7);g.stroke();
+  for(let i=-2;i<=2;i++)g.fillRect(71+i*17,24+i*i*3,4,82-i*i*6);
+  g.font='bold 29px serif';g.fillText('T. IBARRA',27,144);
+  g.fillStyle='#7e271c';for(const x of [152,172,220])g.fillRect(x,35,7,54);
+  g.fillStyle='#2d2823';g.fillRect(122,5,10,9)
+ });
  // Tyre ruts from behind the chapel across the road and into the east corn.
  const mud=new THREE.MeshBasicMaterial({color:0x080604,transparent:true,opacity:.55,depthWrite:false});
  const route=STORY.ruts;

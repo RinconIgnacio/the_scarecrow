@@ -18,6 +18,14 @@ The language switch also selects spoken dialogue. Both the browser and standalon
 
 With headphones, listen for where a thrown bottle breaks. The hunter’s boots and wings follow its position, even when it moves behind you. Lucía’s own steps grow heavier on hard ground. The buzz of the station lights drops out when the power fails, and the wind outside gives way to dripping water and echoes in the crypt.
 
+## Chapter I · The chapel
+
+Walk with WASD or the left stick. The gold diamond points to the next turn. Pause for the map and clue list. If a second set of footsteps matches yours, stop or crouch.
+
+The red call box and the figure on the road are optional. Press E or tap the hand to answer the knocks. Zoom with Z or the magnifier and keep the figure centered for a battery boost. You can keep walking if you miss either one.
+
+At the chapel, follow the tire tracks behind the building and into the corn. Take the watch and return to the yard. Inside, hold E or the hand button to inspect each clue. The drawings explain what to listen for at the drain.
+
 ## The creek trail
 
 Follow Route 9 to the farmhouse. Head west around the house to the lantern on the timber bridge. The trail forks on the far bank. The short path goes through the pump shed. The longer one climbs through the trees toward the cemetery. The planks and the water carry the sound of footsteps farther than the grass. Crouch to cross quietly.

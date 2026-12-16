@@ -36,7 +36,7 @@ const STORY={
     // Keep bar and pry as checkpoint IDs for existing saves.
     {id:'bar',kind:'collect',ids:['banca','pila','sacristia'],hold:2.5,text:'Busca el mensaje de Tomás',
      items:{banca:['Bancas','las iniciales'],pila:['Entrada','la pila bautismal'],sacristia:['Fondo','la sacristía']},
-     clues:{banca:'T. I. y dos rayas talladas en la madera.',pila:'Una raya más en la piedra. Está mojada.',sacristia:'Hay un dibujo del desagüe bajo el altar.'},
+     clues:{banca:'T. I. y dos rayas talladas en la madera.',pila:'Una raya en la piedra. Sigue mojada.',sacristia:'Hay un dibujo del desagüe bajo el altar.'},
      note:'T. IBARRA · Dos golpes. Luego uno.'},
     {id:'pry',kind:'use',item:'drain',hold:4,record:true,label:'Grabar el desagüe',text:'Graba el sonido del desagüe'},
     {id:'nico',kind:'reach',at:[-1.5,-60],r:3,blink:true,text:'Ve a las luces de Nico',

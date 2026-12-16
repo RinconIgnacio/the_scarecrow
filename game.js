@@ -212,7 +212,7 @@ item('use','radio','Usar la radio',story.radio,-37.8,.9,34.9,{only:['house']});
 // Chapter 1: the ruts end in the east corn at a dropped sack; the chapel holds a clue to the shaft.
 item('obj','reloj','Tomar el reloj',story.dropped,38.4,.05,-90.3,{only:['chapel']});
 const spot=(id,label,x,y,z,c)=>item('use',id,label,new THREE.Object3D(),x,y,z,{only:[c]});
-spot('banca','Revisar las bancas',-16.2,.75,-70.5,'chapel');spot('pila','Revisar la pila bautismal',-10.4,.9,-65.4,'chapel');spot('sacristia','Revisar la sacristía',-17.4,1,-79.2,'chapel');
+spot('banca','Revisar las bancas',-16.2,.75,-70.5,'chapel');spot('pila','Revisar la pila bautismal',-10.4,.9,-65.4,'chapel');spot('sacristia','Revisar la sacristía',-17.96,1.34,-80.22,'chapel');
 // Chapter 3: three places the fuse could be, then the doors and windows to board up.
 spot('caja','Revisar la caja de herramientas',44,1.2,-15,'house');spot('molino','Revisar la caja del molino',17.6,1,47.2,'house');spot('guantera','Revisar la guantera',.6,1.1,79.3,'house');
 // The siege (T4): hits per board, the hit rhythm, the visit and climb timers, the knocks, when it leaves, its walk, the hold.
@@ -683,15 +683,15 @@ function chapelRoute(g,target){
  }
  if(g.id==='walkBack'){
   const figure=echoes.roadFigure;
-  if(figure&&!P.got.roadFilm&&P.bat>0)return point(figure.x,figure.z,TOUCH?'Graba la figura · 2×':'Graba la figura · Z',1.12);
+  if(figure&&!P.got.roadFilm&&P.bat>0)return point(figure.x,figure.z,P.zoom?'Mantén la figura en el centro':TOUCH?'Graba la figura · 2×':'Graba la figura · Z',.95);
   if(!P.got.signal&&z>58&&Math.abs(x)<8)return {target:signal.pos,label:'Poste rojo · opcional'};
-  for(const bend of [42,21,-7,-33])if(z>bend+3)
+  for(const bend of [42,21,-7,-33,-49])if(z>bend+3)
    return point(roadX(bend),bend,z>18?'Camina. Si corres, te oye.':'Curva del camino');
-  if(z>-46)return point(roadX(-49),-49,'Curva del camino');
   return {target,label:'Gira hacia la capilla'}
  }
  if(g.id==='ruts'){
-  if(z>-84&&x<10)return point(-6,-87,'Detrás de la capilla');
+  if(z>-81&&x<-9)return point(x<-19?-21:-7,x>=-19?-60:-85,'Rodea la capilla');
+  if(z>-86&&x<10)return point(-6,-88,'Detrás de la capilla');
   if(x<12)return point(...STORY.ruts[1],'Cruza la carretera');
   return {target,label:'Costal en el maíz'}
  }
@@ -703,7 +703,8 @@ function chapelRoute(g,target){
   }
   if(target.x>=-9&&x<-9)return point(-7,z<-72?-84:-60,'Rodea la capilla');
   if(target.x<=-19&&x>-19)return point(-21,z<-72?-84:-60,'Rodea la capilla');
-  if(target.z>-63&&z<-63)return point(x<-14?-21:-7,-60,'Rodea la capilla')
+  if(target.z>-63&&z<-63)return point(x<-14?-21:-7,-60,'Rodea la capilla');
+  if(target.z<-81&&z>-81)return point(x<-14?-21:-7,Math.abs(x+14)<5?-60:-84,'Rodea la capilla')
  }
  return {target}
 }
@@ -717,8 +718,11 @@ function showTrail(){
  trail.hidden=v.z>1||v.z<0||Math.abs(v.x)>.94||Math.abs(v.y)>.86;
  if(!trail.hidden)trail.style.transform='translate('+((v.x+1)*50).toFixed(2)+'vw,'+((1-v.y)*50).toFixed(2)+'vh) rotate(45deg)'
 }
-function updateCallBoxAndFilm(dt){
+function updateChapelRoad(dt){
  const d=signal.pos.distanceTo(P.pos);
+ if(current()?.id==='walkBack'&&!P.got.bend&&P.pos.z<12&&Math.abs(P.pos.x-roadX(P.pos.z))<6&&!encounters.active&&!footsteps.level){
+  P.got.bend=1;cpWant=true
+ }
  if(signal.on&&d<26){
   callGlow.material.opacity=.67+.28*Math.cos(S.t*4);
   if(!heardBox&&d<8){
@@ -732,8 +736,8 @@ function updateCallBoxAndFilm(dt){
  const v=trailProjection.copy(f);v.y+=1.06;v.project(camera);
  filmTime=Math.abs(v.x)<.42&&Math.abs(v.y)<.53&&v.z<1?filmTime+dt:0;
  if(filmTime>=.65){
-  P.got.roadFilm=1;cpWant=true;fx('camera',.19);fx('static',.18,{length:.42});
-  msg('En la grabación lleva mi cara.',4);echoes.clear();guideT=0
+  P.got.roadFilm=1;cpWant=true;P.bat=Math.min(1,P.bat+.2);fx('camera',.19);fx('static',.18,{length:.42});
+  msg(()=>tr('En la grabación es Nico.')+'  ·  '+tr('Grabado · +20% de batería'),4);echoes.clear();guideT=0
  }
 }
 // This is a bearing, like the pin on the pause map. It must not use the
@@ -757,14 +761,17 @@ function guideTo(g){
   if(target===signal.pos&&P.pos.z>69)parts.push(tr(TOUCH?'Usa la palanca':'Camina con WASD'))
  }
  const bearing=Math.atan2(target.x-P.pos.x,P.pos.z-target.z)+P.yaw;
- const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(bearing*4/Math.PI)+8)%8];
+ const arrow=['↑','↗','→','↘','↓','↙','←','↖'][Math.round(bearing*4/Math.PI)&7];
  if(g.kind==='collect'){
   const id=g.ids.find(k=>itemFor(k)?.pos===target);
   if(g.items?.[id])parts.push(g.items[id].map(tr).join(' · '));
   else if(id&&d<8)parts.push(labelOf(itemFor(id)))
  }
- if(g.hold&&(!chapel||goalSpots(g).includes(target)))parts.push((TOUCH?tr('Mantén la mano'):tr('Mantén')+' E')+' · '+g.hold+' s');
- else if(chapel&&TOUCH&&focus&&d<3)parts.push(tr('Toca la mano'));
+ if(g.hold&&(!chapel||spots.includes(target))){
+  const hold=TOUCH?tr('Mantén la mano'):tr('Mantén')+' E';
+  parts.push(!chapel&&TOUCH?tr('Mantén')+' '+g.hold+' s':hold+' · '+g.hold+' s')
+ }
+ else if(chapel&&TOUCH&&focus&&(focus.pos===target||focus.kind==='door'&&target.x===-14)&&d<3)parts.push(tr('Toca la mano'));
  if(d>.35)parts.push(arrow+' '+Math.max(1,Math.round(d))+' m');
  return parts.join('  ·  ')
 }
@@ -949,6 +956,7 @@ function updateTape(dt){
    }
   }else mark.time=0;
  }
+ if(filmTime>0&&!P.got.roadFilm)hint='● '+tr('GRABANDO')+'  '+Math.floor(filmTime/.65*100)+'%';
  if(!hint&&P.nv&&P.bat<.2)hint=tr('BATERÍA BAJA');
  if(finder.textContent!==hint)finder.textContent=hint;
  const drain=powerDraw();
@@ -1087,7 +1095,8 @@ function pick(){
  const offer=(o,s,d)=>{if(s<bs-1e-6||s<bs+1e-6&&d<bd){best=o;bs=s;bd=d}if((o.kind==='use'||o.kind==='door')&&s<ns){need=o;ns=s}};
  for(const o of inter){if(!o.on||!offered(o))continue;const a=aimOff(o);
   if(a>=0)offer(o,o.kind==='ward'&&C.state==='hunt'?a-HIDE_FIRST:a,offset.subVectors(o.pos,camera.position).length())}
- const d=Z.farm&&doors.focus();
+ let d=Z.farm&&doors.focus();
+ if(d&&chap().id==='chapel'&&d.x===-14&&(d.x-P.pos.x)*facing.x+(d.z-P.pos.z)*facing.z<=0)d=null;
  // Barring the front door from inside (the board goal, or re-boarding it in the siege): the board spot takes E, not
  // the door behind it; barring shuts an open door.
  const bar=d===casaDoor&&itemFor('puerta');
@@ -3147,7 +3156,7 @@ function cpRestore(cp,screen){
  place({x:cp.pos[0],z:cp.pos[1],yaw:cp.pos[2]});collide(P.pos,.35);
  if(screen)begin(screen);
  resumePlay();card(...chapterLabel());advance();   // advance() runs onGoal(current): its line, Nico, its items
- if(c.goals[n].ids?.some(gotId))sayQ.length=0;    // a part-done collect does not repeat its opening line
+ if(c.goals[n].ids?.some(gotId)||cp.g==='walkBack'&&P.got.bend)sayQ.length=0;    // a part-done collect does not repeat its opening line
  // The chapter's first checkpoint in a chapter that opens on a hunt (ch7, A13) replays that opening; the rest come back
  // the generic way.
  if(cp.opening&&c.creature==='hunt')wake('hunt');else if(c.goals[n].kind!=='survive')setCreature(cp.cr);   // a survive goal's onGoal set the creature on it already
@@ -3650,7 +3659,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
   focus=pick();
-  if(chap().id==='chapel'){updateCallBoxAndFilm(dt);showTrail()}
+  if(chap().id==='chapel'){updateChapelRoad(dt);showTrail()}
   if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.walk){P.busy=null;msg(current()?.siege&&C.left?.id===b.id&&S.t-C.left.t<SIEGE.hold?'Aguantó. Se fue a otra.':HALF,C.left?.id===b.id?2:1)}else if((b.left-=Math.min(real,HOLD_STEP))<=0)useGoal(b.id)}   // a hold runs on the wall clock (slow frames do not stretch it), a stall adds at most HOLD_STEP; a siege brace begun as it moved on and let go: it held
   const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);
   let p='';

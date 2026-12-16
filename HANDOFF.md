@@ -1,3 +1,5 @@
+- 16 dic · v45a. La pila de piedra, las iniciales en la banca y el plano del desagüe coinciden con las pistas. Grabar la figura recupera batería. Hay un guardado a mitad del camino, incluso sin responder al poste. El indicador resiste vueltas completas y la puerta deja de ofrecerse a espaldas del jugador.
+
 - 16 dic · v45a. Capítulo I. El poste y la figura admiten una respuesta opcional. El visor guía por curvas, surcos y pasillo. Se acorta la vuelta al reloj, se conserva cada objetivo guardado y cada hallazgo explica algo.
 
 - 16 dic · v44a. El distintivo y la casilla para saltar la introducción solo aparecen en el modo desarrollador. Se recupera el espacio de la portada en teléfonos con una partida guardada.
