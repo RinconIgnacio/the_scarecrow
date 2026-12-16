@@ -289,7 +289,8 @@ function creatureMotion(C){
   tipX:new Spring(1.9,.28),   // folded membranes trail the shoulders
   tipZ:new Spring(1.7,.3)
  };
- const last=new V(),vel=new V(),acc=new V(),tmp=new V(),fwd=new V();
+ const last=new V(),vel=new V(),acc=new V(),tmp=new V(),fwd=new V(),pole=new V();
+ const footTurn=new THREE.Quaternion(),footEuler=new THREE.Euler(0,0,0,'YXZ');
  let yaw=0,spin=0,fresh=true,clock=0;
  const feet={L:{pos:new V(),from:new V(),cur:new V(),on:false,step:-1,yaw:0,fromYaw:0},
              R:{pos:new V(),from:new V(),cur:new V(),on:false,step:-1,yaw:0,fromYaw:0}};
@@ -394,10 +395,10 @@ function creatureMotion(C){
    if(weight<1)target=tmp.lerpVectors(proc,f.cur,weight);
    const local=C.g.worldToLocal(tmp.copy(target));
    const toe=boot.rotation.x+thigh.rotation.x+shin.rotation.x;
-   solveLimb(thigh,shin,boot.position,local.sub(thigh.position),new V(sign*.12,0,1));
+   solveLimb(thigh,shin,boot.position,local.sub(thigh.position),pole.set(sign*.12,0,1));
    const turn=Math.atan2(Math.sin(footYaw-procYaw),Math.cos(footYaw-procYaw));
    boot.quaternion.copy(thigh.quaternion).multiply(shin.quaternion).invert()
-    .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(toe*(moving?1:0)+lift,turn,0,'YXZ')))
+    .multiply(footTurn.setFromEuler(footEuler.set(toe*(moving?1:0)+lift,turn,0,'YXZ')))
   },
   feet
  };
@@ -473,6 +474,8 @@ function hunterFace(shader,gaze){
 
 // Two links in parent space. The pole keeps the elbow or knee on the
 // intended side of the bend. Clamp the distance instead of stretching bones.
+// Reused every frame by the walking legs: no garbage per solve.
+const limbScratch=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Quaternion()];
 function solveLimb(arm,elbow,wrist,delta,bend){
   const a=elbow.position.length(),b=wrist.length();
   const d=THREE.MathUtils.clamp(delta.length(),Math.abs(a-b)+.001,a+b-.001);
@@ -480,9 +483,10 @@ function solveLimb(arm,elbow,wrist,delta,bend){
   const along=(d*d+a*a-b*b)/(2*d);
   bend.addScaledVector(delta,-bend.dot(delta)).normalize();
   const joint=bend.multiplyScalar(Math.sqrt(Math.max(0,a*a-along*along))).addScaledVector(delta,along);
-  arm.quaternion.setFromUnitVectors(elbow.position.clone().normalize(),joint.clone().normalize());
-  const tip=delta.multiplyScalar(d).sub(joint).applyQuaternion(arm.quaternion.clone().invert());
-  elbow.quaternion.setFromUnitVectors(wrist.clone().normalize(),tip.normalize());
+  const [rest,aim,reach,undo]=limbScratch;
+  arm.quaternion.setFromUnitVectors(rest.copy(elbow.position).normalize(),aim.copy(joint).normalize());
+  const tip=delta.multiplyScalar(d).sub(joint).applyQuaternion(undo.copy(arm.quaternion).invert());
+  elbow.quaternion.setFromUnitVectors(reach.copy(wrist).normalize(),tip.normalize());
 }
 
 // Chapel blocking in seconds relative to the cut to the drain. Sample the

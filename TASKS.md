@@ -1,3 +1,5 @@
+- 16 dic · v43b. Sin asignaciones por fotograma en los pies anclados. Fallos previos compartidos con main: foley, nav-reflood, zone-switch. Pendiente medir el coste JS de la capa de movimiento en hardware real.
+
 - 16 dic · v43b. Modo desarrollador (?dev=1 o cinco toques en el título) con todos los capítulos y salto de escena. Pendiente verificarlo en Pages tras publicar.
 
 - 16 dic · v39c. Marcha del cazador calibrada con CMU mocap, main integrada. Siguen alas membranosas, despegue y aterrizaje, ataque y prueba en teléfono físico.
