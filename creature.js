@@ -248,6 +248,28 @@ class Spring{
  reset(){this.x=this.v=0}
 }
 
+// A cinematic is sampled at arbitrary times (cuts, skips, single-frame
+// probes), so its secondary motion cannot carry state between frames.
+// Integrate the springs once over the whole shot at 120 Hz and sample the
+// table: the same follow-through on either side of every edit.
+function bakeSprings(from,to,drive,specs){
+ const H=1/120,n=Math.ceil((to-from)/H)+1,keys=Object.keys(specs);
+ const table=keys.map(()=>new Float32Array(n));
+ const springs=keys.map(k=>new Spring(...specs[k]));
+ let goal=drive(from);
+ springs.forEach((sp,i)=>{sp.x=goal[keys[i]]});
+ for(let j=0;j<n;j++){
+  goal=drive(from+j*H);
+  springs.forEach((sp,i)=>{if(j)sp.step(goal[keys[i]],H);table[i][j]=sp.x});
+ }
+ const out={};
+ return t=>{
+  const u=THREE.MathUtils.clamp((t-from)/H,0,n-1),j=Math.min(n-2,Math.floor(u)),f=u-j;
+  keys.forEach((k,i)=>{out[k]=table[i][j]+(table[i][j+1]-table[i][j])*f});
+  return out
+ }
+}
+
 // Weight, momentum and ground contact layered over the authored gait.
 // The gameplay position and heading stay authoritative. This layer reads
 // how the body actually moved and answers with lean, bank, lag and planted
@@ -461,10 +483,11 @@ function solveLimb(arm,elbow,wrist,delta,bend){
 
 // Chapel blocking in seconds relative to the cut to the drain. Sample the
 // same motion on either side of each edit, even on a slow frame or a skip.
-function chapelPose(C,story,t){
- const V=THREE.Vector3,smooth=THREE.MathUtils.smoothstep;
- const beat=(a,b)=>smooth(t,a,b),breath=Math.sin(2.7*t+.34);
+function chapelBeats(t){
+ const beat=(a,b)=>THREE.MathUtils.smoothstep(t,a,b),breath=Math.sin(2.7*t+.34);
  const brace=beat(-5.7,-3.2)-beat(-2.9,-.6),heave=beat(-1.25,-.3)-beat(.06,.65);
+ // Sink into the knees before the heave, so the legs, not the back, lift.
+ const gather=beat(-1.75,-1.25)-beat(-1.2,-.55);
  const lower=beat(.18,2.45),drop=beat(2.45,2.82),rise=beat(3.02,4.53);
  const push=lower-rise,recoil=drop-beat(2.85,3.57);
  const listen=beat(3.96,4.46)-beat(5.66,6.7);
@@ -475,21 +498,55 @@ function chapelPose(C,story,t){
  const advance=beat(8.14,8.93),plant=Math.sin(Math.PI*advance),weight=beat(8.22,9.35);
  const twist=.32*beat(4.16,5.45)+.48*beat(5.47,6.2)-.66*beat(6.25,7.89)-.14*beat(7.86,8.43);
  const swing=Math.sin(Math.PI*first)-Math.sin(Math.PI*second)+.65*Math.sin(Math.PI*last);
- const lean=.173+.072*brace-.103*heave+.239*push+.183*recoil-.073*rise+.066*weight+.018*breath;
- const hip=1.115-.089*brace+.014*heave-.155*push-.044*recoil-.052*Math.abs(swing)-.045*plant-.03*weight;
+ const lean=.173+.072*brace-.103*heave+.239*push+.183*recoil-.073*rise+.066*weight+.018*breath+.05*gather;
+ const hip=1.115-.12*brace+.03*heave-.155*push-.044*recoil-.052*Math.abs(swing)-.045*plant-.03*weight-.05*gather;
+ return {beat,breath,brace,heave,gather,lower,drop,rise,push,recoil,listen,first,second,last,turn,pivot,advance,plant,weight,twist,swing,lean,hip}
+}
+// Follow-through for the chapel, baked over the three shots (see bakeSprings).
+// The torso lags its authored line a little and overshoots when the load
+// changes. The hem, the hat and the wrapped body answer later and looser.
+function chapelSecondary(story){
+ if(story.chapelBake)return story.chapelBake;
+ const vy=t=>{story.lowerBody(t,...(b=>[b.brace,b.heave])(chapelBeats(t)));return [story.victim.position.y,story.victim.rotation.x]};
+ const drive=t=>{
+  const b=chapelBeats(t),[y0,pitch]=vy(t),[y1]=vy(t-.02),[y2]=vy(t+.02);
+  const lift=t<2.45?(y2-2*y0+y1)/.0004:0;
+  return {lean:b.lean,hip:b.hip,coat:-.8*b.lean,hat:-.61*b.lean+.24*(1-b.rise),
+   body:t<2.45?pitch:0,sag:THREE.MathUtils.clamp(.035*lift,-.35,.35)}
+ };
+ story.chapelBake=bakeSprings(-6.5,10,drive,{lean:[2.1,.5],hip:[2.4,.45],coat:[1,.22],hat:[2.6,.28],body:[1.25,.3],sag:[1.6,.25]});
+ return story.chapelBake
+}
+function chapelPose(C,story,t){
+ const V=THREE.Vector3;
+ const S=chapelSecondary(story)(t);
+ const {beat,breath,brace,heave,drop,rise,push,recoil,listen,first,second,last,turn,pivot,advance,plant,weight,twist,swing,lean:authored}=chapelBeats(t);
+ const lean=S.lean,hip=S.hip;
  const shift=-.055*swing+.038*brace+.061*plant-.027*weight,forward=-.094*push+.226*weight;
  C.g.rotation.y=-.35+pivot;
  C.tor.position.set(shift,hip,forward);
  C.tor.rotation.set(lean,twist-.13*brace,.077*brace+.055*swing-.094*push,'YXZ');
- C.coat.rotation.set(-.8*lean+.05*Math.sin(t*3),-.38*twist,.085*swing);
+ C.coat.rotation.set(S.coat+.05*Math.sin(t*3),-.38*twist,.085*swing);
  // Stop mid-rise at the sound, then let the brim lead the shoulders.
  const glance=1.07*beat(5.27,5.77)+.16*beat(5.8,6.45)-.79*beat(6.5,7.32)-.44*beat(7.28,7.88);
  const stare=beat(7.43,8.5);
  C.head.rotation.set(-.61*lean+.24*(1-rise)-.16*listen+.048*stare+.023*breath,
   glance+.16*listen+.25*(1-drop)+.15*brace,.11*brace-.14*listen+.115*stare,'YXZ');
- C.hat.rotation.x=-.046+.027*Math.sin(3*t-.5)-.09*recoil;
+ // The brim settles after the skull: a loose hat lags each change of pitch.
+ C.hat.rotation.x=-.046+.027*Math.sin(3*t-.5)-.09*recoil+.7*(S.hat-(-.61*authored+.24*(1-rise)));
  C.jaw.rotation.x=.03+.018*breath+.055*recoil;
  const fall=story.lowerBody(t,brace,heave);
+ // The wrapped body swings under the grip instead of turning about its
+ // middle, and its lower end sags harder as the heave loads it.
+ if(t<2.45){
+  const victim=story.victim,grip=new V(0,.49,.05);
+  story.carried.updateWorldMatrix(true,false);
+  const held=story.carried.localToWorld(grip.clone());
+  victim.rotation.x+=S.body-victim.rotation.x;
+  story.carried.morphTargetInfluences[0]=THREE.MathUtils.clamp(story.carried.morphTargetInfluences[0]+S.sag,0,1.25);
+  story.carried.updateWorldMatrix(true,false);
+  victim.position.add(held.sub(story.carried.localToWorld(grip)));
+ }
  const release=beat(2.45,3.13);
  if(t<3.31)story.carried.updateWorldMatrix(true,false);
  for(const side of ['L','R']){
