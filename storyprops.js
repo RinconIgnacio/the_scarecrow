@@ -61,7 +61,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  }
  drain.add(grit);
  rod(drain,rust,[-.6,5,-.32],[-.6,.63,-.32],.07);
- rod(drain,rust,[-.6,.63,-.32],[-.4,.56,-.25],.075);
+ rod(drain,rust,[-.6,.63,-.32],[-.55,.48,-.38],.075);
  // Tyre ruts from behind the chapel across the road and into the east corn.
  const mud=new THREE.MeshBasicMaterial({color:0x080604,transparent:true,opacity:.55,depthWrite:false});
  const route=[[-12,-87.5],[14,-93],[38,-90],[56,-96],[70,-97.5]];
@@ -222,30 +222,61 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  dressed.legs[0].rotation.set(.14,0,.07);dressed.legs[1].rotation.set(-.07,0,-.12);
  for(const s of [-1,1])rod(dressed,M.dark,[s*.78,1.58+.048*s,-.24],[s*.78,1.58+.048*s,.04],.014);
 
- const victim=new THREE.Group(),waiting=new THREE.Group(),pool=new THREE.Group();
+ // One sealed plastic shell, shared by both sacks. Ring heights follow
+ // the ankles, knees, hips, shoulders and head. Tape pinches the folds.
+ const victim=new THREE.Group(),waiting=new THREE.Group();
  victim.visible=waiting.visible=false;scene.add(victim,waiting);
- const carried=figure(lambert(0x596d71),denimDark,null,victim);
- const fallen=figure(lambert(0x764138),denimDark,null,waiting);
- carried.visible=fallen.visible=true;
- carried.position.y=-.92;
- // Rotate the fallen figure around the hips and keep the pool level.
+ const sections=[
+  [-1.01,0,0],[-.97,.07,.05],[-.92,.046,.04],[-.86,.14,.15],[-.79,.15,.14],
+  [-.73,.103,.09],[-.61,.15,.12],[-.48,.164,.12],[-.36,.16,.13],[-.22,.21,.152],
+  [-.08,.238,.166],[.02,.24,.162],[.14,.19,.14],[.27,.228,.16],[.38,.25,.163],
+  [.51,.247,.16],[.57,.214,.148],[.63,.107,.096],[.68,.092,.09],
+  [.73,.122,.128],[.83,.127,.14],[.89,.109,.12],[.945,.066,.07],[.964,0,0]
+ ];
+ const sides=touch?32:56,rows=touch?96:144;
+ const skin=new THREE.PlaneGeometry(1,1,sides,rows),v=skin.attributes.position;
+ const sag=v.clone(),tape=[-.74,-.36,.14,.4,.655];
+ for(let row=0;row<=rows;row++){
+  const y0=.964-1.974*row/rows;
+  let n=1;while(n<sections.length-1&&sections[n][0]<y0)n++;
+  const a=sections[n-1],b=sections[n],k=(y0-a[0])/(b[0]-a[0]);
+  const rx=a[1]+(b[1]-a[1])*k,rz=a[2]+(b[2]-a[2])*k;
+  const bound=tape.some(h=>Math.abs(h-y0)<.036);
+  for(let col=0;col<=sides;col++){
+   const i=row*(sides+1)+col,u=2*Math.PI*col/sides;
+   const crease=.065*Math.sin(13*u+7*y0)+.037*Math.sin(21*u-19*y0)+.026*Math.cos(8*u+35*y0);
+   const r=bound?.945+.32*crease:1+crease;
+   const x=rx*r*Math.sin(u)+.023*Math.sin(y0*6);
+   const y=y0+rx*(.055*Math.sin(2*u+12*y0)+.031*Math.cos(5*u));
+   const z=rz*r*Math.cos(u)+.05*Math.max(0,y0-.58);
+   v.setXYZ(i,x,y,z);
+   const tail=THREE.MathUtils.smoothstep(-y0,-.23,.94);
+   sag.setXYZ(i,x+.04*tail,y+.107*tail,z+.22*tail)
+  }
+ }
+ skin.computeVertexNormals();skin.morphAttributes.position=[sag];
+ const plastic=canvasTex(512,1024,g=>{
+  g.fillStyle='#222228';g.fillRect(0,0,512,1024);
+  for(let i=0;i<1000;i++){
+   const x=(i*157)%512,y=(i*97)%1024;
+   g.fillStyle=i%2?'#ffffff09':'#00000026';
+   g.fillRect(x,y,1+i%4,18+i%91)
+  }
+  for(const h of tape){
+   const y=(.964-h)*1024/1.974;
+   g.fillStyle='#aca99f';g.fillRect(0,y-16,512,32);
+   for(let i=0;i<512;i++){
+    g.fillStyle=i%2?'#251e1b44':'#ffffff66';
+    g.fillRect(i,y-16+(i*17)%28,1+i%6,4)
+   }
+  }
+ });
+ const film=new THREE.MeshPhongMaterial({map:plastic,bumpMap:plastic,bumpScale:.0015,
+  shininess:18,specular:0x86848a,morphTargets:true});
+ const carried=new THREE.Mesh(skin,film);carried.name='sealedSack';victim.add(carried);
+ const fallen=carried.clone();waiting.add(fallen);
  waiting.position.set(-7.95,.18,-78.23);
  fallen.rotation.set(-Math.PI/2,.16,-.94,'YXZ');
- fallen.position.set(0,-.92,0).applyQuaternion(fallen.quaternion);
- waiting.add(pool);pool.position.set(.44,-.168,-.39);
- fallen.head.rotation.y=.78;fallen.arms[0].rotation.z=-.86;fallen.arms[1].rotation.z=.3;
- fallen.legs[0].rotation.z=-.18;
- // The shoulders remain accessible for the two-hand grip. The hem trails the fall.
- const wrap=new THREE.CylinderGeometry(.22,.16,1.27,24,12,true);
- const verts=wrap.attributes.position;
- for(let i=0;i<verts.count;i++){
-  const y=verts.getY(i),a=Math.atan2(verts.getX(i),verts.getZ(i));
-  const width=1+.07*Math.sin(9*a+y*3)+.22*Math.cos(y*4)-.13*Math.cos(15*y);
-  verts.setXYZ(i,verts.getX(i)*width,y+.025*Math.sin(4*a),verts.getZ(i)*width*.78)
- }
- wrap.computeVertexNormals();
- const shroud=new THREE.Mesh(wrap,farm.surface('sack',0xc8bca2,1,2));
- victim.add(shroud);
  // Soft cast from the amber window, foreshortened as the hunter bends.
  const shadeMap=canvasTex(128,256,g=>{
   g.filter='blur(5px)';g.fillStyle='black';
@@ -260,8 +291,9 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  function lowerBody(t,brace,heave){
   const bend=THREE.MathUtils.smoothstep(t,.18,2.45),fall=Math.min(.7,Math.max(0,t-2.45));
   const drop=4.905*fall*fall;
-  shroud.position.set(0,-.09+.12*fall,.015);
-  shroud.rotation.x=.17*(1-bend)-.24*fall;
+  // The lower end lags the lift, straightens under gravity and slips free.
+  carried.morphTargetInfluences[0]=(.8+.13*brace+.07*Math.sin(3*t))*(1-bend);
+  carried.rotation.x=.105*(1-bend)+.046*Math.sin(3.7*t)*(1-bend)+.045*brace;
   shade.position.set(.31+.055*Math.sin(t*2),-.156,1.26);
   shade.scale.y=3.7-1.1*bend+1.05*THREE.MathUtils.smoothstep(t,3,4.5);
   shade.rotation.z=-1.34-.3*THREE.MathUtils.smoothstep(t,5.4,8);
@@ -269,13 +301,6 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   const slide=THREE.MathUtils.smoothstep(fall,0,.56);
   victim.position.set(-8.2-.10*bend+.034*heave,1.34-.29*bend-.12*brace+.054*heave-drop,-76-(.34-.17*bend+.04*brace)*(1-slide));
   victim.rotation.set(.11+.85*(1-bend)-.11*slide,2.88+.12*brace,-.14*(1-bend),'YXZ');
-  carried.upper.rotation.x=.16-.10*bend+.07*brace;
-  carried.head.rotation.set(.61+.16*bend,-.54,.32-.28*bend);
-  for(let i=0;i<2;i++){
-   const s=i?1:-1;
-   carried.arms[i].rotation.set(.4-.48*bend+.11*Math.sin(3*t+i),0,.22*(1-bend)+s*(.04+.48*fall));
-   carried.legs[i].rotation.set(s*.18*(1-bend)+.1*Math.sin(3*t+i)*(1-bend),0,.22*(1-bend))
-  }
   victim.visible=fall<.69;
   return drop;
  }
@@ -296,5 +321,5 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  const feather=new THREE.Group();cube(feather,black,0,.01,0,.05,.012,.62).rotation.y=-.7;
  const tracks=new THREE.Object3D();
 
- return {bell,drain,lip,rival,rivalLights,reyes,nico,double,watcher,torch,victim,carried,waiting,fallen,pool,lowerBody,dressed,phone,radio,dropped,cloth,feather,tracks};
+ return {bell,drain,lip,rival,rivalLights,reyes,nico,double,watcher,torch,victim,carried,waiting,fallen,lowerBody,dressed,phone,radio,dropped,cloth,feather,tracks};
 }

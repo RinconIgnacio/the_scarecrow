@@ -163,7 +163,7 @@ function chapelPose(C,story,t){
  C.jaw.rotation.x=.03+.018*breath+.055*recoil;
  const fall=story.lowerBody(t,brace,heave);
  const release=beat(2.45,3.13);
- if(t<3.31)story.carried.upper.updateWorldMatrix(true,false);
+ if(t<3.31)story.carried.updateWorldMatrix(true,false);
  for(const side of ['L','R']){
   const sign=side==='L'?-1:1;
   // Alternate the loaded leg. Each ankle stays in world space until its step.
@@ -184,7 +184,7 @@ function chapelPose(C,story,t){
   claw.rotation.set(-.16*(1-reach)+.15*recoil,0,-sign*(.06+.12*listen+.1*recoil));
   if(reach<1){
    const shoulder=arm.quaternion.clone(),forearm=elbow.quaternion.clone();
-   const target=story.carried.upper.localToWorld(new V(-sign*.21,.49,.05));
+   const target=story.carried.localToWorld(new V(-sign*.21,.49,.05));
    target.y+=fall;
    C.grasp(side,target);
    arm.quaternion.slerp(shoulder,reach);

@@ -21,7 +21,7 @@
  check(story.double.arms.every(arm=>Math.abs(arm.position.x)<.23),'jacket shoulders follow the torso');
  check(has(story.nico.head,'head')&&!has(story.nico,'grin'),'Nico retains his own face');
  check(has(story.reyes,'uniform')&&has(story.reyes,'officerHat'),'Reyes has a uniform and hat');
- check(has(story.carried,'upper')&&has(story.fallen,'upper')&&has(story.pool,'pool'),'two people at the drain');
+ check(story.carried.name==='sealedSack'&&story.carried.geometry===story.fallen.geometry&&!story.carried.children.length,'both sacks share a sealed shell without exposed limbs');
  check(has(story.dressed,'bindings')&&has(story.dressed,'jacket'),'the body on the post wears the jacket and bindings');
  if(story.carried){
   play('passenger',()=>{});nextShot();nextShot();

@@ -7,8 +7,8 @@
  };
  const attached=()=>[-1,1].every(sign=>{
   const side=sign<0?'L':'R';
-  story.carried.upper.updateWorldMatrix(true,false);
-  const target=story.carried.upper.localToWorld(new THREE.Vector3(-sign*.21,.49,.05));
+  story.carried.updateWorldMatrix(true,false);
+  const target=story.carried.localToWorld(new THREE.Vector3(-sign*.21,.49,.05));
   C['e'+side].updateWorldMatrix(true,false);
   const grip=C['claw'+side].position.clone().add(new THREE.Vector3(sign*.021,-.093,.036));
   return C['e'+side].localToWorld(grip).distanceTo(target)<.005

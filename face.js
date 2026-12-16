@@ -69,8 +69,5 @@ async function dressCast(story){
  story.reyes.scale.set(1.105,1.03,1.07);
  dress(story.dressed,'jacket',0xb9988a,0xbda89d);
  story.dressed.upper.add(part('bindings'));
- dress(story.carried,'upper',0x829fae,0xcabeb1);
- dress(story.fallen,'upper',0xd69b8d,0xa77663);
- story.pool.add(part('pool'));
  return true
 }
