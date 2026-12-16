@@ -157,6 +157,16 @@ function buildWeather(scene,camera,rnd,canvasTex,mesh,surface,touch){
   }
   scene.add(patch);patches.push(patch)
  }
+ // Reuse the roadside blades around the pipe and across the wheel line.
+ const verge=new THREE.InstancedMesh(grassGeo,grassMat,touch?80:150);
+ for(let i=0;i<verge.count;i++){
+  const z=-84+((i*47)%151)*.084;
+  const gap=Math.abs(z+76.6)<1.3;
+  pose.position.set(-5.3+1.2*Math.sin(i*5.6),0,z);
+  pose.scale.set(.98,gap?.38:1.05+.68*Math.sin(i*3.7),1);
+  pose.rotation.y=i*2.4;pose.updateMatrix();verge.setMatrixAt(i,pose.matrix)
+ }
+ scene.add(verge);
  // A band of wind-blown mist hugs the road. One draw for all the wisps.
  const layers=touch?16:31,bankLayers=touch?7:14;
  const mist=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({

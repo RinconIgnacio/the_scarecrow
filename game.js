@@ -200,7 +200,7 @@ const story=buildStoryProps({scene,farm,props,M,cols,touch:LOWGFX,canvasTex});po
 item('obj','huellas','Grabar las huellas',story.tracks,-9.5,.1,-88.2,{only:['chapel']});
 item('obj','tela','Tomar el jirón de costal',story.cloth,-22.4,.04,-77.2,{only:['chapel']});
 item('obj','pluma','Tomar la pluma',story.feather,-16.4,.04,-61.4,{only:['chapel']});
-item('use','drain','Revisar el desagüe',new THREE.Object3D(),-8.3,.35,-76,{only:['chapel']});
+item('use','drain','Revisar el desagüe',new THREE.Object3D(),-8.3,.89,-76.19,{only:['chapel']});
 item('use','phone','Usar el teléfono',story.phone,-38.75,1.45,28.4,{only:['house']});
 item('use','radio','Usar la radio',story.radio,-37.8,.9,34.9,{only:['house']});
 // Chapter 1: the ruts end in the east corn at a dropped sack; the chapel hides a bar for the grate.
@@ -1073,9 +1073,9 @@ const CUES={
  freeze:{start(){park(story.rival,-1.2,33.3,Math.PI);story.rivalLights(false);cineLamp.position.set(-1,2.3,37);cineLamp.intensity=1.65;document.body.classList.add('paused');fx('camera',.25,{rate:.6})}},
  // The chapel. Keep the wings folded and the face hidden in the window light.
  sighting:{start(){
-   park(story.rival,-21,-84,Math.PI/2);standAt(-7.3,-76,-Math.PI/2);C.silhouette(true);
+   park(story.rival,-6.8,-81.3,.12);standAt(-7.95,-76.98,-.35);C.silhouette(true);
    story.grate.visible=false;story.waiting.visible=true;
-   cineLamp.position.set(-6.6,2.6,-78);cineLamp.intensity=1.55
+   cineLamp.position.set(-5.1,3.2,-77.6);cineLamp.intensity=2.85
   },tick(dt,t){chapelPose(C,story,t-cut.shot.dur)}},
  feed:{tick(dt,t){
    chapelPose(C,story,t);

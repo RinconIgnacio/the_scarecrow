@@ -141,7 +141,8 @@ function chapelPose(C,story,t){
  const push=lower-rise,recoil=drop-beat(2.85,3.57);
  const listen=beat(3.96,4.46)-beat(5.66,6.7);
  const first=beat(5.95,6.71),second=beat(6.6,7.39),last=beat(7.34,7.98);
- const pivot=.97*first+1.18*second+.83*last;
+ // In profile the turn from the pipe to the road is only 101 degrees.
+ const turn=1.76/2.98,pivot=(.97*first+1.18*second+.83*last)*turn;
  // A final half step towards the truck, starting with the weight on the right.
  const advance=beat(8.14,8.93),plant=Math.sin(Math.PI*advance),weight=beat(8.22,9.35);
  const twist=.32*beat(4.16,5.45)+.48*beat(5.47,6.2)-.66*beat(6.25,7.89)-.14*beat(7.86,8.43);
@@ -149,7 +150,7 @@ function chapelPose(C,story,t){
  const lean=.173+.072*brace-.103*heave+.239*push+.183*recoil-.073*rise+.066*weight+.018*breath;
  const hip=1.115-.089*brace+.014*heave-.155*push-.044*recoil-.052*Math.abs(swing)-.045*plant-.03*weight;
  const shift=-.055*swing+.038*brace+.061*plant-.027*weight,forward=-.094*push+.226*weight;
- C.g.rotation.y=-Math.PI/2+pivot;
+ C.g.rotation.y=-.35+pivot;
  C.tor.position.set(shift,hip,forward);
  C.tor.rotation.set(lean,twist-.13*brace,.077*brace+.055*swing-.094*push,'YXZ');
  C.coat.rotation.set(-.8*lean+.05*Math.sin(t*3),-.38*twist,.085*swing);
@@ -166,7 +167,7 @@ function chapelPose(C,story,t){
  for(const side of ['L','R']){
   const sign=side==='L'?-1:1;
   // Alternate the loaded leg. Each ankle stays in world space until its step.
-  const step=sign>0?1.52*first+1.46*last:2.98*second;
+  const step=(sign>0?1.52*first+1.46*last:2.98*second)*turn;
   const lift=sign>0?Math.sin(Math.PI*first)+.7*Math.sin(Math.PI*last):Math.sin(Math.PI*second)+.86*plant;
   const angle=step-pivot;
   const ankle=new V(sign*.228,.145+.127*lift,-.035+(sign<0?.49*advance:0)).applyAxisAngle(new V(0,1,0),angle);

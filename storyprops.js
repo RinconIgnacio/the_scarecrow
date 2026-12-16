@@ -19,17 +19,28 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   }
  });
  const metal=new THREE.MeshPhongMaterial({map:oxide,bumpMap:oxide,bumpScale:.002,
-  specular:0x88715c,shininess:24,side:THREE.DoubleSide});
- const profile=[];
- for(let i=0;i<=48;i++)profile.push(new THREE.Vector2(.57+.027*Math.sin(i*Math.PI/4),.015+i*.009));
- profile.push(new THREE.Vector2(.61,.46),new THREE.Vector2(.6,.489),new THREE.Vector2(.535,.489),new THREE.Vector2(.52,.46),new THREE.Vector2(.51,.02));
- drain.add(new THREE.Mesh(new THREE.LatheGeometry(profile,48),metal));
+  specular:0x493a29,shininess:24,side:THREE.DoubleSide});
+ // Curve the upper sleeve toward the carrier. Each ring follows the
+ // tangent of the bend so the removable grate sits flush on the last rib.
+ const profile=[],angle=.52;
+ const bendAt=y=>angle*Math.max(0,y-.16)/.74;
+ const offset=y=>.74*(1-Math.cos(bendAt(y)))/angle;
+ for(let i=0;i<=64;i++)profile.push(new THREE.Vector2(.56+.039*Math.sin(i*Math.PI/4),.01+i*.013));
+ profile.push(new THREE.Vector2(.61,.865),new THREE.Vector2(.6,.90),new THREE.Vector2(.535,.90),new THREE.Vector2(.51,.86),new THREE.Vector2(.51,.50),new THREE.Vector2(.51,.02));
+ const pipe=new THREE.LatheGeometry(profile,48),rings=pipe.attributes.position;
+ for(let i=0;i<rings.count;i++){
+  const y=rings.getY(i),z=rings.getZ(i),a=bendAt(y);
+  rings.setXYZ(i,rings.getX(i),y+z*Math.sin(a),z*Math.cos(a)-offset(y))
+ }
+ pipe.computeVertexNormals();
+ const mouth=new THREE.Group();mouth.rotation.y=-.54;drain.add(mouth);
+ mouth.add(new THREE.Mesh(pipe,metal));
  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.51,.51,4,32,1,true),new THREE.MeshBasicMaterial({color:0x090705,side:THREE.BackSide}));
  shaft.position.y=-1.93;drain.add(shaft);
  // Cover the terrain at the bottom of the visible throat.
  const dark=new THREE.Mesh(new THREE.CircleGeometry(.52,48),new THREE.MeshBasicMaterial({color:0x010101}));
  dark.rotation.x=-Math.PI/2;dark.position.y=.065;drain.add(dark);
- const grate=new THREE.Group();grate.position.y=.49;drain.add(grate);
+ const grate=new THREE.Group();grate.position.set(0,.901,-offset(.90));grate.rotation.x=-angle;mouth.add(grate);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(.552,.028,8,48),metal);
  rim.rotation.x=Math.PI/2;grate.add(rim);
  for(let i=-3;i<=3;i++){
@@ -73,6 +84,33 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   return g
  }
  const rival=vehicle('blacktruck',0x0a0a0b);
+ // Enclose the old tow bed with a rolled roof and a faded coach line.
+ // Keep the same chassis, cab and wheelbase in every shot.
+ const enamel=canvasTex(512,256,g=>{
+  g.fillStyle='#3e4444';g.fillRect(0,0,512,256);
+  g.fillStyle='#783a26';g.fillRect(0,96,512,12);
+  g.fillStyle='#aa7654';g.fillRect(0,94,512,2);
+  for(let i=1;i<5500;i++){
+   const x=(i*173)%512,y=(i*61+Math.floor(i/512)*39)%256;
+   g.fillStyle=y>200?'#32180850':i%4?'#181a1921':'#ad63393a';
+   g.fillRect(x,y,1+i%6,1+(i*i)%37)
+  }
+ });
+ const shell=new THREE.MeshPhongMaterial({map:enamel,bumpMap:oxide,bumpScale:.002,shininess:8,specular:0x151413});
+ const box=new THREE.BoxGeometry(2.04,1.72,3.51,20,16,2),panels=box.attributes.position;
+ for(let i=0;i<panels.count;i++){
+  const x=panels.getX(i),y=panels.getY(i);
+  if(y>.55&&Math.abs(x)>.71){
+   const a=Math.atan2(y-.55,Math.abs(x)-.71);
+   panels.setXY(i,Math.sign(x)*(.71+.31*Math.cos(a)),.55+.31*Math.sin(a))
+  }
+ }
+ box.computeVertexNormals();
+ const cargo=new THREE.Mesh(box,shell);cargo.position.set(0,1.69,1.46);rival.add(cargo);
+ for(const side of [-1,1]){
+  cube(rival,black,side*1.024,1.55,.61,.018,1.42,.017);
+  cube(rival,black,side*.49,1.59,3.23,.95,1.39,.04)
+ }
  // The group's front is local -Z, like the player's truck. Seen mostly as glare: hot cores in a wide bloom.
  const lights=[-1,1].flatMap(s=>[halo(rival,s*.78,1.05,-2.8,3,0xfff4d8,1),halo(rival,s*.78,1.05,-2.9,6.5,0xffe6b8,.3)]);
  const tails=[-1,1].map(s=>halo(rival,s*.82,1,2.7,1.6,0xff2a12,.9));
@@ -182,7 +220,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
  carried.visible=fallen.visible=true;
  carried.position.y=-.92;
  // Rotate the fallen figure around the hips and keep the pool level.
- waiting.position.set(-7.95,.18,-77.31);
+ waiting.position.set(-7.95,.18,-78.23);
  fallen.rotation.set(-Math.PI/2,.16,-.94,'YXZ');
  fallen.position.set(0,-.92,0).applyQuaternion(fallen.quaternion);
  waiting.add(pool);pool.position.set(.44,-.168,-.39);
@@ -197,7 +235,7 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   verts.setXYZ(i,verts.getX(i)*width,y+.025*Math.sin(4*a),verts.getZ(i)*width*.78)
  }
  wrap.computeVertexNormals();
- const shroud=new THREE.Mesh(wrap,farm.surface('sack',0x736450,1,2));
+ const shroud=new THREE.Mesh(wrap,farm.surface('sack',0xc8bca2,1,2));
  victim.add(shroud);
  // Soft cast from the amber window, foreshortened as the hunter bends.
  const shadeMap=canvasTex(128,256,g=>{
@@ -215,12 +253,13 @@ function buildStoryProps({scene,farm,props,M,cols,touch,canvasTex}){
   const drop=4.905*fall*fall;
   shroud.position.set(0,-.09+.12*fall,.015);
   shroud.rotation.x=.17*(1-bend)-.24*fall;
-  shade.position.set(.65+.055*Math.sin(t*2),-.156,1.31);
+  shade.position.set(.31+.055*Math.sin(t*2),-.156,1.26);
   shade.scale.y=3.7-1.1*bend+1.05*THREE.MathUtils.smoothstep(t,3,4.5);
   shade.rotation.z=-1.34-.3*THREE.MathUtils.smoothstep(t,5.4,8);
 
-  victim.position.set(-8.16-.14*bend+.034*heave,1.22-.27*bend-.12*brace+.054*heave-drop,-76.075+.075*bend-.04*brace);
-  victim.rotation.set(.09,1.66+.12*brace,-.42*(1-bend),'YXZ');
+  const slide=THREE.MathUtils.smoothstep(fall,0,.56);
+  victim.position.set(-8.2-.10*bend+.034*heave,1.34-.29*bend-.12*brace+.054*heave-drop,-76-(.34-.17*bend+.04*brace)*(1-slide));
+  victim.rotation.set(.11+.85*(1-bend)-.11*slide,2.88+.12*brace,-.14*(1-bend),'YXZ');
   carried.upper.rotation.x=.16-.10*bend+.07*brace;
   carried.head.rotation.set(.61+.16*bend,-.54,.32-.28*bend);
   for(let i=0;i<2;i++){
