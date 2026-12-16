@@ -1,3 +1,5 @@
+- 16 dic · v41a. Tras las repeticiones pasaron 172 ensayos, 2717 comprobaciones y 44 excepciones ya documentadas. Campaña 418 en escritorio y 421 táctiles. Se comprobaron las tres reacciones táctiles y una aparición al azar en la versión sin conexión. Pendientes Pages y pruebas con teléfono físico.
+
 - 16 dic · v41a. Verificados el encuadre y la cuenta atrás en PC y pantalla táctil emulada. Campaña inicial 418 y 421 controles. Se corrigieron interferencias en la salida del desagüe, la sombra inicial y la búsqueda de Nico. Pasaron 50 comprobaciones de esas rutas. Faltan validar los sorteos, las muertes y las repeticiones del recorrido completo.
 
 - 16 dic · v40a. Pasaron 170 ensayos incluidas las repeticiones, con 2650 controles y 43 excepciones previas. Los 65 objetivos tienen indicaciones y estado comprobados. Campaña 418 en PC y 421 táctiles. Verificados en pantalla los pasos, captura, aviso bilingüe y recuperación sin conexión. Pendiente comprobar Pages y teléfono físico.

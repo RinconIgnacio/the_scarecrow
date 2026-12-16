@@ -42,7 +42,12 @@ try{
  }
  // Keeps the creature in one state for the whole run. Runs between frames, never inside the timed region.
  function hold(state,ctx){
-  if(state==='off'){if(C.state!=='wait'){wake('off');ctx.fix++}return}
+  // A long wait can now call a second attacker. Hold the same short grace
+  // period as a rewind so the 'off' row actually measures an empty scene.
+  if(state==='off'){
+   if(C.state!=='wait'){wake('off');ctx.fix++}
+   C.timer=CP_GRACE;return
+  }
   if(state==='calm'){C.aware=0;C.flyT=Infinity;if(C.state!=='roam'){C.state='roam';C.tgt=roamPick();ctx.fix++}}
   if(state==='search'){C.aware=0;if(C.state!=='search'){searchAt(ctx.anchor,1e9);ctx.fix++}}
   if(state==='hunt'&&C.state!=='hunt'){Object.assign(C,{state:'hunt',lost:0,aware:1});C.last.copy(P.pos);ctx.fix++}

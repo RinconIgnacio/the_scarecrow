@@ -2090,7 +2090,8 @@ const encounters=(()=>{
  const roll=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  function clear(){
   if(!event)return;
-  if(event.kind==='crawl')story.double.visible=false;
+  if(event.kind==='crawl'||event.kind==='whisper')story.double.visible=false;
+  else silence();  // Don't immediately answer an escape with a second lethal warning.
   if(event.kind==='swoop')wingShadow.hide();
   warning.hidden=true;$('hud').classList.remove('interference');
   event=null;walk=0;next=S.t+12+roll()*16
@@ -2098,7 +2099,7 @@ const encounters=(()=>{
  function reset(){
   clear();seed=crypto.getRandomValues(new Uint32Array(1))[0];
   // Give the truck, its dialogue and the first wing shadow their own space.
-  next=(chap().id==='chapel'?16:6)+roll()*6;walk=0
+  next=(chap().id==='chapel'?16:12)+roll()*6;walk=0
  }
  function choose(kinds){
   let pool=kinds.filter(k=>k!==last&&!used.has(k));
@@ -2124,11 +2125,11 @@ const encounters=(()=>{
   }
   const kind=choose(kinds);
   if(!kind)return;
-  const at=kind==='gaze'?far||near:near;
-  const duration=kind==='whisper'?1.9:kind==='crawl'?2.7:3.7+roll()*.8;
+  const at=kind==='whisper'?ahead(P.yaw+Math.PI+side*.45,3.8):kind==='gaze'?far||near:near;
+  const duration=kind==='whisper'?2.6:kind==='crawl'?2.7:3.7+roll()*.8;
   event={kind,side,at,yaw,t:0,duration,beat:0};
   if(kind==='whisper'){
-   fx('callLu',.27,{pos:[side*2,0,1.6],rate:.76});return
+   fx('callLu',.27,{pos:at?soundAt(at):[side*2,0,1.6],rate:.76});return
   }
   if(kind==='crawl'){
    fx('squelch',.3,{pos:soundAt(at),rate:.67});return
@@ -2147,7 +2148,7 @@ const encounters=(()=>{
   // The fuel run leads directly to a mandatory search. Patrol chapters
   // already have their own attacker, including during a wake delay.
   if(!S.running||cut||P.dead||P.won||P.hidden||P.busy||!canEcho()||C.g.visible||
-     g.choices||g.id==='lamp'||chap().creature==='stalk'||chap().creature==='hunt'){
+     g.choices||P.broken||g.id==='lamp'||chap().creature==='stalk'||chap().creature==='hunt'){
    clear();return
   }
   if(!event){
@@ -2158,6 +2159,14 @@ const encounters=(()=>{
   const e=event,{kind,at,side,duration}=e,t=e.t+=dt,u=t/duration;
   if(kind==='whisper'){
    if(t>1&&!e.beat){e.beat=1;fx('secondBreath',.25,{pan:-side*.85,rate:.72})}
+   // The voice has a body only if you look back in time.
+   if(at&&inView(at)&&at.distanceTo(P.pos)>1.3){
+    const seen=t-(e.seenAt??=t),figure=story.double;
+    park(figure,at.x,at.z,Math.atan2(P.pos.x-at.x,P.pos.z-at.z)+Math.PI);
+    poseDouble(figure,'stalk',0,true);
+    figure.head.rotation.y=side*1.35*THREE.MathUtils.smoothstep(seen,0,.36);
+    if(seen>.72)clear()
+   }else story.double.visible=false;
    if(u>=1)clear();
    return
   }
@@ -2173,15 +2182,16 @@ const encounters=(()=>{
    }
    return
   }
-  if(kind==='signal'&&!P.raised||kind==='gaze'&&(!inView(at)||Math.abs(P.pitch)>.61||at.distanceTo(P.pos)<1.2)||
-     kind==='swoop'&&bAt(P.pos)){
+  const turned=kind==='gaze'&&(!inView(at)||at.distanceTo(P.pos)<1.2||
+    Math.abs(P.pitch-Math.atan2(1.78-P.eye,at.distanceTo(P.pos)))>camera.fov*Math.PI/360);
+  if(kind==='signal'&&!P.raised||turned||kind==='swoop'&&bAt(P.pos)){
    fx('swish',.21,{pan:-side*.7,rate:.63});clear();return
   }
   const cue=kind==='signal'?tr('Baja la cámara'):kind==='swoop'?tr('Quédate agachada'):tr('Aparta la mirada');
   const key=TOUCH?'':kind==='signal'?'[Q] ':kind==='swoop'?'[C] ':'';
   put(hint,'textContent',key+cue+' · '+Math.max(1,Math.ceil(duration-t)));
   put(bar.style,'width',Math.max(0,Math.ceil(100*(1-u)))+'%');
-  const beat=Math.floor(u*4);
+  const beat=Math.min(3,Math.floor(u*4));
   if(beat>e.beat){
    e.beat=beat;
    if(kind==='signal')fx('secondBreath',.14+.21*u,{rate:.87-u*.3,pan:side*.52});
@@ -2189,8 +2199,8 @@ const encounters=(()=>{
    if(kind==='swoop')fx('flap',.18+.27*u,{pos:[side*(1-u)*5,4-3*u,-9+9*u],rate:.61+.35*u})
   }
   if(u<1)return;
-  if(kind==='swoop'&&P.crouch&&!P.airTime){
-   if(!e.passed){e.passed=true;warning.hidden=true;fx('swish',.44,{pos:[0,1.2,-.2],rate:.8})}
+  if(kind==='swoop'&&!e.passed&&P.crouch&&!P.airTime){
+   e.passed=true;warning.hidden=true;fx('swish',.44,{pos:[0,1.2,-.2],rate:.8})
   }
   if(e.passed){if(t>duration+.48)clear();return}
   const yaw=kind==='gaze'?Math.atan2(P.pos.x-at.x,P.pos.z-at.z):kind==='signal'?P.yaw:e.yaw;
@@ -2241,7 +2251,9 @@ function captureFrom(yaw,cause){
   C.pos.set(x,0,z);
   if(!blocked(P.pos.x,P.pos.z,x,z))break
  }
- die();deathAt=cause
+ die();deathAt=cause;
+ if(cause==='signal')fx('static',.32,{rate:.59,length:.72});
+ if(cause==='swoop')fx('swish',.42,{pos:[0,1,-.3],rate:.69})
 }
 function followSteps(dt){
  if(P.hidden){silence();return}
@@ -3169,9 +3181,11 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
    // Hold the face in frame as the creature snatches the camera.
    const reach=THREE.MathUtils.smoothstep(S.deadT,.14,.6);
    const lunge=still?0:reach;
-   C.g.position.copy(C.pos);C.g.rotation.y=C.yaw;
+   C.g.position.copy(C.pos);C.g.rotation.set(0,C.yaw,0);
+   if(!still&&deathAt==='swoop')C.g.position.y=1.06*(1-reach);
    C.tor.position.set(0,1.12,0);C.tor.rotation.set(.24+.29*lunge,0,0);
-   C.head.rotation.set(.209-.423*lunge,0,still?0:-.18+.25*reach);
+   const tilt=deathAt==='gaze'?.58:-.18;
+   C.head.rotation.set(.209-.423*lunge,0,still?0:tilt*(1-reach)+.07*reach);
    for(const side of ['L','R']){
     const sign=side==='L'?-1:1,wing=C['w'+side];
     wing.scale.setScalar(1);wing.rotation.set(0,0,sign*(.27-.2*lunge));

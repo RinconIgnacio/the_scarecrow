@@ -65,3 +65,9 @@ Serve the project over HTTP and open [Footstep lab](../tools/footsteps.html). Pi
 
 - `tests/probe.sh footsteps` checks the turn, capture, rewind, escape, locked belt, camera bearing and hearing at 20, 30 and 60 fps.
 - `tests/probe.sh goals-1-checkpoint-state-map` prints the first bearing at each goal alongside its starting position, navigation check and rebuilt state. Bearings are straight lines to the nearest available target. Timers and the two-door choice deliberately have no arrow.
+
+### Random encounters
+
+Run `tests/probe.sh encounters` for desktop and phone controls. The probe walks the same clear stretch of road with a fresh random draw each time. It checks that all five events play before a repeat when all five are eligible, both outcomes of each lethal warning, and cancellation on hiding, hunting, rewinding and cutscenes.
+
+For a manual check, walk past the first wing shadow. Look down or turn away from the staring figure, lower the camera when its image is taken over, and stay crouched until a low pass is over. The voice behind you and the crawling copy are harmless. Tight rooms, a lowered camera and crouching change the set of possible encounters. Stay on a single objective and leave time between encounters. Chases, patrol chapters, the broken camera sequence and the fuel run to the lamp are protected.

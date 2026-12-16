@@ -1,3 +1,5 @@
+- 16 dic · v41a. La voz deja ver una figura si te vuelves enseguida. Hay una pausa para tomar la cámara de Tomás y pistas de muerte distintas. tests/probes/encounters.js comprueba cinco sorteos sin repetir y las tres salidas y derrotas. En la medición sin enemigo se mantiene la tregua de rebobinado. Los presupuestos de rendimiento siguen iguales.
+
 - 16 dic · v41a. game.js sortea encuentros en los trayectos tranquilos. La cámara atrapada, la mirada y el vuelo bajo se evitan de formas distintas. También se oye una llamada y aparece una copia de Nico. Avisos en ambos idiomas. echoes.js impide dos apariciones a la vez. Cada objetivo despeja la pantalla.
 
 - 16 dic · v40a. El perseguidor deja ver su silueta si te vuelves. Solo contesta en tramos tranquilos. Con el cazador activo aumenta el alcance del ruido sin duplicar el ataque. Se corrigieron las capturas en rutas de escape y la comparación del rumbo al rebobinar. El laboratorio de tools/footsteps.html usa la mezcla y la presión reales. El mapa de pruebas imprime cada rumbo.
