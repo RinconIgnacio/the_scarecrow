@@ -535,6 +535,7 @@ const echoes=buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundA
   subtitle(line,readT(line));return true
  }});
 function reset(first){
+ roadPass=null;
  echoes.reset();
  timing.clear();
  doors.reset();hands.reset();C.silhouette(false);predator.reset();
@@ -1441,11 +1442,29 @@ function siegeStep(dt){
  if(C.mode==='climb'){C.entry=C.attack;C.pos.copy(b.in);searchAt(b.in,SIEGE.inSearch);C.aware=0;return null}
  siegeHit();return null;
 }
+// One fixed crossing of the bend. No target, sight check or knowledge
+// transferred to the hunter, who stays asleep for the entire chapter.
+let roadPass=null;
+function chapelShadow(dt){
+ if(roadPass===null){
+  if(current()?.id!=='walkBack'||P.pos.z>42||P.pos.z<38||Math.abs(P.pos.x-roadX(P.pos.z))>5)return;
+  roadPass=0
+ }
+ if(roadPass>=2)return;
+ const prev=roadPass,t=roadPass+=dt;
+ if(t>=2){wingShadow.hide();return}
+ const x=roadX(32)+16*(1-t),z=32+5*(1-t);
+ const fade=Math.min(1,t*2,(2-t)*2);
+ wingShadow.show(x,z,Math.atan2(16,5),t*5,fade,.085,1.26,fade*.85);
+ if(prev===0)fx('flap',.36,{pos:soundAt({x,z},11),rate:.65});
+ if(prev<.92&&t>=.92)fx('swish',.27,{pos:soundAt({x,z},10),rate:.58})
+}
 function cUpdate(dt){
  if(Z.farm&&doors.update(dt))rebuildNav();
  const items=parts(),pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);let goal=null,speed=0,goalY=0;
  if(dt){const v=(C.gap-pd)/dt;C.closing=Math.abs(v)>20?0:C.closing+(v-C.closing)*Math.min(1,dt);C.gap=pd;C.awayT=Math.max(0,C.awayT-dt)}   // m/s it closes on you, smoothed over about a second; a jump (placed, moved) restarts it
  if(C.state==='wait'){
+  if(chap().id==='chapel')chapelShadow(dt);
   // Waiting beside the truck in The Harvest, even after skipping the intro, never triggers a reveal: it comes PASS_DELAY s after you set off.
   if(Z.farm&&chap().harvest&&!items&&Math.hypot(P.pos.x-.4,P.pos.z-75)<PASS_RADIUS)return;
   C.timer-=dt;if(C.timer<0){if(Z.farm)crossing();else appear('roam')}return}

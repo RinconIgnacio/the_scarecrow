@@ -398,7 +398,13 @@ function runChecks(){
   tick(2);$('retry').onclick();check(chap().id==='house'&&current().id===tapeRun.cp.g&&P.done.phone&&P.tapes.length===1&&!barnTape.mesh.visible&&S.running&&Z.id==='farm','rewind returns to the checkpoint');
   // Held actions cancel when you turn away; a search counts its spots; boards go up and come down on retry.
   const finishUpTo=id=>{calm();for(const g of chap().goals){if(g.id===id)break;P.done[g.id]=1;for(const i of g.ids||[g.id])P.got[i]=1}advance();calm()};
-  startChapter(chapterIndex('chapel'));skipScenes();finishUpTo('bar');check(current().id==='bar','search goal starts');
+  startChapter(chapterIndex('chapel'));skipScenes();
+  check(!wingShadow.visible&&roadPass===null,'no shadow before walking back');
+  P.pos.set(roadX(42),0,42);tick(30);
+  check(wingShadow.visible&&!C.g.visible&&C.state==='wait'&&!C.aware,'only the shadow crosses Route 9');
+  tick(40);P.pos.z=45;tick();P.pos.z=42;tick(30);
+  check(!wingShadow.visible&&C.state==='wait','crossing clears and cannot replay by backtracking');
+  finishUpTo('bar');check(current().id==='bar','search goal starts');
   const pew=inter.find(o=>o.id==='banca');check(useItem(pew,false)&&P.busy?.o===pew,'held action starts');
   P.yaw+=Math.PI;tick(3);check(!P.busy&&!P.got.banca,'turning away cancels a held action');
   check(useItem(pew)&&P.got.banca&&$('obj').textContent.includes('1/3'),'search counts its spots');
