@@ -532,9 +532,8 @@ function showModelState(){
 // Every way into play waits for the three actor models; after a failed download it reloads the page.
 function modelsReady(){if(modelState==='failed')location.reload();return modelState==='ready'}
 showModelState();
-// Building joint groups creates random UUIDs. Finish both rigs before gameplay begins.
-const brothers=[story.nico,story.double];
-for(const actor of brothers)poseDouble(actor,'reset');
+// Create all three articulated rigs before gameplay begins.
+for(const actor of [story.nico,story.double,story.tomas])poseDouble(actor,'reset');
 const assetsReady=Promise.all([C.ready,hands.ready,capture.ready,dressCast(story)]);
 const titleReady=assetsReady.then(()=>{modelState='ready'},error=>{
  console.error(error);
@@ -554,7 +553,7 @@ function reset(first){
  sound?.clearEffects?.();
  echoes.reset();
  timing.clear();
- doors.reset();hands.reset();predator.reset();
+ doors.reset();hands.reset();predator.reset();silence();
  if(Z.farm)rebuildNav();
  P.airTime=P.altitude=P.vertical=P.land=0;
  for(const w of wards){w.inspected=false;w.anim=0;for(const l of w.leaves)l.hinge.rotation.y=0}
@@ -563,27 +562,59 @@ function reset(first){
  crows.reset();
  clearInput();P.bob=P.step=P.sway=0;lastStep=-1;stepPan=.11;nextBreath=0;nextThunder=8.7;shelter=null;
  for(const mark of marks)mark.time=0;
- cameraMode(true,false);camera.fov=Number($('fov').value);C.firstPass=false;
+ setBroken(false);camera.fov=Number($('fov').value);C.firstPass=false;
  focus=null;clearHud();P.tired=false;P.eye=1.62;P.pos.set(.4,0,75);P.yaw=0;P.pitch=0;P.crouch=false;P.stam=1;P.bat=.6;P.nv=false;P.hidden=null;P.got={};P.done={};P.unlocked=false;padlock.visible=true;P.bottles=0;for(const b of thrown)scene.remove(b.mesh);thrown.length=0;P.dead=false;P.won=false;
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:PASS_DELAY,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(30,50),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0,bank:0,dive:0,unseen:false,pv:new THREE.Vector3(),pp:new THREE.Vector3()});
  cab.visible=false;moon.color.setHex(0xa2d7f0);C.g.visible=false;wingShadow.hide();cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
-function setNV(on){$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;Z.nightVision?.(P.nv);renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
+function setNV(on){on=on&&!P.broken;$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;Z.nightVision?.(P.nv);renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
 function timecode(seconds){
  return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,Math.floor(seconds)%60].map(n=>String(n).padStart(2,'0')).join(':')
 }
-let objT=0;
+let objT=0,guideT=0;
+const guide=document.createElement('span');guide.className='guide';
+// This is a bearing, like the pin on the pause map. It must not use the
+// creature's routes (which exclude crawl spaces and some doors).
+function guideTo(g){
+ if(!g||g.choices||g.kind==='survive'||night&&g.id==='truck'&&!marks[3].done)return '';
+ const spots=g.kind==='film'?[marks[0].mesh.position]:goalSpots(g);
+ let target,d=Infinity;
+ for(const p of spots){
+  if(g.id==='parts'&&!P.unlocked&&p===itemFor('correa')?.pos)continue;
+  const r=Math.hypot(p.x-P.pos.x,p.z-P.pos.z);
+  if(r<d){target=p;d=r}
+ }
+ if(!target)return '';
+ const bearing=Math.atan2(target.x-P.pos.x,P.pos.z-target.z)+P.yaw;
+ const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(bearing*4/Math.PI)+8)%8];
+ const parts=[];
+ if(g.kind==='collect'){
+  const id=g.ids.find(k=>itemFor(k)?.pos===target);
+  if(g.items?.[id])parts.push(g.items[id].map(tr).join(' · '));
+  else if(id&&d<8)parts.push(labelOf(itemFor(id)))
+ }
+ if(g.hold)parts.push(tr('Mantén')+(TOUCH?' ':' E · ')+g.hold+' s');
+ if(d>.35)parts.push(arrow+' '+Math.max(1,Math.round(d))+' m');
+ return parts.join('  ·  ')
+}
+function updateGuide(dt){
+ if($('obj').hidden||(guideT-=dt)>0)return;
+ guideT=.15;put(guide.dataset,'bearing',guideTo(current()))
+}
 const siegeClock=g=>{const s=Math.ceil(Math.max(0,g.seconds-goalT));return ' · '+(s/60|0)+':'+String(s%60).padStart(2,'0')+(siegeWhy?' · '+tr(siegeWhy):'')};
 function updObj(){
+ guide.remove();
  const before=$('obj').innerHTML,c=chap(),line=(ok,text)=>`<div class="${ok?'ok':''}">${text}</div>`;
  $('obj').innerHTML=(c.any?c.goals:[current()].filter(Boolean)).map(g=>g.kind==='collect'&&!g.items?line(false,tr(g.text)+` ${g.ids.filter(gotId).length}/${g.ids.length}`):g.kind==='collect'?
-  g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(night&&marks[3].done?'Lleva a Nico a la camioneta':g.text)+(g.siege?siegeClock(g):g.kind==='survive'&&g===started?survBar(g):''))).join('')
+  '<span class="task">'+tr(g.text)+' '+g.ids.filter(gotId).length+'/'+g.ids.length+'</span>'+g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(night&&marks[3].done?'Lleva a Nico a la camioneta':g.text)+(g.siege?siegeClock(g):g.kind==='survive'&&g===started?survBar(g):''))).join('')
   +(night?(marks[3].done?'':`<div class="tapes">${tr(nightLead())}</div>`):`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`)
   +(P.bottles?`<div class="tapes">${tr('Botellas')} ${P.bottles} · ${TOUCH?'G':'[G]'} ${tr('lanzar')}</div>`:'');
  $('tbG').dataset.count=String(P.bottles);
  $('tbG').disabled=!P.bottles;
  if($('obj').innerHTML!==before){$('obj').classList.add('on');objT=6}
+ $('obj').classList.toggle('checklist',!!current()?.items);
+ $('obj').insertBefore(guide,$('obj').querySelector('.tapes'));guideT=0
 }
 let msgT=0,currentMessage;
 // Chapter starts, Rewind, Restart, Continue and the title begin with an empty message line and no caption, shown or queued.
@@ -651,11 +682,19 @@ for(const [id,code] of [['tbCamera','KeyQ'],['tbZoom','KeyZ']]){
  button.onclick=()=>act(code);$('tc').append(button);
 }
 function syncCameraLabels(){
- $('tbCamera').setAttribute('aria-label',tr('Cámara'));
+ $('tbCamera').setAttribute('aria-label',tr(P.broken?'Linterna':'Cámara'));
  $('tbZoom').setAttribute('aria-label','Zoom 2×');
  $('tbP').setAttribute('aria-label',tr('Pausa y mapa'));
 }
 syncCameraLabels();
+function setBroken(broken){
+ P.broken=broken;P.torchOff=false;
+ $('hud').classList.toggle('fault',broken);
+ $('tbZoom').disabled=$('tbF').disabled=broken;
+ $('tbCamera').innerHTML=broken?TOUCH_ICONS.torch:TOUCH_ICONS.tbCamera;
+ syncCameraLabels();cameraMode(!broken,false)
+}
+const lampLit=()=>P.broken?P.got.torch&&!P.torchOff:P.raised&&!P.nv;
 function cameraMode(raised,zoom){
  P.raised=raised;P.zoom=raised&&zoom;
  if(!P.zoom)micLevel=0;
@@ -769,6 +808,12 @@ function act(code){if(!S.running||P.dead)return;
   P.airTime=.001;P.vertical=6.4;P.stam-=.12;P.runningJump=P.sprint;
   fx('cloth',.17,{rate:1.14,detail:true});
  }
+ if(P.broken&&['KeyQ','KeyZ','KeyF'].includes(code)){
+  if(code==='KeyQ'&&P.got.torch){
+   P.torchOff=!P.torchOff;$('tbCamera').classList.toggle('act',!P.torchOff);fx('switch',.23)
+  }else msg(P.got.torch?'La cámara se rompió al caer.':'Recoge la linterna de Nico');
+  return
+ }
  if(code==='KeyQ'){cameraMode(!P.raised,false);fx('cloth',.23,{rate:P.raised?1.12:.88,detail:true})}
  if(code==='KeyZ'){cameraMode(true,!P.zoom);fx('servo',.19,{rate:P.zoom?1.12:.82,detail:true})}
  if(code==='KeyF'){cameraMode(true,P.zoom);if(P.bat<=0)msg('Sin batería');else{setNV(!P.nv);fx('switch',.23)}}
@@ -844,7 +889,7 @@ if('ontouchstart' in window||navigator.maxTouchPoints>0){const J=$('joy'),K=$('k
  tap('tbE',()=>{keys.KeyE=true;act('KeyE')});for(const ev of ['touchend','touchcancel'])$('tbE').addEventListener(ev,()=>{keys.KeyE=false});tap('tbG',()=>act('KeyG'));tap('tbF',()=>{act('KeyF');$('tbF').classList.toggle('act',P.nv)});tap('tbC',()=>{act('KeyC');$('tbC').classList.toggle('act',P.crouch)});
  tap('tbP',pauseGame);tap('tbJump',()=>act('Space'));
  // A second finger gets no click while the first is steering or panning.
- tap('tbZoom',()=>act('KeyZ'));tap('roadLens',zoomRoad);
+ tap('tbCamera',()=>act('KeyQ'));tap('tbZoom',()=>act('KeyZ'));tap('roadLens',zoomRoad);
  $('tbRun').addEventListener('touchstart',e=>{e.preventDefault();tRun=true;$('tbRun').classList.add('act')},{passive:false});
  const stopRun=e=>{tRun=false;$('tbRun').classList.remove('act')};$('tbRun').addEventListener('touchend',stopRun);$('tbRun').addEventListener('touchcancel',stopRun)}
 // ---------- interaction ----------
@@ -893,10 +938,15 @@ function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C
  else if(o.kind==='bat'){const gain=Math.min(.4,1-P.bat);if(gain<.01){msg('La batería está llena.',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bat+=gain;hands.react('battery');fx('lock',.16,{rate:1.35});fx('switch',.23,{delay:.18});msg(()=>tr('Batería +{n}%').replace('{n}',Math.round(gain*100)),2)}
  else if(o.kind==='obj'&&o.id==='correa'&&!P.unlocked){msg('La correa está encadenada al altar. El candado necesita una llave.',3.5);fx('lock',.26);fx('rattle',.24,{delay:.1})}
  else if(o.kind==='padkey'){o.on=false;o.mesh.visible=false;P.unlocked=true;padlock.visible=false;advance();fx('keys',.23);msg('Una llave oxidada sobre una tumba sin nombre. Abre el candado de la capilla.',4)}
+ else if(o.id==='recorder'){
+  o.on=o.mesh.visible=false;clearHud();resolveGoal(current())
+ }
  else if(o.kind==='obj'&&chap().harvest){o.on=false;o.mesh.visible=false;P.got[o.id]=1;advance();pickupSound(o.id);const n=parts();msg(n<3?()=>tr('Tienes {item}. Algo se movió allá afuera.').replace('{item}',tr(NAMES[o.id])):'Ya tienes todo. Vuelve a la camioneta.',3.5);
   if(n<3){alarm();chapter(n)}else play('finale',afterFinale)}   // the last part plays the finale: no alarm to carry into it
- else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;pickupSound(o.id);const name=NAMES[o.id]||chap().goals.find(g=>g.ids?.includes(o.id))?.items?.[o.id]?.[1],lamp=o.id==='torch'||o.id==='linterna',got=()=>name?tr('Tienes {item}.').replace('{item}',tr(name)):tr('Lo tienes.');
-  msg(lamp?()=>got()+'  ·  '+tr('La luz te deja ver, y le deja verte. {key} baja la cámara y la apaga.').replace('{key}',TOUCH?'CAM':'[Q]'):got,lamp?5:2.5);advance()}
+ else if(o.kind==='obj'){o.on=false;o.mesh.visible=false;P.got[o.id]=1;pickupSound(o.id);const name=NAMES[o.id]||chap().goals.find(g=>g.ids?.includes(o.id))?.items?.[o.id]?.[1],lamp=o.id==='linterna',got=()=>name?tr('Tienes {item}.').replace('{item}',tr(name)):tr('Lo tienes.');
+  if(o.id==='torch')msg(TOUCH?'Toca la linterna para apagarla':'Linterna de Nico · [Q] para apagarla',4);
+  else msg(lamp?()=>got()+'  ·  '+tr('La luz te deja ver, y le deja verte. {key} baja la cámara y la apaga.').replace('{key}',TOUCH?'CAM':'[Q]'):got,lamp?5:2.5);
+  advance()}
  else if(o.kind==='use')useGoal(o.id);
  else if(o.kind==='look'){
   if(o.id==='tower'){
@@ -934,7 +984,7 @@ function showWin(){document.exitPointerLock?.();
  $('winTruth').hidden=opening||night||P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide');
  store('run',null);tapeRun=null;$('again').focus({preventScroll:true})}
 // The game-over line fits where she was caught.
-const OVER_LINES={field:'La grabación termina en un borrón de alas y dientes.',
+const OVER_LINES={steps:'Había dos pares de pasos en la cinta. Cuando oigas los otros, detente o agáchate.',field:'La grabación termina en un borrón de alas y dientes.',
  house:'La cámara cae sobre las tablas del piso. Sigue grabando una puerta abierta.',
  crypt:'La linterna rueda debajo de la mesa. Una mano cae junto a la mía.',
  mill:'Se detiene la cinta. Algo sigue dando vueltas en el molino.',
@@ -1037,6 +1087,9 @@ function ditched(on){farm.truck.rotation.set(on?.05:0,0,on?-.11:0);farm.truck.po
 function moveTruck(d){farm.truck.position.z-=d;head.position.z-=d;head.target.position.z-=d}
 function standAt(x,z,yaw){
  Object.assign(C,{y:0,yaw,fly:false,approach:null});C.pos.set(x,0,z);C.g.visible=true;
+ standingPose(x,z,yaw)
+}
+function standingPose(x,z,yaw){
  C.g.position.set(x,0,z);C.g.rotation.y=yaw;C.resetPose();
  C.g.rotation.x=C.g.rotation.z=0;C.hat.visible=true;wings(0);
  C.tor.position.set(0,1.148,0);C.tor.rotation.set(.043,0,0);C.head.rotation.set(-.034,0,.029);
@@ -1072,6 +1125,11 @@ props.model('farm_pickup_cab',m=>{
 });
 let dawn=false;
 function cineReset(){
+ document.body.classList.remove('impact');
+ if(story.tomas.visible){
+  story.tomas.visible=false;$('tapePlay').hidden=true;
+  C.resetPose();C.g.visible=false;C.g.position.copy(C.pos);C.g.rotation.set(0,C.yaw,0)
+ }
  $('roadLens').hidden=true;
  story.inspectCab(false);story.nico.speak?.(0);story.reyes.speak?.(0);
  cellar.room.visible=false;echoes.clear();poseDouble(story.nico,'reset',0);
@@ -1142,7 +1200,61 @@ function drainPose(t){
  cineLamp.position.copy(torch.position);cineLamp.position.y+=.22;
  cineLamp.intensity=.86+.34*reach-.79*flight+.13*Math.cos(flight*20)
 }
+// Tomás left the camera on the valve shelf. The lens never follows him.
+function abduction(dt,t){
+ const n=story.tomas,ease=THREE.MathUtils.smoothstep;
+ const listen=ease(t,2,2.85),turn=ease(t,4.2,5.2),reach=ease(t,6.1,6.64);
+ const pull=ease(t,6.63,7.22),drag=ease(t,7.15,11.83),step=Math.sin(drag*44);
+ const still=$('steady').checked||reduced.matches;
+ const screen=$('tapePlay');
+ put(screen.querySelector('time'),'textContent',timecode(137+t));
+ screen.style.setProperty('--tracking',still?'-60%':((t*.21)%1*112-56)+'vh');
+ renderer.domElement.style.filter='grayscale(.82) sepia(.42) hue-rotate(87deg) contrast(1.06) brightness('+(1.42*(1-ease(t,12.8,13.38)))+')';
+ if(t>=1.88)once('knock',()=>{subtitle('[Dos golpes en la tubería]',1.95);fx('pipe',.29,{pan:-.72,rate:.68});fx('pipe',.24,{pan:-.72,rate:.71,delay:.26})});
+ if(t>=4.08)once('reply',()=>{subtitle('[Un golpe a su espalda]',1.85);fx('pipe',.37,{pan:.66,rate:.52})});
+ if(t>=5.43)once('breath',()=>fx('secondBreath',.34,{rate:.73}));
+ if(t>=6.63)once('grab',()=>{fx('cloth',.6);fx('swish',.33);fx('pant',.48,{rate:.77});fx('slam',.4,{delay:.31,rate:.68})});
+ if(t>=11.68)once('answer',()=>{subtitle('[Dos golpes en la cámara]',1.7);fx('wood0',.44,{rate:.7});fx('wood0',.42,{rate:.72,delay:.24})});
+ if(t>=12.85)once('signal',()=>fx('static',.36,{rate:.8}));
+ if(t>=.61)once('step',()=>{fx('water1',.21);fx('sole',.2,{delay:.46});fx('water0',.18,{delay:.9})});
+ const stride=Math.floor(drag*14);
+ if(stride>0)once('drag'+stride,()=>fx(stride%2?'boots1':'water1',.43-.28*drag,{rate:.73}));
+ const retreat=ease(t,.36,2.16),foot=Math.sin(retreat*Math.PI*3);
+ const approach=ease(t,2.9,6.65),x=-.34+.21*pull+.06*step-.19*(1-retreat)-1.6*ease(t,10.41,11.75);
+ const z=-10.08+.83*(1-retreat)-.56*pull-7.7*drag;
+ n.position.set(x,.14*pull+.04*step+.035*Math.abs(foot)-.13*(1-retreat),z);
+ n.rotation.set(.03*pull,-.25+.57*turn-.49*pull,.08*pull*step);
+ n.upper.rotation.x=.12+.39*(1-retreat)+.09*listen-.19*pull+.025*Math.sin(4*t);
+ n.head.rotation.set(.19-.23*(1-retreat)-.13*listen-.41*pull,-.78*listen+1.86*turn-1.25*reach,.09*listen);
+ for(let j=0;j<2;j++){
+  const sign=j?1:-1;
+  n.arms[j].rotation.set(-.12-.2*listen-(j?.91:.41)*reach+.22*step+.13*sign*foot,0,sign*(.1+.45*reach+.27*step));
+  const {elbow,knee}=doubleJoints.get(n)[j];
+  elbow.rotation.x=-.48-.25*listen-(j?.36:.94)*reach+.29*step;
+  n.legs[j].rotation.x=-.32*(1-retreat)-.43*pull+sign*(.07+.33*step+.31*foot);
+  knee.rotation.x=.13+.58*(1-retreat)+.31*pull-sign*.24*step+.22*Math.max(0,sign*foot)
+ }
+ C.g.position.set(x+.29*(1-approach),.055*Math.abs(step),z-.63-6.85*(1-approach));
+ C.tor.rotation.x=.12+.13*reach;C.head.rotation.set(-.12+.19*turn,.22-.24*reach,-.2*listen);
+ for(const side of ['L','R']){
+  const sign=side==='L'?-1:1;
+  C['a'+side].rotation.set(-.22-.61*reach,0,-sign*(.32+.04*reach));
+  C['e'+side].rotation.set(-.14-.57*reach,0,-sign*.22*reach);
+  C['l'+side].rotation.x=sign*(.33*step+.22*Math.sin(approach*27));
+  C['k'+side].rotation.x=.24*Math.max(0,sign*step)
+ }
+ cineLamp.position.z=-8.7+.85*(1-retreat)-.57*pull-3.5*drag;
+ cineLamp.intensity=3.08-.81*listen+1.07*turn-.54*pull;
+ amb.intensity=.14+.26*turn;
+ if(!still&&t>6.64&&t<6.96)camera.rotateZ(.023*Math.sin((t-6.64)*29));
+}
 const CUES={
+ abduction:{start(){
+  $('tapePlay').hidden=false;story.tomas.visible=C.g.visible=true;
+  C.resetPose();C.g.rotation.set(0,-.15,0);wings(0);
+  cineLamp.position.set(-.77,1.72,-8.65);cineLamp.color.setHex(0xc5dfce);
+  fx('cassette',.36);fx('static',.12);fx('pant',.18,{rate:.73})
+ },tick:abduction},
  victim:{start(){
   cineLamp.position.set(22.05,1.98,-21.14);cineLamp.color.setHex(0xb1cfe0);cineLamp.intensity=1.35;
   fx('water1',.17,{rate:.62});fx('secondBreath',.17,{pos:[0,-1,1]})
@@ -1284,7 +1396,11 @@ const CUES={
   const give=THREE.MathUtils.smoothstep(t,.36,.96);
   if(t>.31)once('break',()=>{sound?.background?.(null);sound?.space?.('crypt');fx('pipe',.4,{pos:[0,-2,-1],rate:.76})});
   if(t>.86)once('slip',()=>fx('swish',.52,{rate:.65}));
-  if(t>2.19)once('land',()=>{fx('sole',.41,{rate:.68});fx('water0',.42,{rate:.65})});
+  if(t>2.19)once('land',()=>{
+   fx('sole',.41,{rate:.68});fx('water0',.42,{rate:.65});
+   fx('glass',.24,{rate:1.18});fx('static',.2,{delay:.12,rate:.76});
+   document.body.classList.add('impact')
+  });
   if(!$('steady').checked&&!reduced.matches){
    const plunge=clamp((t-.77)/1.42,0,1),impact=THREE.MathUtils.smoothstep(t,2.19,2.69);
    camera.position.lerpVectors(cut.from,cut.to,plunge*plunge);
@@ -1355,6 +1471,7 @@ function zoomRoad(){
 }
 $('roadLens').onclick=zoomRoad;
 function play(name,done){
+ silence();
  echoes.clear();
  shelve();
  stopThreat();predator.cancel();
@@ -1496,7 +1613,7 @@ const TORCH=4,EDGE=105,GATE_EASE=4,CONTACT=1.6,STUCK_SEARCH=8,SPAWN_MIN=25,SPAWN
 const inCorn=p=>Z.farm&&cornAt(p.x,p.z);
 function sees(ignoreHide){if(P.hidden&&!ignoreHide)return false;if(!C.g.visible||C.state==='wait')return false;
  const dx=P.pos.x-C.pos.x,dz=P.pos.z-C.pos.z,d=Math.hypot(dx,dz);let r=34;if(inCorn(P.pos))r=P.crouch?3.5:11;else if(P.crouch)r=20;
- if(!P.raised||P.nv)r*=.76;                      // the lamp is off: camera lowered, or infrared night vision
+ if(!lampLit())r*=.76;                      // the lamp is off: camera lowered, or infrared night vision
  if(C.y>3&&bAt(P.pos))return false;
  if(d>r)return false;if(d>4&&(Math.sin(C.yaw)*dx+Math.cos(C.yaw)*dz)/d<.3)return false;   // facing cone in the air too
  if(blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z,C.y<3&&(P.crouch&&d>2?.75:1.7)))return false;  // walls always; low cover only from the ground
@@ -1949,14 +2066,60 @@ function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Ma
 let lastStep=-1,stepPan=.11,nextBreath=0;
 const STEPS={gravel:['gravel',1,1],grass:['grass',1,1],wood:['wood',1,1],water:['water',1,1],
  stone:['gravel',.8,.8],straw:['grass',.85,.9],asphalt:['water',.45,1.15]};
+const footsteps=createFootsteps(fx);
+// Remember two actual prints. When the player turns, the figure freezes on
+// the older one. Borrow the dormant rig only for the draw, never the AI position.
+let lastPrint=null,pursuer=null;
+function silence(){footsteps.reset();lastPrint=pursuer=null;put($('footsteps'),'hidden',true)}
+function glimpse(){
+ if(!pursuer||P.dead||cut||C.g.visible||!canEcho()||!inView(pursuer))return false;
+ const dx=P.pos.x-pursuer.x,dz=P.pos.z-pursuer.z;
+ if(dx*dx+dz*dz<1)return false;
+ $('chapter').classList.remove('on');
+ standingPose(pursuer.x,pursuer.z,Math.atan2(dx,dz));
+ C.tor.rotation.x=.19;C.head.rotation.set(-.17,0,.31+.018*Math.sin(S.t*4));
+ C.jaw.rotation.x=.18;C.g.visible=true;
+ return true
+}
+// A live hunter already investigates the sampled footfall. The tape answers
+// only during long quiet stretches, never on a forced run or a safe exit.
+function canEcho(){
+ const g=current();
+ return C.state==='wait'&&C.timer>20&&!chap().harvest&&Z.id!=='diner'&&g&&!g.chase&&g.kind!=='survive'&&g.kind!=='exit'
+}
+function followSteps(dt){
+ if(P.hidden){silence();return}
+ const echo=canEcho();
+ if(footsteps.tick(dt,!P.airTime&&(!P.moving||P.crouch),P.sprint,echo)){
+  // The second pair is right behind you. Give the capture shot a clear line even in a corner.
+  for(const offset of [0,Math.PI/2,-Math.PI/2,Math.PI]){
+   const x=P.pos.x+1.17*Math.sin(P.yaw+offset),z=P.pos.z+1.17*Math.cos(P.yaw+offset);
+   C.pos.set(x,0,z);
+   if(!blocked(P.pos.x,P.pos.z,x,z))break
+  }
+  die();deathAt='steps';return
+ }
+ const meter=$('footsteps'),n=footsteps.remaining,l=footsteps.level;
+ if(n!==null)$('chapter').classList.remove('on');
+ if(!echo||l<.32)lastPrint=pursuer=null;
+ put(meter,'hidden',l<=0);
+ if(l<=0)return;
+ put(meter,'className',n!==null?'close':l>=.32?'answer':'');
+ put($('stepLabel'),'textContent',n!==null?tr('¡Detente o agáchate!')+' '+Math.ceil(n):l<.32?tr('Ruido'):echo?tr('Otros pasos · camina'):tr('Ruido alto'));
+ put($('stepFill').style,'width',Math.ceil(l*12)*100/12+'%')
+}
 function footfall(room,corn){
 
  const x=P.pos.x,z=P.pos.z,road=Math.abs(x-roadX(z))<2.4,
   name=!Z.farm?Z.surfaceAt?.(x,z)||(room?'stone':'gravel')
    :Hollow.surface(x,z)??(room?(room.name==='capilla'?'straw':'wood'):corn?'grass':road&&Math.abs(Math.abs(x-roadX(z))-1.15)<.47?'water'
    :road||paths.some(p=>dSeg(x,z,...p)<.9)?'gravel':'grass');
- const loud=Z.farm&&Hollow.surface(x,z);
- predator.noise(P.pos,P.land>.95?18:P.crouch?0:P.sprint?24:loud?15:corn?10:7);
+ const loud=Z.farm&&Hollow.surface(x,z),answer=canEcho();
+ predator.noise(P.pos,footsteps.step(name,P.sprint,P.crouch,P.land>.95,loud,corn,answer));
+ if(footsteps.level>=.32&&answer&&!P.crouch){
+  if(lastPrint&&lastPrint.distanceToSquared(P.pos)>2&&!inView(lastPrint)&&(!pursuer||!inView(pursuer)))pursuer=lastPrint;
+  lastPrint=P.pos.clone()
+ }
  const [sample,level,rate]=STEPS[name]||STEPS.gravel,strength=P.crouch?.052:P.sprint?.21:.13;
  // Rotate variants without adding random draws to the hunter simulation.
  lastStep=(lastStep+1+Math.floor(Math.random()*2))%3;
@@ -2083,7 +2246,7 @@ function boardUp(id){const b=boards[id];if(!b)return;b.hp=b.max;planks(b);
 function breakBoard(id){const b=boards[id];b.hp=0;planks(b);const pos=soundAt(b.position);
  if(id==='puerta'){casaDoor.locked=false;if(!casaDoor.open)doors.toggle(casaDoor,C,true);fx('clatter',.6,{pos})}else fx('glass',.6,{pos})}
 Object.assign(zones.farm,{use:boardUp,reset(){for(const b of Object.values(boards)){b.hp=0;planks(b);b.rotation.set(0,0,0)}casaDoor.locked=false}});
-const zoneCtx={scene,markMap,touch:LOWGFX,canvasTex,surface:farm.surface,sky:farm.sky,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
+const zoneCtx={camcorder:hands.camcorder,scene,markMap,touch:LOWGFX,canvasTex,surface:farm.surface,sky:farm.sky,model:props.model,cube:farm.cube,rod:farm.rod,halo:farm.halo,M};
 // A hiding place the zone built itself keeps its mesh; otherwise it gets a wardrobe.
 function hideSpot(h,z){
  if(!h.mesh)return wardrobe(h.x,h.z,h.yaw,z);
@@ -2113,6 +2276,7 @@ for(const [id,build] of [['crypt',typeof buildCrypt==='function'&&buildCrypt],['
  if(build)try{z=build(zoneCtx)}catch(e){console.warn('zone '+id+' failed to build; using the placeholder room',e)}
  addZone(z||buildPlaceholder(zoneCtx,id,goalsFor(id)),id);
 }
+zones.crypt.group.add(story.tomas);
 if(journey){
  addZone(buildDiner(zoneCtx),'diner');
  const patrol=zones.station.cruiser.clone();
@@ -2379,6 +2543,14 @@ function meetNico(){
 }
 function onGoal(g){
  fullT=0;
+ if(g.id==='torch'||g.id==='recorder'){
+  setBroken(true);
+  if(g.id==='torch'){
+   P.pitch=-.59;
+   msg('La cámara se rompió al caer.',4)
+  }
+  else $('tbCamera').classList.add('act')
+ }else if(P.broken)setBroken(false);
  for(const o of inter)if((o.kind==='obj'||o.kind==='padkey')&&goalAt(o.id)===g&&!gotId(o.id)){o.on=true;o.mesh.visible=true}
  {const gs=chap().goals,prev=gs[gs.indexOf(g)-1];C.breakOff=g.kind==='survive'&&C.state==='hunt'&&!!prev?.chase}   // the survive after a chase keeps the band until it is off screen
  skipping=!resolvable(g);
@@ -2547,6 +2719,11 @@ function resolveGoal(g){
  const nv=P.nv;
  play(g.scene,()=>{
   camera.fov=Number($('fov').value);camera.updateProjectionMatrix();setNV(nv);
+  if(g.id==='recorder'){
+   P.got.recorder=1;
+   P.bat=Math.max(P.bat,.75);
+   msg(TOUCH?'Cámara de Tomás · Visión nocturna y zoom disponibles':'Cámara de Tomás · [F] visión nocturna · [Z] zoom',5)
+  }
   resumePlay();done(g.id)
  })
 }
@@ -2790,7 +2967,7 @@ function world(dt,T){
  for(const o of inter){
   if(o.kind==='ward'||o.kind==='obj')o.mesh.visible=o.on&&o.pos.distanceToSquared(camera.position)<range*range;
  }
- if(!cut)beam.intensity=P.dead?.12:P.hidden||!P.raised||P.nv?0:P.got.torch||P.got.linterna?1.5:.55;
+ if(!cut)beam.intensity=P.dead?.12:P.hidden||!lampLit()?0:P.got.torch||P.got.linterna?1.5:.55;
  // Omen: the camera light stutters when it is close, before you can see it.
  if(!cut&&beam.intensity>0&&C.g.visible&&C.state!=='wait'&&!$('steady').checked&&!reduced.matches){
   const near=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);
@@ -2805,7 +2982,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  timing.record(real,S.running&&!cut&&!P.dead&&!P.won&&!document.hidden);
  if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
- if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);if(!Z.farm)reveal();cUpdate(dt);if(P.dead)return;updateThrows(dt);stepGoals(dt);
+ if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);followSteps(dt);if(P.dead)return;if(!Z.farm)reveal();cUpdate(dt);if(P.dead)return;updateThrows(dt);stepGoals(dt);updateGuide(dt);
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
   focus=pick();
@@ -2896,6 +3073,9 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  }
  put($('batfill').style,'width',Math.round(P.bat*100)+'%');put($('batfill').style,'backgroundColor',P.bat<.2?'var(--rec)':'white');
  if(P.raised&&!ncv.hidden&&T-grainTime>=1/24){grainTime=T;nctx.setTransform(1,0,0,1,-Math.random()*256,-Math.random()*256);nctx.fillStyle=grains[Math.random()*3|0];nctx.fillRect(0,0,ncv.width+256,ncv.height+256)}
- renderer.render(scene,camera);if(!P.dead)hands.render()}
+ const seen=glimpse();
+ renderer.render(scene,camera);
+ if(seen)C.g.visible=false;
+ if(!P.dead&&!P.broken)hands.render()}
 frame();
 }

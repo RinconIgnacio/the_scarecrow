@@ -2,6 +2,10 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  'Había dos pares de pasos en la cinta. Cuando oigas los otros, detente o agáchate.':'There were two sets of footsteps on the tape. When you hear the other pair, stop or crouch.',
+  'Ruido':'Noise','Ruido alto':'Loud steps',
+  'Otros pasos · camina':'More footsteps · walk',
+  '¡Detente o agáchate!':'Stop or crouch!',
   "El mismo hilo que en la chaqueta de Tomás. La cosecha del 79.":"The same thread as on Tomás’s jacket. The harvest of ’79.",
   '[Fichas del molino. Una persona por cada cosecha.]':'[Mill records. One person for every harvest.]',
   '[En la etiqueta, a mano, «T. Ibarra».]':'[Handwritten on the tag, “T. Ibarra”.]',
@@ -214,6 +218,17 @@ const language=(()=>{
   'CAFÉ LA PARADA':'THE STOP CAFE',
   'TALLER MECÁNICO':'AUTO REPAIR',
   // Campaign round 2: the longer chapters.
+  'Busca la luz roja junto a la válvula':'Find the red light by the valve',
+  'Recoger la cámara de Tomás':'Pick up Tomás’s camera',
+  'La cámara se rompió al caer.':'The fall broke the camera.',
+  'Linterna':'Flashlight',
+  '[Dos golpes en la tubería]':'[Two knocks on the pipe]',
+  '[Un golpe a su espalda]':'[One knock behind him]',
+  '[Dos golpes en la cámara]':'[Two knocks on the camera]',
+  'Linterna de Nico · [Q] para apagarla':'Nico’s flashlight · [Q] to switch it off',
+  'Toca la linterna para apagarla':'Tap the flashlight to switch it off',
+  'Cámara de Tomás · [F] visión nocturna · [Z] zoom':'Tomás’s camera · [F] night vision · [Z] zoom',
+  'Cámara de Tomás · Visión nocturna y zoom disponibles':'Tomás’s camera · Night vision and zoom restored',
   'Recoge la linterna de Nico':'Pick up Nico’s flashlight',
   'Su linterna cayó conmigo. Todavía alumbra.':'His flashlight fell with me. It still works.',
   'Lleva a Nico al pajar del granero':'Take Nico to the barn loft',

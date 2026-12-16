@@ -84,3 +84,5 @@ zoom-input	touch	375	667
 zoom-input	touch	667	375
 # The six escape strategies compete with parallel simulations on slower machines.
 creature-NEW-4-bell-flight-unsurvivable	desktop			1
+footsteps	desktop
+footsteps	touch	844	390

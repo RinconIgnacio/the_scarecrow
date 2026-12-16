@@ -1,6 +1,13 @@
 - 16 dic · v39b. Capilla con seguimiento horneado y anticipación del tirón (creature.js). Siguen alas, despegue, aterrizaje y ataque.
 
 - 16 dic · v39a. Locomoción del cazador con peso: pies anclados y capa de inercia (creature.js, game.js). Siguiente: capilla con cuerpo pesado, alas membranosas (batida, despegue, aterrizaje), ataque con anticipación y recuperación. Probar en teléfono físico.
+- 16 dic · v40a. Pasaron 170 ensayos incluidas las repeticiones, con 2650 controles y 43 excepciones previas. Los 65 objetivos tienen indicaciones y estado comprobados. Campaña 418 en PC y 421 táctiles. Verificados en pantalla los pasos, captura, aviso bilingüe y recuperación sin conexión. Pendiente comprobar Pages y teléfono físico.
+
+- 16 dic · v40a. La campaña pasó 418 controles de escritorio y 421 táctiles antes del cambio de rumbo. En curso las pruebas del HUD, los capítulos y el ritmo de los pasos. Falta ajustar en pantalla y verificar Pages.
+
+- 16 dic · v39a. Pasaron las 168 pruebas, incluidas las repeticiones, con 2535 comprobaciones y 43 excepciones previas. Los 65 objetivos reconstruyen el mismo estado. Campaña con 418 comprobaciones en PC y 421 táctiles. Reproducción sin conexión desde una partida de prueba sin carga. Pendiente la prueba en un teléfono físico.
+
+- 16 dic · v39a. Verificados 14 ensayos de controles, guardado, visión, brillo y cámara, con 223 comprobaciones. Campaña inicial con 418 controles de escritorio y 421 táctiles. Pendientes la revisión visual final, las pruebas completas y Pages.
 
 - 16 dic · v38a. Pasaron 416 controles de campaña en escritorio y 419 en táctil emulado. Verificados reintento tras interrupción, Reintentar tras dos fallos, Continuar con la misma partida y capítulo I sin conexión. Pendiente probar el arranque en un teléfono físico con poca memoria y cobertura irregular. El barrido de colisiones agotó 180 s. Al ceder el control entre mapas, pasaron las nueve comprobaciones tras 428 672 movimientos. El conjunto final de 168 pruebas incluye las repeticiones de entrada y colisiones, con 2507 comprobaciones aprobadas y 43 excepciones previas.
 

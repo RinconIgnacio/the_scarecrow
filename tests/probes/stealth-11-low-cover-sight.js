@@ -62,7 +62,9 @@ try{
  const TALL={farm:[],crypt:[],station:[['station-2.3m-shelving',7.6,-11.2,2.3]]};
  const summary=[];
  for(const [zone,chapter] of [['farm','chapel'],['crypt','drain'],['station','station']]){
-  seedRandom(3);chapterStart(chapter);need(Z.id===zone,'zone '+zone);tick(30);
+  seedRandom(3);chapterStart(chapter);need(Z.id===zone,'zone '+zone);
+  if(zone==='crypt')cpRestore({...cpSnap(),g:'larder',got:['torch','recorder']});
+  tick(30);
   for(const [name,x,z,top] of NAMED[zone]){
    const c=colAt(x,z,top);need(c,'collider for '+name);const s=place(c,true);need(s,'a clean spot behind '+name);
    const r=look(s,true);

@@ -73,7 +73,8 @@ try{
  const cx=i=>(i%navSize-navMid)/2,cz=i=>(Math.floor(i/navSize)-navMid)/2;
  let all=0,good=0;
  for(const [cid,zone] of [['harvest','farm'],['drain','crypt'],['station','station']]){
-  startChapter(chapterIndex(cid));skipScenes();calm();tick(2);
+  if(cid==='drain')playTo('drain','larder');else startChapter(chapterIndex(cid));
+  skipScenes();calm();tick(2);
   for(const [i,mark] of marks.entries()){
    if(mark===pocket){playTo('drain','jacket');skipScenes();calm()}
    const at=mark.mesh.position;let cells=0,clear=0,best=null,bd=1e9;

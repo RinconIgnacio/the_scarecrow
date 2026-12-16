@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../">
+<title>Footstep lab · The Scarecrow</title>
+<style>
+:root{color-scheme:dark;background:#101313;color:#e9ebde;font:16px/1.5 ui-monospace,monospace}
+body{max-width:44em;margin:9vh auto;padding:0 1.2em}
+h1{font:600 clamp(32px,5vw,52px)/1.1 system-ui;margin:.3em 0}
+small,output{color:#f4c87f}
+p{color:#b0b7b5}
+section{display:flex;flex-wrap:wrap;gap:.5em;margin:1.6em 0}
+select,button{padding:.65em;font:inherit;border:1px solid #787c76;background:transparent;color:inherit}
+button:enabled{cursor:pointer}
+button[aria-pressed=true]{color:#131515;background:#f4c87f}
+meter{display:block;width:100%;height:1.9em}
+pre{white-space:pre-wrap;color:#b0b7b5;border-top:1px solid #464947;padding-top:1em}
+</style>
+</head>
+<body>
+<small>THE SCARECROW / AUDIO</small>
+<h1>Footstep lab</h1>
+<p>Compare surfaces on an open stretch. Sprint until the second pair answers, then stop or crouch. The radius is the distance an active hunter can hear in the open.</p>
+<label>Surface <select id="floor"><option>gravel</option><option>grass</option><option>wood</option><option>water</option><option>stone</option><option>straw</option><option>asphalt</option></select></label>
+<section aria-label="Movement"><button>Walk</button><button>Sprint</button><button>Crouch</button><button>Stop</button><button id="land">Land</button><button id="reset">Reset</button></section>
+<output id="readout"></output>
+<meter id="level" min="0" max="1" low=".32" high=".85" optimum="0" aria-label="Noise"></meter>
+<pre id="events">Select a movement to hear the cues.</pre>
+<script src="audio.js?v=38a"></script>
+<script src="predator.js?v=40a"></script>
+<script>
+const $=s=>document.getElementById(s);
+let ac,sound,mode='Stop',time=0,stride=0,radius=0,count=0,playing=false,request=0;
+const cues=[];
+function note(text){
+ cues.unshift(time.toFixed(2).padStart(6)+' s   '+text);cues.length=Math.min(cues.length,10);
+ $('events').textContent=cues.join('\n')
+}
+const mix=createFootsteps((name,gain,options)=>{
+ note(name+(options.delay?'  +'+options.delay+' s':''));
+ sound.play(name,gain,options)
+});
+function select(action){
+ mode=action;
+ for(const b of document.querySelectorAll('button:not([id])'))b.setAttribute('aria-pressed',String(b.textContent===mode))
+}
+function impact(land){
+ const name=$('floor').value,sprint=mode==='Sprint',low=mode==='Crouch';
+ radius=mix.step(name,sprint,low,land,false,false,true);
+ note((land?'Land':mode)+' on '+name+'  '+radius+' m');
+ const family=({stone:'gravel',straw:'grass',asphalt:'water'})[name]||name;
+ sound.play(family+(count++%3),land?.41:low?.1:sprint?.42:.26,{pan:count%2?.11:-.11})
+}
+let last=0;
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ const run=mode==='Sprint',low=mode==='Crouch';
+ time+=dt;
+ if(mode!=='Stop'){
+  stride+=dt*(low?1.6/1.05:run?6.4/1.9:3.2/1.5);
+  if(stride>=1){stride--;impact(false)}
+ }
+ if(mix.tick(dt,low||mode==='Stop',run,true)){
+  note('Caught');playing=false;select('Stop')
+ }
+ $('level').value=mix.level;
+ const state=mix.remaining!==null?(playing?'Stop or crouch · '+mix.remaining.toFixed(1)+' s':'Caught'):mix.level>=.32?'Answer':'Clear';
+ $('readout').textContent=state+'   /   Last step '+radius+' m   /   '+Math.round(100*mix.level)+'%';
+ if(playing)request=requestAnimationFrame(frame)
+}
+function reset(){
+ sound?.clearEffects();mix.reset();time=radius=stride=count=0;cues.length=0;select('Stop');note('Ready')
+}
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{
+ if(!ac){ac=new AudioContext();sound=createSoundscape(ac,ac.destination)}
+ ac.resume();
+ if(button.id==='reset'){cancelAnimationFrame(request);playing=false;reset();$('level').value=0;$('readout').textContent='Ready';return}
+ if(!playing)reset();
+ if(button.id==='land')impact(true);else select(button.textContent);
+ if(!playing){playing=true;last=performance.now();request=requestAnimationFrame(frame)}
+};
+</script>
+</body>
+</html>

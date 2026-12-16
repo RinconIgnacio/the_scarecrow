@@ -56,6 +56,11 @@ try{
     if(c.harvest&&id==='correa')P.unlocked=true;
     const o=inter.find(o=>o.id===id&&o.kind==='obj'),r=o&&pickup(o);calm();
     if(!r){log(`  ${id} ${mode}: could not focus`);continue}
+    if(id==='recorder'){
+     T(r.taken&&cut?.name==='lostTape'&&$('tapePlay').innerText.includes('T. IBARRA')&&!$('tapePlay').hidden,'taking the camcorder shows the named tape instead of the normal HUD',r.prompt);
+     skipScenes();
+     r.msg=msgT>0?$('msg').textContent:''
+    }
     const named=!!r.msg;
     if(!c.harvest){objCases++;if(named)objWithMsg++}
     const line=`${id} ${mode}: prompt "${r.prompt}" taken=${r.taken} msg="${short(r.msg)}" sub="${short(r.sub)}" objPanelChanged=${r.objChanged} fx=${r.fx||'-'}`;

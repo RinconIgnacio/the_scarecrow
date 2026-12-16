@@ -1,8 +1,4 @@
-// T3 unit D, play F2: the camera lamp and the flashlights. Chapter 2: before the torch the lamp is .55; after picking it
-// up with E it is 1.5 raised, 0 with night vision, 0 lowered; the pickup line names the key (desktop [Q], touch CAM);
-// the tunnel view (as play-audit 38-tunnel-dark.png: 3 m up the tunnel, looking along it), with its textures loaded, is
-// at least TUNNEL_GAIN times as bright in its centre third: the held torch is a cone light of its own. Night vision shortens its sight like a
-// lowered camera (25.84 m standing in the open, measured on the chapter 4 road where the line is long and clear).
+// Chapter II. Test the flashlight by itself, then both modes on the recovered camera.
 // Run: tests/probe.sh stealth-T3-light   (RUN.tsv: desktop and touch)
 {
 const lines=[];
@@ -34,7 +30,8 @@ const info=(name,val)=>lines.push('INFO '+name+' '+val);
  let pose=null;for(const r of [1.2,1.8,.7])for(let k=0;k<8&&!pose;k++){const a=k*Math.PI/4;P.pos.set(o.pos.x+Math.sin(a)*r,0,o.pos.z+Math.cos(a)*r);collide(P.pos,.35);
    const d=Math.hypot(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.yaw=Math.atan2(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.pitch=Math.atan2(o.pos.y-1.62,d);calm();tick(2);if(focus===o)pose={x:P.pos.x,z:P.pos.z,yaw:P.yaw,pitch:P.pitch}}
  need(pose,'the torch in focus');
- need(P.raised&&!P.nv,'camera raised, night vision off');
+ key('KeyF');key('KeyZ');
+ check(!P.nv&&!P.zoom&&!P.raised&&getComputedStyle($('broken')).display!=='none'&&getComputedStyle($('obj')).display!=='none','fall breaks optics but leaves the next objective visible',current().id);
  const at=(pitch)=>{P.pos.set(pose.x,0,pose.z);P.yaw=pose.yaw;P.pitch=pitch;calm();tick(3);return centre()};
  const tunnel=()=>{P.pos.set(.7,0,-3);collide(P.pos,.35);P.yaw=0;P.pitch=0;calm();tick(3);return centre()};
  // Wait for every texture in the scene to load: an unloaded map samples black, and the tunnel then reads ~2 of 255
@@ -43,16 +40,38 @@ const info=(name,val)=>lines.push('INFO '+name+' '+val);
  for(let n=0;!loaded()&&n<120;n++)await new Promise(r=>setTimeout(r,250));
  need(loaded(),'every texture loaded within 30 s');
  const before=beam.intensity,darkT=tunnel(),darkA=at(pose.pitch);
- check(before===.55,'before-the-torch-the-lamp-is-.55',String(before));
+ check(before===0,'broken camera produces no light',String(before));
  at(pose.pitch);key('KeyE');tick(1);const m=shownMsg();
- check(P.got.torch&&m.includes(TOUCH?'CAM':'[Q]'),'the-pickup-line-names-the-key-'+(TOUCH?'CAM':'[Q]'),'"'+m+'"');
- tick(1);check(beam.intensity===1.5,'after-the-torch-raised-the-lamp-is-1.5',String(beam.intensity));
+ check(P.got.torch&&m.includes(TOUCH?'linterna':'[Q]'),'pickup explains flashlight control','"'+m+'"');
+ tick(1);check(beam.intensity===1.5,'independent flashlight provides light',String(beam.intensity));
  const litA=at(pose.pitch),litT=tunnel();
  // TUNNEL_GAIN 2.5: measured x3.2 with the torch's cone (desktop and touch) against x1.6 for the brighter camera lamp alone.
  const TUNNEL_GAIN=2.5,lampT=(torchBeam.intensity=0,renderer.render(scene,camera),centre());tick(1);
  check(litT>=TUNNEL_GAIN*darkT,'the-torch-lights-the-tunnel(>= '+TUNNEL_GAIN+'x centre luminance)',darkT.toFixed(1)+' -> '+litT.toFixed(1)+' (x'+(litT/darkT).toFixed(2)+') of 255');
  info('the-camera-lamp-alone-in-the-tunnel',darkT.toFixed(1)+' -> '+lampT.toFixed(1)+' (x'+(lampT/darkT).toFixed(2)+')');
  info('looking-down-at-the-pickup-spot',darkA.toFixed(1)+' -> '+litA.toFixed(1)+' (x'+(litA/darkA).toFixed(2)+'; before the pickup the dropped torch glows there too)');
+ key('KeyQ');tick(1);
+ check(!beam.intensity&&!torchBeam.intensity,'flashlight switches off while optics are broken',beam.intensity);
+ key('KeyQ');tick(1);check(torchBeam.intensity>0,'flashlight switches back on',torchBeam.intensity);
+ const recorder=itemFor('recorder');
+ P.pos.set(-.5,0,-5.35);P.yaw=.4;P.pitch=-.38;tick(2);
+ need(focus===recorder&&recorder.mesh.visible,'camera within reach on the valve shelf');
+ const beforeTape=cpSnap();
+ P.bat=0;key('KeyE');
+ check(cut?.name==='lostTape'&&!$('tapePlay').hidden&&!recorder.mesh.visible&&!S.running,'pickup starts playback even with a flat battery',cut?.name);
+ tickCut(6.7);
+ const grip=story.tomas.position.clone();
+ check(C.g.visible&&story.tomas.visible&&grip.distanceTo(C.g.position)<1,'the hunter grabs Tomás',grip.toArray());
+ tickCut(4.5);check(story.tomas.position.z<grip.z-5,'Tomás is carried down the tunnel',story.tomas.position.z);
+ tickCut(2.3);tick(1);
+ check(S.running&&!cut&&P.raised&&P.bat>=.75&&!C.g.visible&&!story.tomas.visible&&$('tapePlay').hidden&&!renderer.domElement.style.filter,'playback restores the view and charge',P.bat);
+ const afterTape=cpSnap();cpRestore(beforeTape);tick(2);
+ check(!P.raised&&torchBeam.intensity>0&&itemFor('recorder').on,'before-tape checkpoint restores only the flashlight',current().id);
+ P.pitch=-.38;tick(2);key('KeyE');need(cut?.name==='lostTape','replay after rewind');skipScenes();tick(2);
+ check(!cut&&P.raised&&current().id==='larder'&&!story.tomas.visible&&!C.g.visible,'skip finishes the handoff exactly once',current().id);
+ cpRestore(afterTape);tick(2);
+ check(!cut&&P.raised&&P.got.recorder&&!itemFor('recorder').mesh.visible&&current().id==='larder','later checkpoint keeps the camera without replaying the tape',current().id);
+ key('KeyZ');check(P.zoom,'optical zoom restored',P.zoom);key('KeyZ');
  key('KeyF');tick(1);check(P.nv&&beam.intensity===0,'night-vision-turns-the-lamp-off','nv '+P.nv+', lamp '+beam.intensity);key('KeyF');tick(1);
  key('KeyQ');tick(1);check(!P.raised&&beam.intensity===0,'a-lowered-camera-turns-the-lamp-off','raised '+P.raised+', lamp '+beam.intensity);key('KeyQ');tick(1);
  // sight radius, chapter 4 road: NV on equals the lowered camera

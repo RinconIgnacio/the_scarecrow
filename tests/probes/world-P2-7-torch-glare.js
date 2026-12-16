@@ -28,7 +28,7 @@ const check=(ok,name,val)=>lines.push((ok?'PASS ':'FAIL ')+name+' :: '+val);
  if(!(wall-x0<3))throw Error('probe setup: no wall east of the tunnel pose');
  for(const gap of [1.2,.8,.4]){
   P.pos.set(wall-gap,0,z0);P.yaw=yaw;P.pitch=0;calm();tick(3);calm();
-  if(!P.raised||!torchBeam.intensity&&!beam.intensity)throw Error('probe setup: camera raised with the torch');
+  if(!torchBeam.intensity||!beam.intensity)throw Error('probe setup: torch switched on');
   const w=white();
   check(w<=.015,`facing the crypt wall at ${gap} m the torch blows out at most 1.5 % of the frame`,(w*100).toFixed(2)+' % at luminance >= 245 (torch '+torchBeam.intensity.toFixed(2)+', lamp '+beam.intensity+')');
  }

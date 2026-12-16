@@ -345,6 +345,12 @@ function buildCrypt(ctx){
  put(new THREE.TorusGeometry(.138,.014,4,12),rusty,at(-1.22,1.38,-6.8,pi/2));
  for(const tilt of [.25,1.82])box(iron,-1.22,1.38,-6.8,.021,.26,.018,0,tilt);
 
+ // The water main's inspection shelf is also the fixed viewpoint of the tape.
+ box(iron,-1.28,.87,-6.78,.62,.065,.62);
+ for(const z of [-6.99,-6.57])seg(rusty,[-1.47,.51,z],[-1.02,.84,z],.027);
+ const recorder=ctx.camcorder(group);
+ recorder.rotation.y=-.24;
+ halo(recorder,.046,.018,.13,.26,0xff2915,.96);
  // ---------- the larder: wrapped sacks on hooks and chains ----------
  const sackShapes=[1.5,1.65,1.8].map(L=>{
   const prof=[[0,-L],[.12,-L+.04],[.22,-L*.86],[.27,-L*.62],[.25,-L*.38],[.2,-L*.18],[.07,-.12],[.05,-.06],[.09,0]];
@@ -731,6 +737,7 @@ function buildCrypt(ctx){
   {kind:'bat',id:'b',label:'Tomar batería',x:13.3,y:.08,z:-46.9,mesh:battery()},
   {kind:'bottle',id:'botella',label:'Tomar botella',x:1.8,y:.05,z:-20.4,mesh:bottle()},
   {kind:'bottle',id:'botella',label:'Tomar botella',x:23.6,y:.05,z:-38,mesh:bottle()},
+  {kind:'obj',id:'recorder',label:'Recoger la cámara de Tomás',x:-1.12,y:.963,z:-6.74,mesh:recorder},
   {kind:'obj',id:'torch',label:'Recoger la linterna',x:.7,y:.04,z:-.9,mesh:torchMesh()},
   {kind:'obj',id:'bidon',label:'Tomar el bidón',x:23.25,y:0,z:-60.6,mesh:fuelCan()},
   {kind:'use',id:'gate',label:'Abrir el candado',x:23.25,y:1.25,z:-53.6,mesh:new THREE.Object3D()},

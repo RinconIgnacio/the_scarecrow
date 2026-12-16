@@ -45,8 +45,9 @@ const STORY={
    goals:[
     {id:'torch',kind:'obj',text:'Recoge la linterna de Nico',
      say:'NICO (desde arriba): ¡Lu! ¿Me oyes? ¡No veo nada!'},
-    {id:'larder',kind:'reach',point:'larder',text:'Sigue el túnel bajo el patio',
+    {id:'recorder',kind:'obj',text:'Busca la luz roja junto a la válvula',scene:'lostTape',
      say:'LUCÍA: Estoy bien. Creo. El túnel sigue hacia el norte.'},
+    {id:'larder',kind:'reach',point:'larder',text:'Sigue el túnel bajo el patio'},
     {id:'effigies',reply:'floor',kind:'reach',point:'effigies',text:'Cruza la despensa hacia el este',
      say:['NICO (desde arriba): Te oigo por las rejillas. Sigue hablando.','LUCÍA: ¿Oíste mis dos golpes?','NICO (desde arriba): Sí. Lu… el tercero vino de abajo.']},
     {id:'jacket',kind:'obj',text:'Revisa los espantapájaros cosidos'},
@@ -344,12 +345,15 @@ STORY.aftervoices={
   g.id==='jacket'?{...g,say:null}:g)};
  const route=[chapel,descent,{...house,outro:'lastCall'},harvest,wings,diner,station,bell,mill];
  STORY.journey=route.map((c,i)=>({...c,chapter:i+1,next:route[i+1]?.id||null}));
- Object.assign(STORY.stage,{ledger:'crypt',lastLight:'diner',coffee:'diner',call:'diner',millArrival:'mill',lastTape:'mill',blackout:'mill',openLeft:'mill',openRight:'mill'});
+ Object.assign(STORY.stage,{lostTape:'crypt',ledger:'crypt',lastLight:'diner',coffee:'diner',call:'diner',millArrival:'mill',lastTape:'mill',blackout:'mill',openLeft:'mill',openRight:'mill'});
  const clink={dur:3.45,line:'NICO: Lu… aquí.',caption:'NICO: Lu… aquí.  [Tintineo de taza]'};
  const answer='NICO: Tú, Lu. La noche que se fue mamá.';
  const question='LUCÍA: ¿Quién te enseñó lo de los golpes?';
  const door=x=>({from:[x*.82,1.6,-10.15],to:[x*.9,1.55,-11.4],look:[x,1.47,-14.5],fov:39});
  Object.assign(STORY.scenes,{
+  lostTape:[
+   {dur:13.4,from:[-1.04,.98,-6.98],to:[-1.04,.98,-6.98],look:[-.22,1.29,-10.3],fov:43,cue:'abduction'}
+  ],
   ledger:[
    {dur:4.25,from:[20.32,1.49,-20.74],to:[21.25,1.42,-20.8],look:[22.8,1.05,-22.3],lookTo:[22.48,.995,-22],fov:41,cue:'victim',line:'LUCÍA: Nico, aquí hay alguien. Abajo.'},
    {dur:3.95,from:[21.84,1.32,-26.43],to:[21.72,1.31,-26.87],look:[21.1,1.26,-29.25],fov:35,cue:'register'},

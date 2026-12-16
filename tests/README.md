@@ -58,3 +58,10 @@ Run `tests/probe.sh opening` to verify the old preview link still starts the dri
 Use a fresh browser origin to test the web build separately from the offline probes. With caching disabled, check that only one cover image and one hunter file load. Mobile should request `creeper-mobile.glb` and desktop should request `creeper.glb`. Inspect the first drive in both languages. The first voice line is embedded, then upcoming clips load from `assets/voices/`.
 
 Run `tests/probe.sh model-retry` to simulate a stall, a successful retry and a persistent failure. On the local server, interrupt the hunter download once and verify that just the interrupted model retries. A transfer that continues to receive bytes should finish even if it runs longer than 15 seconds. Fail both attempts and check that Retry restores the saved game after the server recovers. A stalled script should expose Retry after 20 seconds. The standalone HTML must still play both languages with no network.
+
+### Hearing and objective tuning
+
+Serve the project over HTTP and open [Footstep lab](../tools/footsteps.html). Pick a surface, sprint until the knocks, then walk, crouch or stop. The lab uses the game's pressure curve, rear cues and audio mixer. It loops a constant stride for comparison, independent of stamina and collisions. The radius shown is for open ground. A wall cuts it to 45%. The lab stays out of the game bundle.
+
+- `tests/probe.sh footsteps` checks the turn, capture, rewind, escape, locked belt, camera bearing and hearing at 20, 30 and 60 fps.
+- `tests/probe.sh goals-1-checkpoint-state-map` prints the first bearing at each goal alongside its starting position, navigation check and rebuilt state. Bearings are straight lines to the nearest available target. Timers and the two-door choice deliberately have no arrow.
