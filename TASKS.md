@@ -1,3 +1,5 @@
+- 16 dic · v45a. Piel del cazador restaurada al modelo aprobado (sin tintes de weatherHunter ni shader de cara). En curso: prototipo jugable del autobús varado según docs/CINEMATIC_STORYLINE.md §4 Acto IV.
+
 - 16 dic · v44a. Alas: esfuerzo según subida, despegue con empuje y primer golpe completo, frenado con alas adelantadas, caída con gravedad e impacto amortiguado. Siguen el ataque y la prueba en teléfono físico. Publicar en main cuando el usuario lo apruebe.
 - 16 dic · v44a. Comprobados el menú de capítulos y la portada en ambos modos, en español e inglés. Pasan las 258 comprobaciones de idioma y distribución, incluidas las de 375 por 667 con partida guardada.
 

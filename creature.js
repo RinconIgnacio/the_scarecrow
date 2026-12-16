@@ -147,12 +147,10 @@ function buildCreature(C){
   const limit=threshold+(body.geometry===far?-1:1);
   body.geometry=threshold&&eye.distanceToSquared(C.g.position)>limit*limit?far:full;
  };
- C.gaze={value:new THREE.Vector2()};
  C.motion=creatureMotion(C);
  C.resetPose=()=>{
   C.motion.reset();
   if(full)body.geometry=full;
-  C.gaze.value.set(0,0);
   for(const tip of fingers)tip.rotation.z=0;
   for(const [name,key,parent,x,y,z] of rest){
    if(!parent)continue;
@@ -196,22 +194,14 @@ function buildCreature(C){
    // colour space and let the actual texture supply the eyes and teeth.
    m.map.encoding=THREE.LinearEncoding;
    m.map.anisotropy=4;
+   // The approved look (creeperoptimized.blend, 13 Dec): the exported body
+   // texture, vertex colour and face PNG, with the original matte sheen. No
+   // runtime tint, painted eyes or wet coat on top of it.
    mesh.material=new THREE.MeshPhongMaterial({
     name:m.name,map:m.map,normalMap:m.normalMap,normalScale:new THREE.Vector2(.4,.4),
-    specular:0x0c0c0c,shininess:22,vertexColors:true,skinning:true,side:THREE.DoubleSide
+    specular:0x161515,shininess:19,vertexColors:true,skinning:true,side:THREE.DoubleSide
    });
-   if(m.name==='Hide'){
-    weatherHunter(mesh.geometry,joints,fingers);
-    const coat=mesh.material;
-    coat.specular.setHex(0x302f2e);
-    coat.shininess=36;
-    const rain=new SurfaceLoader().load('assets/coat-rain.webp?v=32a',undefined,undefined,()=>{
-     coat.specularMap=null;coat.specular.setHex(0x0c0c0c);coat.needsUpdate=true
-    });
-    rain.flipY=false;
-    coat.specularMap=rain
-   }
-   else mesh.material.onBeforeCompile=shader=>hunterFace(shader,C.gaze);
+   if(m.name==='Hide')curlClaws(mesh.geometry,joints,fingers);
    surfaces.push([mesh,mesh.material]);
    m.dispose();
    mesh.bind(skeleton,new THREE.Matrix4());
@@ -410,69 +400,19 @@ function creatureMotion(C){
 
 // The hide atlas scatters each garment over many islands. Dye in bind
 // space, using the same joint weights that keep the cloth on the actor.
-function weatherHunter(geometry,joints,fingers){
- const {color,position,skinIndex,skinWeight}=geometry.attributes;
- const leather=[1.16,.92,.75],iron=[.87,1.15,1.16],rust=[.71,.34,.27],bone=[1.27,1.09,.87];
+// The finger tips bend with their own bones: move the outer claw vertices
+// onto the tip joints. Geometry weights only, the colours stay as exported.
+function curlClaws(geometry,joints,fingers){
+ const {position,skinIndex,skinWeight}=geometry.attributes;
  const tips=joints.map(j=>joints.indexOf(fingers.find(tip=>tip.parent===j)));
- const dyes=joints.map(j=>{
-  if(j.name.startsWith('Wing'))return rust;
-  if(j.name.startsWith('Fingers'))return bone;
-  if(j.name==='Hat')return [.97,.81,.64];
-  if(j.name==='Head'||j.name==='Jaw')return iron;
-  return leather
- });
- for(let i=0;i<color.count;i++){
+ for(let i=0;i<position.count;i++){
   const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
-  let r=0,g=0,b=0;
-  for(let j=i*4;j<i*4+4;j++){
-   const w=skinWeight.array[j]/255;
-   if(!w)continue;
-   const k=skinIndex.array[j],dye=dyes[k],smooth=THREE.MathUtils.smoothstep;
-   const chest=joints[k].name==='Spine'?smooth(z,.065,.126)*(1-smooth(Math.abs(x),.09,.16))*
-    smooth(y,1.34,1.58)*(1-smooth(y,2,2.15)):0;
-   r+=w*(dye[0]+chest*(iron[0]-dye[0]));
-   g+=w*(dye[1]+chest*(iron[1]-dye[1]));
-   b+=w*(dye[2]+chest*(iron[2]-dye[2]))
-  }
   const tip=tips[skinIndex.getX(i)];
   if(tip>=0&&skinWeight.getX(i)===255&&z>.01&&Math.abs(x)>.575){
    const curl=Math.round(255*(1-THREE.MathUtils.smoothstep(y,1.091,1.188)));
    skinIndex.setY(i,tip);skinWeight.setXY(i,255-curl,curl)
   }
-  const fray=Math.sin(86*x+36*z)*Math.sin(33*y-77*z);
-  const mud=THREE.MathUtils.smoothstep(y+.055*fray,.12,.72);
-  const stain=z>0&&y>1.08&&y<1.96?THREE.MathUtils.smoothstep(x+.055*fray,.53,.67):0;
-  color.setXYZ(i,color.getX(i)*r*(.7+.3*mud+.055*fray),
-   color.getY(i)*g*(.49+.51*mud)*(1-.81*stain),color.getZ(i)*b*(.37+.63*mud)*(1-.82*stain))
  }
-}
-
-// Keep the original wrinkles, veins and teeth. The two eyes occupy
-// different parts of the face UVs, so the gaze travels with the skull.
-function hunterFace(shader,gaze){
- shader.uniforms.glance=gaze;
- shader.fragmentShader='uniform vec2 glance;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-  #include <map_fragment>
-  vec2 eye=vUv-(vUv.x<.5?vec2(.263,.274):vec2(.747,.276));
-  float lid=length(eye*vec2(10.8,33.));
-  vec2 iris=eye-vec2(glance.x,.002);
-  float radius=length(iris);
-  float cornea=(1.-smoothstep(.52,1.,lid))*smoothstep(.06,.25,diffuseColor.r);
-  vec3 amber=mix(vec3(.16,.038,.005),vec3(.94,.54,.14),1.-smoothstep(.014,.033,radius));
-  amber*=.8+.19*sin(atan(iris.y,iris.x)*47.);
-  amber*=smoothstep(.008,.013,radius);
-  vec3 irisColor=mix(diffuseColor.rgb*vec3(1.15,1.06,.87),amber,1.-smoothstep(.029,.033,radius));
-  irisColor+=vec3(1.6,1.42,1.05)*(1.-smoothstep(.002,.007,length(iris-vec2(.009,-.009))));
-  diffuseColor.rgb*=vec3(1.04,1.28,1.12);
-  diffuseColor.rgb=mix(diffuseColor.rgb,irisColor,cornea);
-  float closed=1.-smoothstep(-.038,-.026,eye.y-.065*glance.y);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.066,.049,.04),closed*(1.-smoothstep(.63,1.,lid)));
-  float wound=length((vUv-vec2(.67,.741))*vec2(8.,15.));
-  float trail=abs(vUv.x-.67+.092*(vUv.y-.74)+.006*sin(vUv.y*85.));
-  float drip=(1.-smoothstep(.001,.014,trail))*smoothstep(.71,.76,vUv.y)*(1.-smoothstep(.85,.88,vUv.y));
-  float blood=max(drip,1.-smoothstep(.1,1.,wound));
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.009,.005)*(.58+diffuseColor.r),blood);
- `)
 }
 
 // Two links in parent space. The pole keeps the elbow or knee on the
