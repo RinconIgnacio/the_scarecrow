@@ -133,18 +133,17 @@ function coachDirector(g){
   ines:{fig:figure(g.lambert(0x6a2f2a),g.lambert(0x2c2a33),null),name:'Inés'},
   dani:{fig:figure(g.lambert(0x4b5a3a),g.lambert(0x31353b),null),name:'Dani'}
  };
- const spots={nico:[0,3.3],ramon:[-.68,-4.5],ines:[.76,-.95],dani:[-.76,1.45]};
+ const spots={nico:[.76,2.7],ramon:[-.68,-4.5],ines:[.76,-.95],dani:[-.76,1.45]};
  let st,t,beat,saved,lead,taken,decision,watchT,roofZ,windowAt,stepT,dust,flick,quiet;
  const world=(x,z)=>here.set(coach.X+x,0,coach.Z0+z);
- function put(id,x,z,yaw){const p=people[id];world(x,z);p.fig.position.set(here.x,g.height(here.x,here.z),here.z);p.fig.rotation.set(0,yaw,0);p.fig.visible=true;p.alive=true;p.follow=false;p.stayed=false;p.panic=false;p.cower=false;sit(p,false)}
+ function put(id,x,z){const p=people[id];world(x,z);p.fig.position.set(here.x,g.height(here.x,here.z),here.z);p.fig.rotation.set(0,Math.PI,0);p.fig.visible=true;p.alive=true;p.follow=false;p.stayed=false;p.panic=false;p.cower=false;sit(p,true)}
  // Seated: hips at the cushion, thighs forward, the shins hidden by the seat in front.
  function sit(p,on){p.seated=on;p.fig.upper.position.y=on?.5:.92;for(const l of p.fig.legs){l.position.y=on?.52:.94;l.rotation.x=on?-1.45:0}}
  function reset(){
   coach.leaving=false;coach.rearOpen=false;
   st='settle';t=0;beat=0;hold=0;escT=0;overDone=0;dive=null;bust=0;saved=null;lead=null;taken=[];decision=null;watchT=0;roofZ=coach.L/2;windowAt=null;stepT=0;flick=0;quiet=0;
   coach.reset();coach.setActive(true);coach.openFront(false);coach.openRear(false);
-  for(const [id,[x,z]] of Object.entries(spots))put(id,x,z,id==='ramon'?0:Math.PI);
-  people.ramon.fig.rotation.y=Math.PI;sit(people.ramon,true);sit(people.ines,true);sit(people.dani,true);people.ines.fig.rotation.y=people.dani.fig.rotation.y=Math.PI;
+  for(const [id,[x,z]] of Object.entries(spots))put(id,x,z);
   C.g.visible=false;C.fly=false;C.y=0;C.state='wait';C.timer=Infinity;
  }
  const owns=()=>st!=='escape'&&st!=='end';
@@ -357,5 +356,5 @@ function coachDirector(g){
   const alive=Object.entries(people).filter(([,p])=>p.alive&&!p.stayed).map(([,p])=>p.name),stayed=Object.values(people).filter(p=>p.stayed).map(p=>p.name);
   return {alive,stayed,taken:taken.map(id=>people[id].name),decision}
  }
- return {reset,tick,escapeTick,owns,use,summary,people,get state(){return st},end(){st='end'}}
+ return {reset,tick,escapeTick,owns,use,summary,people,get state(){return st},end(){st='end';sit(people.nico,false)}}
 }

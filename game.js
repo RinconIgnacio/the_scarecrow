@@ -691,7 +691,7 @@ function updObj(){
  const before=$('obj').innerHTML,c=chap(),line=(ok,text)=>`<div class="${ok?'ok':''}">${text}</div>`;
  $('obj').innerHTML=(c.any?c.goals:[current()].filter(Boolean)).map(g=>g.kind==='collect'&&!g.items?line(false,tr(g.text)+` ${g.ids.filter(gotId).length}/${g.ids.length}`):g.kind==='collect'?
   '<span class="task">'+tr(g.text)+' '+g.ids.filter(gotId).length+'/'+g.ids.length+'</span>'+g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(night&&marks[3].done?'Lleva a Nico a la camioneta':g.text)+(g.siege?siegeClock(g):g.kind==='survive'&&g===started?survBar(g):''))).join('')
-  +(night?(marks[3].done?'':`<div class="tapes">${tr(nightLead())}</div>`):`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`)
+  +(proto?'':night?(marks[3].done?'':`<div class="tapes">${tr(nightLead())}</div>`):`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`)
   +(P.bottles?`<div class="tapes">${tr('Botellas')} ${P.bottles} · ${TOUCH?'G':'[G]'} ${tr('lanzar')}</div>`:'');
  $('tbG').dataset.count=String(P.bottles);
  $('tbG').disabled=!P.bottles;
@@ -939,7 +939,7 @@ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElemen
 function begin(id){away=false;$(id).classList.add('hide');disarmAll();$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
 $('go').onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress($('go')))return;newRun();startChapter(0,'start')};
 $('resume').onclick=()=>begin('pause');
-$('retry').onclick=()=>proto?startProto('over'):cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{newRun();startChapter(0,'win')};
+$('retry').onclick=()=>proto?startProto('over'):cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{if(proto)return startProto('win');newRun();startChapter(0,'win')};
 renderer.domElement.addEventListener('click',()=>{
  // While the mouse is captured the lens button cannot receive a click.
  if(cut?.lens&&document.pointerLockElement===renderer.domElement)zoomRoad();
@@ -2483,7 +2483,7 @@ function glimpse(){
 // only during long quiet stretches, never on a forced run or a safe exit.
 function canEcho(){
  const g=current();
- return C.state==='wait'&&C.timer>20&&!chap().harvest&&Z.id!=='diner'&&g&&!g.chase&&g.kind!=='survive'&&g.kind!=='exit'
+ return !proto&&C.state==='wait'&&C.timer>20&&!chap().harvest&&Z.id!=='diner'&&g&&!g.chase&&g.kind!=='survive'&&g.kind!=='exit'
 }
 // Shuffle only the entries that fit this stretch of the route. A rewind
 // clears the danger but keeps the draw history, so it can't replay the trap.
@@ -3007,7 +3007,7 @@ const stored=(k,v)=>{try{return JSON.parse(localStorage.getItem(savePrefix+k))??
 const tapeIds=v=>Array.isArray(v)?[...new Set(v.filter(i=>Number.isInteger(i)&&i>=0&&i<STORY.tapes.length))]:[];
 function loadTapes(){P.tapes=tapeIds(stored('tapes',[]))}
 function saveTapes(){store('tapes',tapeIds([...tapeIds(stored('tapes',[])),...P.tapes]))}
-function storyTitle(c){return (night?tr('RUTA 9'):tr('CAPÍTULO '+ROMAN[c.chapter-1]))+' · '+tr(c.title)}
+function storyTitle(c){return (c===proto?tr('Prototipo'):night?tr('RUTA 9'):tr('CAPÍTULO '+ROMAN[c.chapter-1]))+' · '+tr(c.title)}
 function chapterLabel(){const c=chap();if(night)return ['RUTA 9',c.title];return c.harvest?STORY.chapters[Math.min(parts(),3)]:['CAPÍTULO '+ROMAN[c.chapter-1],c.title]}
 // Collect and pick-up goals finish on their own; the rest are finished by done().
 function finished(g){if(g.kind==='film')return marks[0].done;return g.kind==='collect'?g.ids.every(gotId):g.kind==='obj'?gotId(g.id):false}
@@ -3124,6 +3124,7 @@ function onGoal(g){
  if(skipping)console.warn('campaign: no way to finish goal '+g.id+' in zone '+Z.id+'; skipping it');
  if(g.say&&!(night&&marks[3].done))speak(g.say);
  if(g.id==='jacket'&&pocket&&!pocket.done)msg(TOUCH?'Graba las puntadas del bolsillo · NV + 2×':'Graba las puntadas del bolsillo · F + Z',6);
+ if(proto)return; // The coach director owns Nico, including after the group splits.
  const escort=g.nico||night&&marks[3].done;
  story.nico.visible=!!escort&&Z.farm;if(escort&&!story.nico.userData.near)meetNico();
  story.nico.userData.near=!!escort;
@@ -3409,6 +3410,7 @@ function coachLight(dt){
  for(const id of ['horn','rear','dani'])itemFor(id)?.mesh.traverse(m=>{if(m.name==='pickup')m.visible=false});
 }
 function startProto(screen){
+ newRun();tapeRun=null;
  const c=STORY.prototypes[0];
  proto=c;coachDir=coachDir||coachDirector({coach,C,P,fx,speak,msg,soundAt,inView,figure:story.figure,THREE,nico:story.nico,
   lambert:c=>new THREE.MeshLambertMaterial({color:c}),height:(x,z)=>Hollow.height(x,z),collide,now:()=>S.t,
@@ -3416,9 +3418,8 @@ function startProto(screen){
  reset(true);P.bat=.8;applyChapter();coachDir.reset();
  if(screen)begin(screen);
  place(spawnPoint(c));resumePlay();card('PROTOTIPO','SIN CAMINO A CASA');advance();
- tapeRun=null;
 }
-function leaveProto(){if(!proto)return;proto=null;coachIn=0;setNV(P.nv);coach.setActive(false);for(const p of Object.values(coachDir.people))p.fig.visible=false;C.roofWalk=false}
+function leaveProto(){if(!proto)return;coachDir.end();proto=null;coachIn=0;setNV(P.nv);coach.setActive(false);for(const p of Object.values(coachDir.people))p.fig.visible=false;C.roofWalk=false}
 function protoEnd(){
  const r=coachDir.summary();coachDir.end();P.won=true;S.running=false;
  const alive=r.alive.join(', ')||'nadie',lost=r.taken.length?r.taken.join(', '):'nadie';
@@ -3462,12 +3463,12 @@ $('chapters').onclick=()=>{
  const furthest=devMode?CAMPAIGN.length:stored('chapter',0);
  $('chapterList').replaceChildren(...CAMPAIGN.map((c,i)=>{
   const li=document.createElement('li'),b=document.createElement('button'),label=document.createElement('span'),arm=document.createElement('span');
-  label.textContent=(devMode?(i+1)+'. ':'')+storyTitle(c);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
+  b.className='campaignEntry';label.textContent=(devMode?(i+1)+'. ':'')+storyTitle(c);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
   b.onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress(b))return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start');
    if(devMode&&$('devSkip').checked)while(cut)endCut()};
   li.append(b);return li}),
   ...(devMode?STORY.prototypes.map(c=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=tr('Prototipo')+' · '+tr(c.title);
-   b.onclick=()=>{if(!modelsReady())return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startProto('start')};li.append(b);return li}):[]));
+   b.onclick=()=>{if(!modelsReady())return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');startProto('start')};li.append(b);return li}):[]));
  chapterMenu.showModal();
 };
 showDev();showChapters();
@@ -3481,6 +3482,7 @@ function showContinue(){const r=savedRun(),c=r&&CAMPAIGN[chapterIndex(r.ch)];$('
 $('continue').onclick=()=>{const r=savedRun();if(!r||!modelsReady())return;tapeRun=r;CH=chapterIndex(r.ch);cpRestore(r.cp,'start')};
 // Menú principal: the run stays at its last checkpoint; Continuar picks it up.
 function toTitle(){
+ leaveProto();
  for(const id of ['pause','over','win'])$(id).classList.add('hide');disarmAll();
  S.running=S.started=false;stopThreat();AC?.suspend();clearInput();
  clearHud();   // no message or caption left over the title
@@ -3495,12 +3497,16 @@ for(const b of document.querySelectorAll('.pickChapter'))b.onclick=$('chapters')
 // the first swaps the button's label (its first span) for its warning (its second span), which stays until a click
 // lands anywhere else or its screen closes. No timer: a warning that undid itself made the next press arm it again.
 function disarm(b){const [label,arm]=b.querySelectorAll(':scope>span');label.hidden=false;arm.hidden=true}
-function disarmAll(){for(const b of document.querySelectorAll('.restart,#go,#chapterList button'))disarm(b)}
+function disarmAll(except){for(const b of document.querySelectorAll('.restart,#go,.campaignEntry'))if(b!==except)disarm(b)}
 function secondPress(b){
  const [label,arm]=b.querySelectorAll(':scope>span'),armed=!arm.hidden;disarm(b);if(armed)return true;
  label.hidden=true;arm.hidden=false;return false}
-document.addEventListener('click',e=>{const t=e.target.closest?.('button');for(const b of document.querySelectorAll('.restart,#go,#chapterList button'))if(b!==t)disarm(b)},true);
-for(const b of document.querySelectorAll('.restart'))b.onclick=()=>{if(secondPress(b))cpRestore(tapeRun.start,b.closest('.scr').id)};
+document.addEventListener('click',e=>disarmAll(e.target.closest?.('button')),true);
+for(const b of document.querySelectorAll('.restart'))b.onclick=()=>{
+ if(!secondPress(b))return;
+ const screen=b.closest('.scr').id;
+ if(proto)startProto(screen);else cpRestore(tapeRun.start,screen)
+};
 showContinue();focusTitle();
 function playAll(names,done){const [first,...rest]=names;play(first,rest.length?()=>playAll(rest,done):done)}
 function afterIntro(){
@@ -3627,7 +3633,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   const va=Math.round((C.state==='hunt'?1:C.aware)*20)/20;if(va!==vigA){vigA=va;$('vig').style.setProperty('--aware',va)}
   const stress=Math.max(P.fear,danger*.76);
   encounters.tick(dt);if(P.dead)return;
-  if(Z.farm&&S.running&&!cut&&!encounters.active)echoes.step(S.t,dt,stress,!!current()?.siege,$('steady').checked||reduced.matches,chap().id);
+  if(!proto&&Z.farm&&S.running&&!cut&&!encounters.active)echoes.step(S.t,dt,stress,!!current()?.siege,$('steady').checked||reduced.matches,chap().id);
   hb-=dt;if(stress>.15&&hb<0){heart(.29+stress*.63);hb=1.13-stress*.61}
   // Mute ambience at the output. Skipping the random draws would change the hunter’s next move.
   const ambience=echoes.hushed?0:1;
@@ -3672,7 +3678,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
    $('over').classList.remove('hide');
    const line=OVER_LINES[deathAt]||OVER_LINES.field;
    $('overLine').textContent=tr(line);dialogue?.play(line,language.current);
-   $('overCp').textContent=tr('La cinta vuelve a: «{goal}»').replace('{goal}',tr(chap().goals.find(g=>g.id===tapeRun?.cp.g)?.text||''));$('retry').focus({preventScroll:true})}}
+   $('overCp').textContent=proto?storyTitle(proto):tr('La cinta vuelve a: «{goal}»').replace('{goal}',tr(chap().goals.find(g=>g.id===tapeRun?.cp.g)?.text||''));$('retry').focus({preventScroll:true})}}
 
  if(!P.dead){
   camera.rotation.set(P.pitch,P.yaw,0);

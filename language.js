@@ -13,7 +13,7 @@ const language=(()=>{
  'Se quedó en el autobús':'Stayed on the bus',
  'Se lo llevó':'Taken',
  'nadie':'nobody',
- 'Mira la carretera por el parabrisas. La cámara ve más lejos.':'Watch the road through the windscreen. The camera sees further.',
+ 'Usa el zoom o la visión nocturna. Mira al final de los faros.':'Use zoom or night vision. Look where the headlights end.',
  'Escucha el techo. Que nadie abra la puerta.':'Listen to the roof. Nobody opens the door.',
  'Decide: el claxon de Ramón o la puerta trasera':'Decide: Ramón\'s horn or the rear door',
  'Lleva al grupo a la casa con luz, al suroeste':'Take the group to the lit house, to the southwest',

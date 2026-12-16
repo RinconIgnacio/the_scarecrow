@@ -1,3 +1,5 @@
+- 16 dic · v45g. Corregidos el acceso, reinicio y seguimiento de Nico. Pruebas de menú y recorrido táctil automatizado correctas. Pendientes el guion de enlace, prueba en teléfono real, pasajeros, persecución y aprobación antes de publicar.
+
 - 16 dic · v45f. Vídeo del recorrido completo grabado (solo local, sin audio: Chromium sin cabeza no lo captura; subtítulos quemados). Pendiente del propietario: jugar el prototipo y decidir. Siguen: pasajeros con modelo humano real en vez de maniquíes, persecución más presente tras la pasada, prueba táctil completa del prototipo, publicación en main solo con aprobación.
 
 - 16 dic · v45e. Huida: pasada aérea con decisión agacharse o seguir (se lleva al último de la fila). Diálogo ya no pisa los golpes. Siguen: figuras de pasajeros (maniquíes), vídeo final, prueba táctil del prototipo.
