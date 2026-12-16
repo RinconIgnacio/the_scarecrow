@@ -201,6 +201,7 @@ function runChecks(){
   check(farm.update(7.08,false)>.35,'lightning');
   check(farm.update(7.08,true)===0,'reduced motion lightning');
   check(farm.truck.position.z===80,'truck reset');
+  check(CAMPAIGN.map(c=>c.id).join()==='chapel,drain,house,harvest,wings,diner,station,bell,mill'&&!document.getElementById('switchStory'),'single nine-chapter campaign');
   const lines=[...STORY.chapters.flat(),...STORY.tapes.map(t=>t.line),...Object.values(STORY.scenes).flat().map(s=>s.line).filter(Boolean)];
   document.querySelector('[data-lang=en]').click();check(lines.every(l=>tr(l)!==l),'story translated');document.querySelector('[data-lang=es]').click();
   const harvest=()=>startChapter(chapterIndex('harvest'),'start');

@@ -28,7 +28,7 @@ The storm should help the player read the road. Let the sky reflect in the wheel
 
 The campaign opens at dusk inside the moving pickup. Look back through the rear window before
 showing the paused recording. By the ditch, the farm has returned to its storm lighting.
-La última cinta keeps its night opening.
+All entry links lead to the nine chapters of The Last Harvest.
 
 Hold the chapel sighting across the fence. The window picks out the hat and the shifting weight
 of the coat. Even lightning must leave the face in silhouette. Keep all three views with the

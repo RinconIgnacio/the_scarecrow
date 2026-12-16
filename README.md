@@ -86,7 +86,7 @@ The creature has a separate flight sound. Its whistle is rare, fades with distan
 ## Run it
 Run `python -m http.server 3000` in this folder and open http://localhost:3000/. For offline play, run `python bundle.py` and open `The-Scarecrow.html`. See [HANDOFF.md](HANDOFF.md) for PC setup and deployment.
 
-GitHub Pages serves `main`. This development build is separate from that release.
+GitHub Pages serves `main`. All links, including the former night and opening links, lead to the nine chapters of The Last Harvest. Legacy save data stays separate.
 
 ## Playtesting
 
@@ -121,7 +121,7 @@ The title starts moving automatically, including when reduced camera motion is e
 
 The speaker button starts or mutes menu music. A first click elsewhere in the menu also enables it, except when starting the game. The music slider is independent of master volume. The title fades in over 6 seconds and fades out over 1.4 seconds on Play.
 
-Sound effect licenses and credits are listed in assets/audio-credits.txt. The menu and pursuit use **Low Pressure Swells — Low Bass Continuation** (Take 2), created with [Suno](https://suno.com/) for this personal, non-commercial game. The recording in assets/audio/music/hunt.mp3 is included in the standalone build. It is not licensed for commercial use.
+Sound effect licenses and credits are listed in assets/audio-credits.txt. The menu, cinematic score and pursuit use **Low Pressure Swells — Low Bass Continuation** (Take 2), created with [Suno](https://suno.com/) for this personal, non-commercial game. The recording in assets/audio/music/hunt.mp3 is included in the standalone build. It is not licensed for commercial use.
 
 ### Title playback
 

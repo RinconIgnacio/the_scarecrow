@@ -133,6 +133,7 @@ const lantern=new THREE.PointLight(0xffa050,.7,12,1.6);lantern.position.set(36,3
 box(.2,.3,.2,new THREE.MeshBasicMaterial({color:0xffb060}),36,3.45,-12,0,0,false);
 for(const x of [-14.5,-13.6,-13.2])box(.06,.25,.06,new THREE.MeshBasicMaterial({color:0xffe0a0}),x,1.13,-79.6,0,0,false);
 const cullScenery=farm.batchScenery();
+const flightLead=new THREE.Vector3();
 const crows=createCrows(scene,blds,flushCrow);
 const wingShadow=createWingShadow(scene);
 // The farm's first crossing (crossing()) is never seen: only its wingbeat and the shadow of its
@@ -520,15 +521,11 @@ const tape=hands.camcorder(post);tape.position.set(-.504,.06,-.344);tape.rotatio
 const playButton=$('go');
 let modelState='loading';
 function showModelState(){
- if(night){
-  for(const b of document.querySelectorAll('.restart'))b.querySelector('span').textContent=tr('Reiniciar noche');
-  $('logTab').querySelector('span').textContent=tr('Grabaciones');
- }
  const resume=$('continue');
  resume.disabled=$('chapters').disabled=modelState!=='ready';
  playButton.disabled=modelState==='loading';
  playButton.setAttribute('aria-busy',String(playButton.disabled));
- const ready=!resume.hidden?'Nueva partida':opening?'Jugar avance':night?'Jugar · La última cinta':'Jugar';
+ const ready=!resume.hidden?'Nueva partida':'Jugar';
  playButton.querySelector('span').textContent=tr({loading:'Cargando…',ready,failed:'Reintentar'}[modelState]);
  $('modelError').hidden=modelState!=='failed';
 }
@@ -1382,7 +1379,7 @@ function nextShot(){
  // weather.js strikes when (t+24)%31 reaches 0, so shift the storm clock to land one on cue.
  if(shot.flash!=null)cineOffset=((7-S.t-cut.clock-shot.flash)%31+31)%31;
  // Let the score climb through the turn, then give Nico the silence.
- const levels={chapelSighting:[.42,.65,.88,0],fall:[0,.42,.65],taken:[.35,.55,.7,.86,.26]};
+ const levels={chapelSighting:[.42,.65,.88,0],fall:[0,.42,.65],taken:[.35,.55,.7,.86,.26],ledger:[.18,.38,.5],millArrival:[.38,.53],blackout:[.44,.13,0,0]};
  if(levels[cut.name])sound?.tension?.((levels[cut.name][cut.i]||0)*Number($('musicVolume').value)/100);
  if(shot.caption||shot.line)subtitle(shot.caption||shot.line,shot.dur+.4,shot.line||null);
  else{dialogue?.stop();subT=0;$('sub').classList.remove('on');$('sub').textContent=''}
@@ -1419,7 +1416,7 @@ function tickCut(dt){
   if(replay&&cut.t>=2.5&&!lens.used){lens.yaw=lens.pitch=0;zoomRoad()}
   if(replay&&lens.zoom)lens.used=true;
   camera.rotateY(lens.yaw);camera.rotateX(lens.pitch);
-  const target=replay?(lens.zoom?13.5:24):(lens.zoom?25:48);
+  const target=replay?(lens.zoom?13.5:24):(lens.zoom?25:(shot.fov||48));
   camera.fov+=(target-camera.fov)*Math.min(1,dt*9);camera.updateProjectionMatrix()
  }
  if(cut.t>=shot.dur)nextShot()
@@ -2255,7 +2252,7 @@ const chap=()=>CAMPAIGN[CH];
 const gotId=id=>id==='candado'?P.unlocked:!!P.got[id];
 const goalDone=g=>!!P.done?.[g.id];
 const current=()=>chap().goals.find(g=>!goalDone(g));
-const savePrefix=journey?'the-scarecrow.harvest.':opening?'the-scarecrow.opening.':night?'the-scarecrow.night.':'the-scarecrow.';
+const savePrefix='the-scarecrow.harvest.';
 const store=(k,v)=>{try{localStorage.setItem(savePrefix+k,JSON.stringify(v))}catch(e){}};
 const stored=(k,v)=>{try{return JSON.parse(localStorage.getItem(savePrefix+k))??v}catch(e){return v}};
 // Tape ids are indexes into STORY.tapes; a stored list that is not an array, or holds anything else, is cleaned up.
@@ -2606,21 +2603,12 @@ function chooseVoice(end){
 }
 function finish(){
  P.won=true;weatherAudio();S.running=false;store('chapter',CAMPAIGN.length-1);
- if(journey){
-  const rescued=P.bay==='right',line=rescued?STORY.night.together:STORY.night.passenger;
-  const scenes=rescued?['openRight','home']:['openLeft','passenger'];
-  if(P.tapes.length===STORY.tapes.length)scenes.push('truth');
-  return playAll(scenes,()=>{
-   $('winStory').textContent=tr(line);showWin();dialogue?.play(line,language.current)
-  })
- }
- if(opening)return play('lastCall',showWin);
- if(night){
-  const end=ending=>{$('winStory').textContent=tr(STORY.night[ending]);play(ending,()=>{showWin();dialogue?.play(STORY.night[ending],language.current)})};
-  if(marks[3].done&&echoes.knows())return play('secondVoice',()=>chooseVoice(end));
-  return end(marks[3].done?'together':'alone');
- }
- play('epilogue',()=>P.tapes.length===STORY.tapes.length?play('truth',showWin):showWin())
+ const rescued=P.bay==='right',line=rescued?STORY.night.together:STORY.night.passenger;
+ const scenes=rescued?['openRight','home']:['openLeft','passenger'];
+ if(P.tapes.length===STORY.tapes.length)scenes.push('truth');
+ return playAll(scenes,()=>{
+  $('winStory').textContent=tr(line);showWin()
+ })
 }
 // Play, Play again or a chapter picked from the menu starts a new run.
 function newRun(){campaignT=0;filmed.clear();P.bat=.6;P.bottles=0}
@@ -2703,7 +2691,7 @@ function afterIntro(){
  advance();
  tapeRun={v:2,ch:c.id,start:{...cpSnap(),opening:true}};tapeRun.cp=tapeRun.start;cpWant=false;store('run',tapeRun);   // always: a chapter always has a checkpoint
 }
-const predator=createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,panAt});
+const predator=createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,soundAt});
 loadTapes();reset(true);applyChapter();camera.position.set(.4,1.62,75);
 // Metres from the eye to what the held torch lights first, up to TORCH_NEAR: the floor under a lowered view, or the
 // first collider straight ahead (a 2D ray, as blocked() reads them). Close up the torch dims, so face-first into a
@@ -2723,7 +2711,17 @@ function world(dt,T){
  const range=P.nv?91:63;
  if(Z.farm){
  // it flushes them as it passes: an omen
- crows.update(dt,cut||P.dead||P.won?null:P,S.t,!cut&&C.g.visible&&C.state!=='wait'?C.pos:null);
+ // A bird sees the flight path a fraction before it reaches the roof.
+ // This cue only uses the hunter's motion, never a hidden player's location.
+ let omen=null;
+ if(!cut&&Z.farm&&C.state!=='wait'&&(C.g.visible||C.firstPass)){
+  omen=C.pos;
+  if(C.fly&&C.y>2.5){
+   const yaw=C.firstPass&&C.state==='flyby'?C.passYaw+Math.PI:C.yaw;
+   omen=flightLead.set(C.pos.x+7*Math.sin(yaw),C.y,C.pos.z+7*Math.cos(yaw))
+  }
+ }
+ crows.update(dt,cut||P.dead||P.won?null:P,S.t,omen);
  const steady=$('steady').checked||reduced.matches;
  const flash=farm.update(S.t+cineOffset+(cut?cut.clock:0),steady);
  moon.intensity=.79+flash*1.65;

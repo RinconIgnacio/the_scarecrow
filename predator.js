@@ -1,6 +1,6 @@
 // A sound is a single event. A scent is an old patch of ground. Neither
 // provides velocity or a live target to a predator that cannot see the player.
-function createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,panAt}){
+function createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,soundAt}){
  const {clamp,smoothstep}=THREE.MathUtils;
  const tracks=[];
  let sound=null,stamp=0,sniff=0,cooldown=0,flight=null,warned=false;
@@ -76,7 +76,7 @@ function createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,panAt}){
    if(!see||C.state!=='hunt'||C.y>16||cooldown>0||distance<12||distance>38||
       inCorn(P.pos)&&P.crouch||!clearRun(C.pos,C.last))return null;
    C.fly=true;C.approach=null;flight={part:'climb',t:0,side:rnd(0,1)<.5?-1:1};
-   fx('flap',.32,{rate:.81,pan:panAt(C.pos)});
+   fx('flap',.32,{rate:.81,pos:soundAt(C.pos,C.y+1.8)});
   }
   const f=flight;
   f.t+=dt;
@@ -93,7 +93,7 @@ function createPredator({C,P,bAt,inCorn,blocked,airObstacles,rnd,msg,fx,panAt}){
    // Even a close run has a full second of warning before contact.
    Object.assign(f,{part:'dive',t:0,aim,end,length,speed:Math.min(16,length/1.08)});
    msg('¡En picado! Esquiva hacia un lado.',1.38);
-   fx('swish',.36,{rate:.65,pan:panAt(C.pos)});
+   fx('swish',.36,{rate:.65,pos:soundAt(C.pos,C.y+1.8)});
   }
   const remaining=C.pos.distanceTo(f.end);
   if(remaining<.72||f.t>4){

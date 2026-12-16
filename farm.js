@@ -420,12 +420,11 @@ function buildFarm(scene,camera,cols,rnd,canvasTex,touch){
    // Iron collars, gutter shoe and a scuffed stone apron behind the drain.
    plankAt(iron,w/2+.32,4.37,-5.24,.27,.29,.32);
    plankAt(iron,w/2+.35,2.72,-5.24,.11,3.12,.13);
-   plankAt(iron,w/2+.35,.88,-4.72,.11,1.24,.13,0,-1.04);
-   plankAt(iron,w/2+.35,.45,-4.2,.13,.31,.15);
+   plankAt(iron,w/2+.35,.66,-5.24,.11,1.05,.13);
    for(const y of [1.46,3.72,4.24])
     plankAt(iron,w/2+.29,y,-5.24,.31,.06,.21);
-   plankAt(footing,w/2+.22,.67,-4,.22,.76,1.68);
-   plankAt(iron,w/2+.26,1.05,-4,.26,.065,1.78);
+   plankAt(footing,w/2+.05,.30,-4,.10,.52,1.68);
+   plankAt(iron,w/2+.05,.56,-4,.10,.045,1.78);
   }else{
    plankAt(paint,-3.5,ridge-.86,-2,.88,2.78,.94,.04);
    plankAt(iron,-3.55,ridge+.51,-2,1.09,.17,1.14,.04);
