@@ -549,6 +549,7 @@ const echoes=buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundA
   subtitle(line,readT(line));return true
  }});
 function reset(first){
+ encounters.reset();
  roadPass=null;
  sound?.clearEffects?.();
  echoes.reset();
@@ -984,13 +985,18 @@ function showWin(){document.exitPointerLock?.();
  $('winTruth').hidden=opening||night||P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide');
  store('run',null);tapeRun=null;$('again').focus({preventScroll:true})}
 // The game-over line fits where she was caught.
-const OVER_LINES={steps:'Había dos pares de pasos en la cinta. Cuando oigas los otros, detente o agáchate.',field:'La grabación termina en un borrón de alas y dientes.',
+const OVER_LINES={
+ gaze:'No podía dejar de mirarlo. La próxima vez, mira al suelo o date la vuelta.',
+ signal:'La cara estaba dentro de la imagen. Baja la cámara en cuanto aparezca.',
+ swoop:'Las alas rozaron el suelo. Agáchate y espera a que pasen.',
+ steps:'Había dos pares de pasos en la cinta. Cuando oigas los otros, detente o agáchate.',field:'La grabación termina en un borrón de alas y dientes.',
  house:'La cámara cae sobre las tablas del piso. Sigue grabando una puerta abierta.',
  crypt:'La linterna rueda debajo de la mesa. Una mano cae junto a la mía.',
  mill:'Se detiene la cinta. Algo sigue dando vueltas en el molino.',
  station:'La cinta termina sobre el piso de la comisaría. Algo sigue respirando cerca del micrófono.'};
 let deathAt='field';
 function die(){
+ encounters.clear();
  dialogue?.stop();
  echoes.clear();
  predator.cancel();
@@ -1471,7 +1477,7 @@ function zoomRoad(){
 }
 $('roadLens').onclick=zoomRoad;
 function play(name,done){
- silence();
+ encounters.clear();silence();
  echoes.clear();
  shelve();
  stopThreat();predator.cancel();
@@ -2075,22 +2081,178 @@ function canEcho(){
  const g=current();
  return C.state==='wait'&&C.timer>20&&!chap().harvest&&Z.id!=='diner'&&g&&!g.chase&&g.kind!=='survive'&&g.kind!=='exit'
 }
+// Shuffle only the entries that fit this stretch of the route. A rewind
+// clears the danger but keeps the draw history, so it can't replay the trap.
+const encounters=(()=>{
+ const warning=$('omen'),hint=$('omenHint'),bar=$('omenBar');
+ const used=new Set();
+ let event=null,last='',next=0,walk=0,seed,goal;
+ const roll=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ function clear(){
+  if(!event)return;
+  if(event.kind==='crawl')story.double.visible=false;
+  if(event.kind==='swoop')wingShadow.hide();
+  warning.hidden=true;$('hud').classList.remove('interference');
+  event=null;walk=0;next=S.t+12+roll()*16
+ }
+ function reset(){
+  clear();seed=crypto.getRandomValues(new Uint32Array(1))[0];
+  // Give the truck, its dialogue and the first wing shadow their own space.
+  next=(chap().id==='chapel'?16:6)+roll()*6;walk=0
+ }
+ function choose(kinds){
+  let pool=kinds.filter(k=>k!==last&&!used.has(k));
+  if(!pool.length){used.clear();pool=kinds.filter(k=>k!==last)}
+  if(!pool.length)return;
+  last=pool[Math.floor(roll()*pool.length)];used.add(last);
+  return last
+ }
+ // A clear line in the player's forward cone, never on the far side of a door.
+ function ahead(yaw,d){
+  const p=new THREE.Vector3(P.pos.x-d*Math.sin(yaw),0,P.pos.z-d*Math.cos(yaw));
+  return Math.abs(p.x)<116&&Math.abs(p.z)<116&&!blocked(P.pos.x,P.pos.z,p.x,p.z,true)&&!walls[cellIndex(p.x,p.z)]?p:null
+ }
+ function begin(){
+  const side=roll()<.5?-1:1,yaw=P.yaw+side*(.06+roll()*.13);
+  const far=ahead(yaw,12+roll()*3),near=ahead(yaw,5+roll()*2);
+  const kinds=['whisper'];
+  if(P.raised&&!P.broken)kinds.push('signal');
+  if(near&&Math.abs(P.pitch)<.48){
+   kinds.push('crawl');
+   if(!P.crouch)kinds.push('gaze');
+   if(far&&Z.farm&&!P.crouch&&!bAt(P.pos)&&!bAt(far)&&!bAt(near))kinds.push('swoop')
+  }
+  const kind=choose(kinds);
+  if(!kind)return;
+  const at=kind==='gaze'?far||near:near;
+  const duration=kind==='whisper'?1.9:kind==='crawl'?2.7:3.7+roll()*.8;
+  event={kind,side,at,yaw,t:0,duration,beat:0};
+  if(kind==='whisper'){
+   fx('callLu',.27,{pos:[side*2,0,1.6],rate:.76});return
+  }
+  if(kind==='crawl'){
+   fx('squelch',.3,{pos:soundAt(at),rate:.67});return
+  }
+  warning.hidden=false;
+  if(kind==='signal'){
+   $('hud').classList.add('interference');
+   fx('static',.31,{length:.58,rate:.7});fx('servo',.28,{rate:.48})
+  }else if(kind==='swoop')fx('flap',.44,{pos:soundAt(far,6),rate:.57});
+  else fx('rattle',.36,{pos:soundAt(at),rate:.58})
+ }
+ function tick(dt){
+  const g=current();
+  // A new objective starts with a clear view of the route.
+  if(g!==goal){clear();goal=g;walk=0}
+  // The fuel run leads directly to a mandatory search. Patrol chapters
+  // already have their own attacker, including during a wake delay.
+  if(!S.running||cut||P.dead||P.won||P.hidden||P.busy||!canEcho()||C.g.visible||
+     g.choices||g.id==='lamp'||chap().creature==='stalk'||chap().creature==='hunt'){
+   clear();return
+  }
+  if(!event){
+   if(P.moving&&!P.airTime&&!P.sprint)walk+=dt;
+   if(S.t<next||walk<3.5||!P.moving||P.airTime||P.sprint||P.zoom||focus||footsteps.level>0||echoes.busy)return;
+   begin();if(!event){next=S.t+2;return}
+  }
+  const e=event,{kind,at,side,duration}=e,t=e.t+=dt,u=t/duration;
+  if(kind==='whisper'){
+   if(t>1&&!e.beat){e.beat=1;fx('secondBreath',.25,{pan:-side*.85,rate:.72})}
+   if(u>=1)clear();
+   return
+  }
+  if(kind==='crawl'){
+   const d=at.distanceTo(P.pos);
+   if(u>=1||d<1.6||!inView(at)){clear();return}
+   const figure=story.double;
+   park(figure,at.x,at.z,Math.atan2(P.pos.x-at.x,P.pos.z-at.z));
+   poseDouble(figure,t<.8?'contort':t<1.5?'drop':'crawl',t<.8?t:t<1.5?t-.8:t-1.5,$('steady').checked||reduced.matches);
+   if(t>1.5){
+    if(!e.beat){e.beat=1;fx('cutCry',.29,{pos:soundAt(at),rate:.81})}
+    at.lerp(P.pos,Math.min(1,dt*4.6/d))
+   }
+   return
+  }
+  if(kind==='signal'&&!P.raised||kind==='gaze'&&(!inView(at)||Math.abs(P.pitch)>.61||at.distanceTo(P.pos)<1.2)||
+     kind==='swoop'&&bAt(P.pos)){
+   fx('swish',.21,{pan:-side*.7,rate:.63});clear();return
+  }
+  const cue=kind==='signal'?tr('Baja la cámara'):kind==='swoop'?tr('Quédate agachada'):tr('Aparta la mirada');
+  const key=TOUCH?'':kind==='signal'?'[Q] ':kind==='swoop'?'[C] ':'';
+  put(hint,'textContent',key+cue+' · '+Math.max(1,Math.ceil(duration-t)));
+  put(bar.style,'width',Math.max(0,Math.ceil(100*(1-u)))+'%');
+  const beat=Math.floor(u*4);
+  if(beat>e.beat){
+   e.beat=beat;
+   if(kind==='signal')fx('secondBreath',.14+.21*u,{rate:.87-u*.3,pan:side*.52});
+   if(kind==='gaze')fx('boots1',.19+.22*u,{pos:soundAt(at),rate:.64});
+   if(kind==='swoop')fx('flap',.18+.27*u,{pos:[side*(1-u)*5,4-3*u,-9+9*u],rate:.61+.35*u})
+  }
+  if(u<1)return;
+  if(kind==='swoop'&&P.crouch&&!P.airTime){
+   if(!e.passed){e.passed=true;warning.hidden=true;fx('swish',.44,{pos:[0,1.2,-.2],rate:.8})}
+  }
+  if(e.passed){if(t>duration+.48)clear();return}
+  const yaw=kind==='gaze'?Math.atan2(P.pos.x-at.x,P.pos.z-at.z):kind==='signal'?P.yaw:e.yaw;
+  clear();captureFrom(yaw,kind)
+ }
+ // Use the dormant creature rig only during the draw. No new meshes or
+ // changes to the real patrol's position, hearing or pathfinding.
+ function draw(){
+  if(!event||C.g.visible||cut||P.dead)return false;
+  const {kind,t,duration,at,side,yaw}=event,u=t/duration;
+  if(kind==='crawl'||kind==='whisper')return false;
+  const still=$('steady').checked||reduced.matches;
+  if(kind==='gaze'){
+   standingPose(at.x,at.z,Math.atan2(P.pos.x-at.x,P.pos.z-at.z));
+   C.tor.rotation.x=.08+.24*u;C.head.rotation.set(-.19*u,0,side*(.08+.49*u));
+   C.jaw.rotation.x=.08+.38*u
+  }else if(kind==='signal'){
+   // A face trapped in the viewfinder stays pinned to the lens as it pans.
+   standingPose(0,0,0);
+   C.g.scale.setScalar(creatureScale*.12);
+   C.g.position.set(.032*side*(1-u),-.222,-.41+.32*u).applyQuaternion(camera.quaternion).add(camera.position);
+   C.g.quaternion.copy(camera.quaternion);
+   C.head.rotation.set(.1,0,side*.26);C.jaw.rotation.x=.09+.4*u
+  }else{
+   const d=(duration-t)*5.4,x=P.pos.x-d*Math.sin(yaw),z=P.pos.z-d*Math.cos(yaw);
+   standingPose(x,z,yaw);
+   C.g.position.y=.65+.017*d*d;C.tor.rotation.x=1.19;C.head.rotation.x=-.94;
+   C.g.rotation.z=side*.14;
+   const stroke=still?0:Math.sin(t*6-.22*Math.sin(t*6)),reach=Math.min(1,u*u);
+   for(const s of ['L','R']){
+    const sign=s==='L'?-1:1,wing=C['w'+s];
+    wing.scale.set(1.52,1.14,1);
+    wing.rotation.set(-.13,sign*(.13+.24*reach),sign*stroke*.48,'YXZ');
+    C['l'+s].rotation.x=.88+.09*sign;C['k'+s].rotation.x=.56;
+    C['a'+s].rotation.set(-.45-.97*reach,0,-sign*.26);
+    C['e'+s].rotation.x=-.28
+   }
+   wingShadow.show(x,z,yaw,t*6,.77,.18)
+  }
+  C.g.visible=true;return true
+ }
+ return {reset,clear,tick,draw,get active(){return event?.kind}}
+})();
+
+function captureFrom(yaw,cause){
+ for(const offset of [0,Math.PI/2,-Math.PI/2,Math.PI]){
+  const x=P.pos.x-1.17*Math.sin(yaw+offset),z=P.pos.z-1.17*Math.cos(yaw+offset);
+  C.pos.set(x,0,z);
+  if(!blocked(P.pos.x,P.pos.z,x,z))break
+ }
+ die();deathAt=cause
+}
 function followSteps(dt){
  if(P.hidden){silence();return}
- const echo=canEcho();
+ const echo=canEcho()&&!encounters.active;
  if(footsteps.tick(dt,!P.airTime&&(!P.moving||P.crouch),P.sprint,echo)){
-  // The second pair is right behind you. Give the capture shot a clear line even in a corner.
-  for(const offset of [0,Math.PI/2,-Math.PI/2,Math.PI]){
-   const x=P.pos.x+1.17*Math.sin(P.yaw+offset),z=P.pos.z+1.17*Math.cos(P.yaw+offset);
-   C.pos.set(x,0,z);
-   if(!blocked(P.pos.x,P.pos.z,x,z))break
-  }
-  die();deathAt='steps';return
+  captureFrom(P.yaw+Math.PI,'steps');return
  }
  const meter=$('footsteps'),n=footsteps.remaining,l=footsteps.level;
  if(n!==null)$('chapter').classList.remove('on');
  if(!echo||l<.32)lastPrint=pursuer=null;
- put(meter,'hidden',l<=0);
+ put(meter,'hidden',l<=0||!!encounters.active);
  if(l<=0)return;
  put(meter,'className',n!==null?'close':l>=.32?'answer':'');
  put($('stepLabel'),'textContent',n!==null?tr('¡Detente o agáchate!')+' '+Math.ceil(n):l<.32?tr('Ruido'):echo?tr('Otros pasos · camina'):tr('Ruido alto'));
@@ -2102,7 +2264,7 @@ function footfall(room,corn){
   name=!Z.farm?Z.surfaceAt?.(x,z)||(room?'stone':'gravel')
    :Hollow.surface(x,z)??(room?(room.name==='capilla'?'straw':'wood'):corn?'grass':road&&Math.abs(Math.abs(x-roadX(z))-1.15)<.47?'water'
    :road||paths.some(p=>dSeg(x,z,...p)<.9)?'gravel':'grass');
- const loud=Z.farm&&Hollow.surface(x,z),answer=canEcho();
+ const loud=Z.farm&&Hollow.surface(x,z),answer=canEcho()&&!encounters.active;
  predator.noise(P.pos,footsteps.step(name,P.sprint,P.crouch,P.land>.95,loud,corn,answer));
  if(footsteps.level>=.32&&answer&&!P.crouch){
   if(lastPrint&&lastPrint.distanceToSquared(P.pos)>2&&!inView(lastPrint)&&(!pursuer||!inView(pursuer)))pursuer=lastPrint;
@@ -2989,7 +3151,8 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   const danger=C.state==='hunt'?1:C.state==='wait'?0:Math.max(C.aware,clamp(1-pd/22,0,1));
   const va=Math.round((C.state==='hunt'?1:C.aware)*20)/20;if(va!==vigA){vigA=va;$('vig').style.setProperty('--aware',va)}
   const stress=Math.max(P.fear,danger*.76);
-  if(Z.farm&&S.running&&!cut)echoes.step(S.t,dt,stress,!!current()?.siege,$('steady').checked||reduced.matches,chap().id);
+  encounters.tick(dt);if(P.dead)return;
+  if(Z.farm&&S.running&&!cut&&!encounters.active)echoes.step(S.t,dt,stress,!!current()?.siege,$('steady').checked||reduced.matches,chap().id);
   hb-=dt;if(stress>.15&&hb<0){heart(.29+stress*.63);hb=1.13-stress*.61}
   // Mute ambience at the output. Skipping the random draws would change the hunter’s next move.
   const ambience=echoes.hushed?0:1;
@@ -3061,9 +3224,9 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  }
  put($('batfill').style,'width',Math.round(P.bat*100)+'%');put($('batfill').style,'backgroundColor',P.bat<.2?'var(--rec)':'white');
  if(P.raised&&!ncv.hidden&&T-grainTime>=1/24){grainTime=T;nctx.setTransform(1,0,0,1,-Math.random()*256,-Math.random()*256);nctx.fillStyle=grains[Math.random()*3|0];nctx.fillRect(0,0,ncv.width+256,ncv.height+256)}
- const seen=glimpse();
+ const seen=encounters.draw()||glimpse();
  renderer.render(scene,camera);
- if(seen)C.g.visible=false;
+ if(seen){C.g.visible=false;C.g.scale.setScalar(creatureScale)}
  if(!P.dead&&!P.broken)hands.render()}
 frame();
 }

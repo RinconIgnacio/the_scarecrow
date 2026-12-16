@@ -1,3 +1,5 @@
+- 16 dic · v41a. game.js sortea encuentros en los trayectos tranquilos. La cámara atrapada, la mirada y el vuelo bajo se evitan de formas distintas. También se oye una llamada y aparece una copia de Nico. Avisos en ambos idiomas. echoes.js impide dos apariciones a la vez. Cada objetivo despeja la pantalla.
+
 - 16 dic · v40a. El perseguidor deja ver su silueta si te vuelves. Solo contesta en tramos tranquilos. Con el cazador activo aumenta el alcance del ruido sin duplicar el ataque. Se corrigieron las capturas en rutas de escape y la comparación del rumbo al rebobinar. El laboratorio de tools/footsteps.html usa la mezcla y la presión reales. El mapa de pruebas imprime cada rumbo.
 
 - 16 dic · v40a. game.js y predator.js añaden pasos que contestan al correr y una captura evitable. El rumbo marca la distancia directa. El mapa conserva la lista completa. Se reutilizan las botas, los golpes y la respiración. HUD bilingüe en index.html, style.css y language.js.

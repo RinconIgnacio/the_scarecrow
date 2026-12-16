@@ -1,3 +1,5 @@
+- 16 dic · v41a. Verificados el encuadre y la cuenta atrás en PC y pantalla táctil emulada. Campaña inicial 418 y 421 controles. Se corrigieron interferencias en la salida del desagüe, la sombra inicial y la búsqueda de Nico. Pasaron 50 comprobaciones de esas rutas. Faltan validar los sorteos, las muertes y las repeticiones del recorrido completo.
+
 - 16 dic · v40a. Pasaron 170 ensayos incluidas las repeticiones, con 2650 controles y 43 excepciones previas. Los 65 objetivos tienen indicaciones y estado comprobados. Campaña 418 en PC y 421 táctiles. Verificados en pantalla los pasos, captura, aviso bilingüe y recuperación sin conexión. Pendiente comprobar Pages y teléfono físico.
 
 - 16 dic · v40a. La campaña pasó 418 controles de escritorio y 421 táctiles antes del cambio de rumbo. En curso las pruebas del HUD, los capítulos y el ritmo de los pasos. Falta ajustar en pantalla y verificar Pages.
