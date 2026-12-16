@@ -348,7 +348,7 @@ STORY.aftervoices={
  // campaign (developer mode only). Act IV of docs/CINEMATIC_STORYLINE.md.
  STORY.prototypes=[{id:'bus',chapter:10,title:'SIN CAMINO A CASA',zone:'farm',spawn:{x:16.6,z:-85.3,yaw:0},creature:'off',
   goals:[
-   {id:'field',kind:'event',text:'Mira el maíz desde las ventanas de la puerta. La cámara ve más lejos.'},
+   {id:'field',kind:'event',text:'Mira la carretera por el parabrisas. La cámara ve más lejos.'},
    {id:'dani',kind:'use',item:'dani',label:'Detener a Dani',text:'Escucha el techo. Que nadie abra la puerta.'},
    {id:'choose',kind:'use',choices:{horn:'Tocar el claxon',rear:'Salir por la puerta de emergencia'},text:'Decide: el claxon de Ramón o la puerta trasera'},
    {id:'house',kind:'reach',at:[-37,22],r:6,text:'Lleva al grupo a la casa con luz, al suroeste'}

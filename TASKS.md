@@ -1,3 +1,5 @@
+- 16 dic · v45c. Avistamiento movido a la carretera delante del autobús (antes invisible dentro del maíz). Siguen: vídeo del recorrido completo, persecución en la huida, actuación de pasajeros.
+
 - 16 dic · v45b. Prototipo del autobús jugable en modo desarrollador (bus.js). Siguen: verificar todo el recorrido, pasajeros sentados y con más vida, iluminación interior y exterior, vídeo con sonido, prueba automática del prototipo.
 
 - 16 dic · v45a. Piel del cazador restaurada al modelo aprobado (sin tintes de weatherHunter ni shader de cara). En curso: prototipo jugable del autobús varado según docs/CINEMATIC_STORYLINE.md §4 Acto IV.

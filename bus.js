@@ -137,7 +137,7 @@ function coachDirector(g){
  }
  const owns=()=>st!=='escape'&&st!=='end';
  // Idle life: breathing, small weight shifts and heads that turn to a sound.
- let attention=null;
+ let attention=null,leave=0;
  function idle(dt){
   for(const [id,p] of Object.entries(people)){
    if(!p.alive||!p.fig.visible)continue;const f=p.fig,k=g.now()*(1.6+id.length*.13);
@@ -172,15 +172,18 @@ function coachDirector(g){
   const inside=coach.inside(P.pos.x,P.pos.z);
   if(st==='settle'){
    if(t>1.5&&beat===0){beat=1;speak(['RAMÓN: Las dos de atrás. Algo las cortó, no fue un clavo.','RAMÓN: La radio llega a la central a ratos. Dicen que una grúa sale al amanecer.']);look(coach.X,coach.front)}
-   if(t>9&&beat===1){beat=2;speak(['INÉS: Hay alguien parado en el maíz. Del lado de la puerta.','DANI: No veo nada. ¿Dónde?']);attention=world(18,6).clone();g.goal('field')}
-   // The figure stands 26 m out in the corn. It stays while it is watched
-   // and only leaves when nobody is looking at that spot.
+   if(t>9&&beat===1){beat=2;speak(['INÉS: Hay alguien en la carretera. Allá, donde se acaba la luz.','DANI: No veo nada. ¿Dónde?']);attention=world(-1.6,-coach.L/2-24).clone();g.goal('field')}
+   // The figure stands on the road where the headlights give out, 24 m ahead.
+   // It stays while nobody watches it closely. Watched too long, it turns and
+   // walks off into the corn. Once nobody is looking, it is simply gone.
    if(beat>=2&&beat<3){
-    if(!C.g.visible)stage(coach.X+24,0,coach.Z0+5,-Math.PI/2,false);
-    animate(dt,0,false);
+    if(!C.g.visible){const f=world(-1.6,-coach.L/2-24);stage(f.x,0,f.z,0,false);leave=0}
     const seen=g.looking(C.pos,P.zoom?.12:.07)&&(P.zoom||P.nv);
     if(seen)watchT+=dt;
-    if((watchT>1.2||t>40)&&!g.looking(C.pos,.6)){C.g.visible=false;beat=3;st='pass';t=0;attention=null;
+    if(watchT>4.5&&!leave){leave=1;fx('swish',.3,{pos:soundAt(C.pos,1),rate:.7})}
+    if(leave){C.yaw+=(Math.PI/2-C.yaw)*Math.min(1,dt*3);C.pos.x+=dt*1.25;C.phase+=dt*1.25*(C.gaitPace||2.8);animate(dt,1.25*dt,false)}else animate(dt,0,false);
+    const gone=leave&&C.pos.x>coach.X+4.6;
+    if(gone||(watchT>1.2||t>40)&&!g.looking(C.pos,.6)){C.g.visible=false;beat=3;st='pass';t=0;attention=null;
      speak(watchT>1.2?['LUCÍA: Ya no está.','INÉS: Estaba ahí. Lo viste tú también.']:['INÉS: Ya no está. Estaba ahí, te lo juro.']);g.done('field')}
    }
    return
