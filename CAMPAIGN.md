@@ -4,6 +4,10 @@ A year after Tomás disappears on Route 9, Lucía and Nico drive back with Lucí
 
 The opening leads into nine playable chapters. The direct route with cutscenes takes about 26½ minutes in the navigation estimate. That leaves out searching, pursuit detours and deaths. The original design target was 105 minutes.
 
+## No Way Home · Standalone episode
+
+**Bus escape** starts a separate recording on the county road. The driver Ramón, Inés, Nico and Dani can all reach the house. Interact with Dani before he leaves. At the wheel, sounding the horn buys time but leaves Ramón aboard. The rear door lets everyone go immediately. Follow the diamond southwest. Get low and stop when the wings pass over the corn. Wait for the noise to fade before you run again. The roll call includes Lucía and distinguishes those left aboard from those taken. See the [screenplay](docs/SCREENPLAY.md) for the proposed story around this episode.
+
 ## Cast
 
 - **Lucía Ibarra** (player, 24). Drives. Careful. Her older brother Tomás vanished on Route 9 a year ago tonight. She brings a camera to retrace his route.

@@ -114,7 +114,8 @@ function buildCoach(g){
   inside:(x,z)=>Math.abs(x-X)<W/2-.04&&Math.abs(z-Z0)<L/2-.04,
   doorAt:{front:new THREE.Vector3(X+W/2+1,0,front+1.1),rear:new THREE.Vector3(X-W/2-1,0,rear-1.15)},
   setActive(on){root.visible=on;for(const e of all){const i=all.indexOf(e);Object.assign(e,on?saved[i]:away)}},
-  openFront(on){setGap(frontGap,on);door.rotation.y=on?-1.3:0},
+  // Dani blocks this narrow doorway during his scripted exit.
+  openFront(on){door.rotation.y=on?-1.3:0},
   openRear(on){setGap(rearGap,on);hatch.rotation.y=on?1.4:0},
   reset(){for(const w of windows){w.broken=w.cracked=false;w.pane.visible=true;w.pane.material=M.glass}door.rotation.y=0;hatch.rotation.y=0}
  }
@@ -137,11 +138,22 @@ function coachDirector(g){
  let st,t,beat,saved,lead,taken,decision,watchT,roofZ,windowAt,stepT,dust,flick,quiet;
  const world=(x,z)=>here.set(coach.X+x,0,coach.Z0+z);
  function put(id,x,z){const p=people[id];world(x,z);p.fig.position.set(here.x,g.height(here.x,here.z),here.z);p.fig.rotation.set(0,Math.PI,0);p.fig.visible=true;p.alive=true;p.follow=false;p.slow=false;p.stayed=false;p.panic=false;p.cower=false;sit(p,true)}
- // Seated: hips at the cushion, thighs forward, the shins hidden by the seat in front.
- function sit(p,on){p.seated=on;p.fig.upper.position.y=on?.5:.92;for(const l of p.fig.legs){l.position.y=on?.52:.94;l.rotation.x=on?-1.45:0}}
+ // Reuse the campaign's articulated elbows and knees. This also returns Nico
+ // to a neutral pose when the player leaves the coach episode.
+ function sit(p,on){
+  const f=p.fig;
+  poseDouble(f,'reset');p.rig=doubleJoints.get(f);p.seated=on;
+  p.lastX=f.position.x;p.lastZ=f.position.z;p.stride=p.motion=p.duck=0;
+  if(!on)return;
+  f.upper.position.y=.61;
+  for(const {side,leg,knee,arm,elbow} of p.rig){
+   leg.position.y=.63;leg.rotation.x=-1.45;knee.rotation.x=1.45;
+   if(p===people.ramon){arm.rotation.set(-1.49,0,-side*.15);elbow.rotation.x=-.3}
+  }
+ }
  function reset(){
   coach.leaving=false;coach.rearOpen=false;
-  st='settle';t=0;beat=0;hold=0;noiseT=6;attention=null;escT=0;overDone=0;dive=null;bust=0;saved=null;lead=null;taken=[];decision=null;watchT=0;roofZ=coach.L/2;windowAt=null;stepT=0;flick=0;quiet=0;
+  st='settle';t=0;beat=0;hold=0;noiseT=6;rush=0;returning=false;attention=null;escT=0;overDone=0;dive=null;bust=0;saved=null;lead=null;taken=[];decision=null;watchT=0;roofZ=coach.L/2;windowAt=null;stepT=0;flick=0;quiet=0;
   coach.reset();coach.setActive(true);coach.openFront(false);coach.openRear(false);
   for(const [id,[x,z]] of Object.entries(spots))put(id,x,z);
   C.g.visible=false;C.fly=false;C.y=0;C.state='wait';C.timer=Infinity;
@@ -149,10 +161,38 @@ function coachDirector(g){
  const owns=()=>st!=='escape'&&st!=='end';
  // Idle life: breathing, small weight shifts and heads that turn to a sound.
  let attention=null,leave=0,hold=0;
+ function passengerPose(p,dt,k){
+  const f=p.fig,blend=1-Math.exp(-12*dt);
+  p.duck+=((p.cower||p.follow&&P.crouch?1:0)-p.duck)*blend;
+  const duck=p.duck,lookUp=attention?.y>2.5&&!p.cower;
+  f.head.rotation.x+=((lookUp?-.58:p.cower?.25:-.1*duck)-f.head.rotation.x)*blend;
+  f.upper.rotation.x=.04+.018*Math.sin(k*1.7)+.4*duck+(p.panic?.23:0);
+  f.upper.rotation.z=.02*Math.sin(k*.6);
+  if(p.seated){
+   if(p!==people.ramon)for(const {side,arm,elbow} of p.rig){
+    arm.rotation.x=-.18-1.28*duck;
+    elbow.rotation.set(-1.05-.86*duck,0,-side*.5*duck)
+   }
+   return
+  }
+  // Advance the step by ground covered, including Dani's dash to the door.
+  // A blocked follower settles instead of marching in place.
+  const distance=Math.min(Math.hypot(f.position.x-p.lastX,f.position.z-p.lastZ),dt*4.6);
+  p.lastX=f.position.x;p.lastZ=f.position.z;
+  p.motion+=(Math.min(1,distance/Math.max(.001,dt*3.2))-p.motion)*blend;
+  p.stride+=distance*(4.4-1.8*p.motion);
+  const swing=Math.sin(p.stride)*p.motion,hip=.92-.16*duck+.025*Math.abs(swing);
+  f.upper.position.y=hip;f.upper.rotation.y=.11*swing;
+  for(const {side,leg,knee,ankle,arm,elbow} of p.rig){
+   const step=side*swing,lift=Math.max(0,-side*Math.cos(p.stride))*p.motion;
+   leg.position.y=hip+.02;leg.rotation.x=.53*step-.59*duck-.28*lift;
+   knee.rotation.x=1.16*duck+.72*lift;ankle.rotation.x=-.57*duck-.28*lift;
+   arm.rotation.x=-.13-.4*step-.34*duck;elbow.rotation.x=-.24-.5*p.motion-(p.panic?.6:0)
+  }
+ }
  function idle(dt){
   for(const [id,p] of Object.entries(people)){
    if(!p.alive||!p.fig.visible)continue;const f=p.fig,k=g.now()*(1.6+id.length*.13);
-   f.upper.rotation.x=.04+.018*Math.sin(k*1.7)+(p.cower?.38:0);f.upper.rotation.z=.02*Math.sin(k*.6);
    const look=attention?Math.atan2(attention.x-f.position.x,attention.z-f.position.z)-f.rotation.y:Math.atan2(P.pos.x-f.position.x,P.pos.z-f.position.z)-f.rotation.y;
    const a=Math.atan2(Math.sin(look),Math.cos(look));f.head.rotation.y+=(THREE.MathUtils.clamp(a,-1.1,1.1)-f.head.rotation.y)*Math.min(1,dt*(attention?6:2));
    if(p.follow){
@@ -160,10 +200,10 @@ function coachDirector(g){
     const target=p.follow===true?P.pos:people[p.follow].fig.position,dx=target.x-f.position.x,dz=target.z-f.position.z,d=Math.hypot(dx,dz);
     const want=p.follow===true?1.7:1.5;
     if(d>want){const s=Math.min(d-want,dt*(p.slow?1.6:d>5?4.6:3.2)),nx=f.position.x+dx/d*s,nz=f.position.z+dz/d*s;tmp.set(nx,0,nz);g.collide(tmp,.25);f.position.x=tmp.x;f.position.z=tmp.z;
-     f.rotation.y=Math.atan2(dx,dz);const sw=Math.sin(g.now()*9)*.5;f.legs[0].rotation.x=sw;f.legs[1].rotation.x=-sw;f.arms[0].rotation.x=-sw*.6;f.arms[1].rotation.x=sw*.6}
-    else{f.legs[0].rotation.x*=.85;f.legs[1].rotation.x*=.85}
+     f.rotation.y=Math.atan2(dx,dz)}
     f.position.y=g.height(f.position.x,f.position.z)
    }
+   passengerPose(p,dt,k)
   }
  }
  const look=(x,z,y=0)=>{attention=new V(x,y,z)};
@@ -182,13 +222,13 @@ function coachDirector(g){
   t+=dt;idle(dt);lights(dt);
   const inside=coach.inside(P.pos.x,P.pos.z);
   if(st==='settle'){
-   if(t>1.5&&beat===0){beat=1;speak(['RAMÓN: Las dos de atrás. Algo las cortó, no fue un clavo.','RAMÓN: La radio llega a la central a ratos. Dicen que una grúa sale al amanecer.']);look(coach.X,coach.front)}
-   if(t>9&&beat===1){beat=2;speak(['INÉS: Hay alguien en la carretera. Allá, donde se acaba la luz.','DANI: No veo nada. ¿Dónde?']);attention=world(-1.6,-coach.L/2-24).clone();g.goal('field')}
-   // The figure stands on the road where the headlights give out, 24 m ahead.
+   if(t>1.5&&beat===0){beat=1;speak(['DANI: ¿Estamos todos?', 'RAMÓN: Cinco con el chofer.', 'RAMÓN: Las dos de atrás. Algo las cortó, no fue un clavo.']);look(coach.X,coach.front)}
+   if(t>7&&beat===1&&!g.talking()){beat=2;speak(['INÉS: Hay alguien en la carretera. Allá, donde se acaba la luz.','DANI: No veo nada. ¿Dónde?']);attention=world(-.35,-coach.L/2-15).clone()}
+   // The figure stands on the road where the headlights give out, 15 m ahead.
    // It stays while nobody watches it closely. Watched too long, it turns and
    // walks off into the corn. Once nobody is looking, it is simply gone.
    if(beat>=2&&beat<3){
-    if(!C.g.visible){const f=world(-1.6,-coach.L/2-24);stage(f.x,0,f.z,0,false);leave=0}
+    if(!C.g.visible){const f=world(-.35,-coach.L/2-15);stage(f.x,0,f.z,0,false);leave=0}
     const seen=g.looking(C.pos,P.zoom?.12:.07)&&(P.zoom||P.nv);
     if(seen)watchT+=dt;
     if(watchT>4.5&&!leave){leave=1;fx('swish',.3,{pos:soundAt(C.pos,1),rate:.7})}
@@ -202,12 +242,12 @@ function coachDirector(g){
   if(st==='pass'){
    // A long silence, then something heavy crosses over the roof.
    if(!quiet&&g.talking()&&hold<10){hold+=dt;t=Math.min(t,2.5)}
-   if(t>4&&!quiet){quiet=1;hold=0;g.silence(true)}
+   if(t>4&&!quiet){quiet=1;hold=0}
    if(t>6.5){
     const k=(t-6.5)/2.4;
     stage(coach.X+40-80*k,9-3*Math.sin(Math.PI*k),coach.Z0+10-20*k,-Math.PI/2-.3,true);C.phase+=dt*7;animate(dt,0,true);
     if(k>.42&&!saved){saved=1;flick=.8;fx('flap',.7,{pos:soundAt(world(0,0),3.4),rate:.6});fx('wood0',.4,{pos:soundAt(world(0,0),3),rate:.55});look(coach.X,coach.Z0,3)}
-    if(k>=1){C.g.visible=false;st='roof';t=0;g.silence(false);speak(['DANI: ¿Qué fue eso? ¿Qué fue eso?','RAMÓN: Un búho. Es un búho, muchacho.']);g.goal('roof')}
+    if(k>=1){C.g.visible=false;st='roof';t=0;quiet=0;speak(['DANI: ¿Qué fue eso? ¿Qué fue eso?','RAMÓN: Un búho. Es un búho, muchacho.'])}
    }
    return
   }
@@ -243,8 +283,10 @@ function coachDirector(g){
    // It comes down the side where people are, puts a hand on the glass,
    // and breaks one pane. Then it lets go, and the front strip dies.
    if(!windowAt){
+    // Pick a side, then the busiest bay on it. The sound and crack tell you where.
+    const side=Math.random()<.5?-1:1;
     let best=null,score=-1;
-    for(const w of coach.windows){if(w.front||w.side<=0)continue;let s=0;for(const p of Object.values(people))if(p.alive&&p.fig.visible)s+=1/(1+Math.abs(p.fig.position.z-w.z));if(s>score){score=s;best=w}}
+    for(const w of coach.windows){if(w.front||w.side!==side)continue;let s=0;for(const p of Object.values(people))if(p.alive&&p.fig.visible)s+=1/(1+Math.abs(p.fig.position.z-w.z));if(s>score){score=s;best=w}}
     windowAt=best||coach.windows[0];
    }
    const w=windowAt;
@@ -262,7 +304,7 @@ function coachDirector(g){
    // Either sound the horn (it comes to the front, Ramón stays at the wheel)
    // or slip out of the rear door now, all together, with it on the roof.
    if(!C.g.visible){stage(coach.X+.2,coach.H+.05,coach.Z0+1.2,Math.PI,false);C.roofWalk=true;C.g.visible=false}
-   if(t>45&&!decision){decision='late';speak('INÉS: Se está moviendo otra vez. Decide, Lucía.')}
+   if(t>45&&decision!=='late'){decision='late';speak('INÉS: Se está moviendo otra vez. Decide, Lucía.')}
    return
   }
   if(st==='over'){
@@ -286,7 +328,6 @@ function coachDirector(g){
    // The hunter drops onto the hood and tears at the windscreen while the
    // others leave by the back.
    const w=coach.windows.find(x=>x.front);
-   if(t<.3){fx('horn',.6,{pos:soundAt(world(0,-coach.L/2),1)});}
    if(t>1.2){stage(coach.X,0,coach.front-1.3,0,false);animate(dt,0,false)}
    if(t>2.6&&!w.cracked)crack(w);
    if(t>4.4&&!w.broken)smash(w);
@@ -301,7 +342,7 @@ function coachDirector(g){
  }
  function finishOver(passed){
   st='escape';t=0;for(const p of Object.values(people))p.cower=false;
-  if(passed){Object.assign(C,{state:'wait',timer:10,fly:true,y:12});C.g.visible=false;if(people.ines.alive)speak(['INÉS: … Se fue. Sigue, despacio.'])}
+  if(passed){returning=true;msg('Camina. Si corres, te oye.',4);Object.assign(C,{state:'wait',timer:10,fly:true,y:12});C.g.visible=false;if(people.ines.alive)speak(['INÉS: … Se fue. Sigue, despacio.'])}
  }
  function escape(how){
   st='escape';C.roofWalk=false;attention=null;coach.leaving=false;
@@ -316,11 +357,11 @@ function coachDirector(g){
  }
  // While outside, a companion caught in the open is taken and the hunter
  // leaves with them: one loss, then relief before it comes back.
- let noiseT=6,escT=0,overDone=0,overFrom=null,overTo=null,bust=0,dive=null,overLast=null;
+ let rush=0,returning=false,noiseT=6,escT=0,overDone=0,overFrom=null,overTo=null,bust=0,dive=null,overLast=null;
  function take(id){
   const p=people[id];p.alive=false;p.fig.visible=false;taken.push(id);fx('cutCry',.45,{pos:soundAt(p.fig.position,1.5)});
   for(const q of Object.values(people))if(q.follow===id)q.follow=p.follow;
-  speak(id==='nico'?'LUCÍA: ¡Nico! ¡NICO!':people[id].name.toUpperCase()+': ¡Lucía!');
+  speak({nico:'LUCÍA: ¡Nico! ¡NICO!',ramon:'RAMÓN: ¡Lucía!',ines:'INÉS: ¡Lucía!',dani:'DANI: ¡Lucía!'}[id]);
   Object.assign(C,{state:'wait',timer:14,fly:true,y:12});C.g.visible=false
  }
  // The last of the line: the follower nobody follows.
@@ -338,18 +379,34 @@ function coachDirector(g){
    fx('flap',.8,{pos:soundAt(overFrom,10),rate:.55});fx('heart',.5);msg('Agáchate y no te muevas.',5);
    if(people.nico.alive)speak('NICO: Arriba. ¡Al suelo! ¡Nadie se mueva!');
    return}
+  // After a clean pass the hunter is still circling. A sustained sprint
+  // brings it back from the far end of the pass to the last sound it heard.
+  if(returning){
+   rush=P.sprint?rush+dt:0;
+   if(C.state!=='wait'||C.timer<=0)returning=false;
+   else if(rush>=.9){
+    returning=false;
+    C.g.visible=true;C.last.copy(P.pos);C.pv.setScalar(0);
+    C.yaw=Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z);
+    Object.assign(C,{state:'hunt',aware:1,lost:0,clue:'noise',hold:.95,approach:null,check:null});
+    fx('roar',.48,{pos:soundAt(C.pos,C.y)});
+    msg('¡Vuelve! Agáchate entre el maíz.',3)
+   }
+  }
   noiseT-=dt;
   if(noiseT<=0&&P.moving){const group=Object.values(people).filter(p=>p.alive&&p.follow).length,corn=g.inCorn(P.pos);
    noiseT=P.crouch?6:3.5;if(group)g.noise(P.pos.clone(),(corn?16:9)*(P.crouch?.5:1)+2*group)}
   for(const p of Object.values(people))if(p.follow)p.slow=P.crouch;
   if(C.g.visible&&C.y<1.6)for(const [id,p] of Object.entries(people)){
    if(!p.alive||!p.follow||!p.fig.visible)continue;
+   // Searching the rows does not reveal someone crouched in the corn.
+   if(C.state!=='hunt'&&P.crouch&&g.inCorn(p.fig.position))continue;
    if(Math.hypot(p.fig.position.x-C.pos.x,p.fig.position.z-C.pos.z)<1.3){take(id);break}
   }
  }
  function use(id){
   if(st==='roof'&&id==='dani'&&people.dani.panic&&!decision){decision='dani-stayed';people.dani.panic=false;msg('Dani se queda contigo.',2);speak(['LUCÍA: Dani. Mírame. Afuera es donde quiere que estés.','DANI: … Está bien. Está bien.']);return true}
-  if(st==='choose'&&id==='horn'){decision='horn';st='horn';t=0;g.done('choose');msg('Ramón se queda. Sal por atrás.',10);speak(['RAMÓN: Váyanse por atrás. Yo lo entretengo.','LUCÍA: Ramón…','RAMÓN: ¡Ya!']);return true}
+  if(st==='choose'&&id==='horn'){decision='horn';st='horn';t=0;fx('horn',.6,{pos:soundAt(world(0,-coach.L/2),1)});g.done('choose');msg('Ramón se queda. Sal por atrás.',10);speak(['RAMÓN: Váyanse por atrás. Yo lo entretengo.','LUCÍA: ¡Ramón, ven con nosotros!','RAMÓN: ¡Ya!']);return true}
   if(st==='choose'&&id==='rear'){decision='rear';coach.openRear(true);fx('door',.22,{pos:soundAt(coach.doorAt.rear,1)});speak(['NICO: Despacio. Uno por uno.','RAMÓN: Voy con ustedes. No me dejen atrás.']);escape('rear');return true}
   if(id==='dani'){msg('Dani tiembla, pero no se mueve. Todavía.',2);return true}
   if(id==='horn'||id==='rear'){msg('Todavía no.',1.5);return true}
@@ -360,5 +417,5 @@ function coachDirector(g){
   const alive=Object.entries(people).filter(([,p])=>p.alive&&!p.stayed).map(([,p])=>p.name),stayed=Object.values(people).filter(p=>p.stayed).map(p=>p.name);
   return {alive,stayed,taken:taken.map(id=>people[id].name),decision}
  }
- return {reset,tick,escapeTick,owns,use,summary,people,get state(){return st},end(){st='end';sit(people.nico,false)}}
+ return {reset,tick,escapeTick,owns,use,summary,people,get state(){return st},get hushed(){return !!quiet},end(){st='end';sit(people.nico,false)}}
 }

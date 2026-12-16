@@ -6,6 +6,16 @@
  try{
   newRun();startChapter(0,'start');while(cut)endCut();pauseGame();toTitle();
   const save=()=>localStorage.getItem(savePrefix+'run'),before=save();
+  check(!devMode&&!$('busEscape').disabled,'the episode is on the regular title screen');
+  $('busEscape').click();
+  check(S.running&&chap().id==='bus'&&save()===before,'direct entry preserves the campaign');
+  check(!inter.some(o=>o.kind==='tape')&&itemFor('coachRadio')?.on,'dispatch is available without campaign tapes');
+  die();
+  for(let i=0;i<240&&$('over').classList.contains('hide');i++)frame();
+  check(!$('over').classList.contains('hide')&&$('overCp').textContent.includes(tr(proto.title)),'episode death names the right restart');
+  $('retry').click();
+  check(!P.dead&&coachDir.state==='settle'&&save()===before,'retry after death returns to the bus');
+  pauseGame();toTitle();
   devMode=true;showDev();showChapters();
   $('chapters').click();
   const buttons=$('chapterList').querySelectorAll('button');
@@ -25,6 +35,9 @@
   check(!proto&&!coach.root.visible&&!$('continue').hidden,'main menu closes the coach and offers Continue');
   $('continue').click();
   check(S.running&&chap()===CAMPAIGN[0]&&!proto&&save()===before,'Continue returns to the original checkpoint');
+  newRun();startChapter(chapterIndex('drain'));while(cut)endCut();
+  setNV(false);frame();
+  check(Z.id==='crypt'&&amb.intensity===Z.ambient.intensity,'coach lights cannot overwrite the dark crypt');
   check(!errors.length,'no menu errors '+errors.join(', '));
  }catch(e){lines.push('PROBE ERROR '+e.stack)}
  const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre)

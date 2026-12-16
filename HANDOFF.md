@@ -1,3 +1,5 @@
+- 16 dic · v46. El autobús / Bus escape disponible en la portada, independiente de la campaña. game.js y bus.js incluyen radio, cuenta de pasajeros, ataque lateral variable, animación de manos y pasos, guía al salir y regreso del cazador si corres tras la pasada. El maíz protege a los acompañantes agachados durante una búsqueda. Se corrigieron la iluminación de la cripta, la salida de Dani, el claxon, el polvo y los botones de la portada. README, CAMPAIGN y docs/SCREENPLAY distinguen el episodio del guion propuesto.
+
 - 16 dic · v46a. Integración del autobús c0b69e8 y la capilla a378fa2. Se conservan las pistas y el poste de llamada. Se recupera la piel original del cazador y se actualiza la caché de scripts.
 
 - 16 dic · v45a. El capítulo I jugable mantiene su historia y sus nueve objetivos. Se integran los dos cambios de documentación hasta 8c3a508 sin modificar la propuesta de rediseño ni incorporar esa campaña. CAMPAIGN.md refleja las acciones opcionales y la ruta probada.

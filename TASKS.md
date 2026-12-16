@@ -1,3 +1,5 @@
+- 16 dic · v46. Integración lista para Pages. Campaña 418 escritorio y 421 táctiles. Tras ajustar el menú, el idioma y la luz se repitieron 22 recorridos, 427 comprobaciones correctas. tests/probes/bus-touch.js cubre cuatro finales de recorrido y la vuelta al correr. Vista previa de la copia autónoma verificada a 844 × 390. El tacto se simuló. Quedan por valorar las escenas propuestas fuera del episodio y probar en un teléfono físico.
+
 - 16 dic · v46a. Publicación autorizada. Pendiente acceso directo desde la portada, pulido del grupo, persecución y pruebas de la integración.
 
 - 16 dic · v45a. Pasaron 418 controles de escritorio y 421 táctiles. La copia sin conexión permite responder y filmar. Dos simulaciones largas del conjunto general superaron 180 segundos y se repiten por separado. El código jugable es el de c9500ed.

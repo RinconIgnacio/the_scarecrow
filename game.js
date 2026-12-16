@@ -203,12 +203,12 @@ const beacon=new THREE.Mesh(new THREE.SphereGeometry(.072,8,6),new THREE.MeshBas
 const callGlow=farm.halo(beacon,0,0,0,1.6,0xff3417,.85);
 const signal=item('look','signal','Contestar con un golpe',beacon,2.55,1.61,60,{only:['chapel']});
 let heardBox=false,filmTime=0;
-// Development prototype (docs/CINEMATIC_STORYLINE.md, Act IV): the stranded
-// charter bus on the county road. Off the campaign: only developer mode opens it.
+// The stranded coach is an independent episode on the county road.
 const coach=buildCoach({scene,cols,figure:story.figure,touch:LOWGFX,height:(x,z)=>Hollow.height(x,z)});coach.setActive(false);
 const coachBld={name:'coach',cx:coach.X,cz:coach.Z0,w:coach.W,d:coach.L,height:3,dIn:coach.doorAt.rear.clone(),dOut:coach.doorAt.rear.clone()};
 {const s=coach.root.localToWorld.bind(coach.root),v=(x,y,z)=>{coach.root.updateMatrixWorld(true);return s(new THREE.Vector3(x,y,z))};
  for(const [id,label,x,y,z] of [['horn','Tocar el claxon',-coach.W/2+.6,1.25,-coach.L/2+.85],['rear','Salir por la puerta de emergencia',-coach.W/2+.35,1.2,coach.L/2-1.15]]){const at=v(x,y,z);item('use',id,label,new THREE.Object3D(),at.x,at.y,at.z,{only:['bus']})}
+ {const at=v(.25,1.3,-coach.L/2+.45);item('look','coachRadio','Escuchar la central',new THREE.Object3D(),at.x,at.y,at.z,{only:['bus']})}
  item('use','dani','Detener a Dani',new THREE.Object3D(),coach.X,1.3,coach.Z0,{only:['bus']})}
 item('obj','huellas','Grabar las huellas',story.tracks,-9.5,.1,-88.2,{only:['chapel']});
 item('obj','tela','Tomar el jirón de costal',story.cloth,-22.4,.04,-77.2,{only:['chapel']});
@@ -430,9 +430,10 @@ function unlockTitle(event){
 document.addEventListener('click',unlockTitle,true);
 document.addEventListener('keydown',unlockTitle,true);
 function thunder(level){fx('thunder',.43*level)}
+function hushed(){return echoes.hushed||!!(proto&&coachDir?.hushed)}
 function roomTone(room,cue){
  if(!sound)return;
- const quiet=!cut&&(P.hidden||P.dead||P.won||echoes.hushed);
+ const quiet=!cut&&(P.hidden||P.dead||P.won||hushed());
  const place=quiet?null:Z.id==='crypt'||Z.id==='mill'?Z.id:room?'room':null;
  sound.space?.(place);
  if(quiet)sound.background?.(null);
@@ -444,13 +445,13 @@ function roomTone(room,cue){
 }
 function weatherAudio(room){
  if(!AC)return;
- const cover=P.dead||P.won?'end':P.hidden?'wardrobe':room?'inside':echoes.hushed?'hush':'open';
- const state=cover+Z.id+!!Z.powered+echoes.hushed;
+ const cover=P.dead||P.won?'end':P.hidden?'wardrobe':room?'inside':hushed()?'hush':'open';
+ const state=cover+Z.id+!!Z.powered+hushed();
  if(shelter!==state){
   shelter=state;
   roomTone(room);
   sound.filter.frequency.setTargetAtTime(P.hidden?510:room?1350:5200,AC.currentTime,.16);
-  sound.rain.gain.setTargetAtTime(cover==='end'?0:P.hidden?.032:echoes.hushed?.012:Z.id==='crypt'?.021:room?.064:.15,AC.currentTime,.18);
+  sound.rain.gain.setTargetAtTime(cover==='end'?0:P.hidden?.032:hushed()?.012:Z.id==='crypt'?.021:room?.064:.15,AC.currentTime,.18);
  }
  // The storm is about 580 m away. Its light reaches the farm 1.7 seconds before the sound.
  if(!P.dead&&!P.won&&S.t>=nextThunder){
@@ -614,7 +615,7 @@ const playButton=$('go');
 let modelState='loading';
 function showModelState(){
  const resume=$('continue');
- resume.disabled=$('chapters').disabled=modelState!=='ready';
+ resume.disabled=$('busEscape').disabled=$('chapters').disabled=modelState!=='ready';
  playButton.disabled=modelState==='loading';
  playButton.setAttribute('aria-busy',String(playButton.disabled));
  const ready=!resume.hidden?'Nueva partida':'Jugar';
@@ -751,6 +752,8 @@ function updateChapelRoad(dt){
 // creature's routes (which exclude crawl spaces and some doors).
 function guideTo(g){
  trailPoint=null;
+ if(proto&&g?.id==='field')return P.zoom||P.nv?'':TOUCH?'2×  /  NV':'[Z]  /  [F]';
+ if(proto&&g?.choices)return tr('Volante · Ramón se queda / Atrás · Salen juntos');
  if(!g||g.choices||g.kind==='survive'||night&&g.id==='truck'&&!marks[3].done)return '';
  const spots=g.kind==='film'?[marks[0].mesh.position]:goalSpots(g);
  let target,d=Infinity;
@@ -761,6 +764,14 @@ function guideTo(g){
  }
  if(!target)return '';
  const chapel=chap().id==='chapel',parts=[];
+ if(proto&&g.id==='dani'&&coachDir.people.dani.panic)trailPoint=target;
+ if(proto&&g.id==='house'){
+  if(coach.inside(P.pos.x,P.pos.z)){
+   target=coach.doorAt.rear;d=Math.hypot(target.x-P.pos.x,target.z-P.pos.z);
+   parts.push(tr('Puerta trasera'))
+  }
+  trailPoint=target
+ }
  if(chapel){
   const step=chapelRoute(g,target);
   target=trailPoint=step.target;d=Math.hypot(target.x-P.pos.x,target.z-P.pos.z);
@@ -1041,6 +1052,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
 function begin(id){away=false;$(id).classList.add('hide');disarmAll();$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
 $('go').onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress($('go')))return;newRun();startChapter(0,'start')};
+$('busEscape').onclick=()=>{if(modelsReady())startProto('start')};
 $('resume').onclick=()=>begin('pause');
 $('retry').onclick=()=>proto?startProto('over'):cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{if(proto)return startProto('win');newRun();startChapter(0,'win')};
 renderer.domElement.addEventListener('click',()=>{
@@ -1141,6 +1153,7 @@ function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C
   advance()}
  else if(o.kind==='use')useGoal(o.id);
  else if(o.kind==='look'){
+  if(o.id==='coachRadio'){o.on=false;coachDir.use('radio');return}
   if(o===signal){
    o.on=o.mesh.visible=false;P.got.signal=1;cpWant=true;
    fx('wood0',.26,{pos:soundAt(o.pos)});
@@ -1179,7 +1192,8 @@ function showWin(){document.exitPointerLock?.();
   $('winStory').textContent=tr('Nico no salió de la casa. ¿Quién llamó desde el maíz?');
   $('winT').textContent='● REC  '+m+':'+String(s).padStart(2,'0')+'  ·  '+tr('PRUEBAS')+' '+filmed.size;
  }
- $('winTruth').hidden=opening||night||P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide');
+ if(proto)$('winT').textContent='● REC  '+m+':'+String(s).padStart(2,'0')+'  ·  '+tr('Autobús 12');
+ $('winTruth').hidden=!!proto||opening||night||P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide');
  store('run',null);tapeRun=null;$('again').focus({preventScroll:true})}
 // The game-over line fits where she was caught.
 const OVER_LINES={
@@ -3122,7 +3136,7 @@ const stored=(k,v)=>{try{return JSON.parse(localStorage.getItem(savePrefix+k))??
 const tapeIds=v=>Array.isArray(v)?[...new Set(v.filter(i=>Number.isInteger(i)&&i>=0&&i<STORY.tapes.length))]:[];
 function loadTapes(){P.tapes=tapeIds(stored('tapes',[]))}
 function saveTapes(){store('tapes',tapeIds([...tapeIds(stored('tapes',[])),...P.tapes]))}
-function storyTitle(c){return (c===proto?tr('Prototipo'):night?tr('RUTA 9'):tr('CAPÍTULO '+ROMAN[c.chapter-1]))+' · '+tr(c.title)}
+function storyTitle(c){return (c===proto?tr('Autobús 12'):night?tr('RUTA 9'):tr('CAPÍTULO '+ROMAN[c.chapter-1]))+' · '+tr(c.title)}
 function chapterLabel(){const c=chap();if(night)return ['RUTA 9',c.title];return c.harvest?STORY.chapters[Math.min(parts(),3)]:['CAPÍTULO '+ROMAN[c.chapter-1],c.title]}
 // Collect and pick-up goals finish on their own; the rest are finished by done().
 function finished(g){if(g.kind==='film')return marks[0].done;return g.kind==='collect'?g.ids.every(gotId):g.kind==='obj'?gotId(g.id):false}
@@ -3506,6 +3520,8 @@ function startChapter(i,screen){
 // The bus prototype runs as a chapter object outside CAMPAIGN: no save, no
 // progress, no change to the nine-chapter campaign or its tests.
 const dustPool=[];
+function removeDust({pts}){scene.remove(pts);pts.geometry.dispose();pts.material.dispose()}
+function clearCoachDust(){dustPool.forEach(removeDust);dustPool.length=0}
 function coachDust(p,y){
  const n=LOWGFX?10:22,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3);
  for(let i=0;i<n;i++){pos[i*3]=p.x+rnd(-.35,.35);pos[i*3+1]=y+rnd(0,.15);pos[i*3+2]=p.z+rnd(-.35,.35)}
@@ -3515,7 +3531,7 @@ function coachDust(p,y){
 function coachTick(dt){
  coachDir.tick(dt);coachLight(dt);
  const d=itemFor('dani'),f=coachDir.people.dani.fig;if(d){d.pos.set(f.position.x,f.position.y+1.3,f.position.z);d.mesh.position.copy(d.pos)}
- for(let i=dustPool.length-1;i>=0;i--){const q=dustPool[i];q.t+=dt;const a=q.pts.geometry.attributes.position;for(let j=0;j<a.count;j++)a.setY(j,a.getY(j)-dt*(.5+.3*(j%3)));a.needsUpdate=true;q.pts.material.opacity=.7*(1-q.t/1.6);if(q.t>1.6){scene.remove(q.pts);q.pts.geometry.dispose();q.pts.material.dispose();dustPool.splice(i,1)}}
+ for(let i=dustPool.length-1;i>=0;i--){const q=dustPool[i];q.t+=dt;const a=q.pts.geometry.attributes.position;for(let j=0;j<a.count;j++)a.setY(j,a.getY(j)-dt*(.5+.3*(j%3)));a.needsUpdate=true;q.pts.material.opacity=.7*(1-q.t/1.6);if(q.t>1.6){removeDust(q);dustPool.splice(i,1)}}
 }
 // Inside the bus the sky fill drops and the strip lights carry the scene;
 // night vision keeps its own levels.
@@ -3526,20 +3542,23 @@ function coachLight(dt){
  for(const id of ['horn','rear','dani'])itemFor(id)?.mesh.traverse(m=>{if(m.name==='pickup')m.visible=false});
 }
 function startProto(screen){
- newRun();tapeRun=null;
+ clearCoachDust();newRun();tapeRun=null;
  const c=STORY.prototypes[0];
  proto=c;coachDir=coachDir||coachDirector({coach,C,P,fx,speak,msg,soundAt,inView,figure:story.figure,THREE,nico:story.nico,
   lambert:c=>new THREE.MeshLambertMaterial({color:c}),height:(x,z)=>Hollow.height(x,z),collide,now:()=>S.t,
-  looking:(v,cone)=>{const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(cone)},talking:()=>!!sayNow||sayQ.length>0,noise:(p,r)=>predator.noise(p,r),inCorn,animate:animateCreature,done,silence:on=>{},goal:()=>{},dust:coachDust});
+  looking:(v,cone)=>{const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(cone)},talking:()=>!!sayNow||sayQ.length>0,noise:(p,r)=>predator.noise(p,r),inCorn,animate:animateCreature,done,dust:coachDust});
  reset(true);P.bat=.8;applyChapter();coachDir.reset();
  if(screen)begin(screen);
- place(spawnPoint(c));resumePlay();card('PROTOTIPO','SIN CAMINO A CASA');advance();
+ place(spawnPoint(c));resumePlay();card('Autobús 12','SIN CAMINO A CASA');advance();
 }
-function leaveProto(){if(!proto)return;coachDir.end();proto=null;coachIn=0;setNV(P.nv);coach.setActive(false);for(const p of Object.values(coachDir.people))p.fig.visible=false;C.roofWalk=false}
+function leaveProto(){if(!proto)return;clearCoachDust();coachDir.end();proto=null;coachIn=0;setNV(P.nv);coach.setActive(false);for(const p of Object.values(coachDir.people))p.fig.visible=false;C.roofWalk=false}
 function protoEnd(){
  const r=coachDir.summary();coachDir.end();P.won=true;S.running=false;
- const alive=r.alive.join(', ')||'nadie',lost=r.taken.length?r.taken.join(', '):'nadie';
- $('winStory').textContent=tr('Llegaron a la casa con luz')+': '+alive+'. '+(r.stayed.length?tr('Se quedó en el autobús')+': '+r.stayed.join(', ')+'. ':'')+tr('Se lo llevó')+': '+lost+'.';showWin()
+ const names=['Lucía',...r.alive],report=[tr('En la casa')+' · '+names.join(', ')];
+ if(r.stayed.length)report.push(tr('Se quedó en el autobús')+' · '+r.stayed.join(', '));
+ if(r.taken.length)report.push(tr('Desaparecidos')+' · '+r.taken.join(', '));
+ const line=names.length===5?'RAMÓN: Cinco con el chofer.':r.stayed.length?'LUCÍA: El claxon sigue sonando.':r.alive.includes('Dani')?'DANI: Le voy a dar los nombres.':'LUCÍA: Falta gente. Mande ayuda.';
+ $('winStory').textContent=report.join('\n')+'\n\n'+tr(line);showWin()
 }
 function applyChapter(){
  const c=chap();
@@ -3548,7 +3567,7 @@ function applyChapter(){
  zones[c.zone].reset?.();enterZone(c.zone);for(const w of wards)w.used=0;
  inter.length=0;
  for(const o of allItems){
-  const live=o.zone===c.zone&&!(o.kind==='tape'&&P.tapes.includes(o.id))&&(o.only?o.only.includes(c.id):
+  const live=(!proto||o.only?.includes('bus')||o.kind==='ward')&&o.zone===c.zone&&!(o.kind==='tape'&&P.tapes.includes(o.id))&&(o.only?o.only.includes(c.id):
    o.zone==='farm'||!['obj','use'].includes(o.kind)||c.goals.some(g=>g.id===o.id||g.item===o.id||g.ids?.includes(o.id)||g.choices?.[o.id]));
   o.on=true;o.mesh.visible=live||o.kind==='use';
   if(live)inter.push(o);
@@ -3584,7 +3603,7 @@ $('chapters').onclick=()=>{
   b.onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress(b))return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start');
    if(devMode&&$('devSkip').checked)while(cut)endCut()};
   li.append(b);return li}),
-  ...(devMode?STORY.prototypes.map(c=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=tr('Prototipo')+' · '+tr(c.title);
+  ...(devMode?STORY.prototypes.map(c=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=tr('Autobús 12')+' · '+tr(c.title);
    b.onclick=()=>{if(!modelsReady())return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');startProto('start')};li.append(b);return li}):[]));
  chapterMenu.showModal();
 };
@@ -3730,11 +3749,18 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  timing.record(real,S.running&&!cut&&!P.dead&&!P.won&&!document.hidden);
  if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
- if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);followSteps(dt);if(P.dead)return;if(!Z.farm)reveal();if(proto&&coachDir.owns())coachTick(dt);else{if(proto)coachDir.escapeTick(dt);coachLight(dt);cUpdate(dt)}if(P.dead)return;updateThrows(dt);stepGoals(dt);updateGuide(dt);
+ if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);followSteps(dt);if(P.dead)return;if(!Z.farm)reveal();
+  if(proto&&coachDir.owns())coachTick(dt);
+  else{
+   if(proto){coachDir.escapeTick(dt);coachLight(dt)}
+   cUpdate(dt)
+  }
+  if(P.dead)return;updateThrows(dt);stepGoals(dt);updateGuide(dt);
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
   focus=pick();
-  if(chap().id==='chapel'){updateChapelRoad(dt);showTrail()}
+  if(chap().id==='chapel')updateChapelRoad(dt);
+  if(proto||chap().id==='chapel')showTrail();
   if(P.busy){const b=P.busy;if(focus!==b.o||P.hidden||!keys.KeyE||P.walk){P.busy=null;msg(current()?.siege&&C.left?.id===b.id&&S.t-C.left.t<SIEGE.hold?'Aguantó. Se fue a otra.':HALF,C.left?.id===b.id?2:1)}else if((b.left-=Math.min(real,HOLD_STEP))<=0)useGoal(b.id)}   // a hold runs on the wall clock (slow frames do not stretch it), a stall adds at most HOLD_STEP; a siege brace begun as it moved on and let go: it held
   const pd=Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z);
   let p='';
@@ -3754,7 +3780,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   if(!proto&&Z.farm&&S.running&&!cut&&!encounters.active)echoes.step(S.t,dt,stress,!!current()?.siege,$('steady').checked||reduced.matches,chap().id);
   hb-=dt;if(stress>.15&&hb<0){heart(.29+stress*.63);hb=1.13-stress*.61}
   // Mute ambience at the output. Skipping the random draws would change the hunter’s next move.
-  const ambience=echoes.hushed?0:1;
+  const ambience=hushed()?0:1;
   crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden)fx('crickets',Z.farm&&!bAt(P.pos)?.056*ambience:0,{rate:rnd(.94,1.05),length:1.6})}
   // False alarms: now and then a wingbeat or a rustle in the corn from somewhere around you, while it is far away.
   if(!Z.farm)phantom=Math.max(phantom,1);   // false alarms belong to the farm

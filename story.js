@@ -347,8 +347,7 @@ STORY.aftervoices={
  const descent={...drain,goals:drain.goals.map(g=>g.id==='effigies'?{...g,scene:'ledger'}:
   g.id==='jacket'?{...g,say:null}:g)};
  const route=[chapel,descent,{...house,outro:'lastCall'},harvest,wings,diner,station,bell,mill];
- // Development prototypes: playable sections under review, outside the
- // campaign (developer mode only). Act IV of docs/CINEMATIC_STORYLINE.md.
+ // Standalone episode outside campaign progression. Act IV of docs/CINEMATIC_STORYLINE.md.
  STORY.prototypes=[{id:'bus',chapter:10,title:'SIN CAMINO A CASA',zone:'farm',spawn:{x:16.6,z:-85.3,yaw:0},creature:'off',
   goals:[
    {id:'field',kind:'event',text:'Usa el zoom o la visión nocturna. Mira al final de los faros.'},
