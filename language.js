@@ -2,6 +2,10 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  'Había dos pares de pasos en la cinta. Cuando oigas los otros, detente o agáchate.':'There were two sets of footsteps on the tape. When you hear the other pair, stop or crouch.',
+  'Ruido':'Noise',
+  'Otros pasos · camina':'More footsteps · walk',
+  '¡Detente o agáchate!':'Stop or crouch!',
   "El mismo hilo que en la chaqueta de Tomás. La cosecha del 79.":"The same thread as on Tomás’s jacket. The harvest of ’79.",
   '[Fichas del molino. Una persona por cada cosecha.]':'[Mill records. One person for every harvest.]',
   '[En la etiqueta, a mano, «T. Ibarra».]':'[Handwritten on the tag, “T. Ibarra”.]',

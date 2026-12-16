@@ -553,7 +553,7 @@ function reset(first){
  sound?.clearEffects?.();
  echoes.reset();
  timing.clear();
- doors.reset();hands.reset();predator.reset();
+ doors.reset();hands.reset();predator.reset();silence();
  if(Z.farm)rebuildNav();
  P.airTime=P.altitude=P.vertical=P.land=0;
  for(const w of wards){w.inspected=false;w.anim=0;for(const l of w.leaves)l.hinge.rotation.y=0}
@@ -572,17 +572,49 @@ $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.
 function timecode(seconds){
  return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,Math.floor(seconds)%60].map(n=>String(n).padStart(2,'0')).join(':')
 }
-let objT=0;
+let objT=0,guideT=0;
+const guide=document.createElement('span');guide.id='guide';
+// This is a bearing, like the pin on the pause map. It must not use the
+// creature's routes (which exclude crawl spaces and some doors).
+function guideTo(g){
+ if(!g||g.choices||g.kind==='survive'||night&&g.id==='truck'&&!marks[3].done)return '';
+ const spots=g.kind==='film'?[marks[0].mesh.position]:goalSpots(g);
+ let target,d=Infinity;
+ for(const p of spots){
+  if(g.id==='parts'&&!P.unlocked&&p===itemFor('correa')?.pos)continue;
+  const r=Math.hypot(p.x-P.pos.x,p.z-P.pos.z);
+  if(r<d){target=p;d=r}
+ }
+ if(!target)return '';
+ const bearing=Math.atan2(target.x-P.pos.x,P.pos.z-target.z)+P.yaw;
+ const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(bearing*4/Math.PI)+8)%8];
+ const parts=[];
+ if(g.kind==='collect'){
+  const id=g.ids.find(k=>itemFor(k)?.pos===target);
+  if(g.items?.[id])parts.push(g.items[id].map(tr).join(' · '));
+  else if(id&&d<8)parts.push(labelOf(itemFor(id)))
+ }
+ if(g.hold)parts.push(tr('Mantén')+' E · '+g.hold+' s');
+ if(d>.35)parts.push(arrow+' '+Math.max(1,Math.round(d))+' m');
+ return parts.join('  ·  ')
+}
+function updateGuide(dt){
+ if($('obj').hidden||(guideT-=dt)>0)return;
+ guideT=.15;put(guide,'textContent',guideTo(current()))
+}
 const siegeClock=g=>{const s=Math.ceil(Math.max(0,g.seconds-goalT));return ' · '+(s/60|0)+':'+String(s%60).padStart(2,'0')+(siegeWhy?' · '+tr(siegeWhy):'')};
 function updObj(){
+ guide.remove();
  const before=$('obj').innerHTML,c=chap(),line=(ok,text)=>`<div class="${ok?'ok':''}">${text}</div>`;
  $('obj').innerHTML=(c.any?c.goals:[current()].filter(Boolean)).map(g=>g.kind==='collect'&&!g.items?line(false,tr(g.text)+` ${g.ids.filter(gotId).length}/${g.ids.length}`):g.kind==='collect'?
-  g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(night&&marks[3].done?'Lleva a Nico a la camioneta':g.text)+(g.siege?siegeClock(g):g.kind==='survive'&&g===started?survBar(g):''))).join('')
+  '<span class="task">'+tr(g.text)+' '+g.ids.filter(gotId).length+'/'+g.ids.length+'</span>'+g.ids.map(id=>{const [place,name]=g.items?.[id]||['',id];return line(gotId(id),(place?tr(place)+' · ':'')+tr(name))}).join(''):line(goalDone(g),tr(night&&marks[3].done?'Lleva a Nico a la camioneta':g.text)+(g.siege?siegeClock(g):g.kind==='survive'&&g===started?survBar(g):''))).join('')
   +(night?(marks[3].done?'':`<div class="tapes">${tr(nightLead())}</div>`):`<div class="tapes">${tr('Cintas de Tomás')} ${P.tapes.length}/${STORY.tapes.length}</div>`)
   +(P.bottles?`<div class="tapes">${tr('Botellas')} ${P.bottles} · ${TOUCH?'G':'[G]'} ${tr('lanzar')}</div>`:'');
  $('tbG').dataset.count=String(P.bottles);
  $('tbG').disabled=!P.bottles;
  if($('obj').innerHTML!==before){$('obj').classList.add('on');objT=6}
+ $('obj').classList.toggle('checklist',!!current()?.items);
+ $('obj').insertBefore(guide,$('obj').querySelector('.tapes'));guideT=0
 }
 let msgT=0,currentMessage;
 // Chapter starts, Rewind, Restart, Continue and the title begin with an empty message line and no caption, shown or queued.
@@ -952,7 +984,7 @@ function showWin(){document.exitPointerLock?.();
  $('winTruth').hidden=opening||night||P.tapes.length<STORY.tapes.length;$('win').classList.remove('hide');
  store('run',null);tapeRun=null;$('again').focus({preventScroll:true})}
 // The game-over line fits where she was caught.
-const OVER_LINES={field:'La grabación termina en un borrón de alas y dientes.',
+const OVER_LINES={steps:'Había dos pares de pasos en la cinta. Cuando oigas los otros, detente o agáchate.',field:'La grabación termina en un borrón de alas y dientes.',
  house:'La cámara cae sobre las tablas del piso. Sigue grabando una puerta abierta.',
  crypt:'La linterna rueda debajo de la mesa. Una mano cae junto a la mía.',
  mill:'Se detiene la cinta. Algo sigue dando vueltas en el molino.',
@@ -1436,6 +1468,7 @@ function zoomRoad(){
 }
 $('roadLens').onclick=zoomRoad;
 function play(name,done){
+ silence();
  echoes.clear();
  shelve();
  stopThreat();predator.cancel();
@@ -1534,6 +1567,7 @@ function showLog(){
  $('pauseTime').textContent=timecode(campaignT);
  {const c=chap();$('pauseChapter').textContent=storyTitle(c)}   // the chapter's own title, as Chapters lists it; the beat cards are chapterLabel()
  $('pauseObj').innerHTML=$('obj').innerHTML;
+ $('pauseObj').querySelector('#guide')?.remove();
  $('tapeCount').textContent=P.tapes.length+'/'+STORY.tapes.length;
  $('emptyTapes').hidden=!!P.tapes.length||!inter.some(o=>o.kind==='tape'&&o.on);
  $('emptyTapes').textContent=tr(night?'Las cintas de Tomás están repartidas por la granja.':'Tomás escondió sus cintas donde grababa. En este capítulo hay una.');
@@ -2018,6 +2052,30 @@ function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Ma
 let lastStep=-1,stepPan=.11,nextBreath=0;
 const STEPS={gravel:['gravel',1,1],grass:['grass',1,1],wood:['wood',1,1],water:['water',1,1],
  stone:['gravel',.8,.8],straw:['grass',.85,.9],asphalt:['water',.45,1.15]};
+const footsteps=createFootsteps(fx);
+function silence(){footsteps.reset();put($('footsteps'),'hidden',true)}
+function canEcho(){
+ const g=current();
+ return g&&!g.chase&&!g.siege&&Z.id!=='diner'&&C.state!=='hunt'&&!(C.firstPass&&C.state==='flyby')&&!C.hold
+}
+function followSteps(dt){
+ if(P.hidden||!canEcho()){silence();return}
+ if(footsteps.tick(dt,!P.airTime&&(!P.moving||P.crouch),P.sprint)){
+  // The second pair is right behind you. Give the capture shot a clear line even in a corner.
+  for(const offset of [0,Math.PI/2,-Math.PI/2,Math.PI]){
+   const x=P.pos.x+1.17*Math.sin(P.yaw+offset),z=P.pos.z+1.17*Math.cos(P.yaw+offset);
+   C.pos.set(x,0,z);
+   if(!blocked(P.pos.x,P.pos.z,x,z))break
+  }
+  die();deathAt='steps';return
+ }
+ const meter=$('footsteps'),n=footsteps.remaining,l=footsteps.level;
+ put(meter,'hidden',l<=0);
+ if(l<=0)return;
+ put(meter,'className',n!==null?'close':l>=.32?'answer':'');
+ put($('stepLabel'),'textContent',n!==null?tr('¡Detente o agáchate!')+' '+Math.ceil(n):l>=.32?tr('Otros pasos · camina'):tr('Ruido'));
+ put($('stepFill').style,'width',Math.ceil(l*12)*100/12+'%')
+}
 function footfall(room,corn){
 
  const x=P.pos.x,z=P.pos.z,road=Math.abs(x-roadX(z))<2.4,
@@ -2025,7 +2083,7 @@ function footfall(room,corn){
    :Hollow.surface(x,z)??(room?(room.name==='capilla'?'straw':'wood'):corn?'grass':road&&Math.abs(Math.abs(x-roadX(z))-1.15)<.47?'water'
    :road||paths.some(p=>dSeg(x,z,...p)<.9)?'gravel':'grass');
  const loud=Z.farm&&Hollow.surface(x,z);
- predator.noise(P.pos,P.land>.95?18:P.crouch?0:P.sprint?24:loud?15:corn?10:7);
+ predator.noise(P.pos,footsteps.step(name,P.sprint,P.crouch,P.land>.95,loud,corn));
  const [sample,level,rate]=STEPS[name]||STEPS.gravel,strength=P.crouch?.052:P.sprint?.21:.13;
  // Rotate variants without adding random draws to the hunter simulation.
  lastStep=(lastStep+1+Math.floor(Math.random()*2))%3;
@@ -2888,7 +2946,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  timing.record(real,S.running&&!cut&&!P.dead&&!P.won&&!document.hidden);
  if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
- if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);if(!Z.farm)reveal();cUpdate(dt);if(P.dead)return;updateThrows(dt);stepGoals(dt);
+ if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);followSteps(dt);if(P.dead)return;if(!Z.farm)reveal();cUpdate(dt);if(P.dead)return;updateThrows(dt);stepGoals(dt);updateGuide(dt);
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
   focus=pick();

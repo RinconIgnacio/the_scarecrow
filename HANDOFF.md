@@ -1,3 +1,5 @@
+- 16 dic · v40a. game.js y predator.js añaden pasos que contestan al correr y una captura evitable. El rumbo marca la distancia directa. El mapa conserva la lista completa. Se reutilizan las botas, los golpes y la respiración. HUD bilingüe en index.html, style.css y language.js.
+
 - 16 dic · v39a. La toma fija comienza al lado de la válvula. Se ven los pasos, la reacción a los golpes y el secuestro de Tomás. Al terminar o saltar la grabación queda recorder en el inventario para que coincidan los puntos de control. Se corrigieron el encuadre inicial y los rótulos en los dos idiomas.
 
 - 16 dic · v39a. El golpe inutiliza la cámara. La linterna de Nico funciona con Q o su botón táctil. La luz de la válvula conduce a la cámara de Tomás y a su última grabación. Escena en tiempo real con el reparto de face.js y los modelos existentes. Ninguna descarga nueva. Al terminar o saltar, vuelven NV y zoom. Las cinco cintas opcionales no cambian.

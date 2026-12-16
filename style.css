@@ -209,8 +209,11 @@ body.cine.paused #paused{display:block}
 
 /* The view stays clean: objectives fade in when they change and live in the pause card. */
 #ts{display:none}
-#obj{opacity:0;transition:opacity .9s}
-#obj.on{opacity:1}
+#obj{max-width:min(44vw,38em);text-wrap:balance}
+#obj:not(.on) .tapes,#obj.checklist>div:not(.tapes),#pauseObj .task{display:none}
+#guide:not(:empty){display:block;font-size:.96em;line-height:1.4;color:#f0d292;font-variant-numeric:tabular-nums}
+#guide{margin-top:.25em;text-shadow:0 1px 4px #000,0 0 8px #000}
+@media(orientation:portrait){html.touch #obj{max-width:56vw}}
 #pauseObj{line-height:1.6;margin:.6em 0}
 #musicToggle{font:inherit;font-size:1.28em;background:none;color:inherit;padding:.25em;line-height:1;border:0}
 #musicToggle[aria-pressed=true],#musicToggle:hover{color:#ff6448}
@@ -442,3 +445,13 @@ html.touch .top.right #musicToggle{min-height:44px;min-width:44px}
 #voiceChoice h2+p{font-size:clamp(16px,2.6vh,21px);margin:0 0 .75em}
 #voiceChoice button{display:block;width:100%;min-height:44px;padding:.54em .25em;color:var(--ink);text-align:left;font-size:clamp(16px,2.6vh,20px);border-top:1px solid #ede5d23c}
 #voiceChoice button:is(:focus-visible,:hover){color:#ffd794;transform:none;background:#e8b76912}
+
+/* The second set of footsteps is audible even with the camera down. */
+#footsteps{position:absolute;left:var(--inset);top:calc(var(--inset) + 5em);font:clamp(12px,1vw,16px) Mono,monospace;color:#e5e3d8;text-transform:uppercase;text-shadow:0 1px 4px black}
+#footsteps i{display:block;width:9em;margin-top:.35em;background:#82827b70;mask:repeating-linear-gradient(90deg,#000 0 calc(100% / 12 - 2px),transparent 0 calc(100% / 12))}
+#stepFill{display:block;height:.45em;background:currentColor}
+#footsteps.answer{color:#ffd491}
+#footsteps.close{color:#ff907d;background:#190404df;padding:.55em .8em;left:50%;transform:translateX(-50%);top:24%;text-align:center;white-space:nowrap}
+#footsteps.close i{margin:.35em auto 0}
+html.touch #footsteps:not(.close){top:calc(72px + env(safe-area-inset-top));max-width:38vw}
+@media(orientation:portrait){html.touch #footsteps:not(.close){top:calc(129px + env(safe-area-inset-top))}}
