@@ -28,8 +28,12 @@ Nico films from the truck at sunset. The player can pan and zoom. An unmarked tr
 - The truck comes back and rams them off the road. The engine dies in the ditch.
 - Play: Nico won't leave it. *"Somebody's in those sacks, Lu."* Walk back along the road in the
   rain with Nico on the radio (he stays with the car, flashing the hazards so you can find it).
-- Search the chapel yard: the truck is gone, tyre ruts lead into the corn. Find the drain.
-  Find the family signal inside the chapel and record the knocks at the open pipe.
+  Answer two knocks from the roadside call box with one. Film the passing figure to see
+  who appears on tape and recover 20% charge. Both encounters are optional.
+  The viewfinder marks the next turn. The pause map keeps the destination in sight.
+- Search the chapel yard: the truck is gone, tyre ruts lead to Tomás’s watch in the corn.
+  Return for the tyre marks, sackcloth and feather. Inspect the drain beside the chapel.
+  Piece together the family signal from the pew, font and vestry and record the knocks at the open pipe.
   Nico drops his flashlight. Lucía slips into the shaft. The opening stays clear on both sides.
 - Tape 1 (on the truck ruts): Tomás's first night on Route 9.
 

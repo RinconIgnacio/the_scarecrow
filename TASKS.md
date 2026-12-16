@@ -1,3 +1,5 @@
+- 16 dic · v45a. Pasaron 418 controles de escritorio y 421 táctiles. La copia sin conexión permite responder y filmar. Dos simulaciones largas del conjunto general superaron 180 segundos y se repiten por separado. El código jugable es el de c9500ed.
+
 - 16 dic · v45a. Pasaron 707 controles en 24 pruebas específicas, incluido el recorrido hasta la caída, rebobinar sin extras y retomar el reloj en la posición anterior. Se comprobó la mano táctil con el poste y la pila. Falta cerrar la regresión completa y comprobar la publicación y la copia sin conexión.
 
 - 16 dic · v45a. El recorrido a pie en escritorio llega hasta la caída. Se corrigieron el nombre que interfería con la escena inicial, el giro de la carretera y las bancas. Quedan la prueba táctil, el repaso visual y la regresión completa antes de publicar.
