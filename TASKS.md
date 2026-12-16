@@ -1,3 +1,5 @@
+- 16 dic · Integración de main 1b1d516. El propietario eligió un único recorrido de nueve capítulos, incluso con los enlaces antiguos. Conservamos los datos guardados de otras versiones. game, story, crypt, face, creature, storyprops y audio combinan ambas ramas. Capilla 22, restaurante 11 y molino 16 pruebas por perfil. Se restauraron las cinco cintas tras detectar un fallo de traducción. Pendiente repetir campaña y verificar descenso, vuelo y publicación.
+
 - 16 dic · v32c. storyprops reduce reflejos y game y story conservan pistas y conversaciones sin locución de acciones rutinarias. tests/probes/chapel-motion valida subtítulos y música. Por perfil 22 pruebas de escena, 395 de campaña y 57 nocturnas correctas. Revisadas capturas de agarre, descenso, caída, conducto y cripta en Chromium escritorio y táctil emulado. Pendiente escucha en auriculares y teléfono físico. Sin cambios en main.
 
 - 16 dic · v32b. storyprops comparte una malla de plástico plegado y cinco ataduras. El extremo inferior se flexiona con la carga. creature sigue el agarre y face deja de montar cuerpos bajo la bolsa. Corregido error de carga del reparto. Por perfil 19 pruebas de movimiento, 20 de reparto y 395 de campaña correctas. Revisados carga, descenso, caída y giro en escritorio. Pendiente revisar detalle, móvil y notas de objetivos.
@@ -39,6 +41,9 @@
 - 15 de diciembre de 2026. Se corrigió la unión del cuello durante el giro. Incorporar las voces ya publicadas en codex/voiced y comprobar la versión combinada.
 
 - 15 de diciembre de 2026. Rostros humanos y ropa de trabajo en codex/red-harvest. Verificado el primer plano en escritorio y la posición en táctil simulado. En curso movimiento y prueba final.
+- 15 de diciembre de 2026 · Comprobar el ritmo de fotogramas, los planos cercanos y el nivel de las voces en un teléfono físico.
+
+- 15 de diciembre de 2026. Mezcla bilingüe de 226 pistas actualizada. La prueba voices-playback comprueba ambas reacciones en los dos idiomas. Pendiente la escucha en un teléfono físico.
 
 - 15 de diciembre de 2026. El juego web y el HTML portátil comparten las 456 voces aprobadas. Verificar la batería completa y el sitio público en ambas modalidades al publicar.
 

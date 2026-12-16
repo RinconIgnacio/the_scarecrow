@@ -19,8 +19,8 @@ const finish=()=>{renderer.render=_render;clock.getDelta=_delta;window.requestAn
  const f=(n,d=2)=>Number(n).toFixed(d);
  go('harvest');
  // ---- recorder ----
- const played=[],realPlay=sound.play;
- sound.play=(name,level,o={})=>{played.push({name,level,pan:o.pan??(o.pos?o.pos[0]/Math.hypot(...o.pos):0),back:o.pos?o.pos[2]/Math.hypot(...o.pos):0,rate:o.rate??1,x:P.pos.x,z:P.pos.z,pd:Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z)});return realPlay(name,level,o)};
+ const played=[],spatial=[],realPlay=sound.play;
+ sound.play=(name,level,o={})=>{played.push({name,level,pan:o.pan??(o.pos?o.pos[0]/Math.hypot(...o.pos):0),back:o.pos?o.pos[2]/Math.hypot(...o.pos):0,rate:o.rate??1,x:P.pos.x,z:P.pos.z,pd:Math.hypot(P.pos.x-C.pos.x,P.pos.z-C.pos.z)});const clip=realPlay(name,level,o);if(o.pos)spatial.push(clip);return clip};
  let stereo=0,hrtf=0;const cs=AC.createStereoPanner.bind(AC),cp=AC.createPanner.bind(AC);
  AC.createStereoPanner=()=>{stereo++;return cs()};AC.createPanner=()=>{hrtf++;return cp()};
  const STEP=/^(boots|wood|grass|water|gravel)\d$/,fam=n=>n.replace(/\d$/,'');
@@ -56,13 +56,16 @@ const finish=()=>{renderer.render=_render;clock.getDelta=_delta;window.requestAn
  for(const k in exact)log(`creatureSound at exactly ${k.padEnd(6)}: ${exact[k].replace(/boots\d/,'boots[0-2]')}`);
  // 45 degrees and 2 m: how hard the pan is.
  for(const [label,x,z] of [['front-right 45° at 8 m',5.66,-5.66],['right at 30 m',30,0],['right at 2 m',2,0],['right at 0.5 m',.5,0]]){C.pos.set(spot.x+x,0,spot.z+z);{const q=soundAt(C.pos,C.y+1.2);log(`soundAt ${label}: pan ${f(q[0]/Math.hypot(...q),3)} back ${f(q[2]/Math.hypot(...q),3)}`)}}
+ // Let the directional cues decode before the next chapter reset cancels them.
+ await Promise.all(spatial);
+ T(hrtf>0,'creature cues go through a 3D panner (front/back, distance)',`createPanner calls ${hrtf}, createStereoPanner calls ${stereo}`);
  // A wall between: the barn. Creature inside walking, player outside on the far side of the wall.
  go('harvest');const barn=blds.find(b=>b.name==='granero'),wallZ=barn.cz+barn.d/2;
  P.pos.set(barn.cx-3,0,wallZ+4);collide(P.pos,.35);P.yaw=0;tick(1);
  Object.assign(C,{state:'search',search:30,y:0,fly:false,aware:0,wait:0,check:null,phase:0,flyT:1e9,yaw:Math.PI/2});C.g.visible=true;
  C.pos.set(barn.cx-4,0,barn.cz+1);collide(C.pos,.45);C.tgt.set(barn.cx+1,0,barn.cz+1);C.last.copy(C.tgt);
  played.length=0;let n=0;while(!played.some(p=>/^boots/.test(p.name))&&n++<60)tick(1);
- const w=played.find(p=>/^boots/.test(p.name)),isBlocked=blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z),open=w&&.78*.5*Math.pow(clamp(1-w.pd/35,0,1),2);
+ const w=played.find(p=>/^boots/.test(p.name)),isBlocked=blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z),open=w&&.72*.5*Math.pow(clamp(1-w.pd/35,0,1),2);
  T(w&&isBlocked&&w.level<open*.9,'a wall between muffles the creature\'s steps',`wall between=${isBlocked} distance ${f(w?.pd)} m level ${f(w?.level,4)} vs open-air level at that distance ${f(open,4)}`);
 
  // ================= #24 / #14 player footsteps per surface =================
@@ -107,9 +110,7 @@ const finish=()=>{renderer.render=_render;clock.getDelta=_delta;window.requestAn
  T(!!g('farm inside capilla')&&g('farm inside capilla')!=='boots','player steps in the farm chapel do not use the creature\'s step samples',`${g('farm inside capilla')}`);
  T(g('farm open ground')!==g('farm road centre'),'farm grass off the road does not sound like the gravel road',`open ground at (${spot.x},${spot.z}) (grass.js grows clumps there) ${g('farm open ground')} | road ${g('farm road centre')} | corn ${g('farm corn')}`);
  const mine=res['crypt spawn start'],its=heard.front;
- log(`in the crypt: player step = ${mine?.name} level ${f(mine?.level,3)} rate ${f(mine?.rate)} (random .91-1.07) | creature step = ${its?.name} rate ${its?.rate}, level .39*(1-d/35)^2 = ${f(.39*Math.pow(1-5/35,2),3)} at 5 m, ${f(.39*Math.pow(1-10/35,2),3)} at 10 m`);
- await new Promise(r=>setTimeout(r,700));
- T(hrtf>0,'creature cues go through a 3D panner (front/back, distance)',`createPanner calls ${hrtf}, createStereoPanner calls ${stereo}`);
+ log(`in the crypt: player step = ${mine?.name} level ${f(mine?.level,3)} rate ${f(mine?.rate)} (random .91-1.07) | creature step = ${its?.name} rate ${its?.rate}, level .36*(1-d/35)^2 = ${f(.36*Math.pow(1-5/35,2),3)} at 5 m, ${f(.36*Math.pow(1-10/35,2),3)} at 10 m`);
 }catch(e){log('THROW '+e.stack)}
 finish()})();
 }

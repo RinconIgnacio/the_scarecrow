@@ -1,3 +1,5 @@
+- 16 dic · Integración de main 1b1d516. El propietario eligió un único recorrido de nueve capítulos, incluso con los enlaces antiguos. Conservamos los datos guardados de otras versiones. game, story, crypt, face, creature, storyprops y audio combinan ambas ramas. Capilla 22, restaurante 11 y molino 16 pruebas por perfil. Se restauraron las cinco cintas tras detectar un fallo de traducción. Pendiente repetir campaña y verificar descenso, vuelo y publicación.
+
 - 16 dic · v32c. storyprops reduce reflejos y game y story conservan pistas y conversaciones sin locución de acciones rutinarias. tests/probes/chapel-motion valida subtítulos y música. Por perfil 22 pruebas de escena, 395 de campaña y 57 nocturnas correctas. Revisadas capturas de agarre, descenso, caída, conducto y cripta en Chromium escritorio y táctil emulado. Pendiente escucha en auriculares y teléfono físico. Sin cambios en main.
 
 - 16 dic · v32b. storyprops comparte una malla de plástico plegado y cinco ataduras. El extremo inferior se flexiona con la carga. creature sigue el agarre y face deja de montar cuerpos bajo la bolsa. Corregido error de carga del reparto. Por perfil 19 pruebas de movimiento, 20 de reparto y 395 de campaña correctas. Revisados carga, descenso, caída y giro en escritorio. Pendiente revisar detalle, móvil y notas de objetivos.
@@ -63,6 +65,21 @@ Se limita la inclinación de la cabeza durante los 0,96 s del primer plano. El c
 codex/red-harvest parte de 76be731 con los cambios de guion y monitor de codex/voiced. tools/harvest.py conserva los ojos y los labios humanos. Piel con sombras, barba, contusión y sangre en coordenadas UV. Cuatro puntos siguen el corte de la mejilla. Reyes usa su propia mandíbula. tools/face.py ajusta el hombro, las mangas y la gorra lisa. assets/double-face.glb incluye todas las piezas, face.js mantiene los pivotes de juego y echoes.js cambia la iluminación de la toma. Créditos y versiones en assets/double-face-CC0.txt e index.html.
 
 Cuatro fallos en el modelo anterior. En el actual pasaron las 14 pruebas de tests/probes/harvest-cast.js por modo. Vistas en ego lite de la capilla, el poste, el rescate y el primer plano. Se corrigieron el brillo excesivo de los ojos y la luz que pasaba por los labios. Quedan el cuello, el movimiento del doble, la escena privada y la batería completa. La publicación de voces y el sitio en vivo se gestionan en otra sesión.
+## 15 de diciembre de 2026 · Portada y subtítulos
+
+Continuar muestra el capítulo guardado y Nueva partida pide confirmación. Los botones de acceso esperan a que estén listos los modelos. Una descarga fallida permite reintentar desde la portada. Los subtítulos durante el juego tienen un fondo oscuro y aparecen antes. Se verificó la recuperación con fallos en capture.js y creeper.glb.
+
+## 15 de diciembre de 2026 · La última cosecha
+
+La campaña completa recorre nueve capítulos desde la Ruta 9 hasta el molino. El menú ofrece una partida con sus propias partidas guardadas. Se conservan los idiomas y las voces. Los nuevos efectos acompañan la persecución, la caída y el asedio. El cazador aparece al volver a la capilla y sigue visible si se salta la campana.
+
+Las 160 ejecuciones pasaron tras repetir la prueba de colisiones por separado. Hubo 2421 comprobaciones positivas y 44 excepciones anteriores. Se verificaron 411 comprobaciones de campaña por modalidad en escritorio y con controles táctiles emulados.
+
+## 15 de diciembre de 2026 · Interpretación de las voces
+
+La actualización conserva la campaña y la partida de una noche. En assets/voices.js se editaron 113 frases por idioma, con pausas distintas en inglés y español. Lucía grita cuando cede la reja y Nico cuando lo levantan. Los cinco efectos CC0 están acreditados en assets/audio-credits.txt. El código de carga de index.html pide la versión f4203595. Las grabaciones de trabajo siguen fuera del repositorio.
+
+Se decodificaron las 456 pistas y las 64 tomas con voz caben en su plano. El margen mínimo es de 140 ms. Pasaron 114 comprobaciones de sonido e idioma y, por modalidad, 391 de campaña y 57 de una noche con ?night=1. Se probaron escritorio y tacto emulado.
 
 ## 15 de diciembre de 2026 · Voces en el juego web
 

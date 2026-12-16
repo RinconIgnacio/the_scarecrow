@@ -25,4 +25,7 @@ if __name__ == '__main__':
     if out.exists():
         raise SystemExit(f'Choose an unused output path instead of {out}')
     checks = Path(__file__).with_name(script).read_text(encoding='utf8')
-    out.write_text(bundle(out).replace(marker, checks + '\n}'), encoding='utf8')
+    game = bundle(out)
+    if Path(script).stem in ('night', 'opening'):
+        game = game.replace(' data-journey>', '>', 1)
+    out.write_text(game.replace(marker, checks + '\n}'), encoding='utf8')

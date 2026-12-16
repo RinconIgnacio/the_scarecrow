@@ -104,6 +104,8 @@ function buildValley({scene,camera,cols,canvasTex,touch},crowns,time){
     terrainUV=vec2(.5)+position.xy/256.;`);
    shader.fragmentShader='uniform sampler2D soilMask; varying vec2 terrainUV;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
     #include <map_fragment>
+    // Open the soil inside the chapel drain, just inside the masonry.
+    if(distance((terrainUV-.5)*256.,vec2(-8.3,76.))<.485)discard;
     // Two more samples at unrelated scales hide the tiling and lay dry and bare patches over the field.
     vec3 broad=texture2D(map,vUv*.21+vec2(.31,.17)).rgb;
     float patchy=smoothstep(.3,.62,dot(texture2D(map,terrainUV*2.3+vec2(.13,.41)).rgb,vec3(.333)));

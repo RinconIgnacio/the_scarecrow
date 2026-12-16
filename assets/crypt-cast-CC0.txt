@@ -1,0 +1,11 @@
+crypt-cast.glb — the burial chamber beneath the chapel
+
+The adult cast is adapted from the project's double-face.glb, based on
+the MakeHuman Traveler credited in character-credits.txt and the clothes,
+faces and hands in tools/face.py and tools/harvest.py. Original poses,
+closed eyelids, cloth drapes and vertex shading in tools/crypt_cast.py.
+The geometry and textures in this file are CC0 1.0.
+
+https://github.com/makehumancommunity/makehuman
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+https://creativecommons.org/publicdomain/zero/1.0/

@@ -39,7 +39,7 @@ def launch(browser, touch):
     page.wait_for_function("['video','canvas'].includes(document.getElementById('start').dataset.coverMotion)")
     page.wait_for_selector('#go[aria-busy="false"]:enabled')
     assert not models, f"Missing actor downloads {models}"
-    assert page.locator("#go").text_content().strip() in ("Jugar", "Play")
+    assert page.locator("#go > span:visible").text_content().strip() in ("Jugar", "Play")
     photo("title")
     page.locator("#go").click()
     page.wait_for_selector("body.cine")

@@ -54,7 +54,7 @@ const pacing=(()=>{
      if (g.spawn) at = V3([Z.spawns[g.spawn].x, 0, Z.spawns[g.spawn].z]);
     } else { go(spot(g.item || g.id), g.id); timers += g.hold || 0; if (g.kind === "use" && Z.use?.(g.id)) { rebuildZoneNav(); fields.clear() } }
    }
-   const scenes = [].concat(c.intro || [], c.outro || [], c.harvest ? ["finale"] : [], c.next ? [] : ["epilogue"]);
+   const scenes = [].concat(c.intro || [], c.outro || [], c.harvest ? ["finale"] : [], c.goals.flatMap(g => g.scene || []), c.next ? [] : journey ? ["openRight","home"] : ["epilogue"]);
    const cut = scenes.reduce((t, n) => t + scene(n), 0);
    rows.push({ id: c.id, chapter: c.chapter, walkM: Math.round(walk), walkS: Math.round(walk / WALK), timers, cut: Math.round(cut), total: Math.round(walk / WALK + timers + cut), missing, legs });
   }

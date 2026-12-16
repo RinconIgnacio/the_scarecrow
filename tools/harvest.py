@@ -135,15 +135,30 @@ def complexion(obj, injured):
         weight=spot(cx,brow,23,3.7)
         tint(weight,[.89,.91,.90])
         paint(weight*(.49+.36*np.sin(6*x-3*z+fine)+.21*grain),[.012,.006,.003])
+        # Trace the lower lids and tear ducts. Break the cheek shadow around
+        # the zygoma and let the sideburns thin out towards the ear.
+        tint(spot(cx,cz-5+.014*d*d,15,.85),[.38,.49,.45])
+        tint(spot(cx-14*side,cz-1,4,2),[.14,.51,.48])
+        tint(spot(cx+12*side,79+.68*d,22,11),[.23,.3,.26])
+        tint(spot(cx+18*side,113-.25*d,16,15),[.01,.19,.22])
+        edge = 44-.21*(z-cz)+1.6*mottle+.74*fine
+        hairline = np.clip((d-edge)/8,0,1)*np.clip((z-cz+28)/25,0,1)
+        paint(hairline*(.81+.21*grain),[.013,.009,.008])
+    # Small sun spots, broken whiskers and vertical creases at the lip.
+    paint(np.maximum(0,fine+.55*grain-1.22)*spot(13,103,72,21)*.52,[.089,.023,.011])
+    tint(spot(20,37,16,4),[.37,.43,.41])
     for h in [163,169,177]:
         tint(spot(13,h+1.6*np.sin(x*.077)+.4*mottle,43,.75),[.16,.21,.2])
     lip=56+.042*(x-22)
     tint(spot(22,lip,26,1.4),[.84,.91,.93])
     tint(spot(21,lip+3,23,5),[.20,.27,.20])
+    tint(spot(21,lip,23,6)*(.24+.14*np.sin(3*x+.57*z+fine)),[.13,.84,.71])
     tint(spot(21,84,20,3),[.31,.36,.32])
     beard=np.maximum.reduce([spot(16,17,67,27),spot(-34,57,18,32),
                              spot(71,60,16,34),spot(21,68,26,5)])
-    tint(beard,[.43,.37,.29])
+    beard=np.maximum(beard,spot(21,66-.009*(x-19)**2,29,5))
+    tint(beard,[.53,.46,.39])
+    paint(beard*np.maximum(0,-fine-.59)*.39,[.021,.013,.01])
     paint(beard*np.maximum(0,-grain-.59)*.38,[.016,.011,.01])
     tint(np.clip((z-130)/48,0,1),[.44,.46,.43])
     if injured:
@@ -170,23 +185,114 @@ def complexion(obj, injured):
             paint(np.maximum(0,fine+.46*grain-1.42)*spot(a,b,22,29)*2,[.115,.007,.005])
     blend=np.clip((-y-36)/24,0,1)[:,None]
     rgba[front,:3] += (np.clip(rgb,0,1)-rgba[front,:3])*blend
-    image=bpy.data.images.new(material.name,width=size,height=size,alpha=False)
+    bake_color(material, rgba)
+    assert sum(f.material_index==3 for f in mesh.polygons)>1000
+
+
+def bake_color(material, rgba, node=None):
+    height,width = rgba.shape[:2]
+    name = node.image.name.split('.')[0] if node else material.name
+    image=bpy.data.images.new(name,width=width,height=height,alpha=False)
     image.pixels.foreach_set(rgba.ravel())
     # The glTF exporter otherwise stores generated opaque images as PNGs.
     with TemporaryDirectory() as directory:
-        image.filepath_raw=str(Path(directory)/(material.name+'.jpg'))
+        image.filepath_raw=str(Path(directory)/(name+'.jpg'))
         image.file_format='JPEG'
         image.save(quality=94)
         baked=bpy.data.images.load(image.filepath_raw)
         baked.pack()
         bpy.data.images.remove(image)
         image=baked
+    if node:
+        node.image=image
+        return
     tree=material.node_tree
     node=tree.nodes.new('ShaderNodeTexImage')
     node.image=image
     shader=next(n for n in tree.nodes if n.type=='BSDF_PRINCIPLED')
     tree.links.new(node.outputs[0],shader.inputs[0])
-    assert sum(f.material_index==3 for f in mesh.polygons)>1000
+
+
+def chest_panels():
+    """Use the two retired face patches in the garment atlas for fitted twill."""
+    mat = bpy.data.objects['jacket'].data.materials[0]
+    tex = next(n for n in mat.node_tree.nodes if n.type=='TEX_IMAGE')
+    rgba = np.empty((1024,1024,4),'f')
+    tex.image.pixels.foreach_get(rgba.ravel())
+    rng = np.random.default_rng(452)
+    z,x = np.mgrid[0:384,-256:256].astype('f')
+    z = z*2.1-100
+    for k,name in enumerate(['jacket','uniform']):
+        mesh = bpy.data.objects[name].data
+        uv = mesh.uv_layers.active.data
+        for p in mesh.polygons:
+            tile = tuple(int(t*8) for t in uv[p.loop_start].uv)
+            if tile != (0,1+k) or p.center.y > -.025:
+                continue
+            for i in p.loop_indices:
+                a,_,c = 1000*mesh.vertices[mesh.loops[i].vertex_index].co
+                uv[i].uv = ((256+k*512+a)/1024,(640+(100+c)/2.1)/1024)
+        # The thread, rain marks and tension folds stay aligned across panels.
+        grit = rng.normal(0,1,x.shape)
+        dirt = np.zeros_like(x)
+        for w in [28,12,5,2]:
+            a,b = rng.uniform(0,tau,2)
+            dirt += np.sin(x/w+a+np.cos(z/w*.56))*np.cos(z/w+b)
+        arm = abs(x)+.38*(z-485)+3*dirt
+        seam = z-587+.33*abs(x)+.012*x+dirt
+        shade = .97+.09*grit+.073*dirt+.087*np.sin(2.23*x+.97*z)
+        shade -= .34*np.exp(-((arm-163)/8)**2)
+        shade += .17*np.exp(-((arm-148)/13)**2)
+        shade -= .31*np.exp(-(seam/4.8)**2)
+        shade += .22*((abs(seam+6)<1.6)&(np.cos(.91*x)>0))
+        # Keep the old back UVs and sample the cloth before the pocket shadows.
+        dye = [.67,.412,.183] if not k else [.479,.379,.267]
+        rgba[(k+1)*128:(k+2)*128,:128,:3] = np.clip(shade[::3,::4,None],.08,1.39)*dye
+        # Contact shadows at the patch pockets, placket and narrow shirt collar.
+        pocket = np.maximum(abs(abs(x)-103)-46,abs(z-410)-52)
+        shade *= 1-.41*np.exp(-((pocket-3)/7)**2)
+        shade *= 1-.44*np.exp(-((abs(x)-(56 if not k else 17))/13)**2)
+        shade *= 1-.46*np.exp(-((z-603)/61)**2-(x/107)**2)
+        shade *= 1-.27*np.clip((300-z)/285+.21*dirt,0,1)
+        rgba[640:,k*512:k*512+512,:3] = np.clip(shade,.08,1.39)[:,:,None]*dye
+    bake_color(mat,rgba,tex)
+
+
+def workwear():
+    """One continuous piece of twill from shoulder to cuff, shared by both outfits."""
+    rng = np.random.default_rng(724)
+    size = 448
+    v,u = np.mgrid[:size,:size].astype('f')/(size-1)
+    angle = u*tau
+    grit = rng.normal(0,1,u.shape)
+    weave = np.sin(157*angle+773*v) + np.cos(83*angle-508*v)
+    dirt = np.zeros_like(u)
+    for frequency in (3,7,17,32,74):
+        phase = rng.uniform(0,tau)
+        dirt += np.sin(angle*frequency+phase+np.sin(v*frequency*4))*np.cos(8*frequency*v+phase)
+    # Dark compressed fabric beneath the arm, elbow folds, and damp cuffs.
+    shade = .53 + .031*weave + .04*grit + .043*dirt
+    shade -= .14*np.exp(-((v-.54-.024*np.sin(angle*2))/.095)**2)
+    shade[v>.914] *= .67
+    grime = np.clip(.64+1.7*(v-.97)+dirt*.18+grit*.08,0,.85)
+    shade *= 1-.65*grime
+    # Raised flat-felled seam, twin rows of stitches and a tarnished snap.
+    seam = u-.118-.026*np.sin(4*v)
+    shade -= .18*np.exp(-(seam/.009)**2)
+    shade += .10*np.exp(-((seam-.014)/.007)**2)
+    shoulder = v-.152-.035*np.cos(angle)
+    shade -= .17*np.exp(-(shoulder/.013)**2)
+    for edge,along in [(seam-.011,v),(seam+.014,v),(v-.924,u),(v-.959,u),(shoulder-.009,u)]:
+        shade += np.where((abs(edge)<.0027)&(np.cos(along*58*tau)>.06),.26,0)
+    pin = np.hypot((u-.178)*.72,v-.943)
+    shade[pin<.016] = .041
+    shade[pin<.011] = .39
+    shade[(pin<.009)&(v<.941)] = .64
+    rgba = np.ones((size,size,4),'f')
+    rgba[:,:,:3] = np.clip(shade[:,:,None]*(1-grime[:,:,None]*[.03,.23,.38]),.013,.95)
+    mat = surface('Work twill',(1,1,1),.87)
+    bake_color(mat, rgba)
+    return mat
 
 
 def mimic():
@@ -211,6 +317,12 @@ def mimic():
             v.co=(x*(1-.71*taper),y*(1-.65*taper),z-.04*taper)
             shade=.39-.17*taper
         patina.data[v.index].color=(shade,shade,shade,1)
+    # Keep broad highlights off the cornea and the flat hair cards.
+    for name,rough,spec in [('Eyes',.31,.24),('Hair',.82,.17)]:
+        nodes=bpy.data.materials[name].node_tree.nodes
+        bsdf=next(n for n in nodes if n.type=='BSDF_PRINCIPLED')
+        bsdf.inputs['Roughness'].default_value=rough
+        bsdf.inputs['Specular IOR Level'].default_value=spec
     head = bpy.data.objects['head']
     mesh=head.data
     for j in mesh.loops:
@@ -267,6 +379,20 @@ def mimic():
             size=rng.uniform(.0021,.0047)
             lashes.append([(hit+Vector((side*k*.0016,-size*k-.0004,k*k*.0013)),r)
                            for k,r in [(0,.00022),(.56,.00016),(1,.00003)]])
+    # Vary the direction from the upright inner hairs to the swept tails.
+    # Cast each control point back onto the brow, before the common pose fit.
+    for side,cx,cz in [(-1,-22,128),(1,49,132)]:
+        for d in rng.uniform(-21,18,35):
+            root = rng.uniform(-3,1.7)
+            strand = []
+            for t,r in [(0,.00024),(.55,.00031),(1,.000026)]:
+                u = d+t*(6+.16*d)
+                x = cx+side*u
+                z = cz+14+.063*u-.007*(u-3)**2+root+t*(1.25-.13*d)+sin(pi*t)
+                hit = tree.ray_cast((x*.001,-.4,z*.001),(0,1,0))[0]
+                hit.y -= .0002+.0011*sin(pi*t)
+                strand.append((hit,r))
+            lashes.append(strand)
     cord('lashes',lashes,surface('Lashes',(.016,.008,.006),.84),3)
     sutures=[]
     for x,lean in [(.042,-.002),(.048,.002),(.054,-.003),(.063,-.002)]:

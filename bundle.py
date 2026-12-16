@@ -28,6 +28,8 @@ def script(match):
 
 
 html = (root / 'index.html').read_text(encoding='utf8')
+if '--opening' in sys.argv[2:]:
+    html = html.replace('<html lang="es" data-journey>', '<html lang="es" data-opening>', 1)
 css = (root / 'style.css').read_text(encoding='utf8')
 css = re.sub(r'url\((assets/[^)]+)\)', lambda m: 'url(' + uri(root / m[1].split("?")[0]) + ')', css)
 html = re.sub(r'<link rel="stylesheet" href="style\.css(\?v=\w+)?">', lambda m: '<style>' + css + '</style>', html)

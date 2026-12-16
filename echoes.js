@@ -83,6 +83,11 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
   voice.rotation.y=yaw??Math.atan2(P.pos.x-x,P.pos.z-z);
   poseDouble(voice,action,t,still);voice.visible=true
  }
+ function atWindow(z,a,still){
+  show(-24.09,z,'window',a,still,-Math.PI/2);
+  shadow.visible=true;shadow.position.set(-25.245,1.48+.34*Math.min(1,a*.68),z+.105);
+  shadow.material.opacity=.87*Math.min(1,a*2,Math.max(0,(3.5-a)*4));
+ }
  function begin(kind,t,x,z){
   beat={kind,t,x,z};lastKind=kind;seen.add(kind);hush=t+2.45;
   if(kind==='window'){
@@ -105,9 +110,7 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
    b.answered=true;caption(STORY.aftervoices[kind])
   }
   if(kind==='window'){
-   show(-24.09,z,'window',a,still,-Math.PI/2);
-   shadow.visible=true;shadow.position.set(-25.245,1.48+.34*Math.min(1,a*.68),z+.105);
-   shadow.material.opacity=.87*Math.min(1,a*2,Math.max(0,(3.5-a)*4));
+   atWindow(z,a,still)
   }else if(kind==='water'){
    const v=z-2.3*a;
    wake.visible=true;wake.position.set(Hollow.creek(v),-.296,v);
@@ -192,7 +195,7 @@ function buildEchoes({scene,camera,farm,M,canvasTex,P,C,story,blocked,soundAt,fx
   bulb.visible=d<420;
   busLight.intensity=d<420?(steady?1.6:1.64+.12*Math.cos(t*9))*(1-d/420):0
  }
- return {step,reset,read,clear,lights,saved:()=>[...notes],knows:()=>notes.has('pumpTape')&&notes.has('busTape'),
+ return {step,reset,read,clear,lights,atWindow,saved:()=>[...notes],knows:()=>notes.has('pumpTape')&&notes.has('busTape'),
   get monitor(){return seen.has('monitor')},
   get hushed(){return !!beat&&now<hush&&beat.kind!=='roof'}}
 }

@@ -75,6 +75,7 @@ try{
  for(const [cid,zone] of [['harvest','farm'],['drain','crypt'],['station','station']]){
   startChapter(chapterIndex(cid));skipScenes();calm();tick(2);
   for(const [i,mark] of marks.entries()){
+   if(mark===pocket){playTo('drain','jacket');skipScenes();calm()}
    const at=mark.mesh.position;let cells=0,clear=0,best=null,bd=1e9;
    for(let dz=-24;dz<=24;dz++)for(let dx=-24;dx<=24;dx++){
     const x=at.x+dx/2+.01,z=at.z+dz/2+.01,d=Math.hypot(x-at.x,z-at.z);
