@@ -1,13 +1,13 @@
 # THE SCARECROW · LA ÚLTIMA NOCHE
-## Biblia narrativa y base de producción · v5 (17 dic 2026)
+## Biblia narrativa y base de producción · v6 (17 dic 2026)
 
-> **Estado:** v5: el prólogo se convierte en la muerte jugable de Abel y termina con el vuelo de la criatura sobre los campos. v4: El Carroñero pasa a ser un personaje (inteligente, sádico, con humor perverso y obsesionado con coser cuerpos en composiciones) y conserva solo su identidad visual original, sin la ropa de sus víctimas. En la v3 empezó a conducir la cisterna y a transportar los cuerpos en ella. La v2 incorporó las notas a la v1. Es la fuente única de historia del juego, pensada para producirse en Unreal Engine. El prototipo web solo sirve como banco de pruebas de física, audio y ritmo.
+> **Estado:** v6: El Carroñero es primero un depredador hambriento y peligroso, con cinco estados diferenciados y un humor escaso e impredecible. El prólogo es más directo y brutal. La revelación del conductor pasa al acto III. v5: el prólogo se convierte en la muerte jugable de Abel y termina con el vuelo de la criatura sobre los campos. v4: El Carroñero pasa a ser un personaje (inteligente, sádico, con humor perverso y obsesionado con coser cuerpos en composiciones) y conserva solo su identidad visual original, sin la ropa de sus víctimas. En la v3 empezó a conducir la cisterna y a transportar los cuerpos en ella. La v2 incorporó las notas a la v1. Es la fuente única de historia del juego, pensada para producirse en Unreal Engine. El prototipo web solo sirve como banco de pruebas de física, audio y ritmo.
 >
 > **Cambios desde la v1:**
 > - Texas rural en 2003.
 > - Prólogo de Abel reescrito como pieza cinematográfica. En la v5, Abel muere tras intentar sobrevivir de forma jugable, y El Carroñero se lo lleva volando en un plano exterior al atardecer. Es el estándar de luz, sonido, animación y física de la campaña.
 > - El destino de Tomás queda abierto hasta el acto VI.
-> - El conductor del camión es un misterio durante la persecución; en el acto I se revela que es El Carroñero (v3).
+> - El conductor del camión es un misterio durante la persecución. Los hermanos descubren que es El Carroñero en el acto III, al verlo descargar cuerpos de la cisterna en la desmotadora y volver a la cabina (v6).
 > - La despensa se traslada de la capilla a la desmotadora abandonada, para alejarse de la tubería de la iglesia de la película (v3). En la v4 pasa a ser **el taller** de sus composiciones.
 > - El Carroñero es un personaje: inteligencia, sadismo, humor, manipulación y obras de horror corporal (§3). No lleva la ropa de sus víctimas: conserva su modelo, su vestimenta y sus texturas originales (v4).
 > - El Carroñero es el antagonista principal.
@@ -57,7 +57,7 @@ En Harrow cada familia planta espantapájaros al terminar la cosecha. Para los j
 - Cuando alguien cuenta uno de más, sabe que ha llegado.
 - **Origen (1931):** al amanecer de una última noche de cosecha, el pueblo encontró en el campo de los Harlan un espantapájaros que no había plantado nadie: un hombre, el temporero que dormía en el granero, **abierto, rellenado de algodón, cosido con cordel de empacar y colocado en la cruz con un brazo levantado, saludando hacia el pueblo**. Fue la primera obra que vieron de él.
 - **La costumbre:** desde entonces el pueblo practica un rito que nadie escribe. Vestir un espantapájaros con la ropa de una persona elegida y dejarlo en un campo apartado. Al principio fue la ropa de un temporero de paso; después, la de alguien "que sobraba". Creen que así le ofrecen el material de su próxima obra, para que no venga a buscarlo a las casas.
-- **Lo que el pueblo no sabe** (verdad del guion): él no necesita que le señalen a nadie. La costumbre le parece **un chiste excelente**: un pueblo entero imitando su arte con trapos. A veces acepta la ofrenda porque le divierte que se la preparen. Otras veces, para recordarles quién elige, deja la ofrenda intacta y se lleva a alguien de dentro del pueblo.
+- **Lo que el pueblo no sabe** (verdad del guion): él no necesita que le señalen a nadie. La costumbre le es útil: un pueblo entero que aparta la vista y le deja presas a mano. Acepta la ofrenda cuando le conviene. Otras veces, para recordarles quién elige, deja la ofrenda intacta y se lleva a alguien de dentro del pueblo.
 
 ### 2.1b La Siete
 - **Qué es:** la cisterna número 7 del distrito de aguas de Harrow, un camión de riego de 1978 (diseño original). Tiene un depósito de acero de 8.000 litros con escotilla superior y escalerilla, un parachoques de tubo, faros de trabajo sobre la cabina, un aspersor trasero y el logotipo del distrito medio borrado.
@@ -67,7 +67,7 @@ En Harrow cada familia planta espantapájaros al terminar la cosecha. Para los j
 - **La complicidad:** el pueblo lo sabe a medias. Los viejos llaman al camión "la Siete" y se apartan al arcén cuando la ven, y nadie la denuncia. Celso Velasco y algunos más le despejan el camino.
 
 ### 2.2 Los golpes
-- **Dos golpes** sobre metal o madera, y **él responde con uno**. No responde por instinto, sino porque es **su saludo y su broma**: sabe que quien golpea quiere saber dónde está, y le encanta contestar desde donde no debería estar.
+- **Dos golpes** sobre metal o madera, y **él responde con uno**. No responde por instinto: responde porque así sabe dónde está quien golpea. A veces contesta desde donde no debería estar, y ese detalle es de lo más inquietante que tiene.
 - **La Siete conserva su radio CB.** Él golpea dos veces el micrófono con la uña para ver quién responde en el canal. El pueblo copió el código. En la radio CB, en las puertas y en los teléfonos, **dos golpes significan "hay un elegido esta noche, cerrad y no salgáis"**. Por eso el jugador oye golpes de dos orígenes, y durante buena parte del juego no sabe cuáles son humanos. **Él lo sabe, y lo aprovecha.**
 - Golpear dos veces es una apuesta: si responde, sabes dónde está. Y él sabe que lo sabes.
 
@@ -79,67 +79,65 @@ El Carroñero trabaja en **noches sin viento**. En el cultivo inmóvil lee cada 
 ## 3. El Carroñero: personaje
 
 ### 3.1 Quién es
-El Carroñero no mata para comer, o no solo. **Es un artista sádico con una inteligencia extraordinaria y un sentido del humor perverso.** Disfruta del miedo como otros disfrutan de la música: lo provoca, lo afina, lo deja crecer y lo corta en el momento justo. Juega con sus víctimas, las observa, las manipula y prepara encuentros como quien prepara una escena. Su obsesión es **el cuerpo como material**: abrirlo, rellenarlo, coserlo y colocarlo en composiciones que imitan la vida del pueblo. Cada cosecha trabaja en una obra.
+**Un depredador extremadamente peligroso con una inteligencia extraordinaria.** Tiene hambre y come. Pero no se limita a matar para alimentarse: disfruta del miedo, y lo que no se come lo convierte en obra, cortando, cosiendo y componiendo cuerpos en su taller.
 
-No es un animal ni un monstruo genérico. **Tiene intención, gusto, paciencia y memoria.** Conoce al pueblo mejor que el pueblo a sí mismo: sus costumbres, sus rutas, sus culpas y la letra de las canciones de la radio. Lleva setenta años observándolo.
+**El orden importa.** Primero es un depredador; después, un sádico; y su humor aparece pocas veces. Su humor no es un número de comedia: es un detalle que hiela la sangre porque revela que *allí dentro hay alguien* que encuentra algo gracioso. Aparece rara vez, sin patrón, y nunca cuando el jugador lo espera.
 
-**Regla de oro del personaje:** *no mata a nadie mientras su miedo pueda crecer más.* Esa regla explica por qué deja escapar, por qué finge desaparecer y por qué vuelve. También explica cuándo deja de jugar: cuando el miedo de su víctima se apaga (resignación, calma, aburrimiento), cuando lo humillan o cuando llega el viento.
+**No es un animal ni un monstruo genérico, y tampoco una caricatura.** Tiene intención, memoria, paciencia y gusto. Conoce el pueblo, sus rutas, sus culpas y sus costumbres porque lleva setenta años observándolo. Cuando decide matar, lo hace con una determinación y una violencia que no dejan lugar a dudas: **es físicamente superior a cualquier humano**, y el jugador lo aprende pronto.
 
-### 3.2 Cómo piensa (rasgos que guían guion, IA y animación)
-| Rasgo | En la historia | En el juego |
-|---|---|---|
-| **Inteligencia** | Prepara la noche con semanas de antelación. La cámara de Tomás en el porche, la cinta del campo de Abel y la estación de bombeo forman un recorrido que él diseñó para los Ibarra. | Anticipa rutas, usa los atajos de los caminos de tierra, cierra salidas antes de que el jugador llegue y reutiliza lo que el jugador le enseña. |
-| **Humor perverso** | Contesta golpes desde donde no puede estar. Coloca a sus obras saludando. Pone en la radio de la Siete la canción alegre del parte agrícola mientras persigue a alguien. | Tiene un repertorio de *burlas* (ver §3.4) que activa cuando el jugador se siente a salvo. |
-| **Sadismo** | Prefiere el miedo prolongado a la muerte rápida. Hiere sin matar, deja ir y vuelve. Cose heridas que él mismo abrió para que la víctima viva con su firma. | El director de miedo (§9.3) le prohíbe rematar mientras la tensión pueda escalar, salvo en los estados de rabia y prisa. |
-| **Manipulación** | Usa voces grabadas, objetos queridos, las cintas de Tomás y el código de golpes del pueblo para llevar a la gente adonde quiere. | Señuelos con contenido emocional: la voz de Tomás por la CB, la foto de los tres hermanos movida de sitio, la cámara grabando en un poste. |
-| **Observación** | Le interesa cómo reacciona cada persona: quién huye, quién protege a quién, quién reza. Ajusta su obra a lo que ve. | Mide el miedo del jugador (§9.3) y su estilo: si se esconde, corre o se enfrenta. Prepara el siguiente encuentro contra ese estilo. |
-| **Orgullo** | No soporta que le roben la Siete, que le estropeen una obra ni que alguien se ría de él. | Pasa al estado de **rabia**: deja de jugar y se vuelve directo y rápido, sin burlas. Es el momento más peligroso y también el más legible. |
+**Regla del personaje:** *juega solo cuando puede permitírselo.* Con el estómago lleno y la presa sin salida, puede tomarse su tiempo, observar y prolongar el miedo. Con hambre, con prisa o cuando invaden lo que es suyo, va a matar.
 
-### 3.3 No habla: cita
-No dice ni una palabra en toda la historia. **Se comunica con lo que ha recogido de sus víctimas:**
-- **Golpes:** su saludo (dos y uno), su aplauso (dos golpes lentos después de que alguien escape por poco) y su llamada (golpes que se acercan pared por pared).
-- **Voces grabadas:** la Siete lleva en la cabina un radiocasete y la radio CB. Por ellos reproduce frases de las cintas de Tomás, de la radio y de víctimas anteriores, cortadas y reordenadas.
-  - Ejemplo: por la CB, la voz de Tomás dice «Lucía» y luego, de otra cinta, «aquí se bajó».
-  - Nunca imita voces con la garganta: **monta** las grabaciones. Es lo que hace con los cuerpos, aplicado al sonido.
-- **La canción:** la canción de verano que suena en la radio de Abel en el prólogo. La tararea en un registro grave y roto mientras trabaja y la pone en la Siete cuando caza. Es su tema y nunca se usa sin él.
-- **La risa:** un chasquido seco y rítmico de la garganta, como una carraca de feria. Corto, siempre a destiempo: cuando alguien tropieza, cuando una puerta no abre o cuando Lucía dice algo valiente.
+### 3.2 Estados (guion, IA, animación y sonido)
+Son cinco estados claramente distintos y legibles. El jugador debe aprender a reconocerlos, porque cada uno exige una respuesta diferente. A ellos se suma la **prisa**, que modifica a cualquiera de los cinco.
 
-### 3.4 Repertorio de comportamiento
-Cada comportamiento tiene un propósito en la historia y una lectura jugable. Ninguno es invencible, y todos dependen de su humor y de su prisa.
+| Estado | Cuándo | Qué hace | Cuerpo y animación | Sonido | Lectura para el jugador |
+|---|---|---|---|---|---|
+| **Acecho** | Ha detectado presa y estudia. Es su estado por defecto. | Observa desde lejos, inmóvil entre los espantapájaros, desde un tejado o desde la cabina a oscuras. Aprende rutas, cuenta a la gente y mide distancias. Se reposiciona solo cuando no lo miran. | Quietud total, sin microvariación. Cabeza baja y alas pegadas a la espalda. Cuando se mueve, lo hace rápido y bajo, de una sombra a otra. | Casi nada: los grillos se callan donde está, y a veces un crujido de maíz. | Está ahí y lo sabe todo. Tienes tiempo, pero no sabes cuánto. |
+| **Entretenimiento** | Raro. Solo con el estómago lleno, o cuando la presa no tiene salida. | Prolonga el miedo: el juego del espantapájaros, una respuesta a los golpes, dejar que alguien se aleje un poco. **Nunca dura mucho:** cuando se aburre, pasa a hambre o a agresividad sin aviso. | Erguido, con una calma inquietante. Un ladeo de cabeza lento. | El golpe de respuesta y, muy rara vez, un chasquido de garganta parecido a una risa. | Es el momento en que más miedo da y en el que todavía hay margen para escapar. |
+| **Hambre** | Lleva horas sin comer o ha visto una presa vulnerable. | Caza para matar: rodea, corta salidas, se acerca deprisa en línea recta y ataca en cuanto tiene ángulo. No juega. | Encorvado, con la cabeza adelantada, las manos abiertas a la altura de las rodillas, las alas entreabiertas para equilibrarse y zancadas largas. | Respiración audible y húmeda, inspiraciones cortas por la nariz y pasos pesados. | Huye ya o escóndete bien. No habrá segunda oportunidad. |
+| **Territorialidad** | Alguien toca lo que es suyo: el taller, sus obras, la Siete o una presa marcada que otro intenta llevarse. | Defiende y castiga. Va directo al intruso. Destroza obstáculos: puertas, cristales, vehículos. | Erguido al máximo, con las alas medio desplegadas para parecer más grande y el pecho hacia delante. | Un sonido grave de garganta, sostenido, que crece, y metal y madera que ceden. | Has entrado en su sitio. Sal o suelta lo que has cogido. |
+| **Agresividad** | Herido, humillado, con la presa a punto de escapar, o por pura decisión. | Ataque total: rápido, brutal y sin pausas. Embiste, derriba, arrastra y remata. | Movimiento explosivo, sin transiciones elegantes, con las alas usadas como empuje y como golpe. | Golpes, impactos y un rugido corto y seco. Nada de risa. | Es el momento más peligroso. Solo sirven una barrera física real o la distancia. |
+| *Prisa (modificador)* | Se acerca el frente frío o el alba. | Lo que esté haciendo, lo hace más deprisa, más directo y con menos paciencia. No juega. | Más rápido y menos pulcro. | Respiración más rápida. | El reloj de la noche también lo apremia a él. |
 
-1. **El juego del espantapájaros.** Cuando no lo miras, se acerca; cuando lo miras, se queda quieto como uno más. **No es una debilidad: es un juego al que él decide jugar**, y lo deja en cuanto le aburre. Si lo miras demasiado tiempo, inclina la cabeza despacio para que sepas que sabe que lo has visto, y la quietud se acaba.
-2. **Persecución sin captura.** Persigue a distancia exacta, la justa para que la víctima oiga sus pasos. Si la víctima se cansa y se rinde, él se detiene: no le interesa. Si corre, la deja ganar terreno. Sirve para conducirla adonde quiere.
-3. **La falsa desaparición.** Deja el camión con la puerta abierta y el motor en marcha, vacío. Hace silencio total durante un minuto o deja de contestar golpes. **Cuando la víctima se relaja, reaparece en el lugar que ella acaba de comprobar.** Nunca se teletransporta: siempre hay una ruta física que el jugador puede reconstruir después (el tejado, la acequia, el maíz).
-4. **Burlas.**
-   - Imita la postura de Lucía al otro lado de un cristal: si ella se agacha, él se agacha.
-   - Aplaude con golpes.
-   - Deja un objeto que ella ha perdido justo donde lo va a ver.
-   - Enciende los faros de la Siete y los apaga al ritmo de la canción.
-   - Coloca una de sus obras mirando en la dirección en la que Lucía tendrá que volver la cabeza.
-5. **Encuentros preparados.** Antes de un encuentro clave **prepara el escenario**: mueve una obra, apaga una luz, deja la cámara de Tomás grabando sobre un poste apuntando al pasillo. El jugador puede encontrar la escena antes de que se active y adivinar lo que viene; eso también le divierte a él.
-6. **La marca.** Cuando elige a alguien, toma algo personal y se lo devuelve a su familia o a la propia víctima, en el sitio y momento exactos para que vuelva. **La cámara de Tomás en el porche de los Ibarra, un año después, es su invitación.** Lo calculó con la fecha del aniversario.
-7. **Heridas con firma.** Cuando quiere dejar vivo a alguien con un mensaje, lo abre y lo cose con cordel de empacar, con puntadas perfectas (ver Celso, §4).
-8. **La Siete.** Conduce con intención, pero no como un humano:
-   - lleva las luces apagadas y las enciende de golpe para deslumbrar;
-   - no frena en las curvas: las toma con la masa;
-   - se detiene a distancia con el motor en marcha y la canción sonando;
-   - empuja a sus presas lejos de la gente, hacia los campos y hacia los escenarios que ha preparado.
-   - **No quiere estrellar a nadie en el asfalto:** lo destrozado no le sirve para trabajar.
-   - **Límite:** dentro de la cabina el diésel lo deja medio sordo y no puede usar las alas, así que para atrapar a alguien tiene que salir. El camión se puede dañar, atascar, volcar o robar.
+### 3.3 Su humor (pocas veces, de forma inquietante e impredecible)
+- **Frecuencia:** como mucho una vez por encuentro largo, y muchos encuentros no tienen ninguno. Nunca en hambre ni en agresividad. **Sin patrón**: el jugador no debe poder anticiparlo.
+- **Forma:** no son bromas visuales ni gestos de payaso. Son detalles que revelan una mente:
+  - responder a dos golpes con uno, desde donde no debería estar;
+  - un ladeo de cabeza lento cuando alguien le suplica;
+  - coser la herida que él mismo abrió (Celso) en vez de rematar;
+  - devolver la cámara de Tomás a su familia un año después;
+  - dejar grabando una cámara que encontrará alguien.
+- **Lo que no hace:** no imita gestos ni posturas, no aplaude, no se exhibe, no conduce al ritmo de una canción ni se sienta a esperar como en un banco. **No es un anfitrión ni un payaso.** Si alguna vez parece que se ríe, es un sonido breve, gutural y difícil de interpretar.
+
+### 3.4 Comportamientos
+1. **Quietud entre los espantapájaros.** Es su forma de acechar a la vista de todos. Cuando cree que no lo has detectado, no se mueve. Cuando lo miras se queda quieto, y cuando apartas la mirada se reposiciona, pero lo hace por táctica, no por juego. **Si sabe que lo has visto, la quietud termina**, y lo que viene después depende de su estado.
+2. **Cortar salidas.** Su inteligencia es sobre todo espacial. Sabe por dónde va a huir la presa y llega antes: atajos, tejados, el otro lado de una puerta. Con la Siete conoce cada camino de tierra.
+3. **Dejar ir (raro).** Cuando come bien y la presa está marcada, puede dejar que se aleje, porque sabe dónde encontrarla. No lo hace para divertirse a la vista: lo hace porque no tiene prisa.
+4. **La marca.** Cuando elige a alguien que no va a cazar esa noche, toma algo personal y lo devuelve a su familia en el momento justo para que vuelva. **La cámara de Tomás en el porche de los Ibarra, un año después, es su invitación.** Es manipulación fría y calculada.
+5. **Señuelos humanos.** Usa voces grabadas (las cintas de Tomás, montadas) por cualquier radio a su alcance para llevar a alguien adonde quiere. Lo hace pocas veces y siempre con un propósito de caza.
+6. **Heridas con firma.** Cuando deja vivo a alguien que conoce su secreto, lo abre y lo cose con cordel de empacar, con puntadas perfectas. Es un aviso.
+7. **La Siete.** Conduce con intención, pero no como un humano:
+   - lleva las luces apagadas porque ve en la oscuridad, y las enciende de golpe para deslumbrar;
+   - toma las curvas con la masa del camión y no frena;
+   - espera a distancia con el motor en marcha;
+   - aparta a sus presas de la gente y las lleva hacia los campos.
+   - **No quiere estrellar a nadie en el asfalto:** lo destrozado no le sirve.
+   - **Límite:** dentro de la cabina el diésel lo deja medio sordo y no puede usar las alas, así que para matar tiene que salir. El camión se puede dañar, atascar, volcar o robar. Robarlo activa su territorialidad.
+8. **Comer.** Tiene hambre de verdad. El taller también es su despensa. Lo que lleva allí, una parte se come y otra parte la trabaja.
 
 ### 3.5 Lo que no puede hacer y por qué (las debilidades)
 Todas nacen de su cuerpo o de su carácter. Ninguna garantiza nada.
 | Límite | Razón | Lectura jugable | Por qué no se puede explotar |
 |---|---|---|---|
-| **Luz directa en los ojos** | Sus ojos son de noche: medio segundo de deslumbramiento. | Da tiempo para cerrar una puerta o dar un volantazo. | Revela al jugador. Repetida, la tolera mejor, y la toma como una ofensa: activa una burla o la rabia. |
-| **Agua en movimiento** | Le tapa el oído y empapa las membranas de las alas. No le gusta trabajar en desventaja. | Canales, compuertas y pivotes dan tiempo y ruido. | Se sienta en la orilla a esperar y deja que la víctima crea que está a salvo. **La cruza** cuando el miedo de la víctima se relaja, cuando tiene prisa por el viento o cuando está furioso. El agua de un pivote o una compuerta se acaba. |
-| **Aburrimiento** | Una táctica repetida le aburre. | Lo que funcionó una vez puede funcionar otra. | A la tercera la castiga: revisa primero el escondite usado y rodea el señuelo para buscar al que golpeó. |
-| **Orgullo** | No tolera la humillación. | Robarle la Siete o estropear una obra lo saca de su juego y lo vuelve predecible (va directo). | En rabia es más rápido, no juega y no deja escapar. Provocarlo es una apuesta. |
-| **El viento y el alba** | Sin campo quieto pierde su escenario; antes del día busca un lugar alto y cerrado. | El frente frío es el reloj de la noche. | No llegan a una hora exacta, y antes de irse tiene más prisa y es más brutal. |
-| **No se le puede matar** | Se le puede herir con un vehículo, una caída o una máquina. | Herido se retira. | Vuelve más tarde con rabia y con una idea nueva. |
+| **Luz directa en los ojos** | Sus ojos son de noche: medio segundo de deslumbramiento. | Da tiempo para cerrar una puerta o dar un volantazo. | Revela al jugador. Repetida, la tolera mejor, y en territorialidad o agresividad no la detiene. |
+| **Agua en movimiento** | Le tapa el oído y empapa las membranas de las alas. Evita pelear en desventaja. | Canales, compuertas y pivotes dan tiempo y ruido. | En acecho, espera en la orilla. **Con hambre, en agresividad o con prisa, cruza.** El agua de un pivote o una compuerta se acaba. |
+| **Memoria** | Recuerda lo que el jugador hace durante la noche. | Lo que funcionó una vez puede funcionar otra. | A la segunda revisa primero el escondite usado. A la tercera rodea el señuelo para buscar al que golpeó. |
+| **Territorialidad** | No tolera que toquen lo suyo. | Robarle la Siete o entrar en el taller lo atrae de forma predecible. | Cuando llega, llega en el estado más peligroso. Provocarlo es una apuesta. |
+| **El viento y el alba** | Sin campo quieto pierde su ventaja. Antes del día busca un lugar alto y cerrado. | El frente frío es el reloj de la noche. | No llegan a una hora exacta, y antes de irse tiene prisa y es más brutal. |
+| **No se le puede matar** | Se le puede herir con un vehículo, una caída o una máquina. | Herido se retira. | Vuelve en agresividad. |
 
 ### 3.6 El taller (dirección de arte de horror corporal, original)
-Su guarida es **la desmotadora de algodón abandonada de 1926** a las afueras de Gilead: la nave de las desmotadoras, la prensa de balas, el foso de semillas y la oficina del capataz. Lo que hay dentro es lo que él es.
+Su guarida es **la desmotadora de algodón abandonada de 1926** a las afueras de Gilead: la nave de las desmotadoras, la prensa de balas, el foso de semillas y la oficina del capataz. Es su despensa y su taller. Lo que hay dentro es lo que él es: hambre y obsesión.
 - **Materiales:** algodón en rama, arpillera de sacos de semilla, cordel de empacar, alambre de balas, las sierras circulares de las desmotadoras y agujas de colchonero. Todo es del pueblo y todo tiene un uso agrícola, retorcido.
 - **El oficio:** sus obras están hechas con **una pulcritud insoportable**: puntadas regulares, simetría y rellenos de algodón limpio. No hay salpicaduras gratuitas. El horror está en el cuidado y en la intención, no en la cantidad de sangre.
 - **Las composiciones** imitan la vida de Harrow como la ve él:
@@ -153,20 +151,14 @@ Su guarida es **la desmotadora de algodón abandonada de 1926** a las afueras de
 
 ### 3.7 Cómo se expresa (animación y sonido, sin tocar el modelo)
 - **Modelo, vestimenta y texturas:** los originales aprobados, sin añadidos. No lleva ropa de víctimas, accesorios nuevos ni cambios de silueta. Toda la personalidad sale de la animación, el sonido y la puesta en escena.
-- **Lenguaje corporal:**
-  - Cabeza ladeada con lentitud, como quien escucha un chiste.
-  - Dedos que tamborilean dos veces en la chapa.
-  - Postura erguida y teatral cuando se deja ver, y encogida y paciente cuando espera.
-  - Manos que se mueven con precisión de costurero.
-  - Alas plegadas que se abren un poco cuando se divierte, como un escalofrío de gusto.
-  - Imita gestos de sus víctimas con un retraso exacto de medio segundo.
+- **Cada estado de §3.2 tiene su postura base, su locomoción, su respiración y su paleta de sonidos.** La diferencia entre acecho (quietud absoluta), hambre (encorvado y adelantado) y agresividad (explosivo) debe leerse a cien metros por la silueta.
+- **Peso:** apoya los pies con firmeza y en los saltos hay compresión y recuperación. Al girar, el centro de gravedad se nota. Nunca flota ni se desliza.
+- **Manos:** precisión de costurero cuando trabaja y fuerza bruta cuando ataca. Son las mismas manos, y eso es lo que inquieta.
 - **Expresión facial:** dentro de lo que permite el rig aprobado, sin modificarlo. Si un gesto no cabe en los controles existentes, se expresa con la cabeza, las manos y las alas, nunca con un rediseño.
-- **Ritmo de movimiento:** pasea; nunca corre si no está furioso o con prisa. Cuando corre, el cambio de ritmo asusta por sí solo.
-- **Sonidos firma:** la risa de carraca, el tarareo de la canción, la respiración nasal al oler un objeto querido, la aguja atravesando arpillera, los golpes y las voces montadas en la radio.
-- **Estados emocionales visibles** (para animación y IA): *curiosidad*, *diversión*, *puesta en escena*, *caza*, *rabia* y *prisa* (viento o alba). Cada uno tiene su postura base, su ritmo y su paleta de sonidos, y el jugador aprende a leerlos.
+- **Sonidos firma:** respiración y olfateo, el golpe de respuesta, el sonido grave de territorialidad, el rugido corto de agresividad y la aguja atravesando arpillera en el taller. La canción de la radio la tararea **solo en el taller, mientras trabaja**, nunca durante una caza.
 
 ### 3.8 Cómo se le ve
-Primero por el sonido y por sus obras. Después como silueta inmóvil a distancia. Luego, partes: un ala, unas manos sobre el cristal, el peso sobre un techo, la cabeza inclinada al otro lado de una ventana. El jugador lo ve de cerca por primera vez con los ojos de Abel, a plena luz, en el prólogo, y en vuelo, como silueta, en el plano final. Los hermanos lo ven de cuerpo entero por primera vez al final del acto II, sentado en la orilla del canal, mirando. **Nunca se muestra como jefe de videojuego. Se muestra como un anfitrión.**
+Primero por el sonido y por sus obras. Después como silueta inmóvil a distancia. Luego, partes: un ala, unas manos sobre el cristal, el peso sobre un techo. El jugador lo ve de cerca por primera vez con los ojos de Abel, a plena luz, en el prólogo, y en vuelo, como silueta, en el plano final. Los hermanos lo ven de cuerpo entero por primera vez al final del acto II, al otro lado del canal. **No descubren que conduce la Siete hasta el acto III**, en la desmotadora. **Nunca se muestra como jefe de videojuego.**
 
 ---
 
@@ -196,12 +188,12 @@ Primero por el sonido y por sus obras. Después como silueta inmóvil a distanci
 - **Su culpa:** ha vestido espantapájaros para la costumbre al menos seis veces, y con él lo hizo Tomás el año pasado. Lo sabe, reza y nunca preguntó.
 - **Esta noche:** descubre que la ropa que le toca colgar es la suya.
 
-### El conductor de la Siete · El Carroñero (revelado al final del acto I)
+### El conductor de la Siete · El Carroñero (revelado en el acto III)
 - **Lo que ve el jugador durante la persecución:** luces, motor, polvo y una silueta detrás del cristal sucio, encorvada, demasiado alta para la cabina. La luz del salpicadero no le alcanza la cara.
 - **La primera lectura:** el jugador puede pensar que es un hombre del pueblo; Nico pregunta si es Abel. La silueta escucha la pregunta por la ventanilla abierta, ladea la cabeza y sube el volumen de la canción.
 - **Por la radio CB:** el camión solo emite dos golpes.
 - **Su intención real:** no es cerrarles el camino al pueblo, sino **llevarlos** por el recorrido que preparó: el campo de Abel, la carretera y la estación donde Tomás desapareció. Los Ibarra no huyen de él: van exactamente adonde él quiere.
-- **La revelación:** al final de la persecución abandona la cabina en marcha y salta a la caja de la pickup (§6.1, I-e). El misterio deja de ser *quién* conduce y pasa a ser *qué* es, *por qué tiene un camión* y *quién le deja la carretera libre*.
+- **La revelación:** en la desmotadora (§7, III-c), Lucía y Nico, escondidos, ven a la criatura descargar cuerpos del depósito y volver a subir a la cabina. Comprenden que era ella quien los perseguía. Hasta entonces creen que el conductor es un hombre del pueblo.
 
 ### Celso Velasco · 58 · antagonista humano secundario (revelado en el acto IV)
 - **Quién es:** dueño de la cuadrilla de riego, concejal, diácono de San Isidro y hombre respetado.
@@ -235,17 +227,17 @@ Las duraciones son de juego medio, explorando sin prisa; los rangos dependen de 
 
 | Bloque | Acto | Lugar | Duración |
 |---|---|---|---|
-| **Apertura** | Prólogo · *La ropa de Abel* | Campo de Abel: pivotes, caseta de bombeo y transformador | 6–8 min, más 40 s de vuelo y título |
+| **Apertura** | Prólogo · *La ropa de Abel* | Campo de Abel: pivotes, caseta de bombeo y transformador | 5–7 min, más 40 s de vuelo y título |
 | | I · *FM 9* | Carretera, gasolinera, campo de Abel, persecución | 10–14 min |
 | | II · *La estación* | Estación de bombeo del distrito | 18–24 min |
-| | **Total de la apertura** | | **34–46 min** |
+| | **Total de la apertura** | | **33–45 min** |
 | **Noche** | III · *Lo que hay debajo* | Capilla de San Isidro y desmotadora abandonada | 30–40 min |
 | | IV · *El pueblo cierra las puertas* | Gilead, Last Light, casa Velasco | 35–45 min |
 | | V · *Los campos* | Maizales, pivotes, canal | 35–45 min |
 | | VI · *Norther* | Elevador de grano | 20–30 min |
-| | **Total de la campaña** | | **154–206 min (2,6–3,4 h)** |
+| | **Total de la campaña** | | **153–205 min (2,6–3,4 h)** |
 
-**Corte vertical** (equivale al encargo de ROAD_OPENING_RESET): prólogo más acto I hasta el desvío a la estación, **16–22 min**. Es la primera pieza que se produce en Unreal. Las cifras de 6–10 min del documento de reset y de 8–12 min de la v1 se refieren a una apertura más corta que ya no existe; esta tabla las sustituye.
+**Corte vertical** (equivale al encargo de ROAD_OPENING_RESET): prólogo más acto I hasta el desvío a la estación, **15–21 min**. Es la primera pieza que se produce en Unreal. Las cifras de 6–10 min del documento de reset y de 8–12 min de la v1 se refieren a una apertura más corta que ya no existe; esta tabla las sustituye.
 
 ---
 
@@ -254,19 +246,20 @@ Las duraciones son de juego medio, explorando sin prisa; los rangos dependen de 
 Cada escena indica **qué ocurre**, **por qué ocurre** (razón narrativa y emocional) y **cómo se juega o se filma**. Los diálogos van en ES / EN.
 
 ### 6.0 Prólogo · La ropa de Abel
-**Duración:** 6–8 min jugables, más 40 s de plano final y título.
-**Hora:** de 18:25 a 19:15. Viernes de cosecha, sol todavía alto al empezar y rasante al terminar. Puesta de sol a las 19:22.
+**Duración:** 5–7 min jugables, más 40 s de plano final y título.
+**Hora:** de 18:25 a 19:00. Viernes de cosecha, sol todavía alto al empezar y rasante al terminar. Puesta de sol a las 19:22.
 **Control:** Abel en primera persona, sin HUD. El único plano exterior es el del vuelo.
 
 > **Esta secuencia es el estándar de la campaña.** Lo que se apruebe aquí en luz, sonido, animación, física y terror es la vara de medir de cada acto posterior. Ver los criterios de aceptación al final de la sección.
 
 **Por qué esta escena:**
-- El jugador debe **sufrir** al Carroñero en persona antes de conocer a Lucía: su fuerza, su inteligencia, su paciencia y su humor.
-- La lección del prólogo es que **cada idea razonable para sobrevivir ya la ha pensado él antes**.
+- El jugador debe **sufrir** al Carroñero en persona antes de conocer a Lucía: su fuerza, su velocidad, su hambre y, en un solo gesto, la mente que hay detrás.
+- La lección del prólogo es que **es un depredador físicamente superior**: se ha entretenido bastante fingiendo ser un espantapájaros, y cuando decide atacar, lo hace con determinación y brutalidad.
+- Enseña sus estados en orden: acecho y entretenimiento (los espantapájaros), hambre (el ataque) y agresividad (el final).
 - Muestra la costumbre desde dentro, a través de un hombre que la practicó, y demuestra que no protege a nadie, ni siquiera a quien la cumple.
 - Hace que la complicidad del pueblo sea personal: el mejor amigo de Abel le corta el agua.
 - Siembra los espantapájaros, los golpes, el agua, el viento, la Siete, la canción y la radio.
-- Abel muere. El jugador lo intentó todo, y el monstruo se lo lleva volando sobre los campos.
+- Abel muere. El jugador lo intentó, y el monstruo se lo lleva volando sobre los campos.
 
 **Referencia tonal:** el arranque a plena luz del día de las aperturas rurales del género, con aislamiento, espantapájaros y la caída repentina de la normalidad al horror. **La composición, el lugar, la acción y los planos son propios.** No se reproduce ninguna escena, vehículo ni encuadre. Las imágenes de referencia del propietario son solo de atmósfera, contraste, escala y sensación de vuelo, y **no entran en el repositorio**.
 
@@ -292,73 +285,62 @@ En la caja de la camioneta hay un fardo de arpillera atado con cordel de empacar
 - *Actuación:* no hay grito. Se sienta en el rastrojo con la camisa en las manos y mira hacia Gilead. Coge el walkie de la cuadrilla.
   - **Abel:** «Celso. Contesta, cabrón. Contesta.» / "Celso. Answer me, you son of a bitch. Answer me."
   - El canal responde con **dos golpes**. Luego, nada. *(Es Celso usando el código del pueblo. El jugador aún no lo sabe.)*
-- Abel deja la ropa en el suelo, sin colgarla, y se levanta para irse. Es la decisión que lo condena, aunque nada habría cambiado si hubiera elegido otra cosa.
+- Abel deja la ropa en el suelo, junto al poste, sin colgarla, y se levanta para irse. *(La ropa seguirá allí, sobre el rastrojo, cuando lleguen Lucía y Nico.)*
 
-#### 3 · La cuenta, a plena luz (18:35)
+#### 3 · La cuenta, a plena luz (18:35) · *estado: entretenimiento → acecho*
 Abel vuelve a contar los espantapájaros del linde, como le enseñó su padre. Uno, dos, tres… y un cuarto, más lejos, al borde de la franja de maíz, en un sitio donde no hay poste. El sol le da de lado, así que es una silueta con los brazos abiertos y la cabeza baja, nítida, sin bruma ni sombra que la explique.
-- *Juego:* es el juego del espantapájaros (§3.4.1), y lo juega él.
-  - El jugador puede mirar cuanto quiera: el cuarto no se mueve.
-  - **Si aparta la mirada y vuelve, está diez metros más cerca.** Nunca se le ve moverse.
-  - Si el jugador lo mira fijamente mucho tiempo, la cabeza **se inclina despacio hacia un lado** y vuelve a su sitio.
+- *Por qué:* lleva desde el mediodía de pie entre los espantapájaros, mirando trabajar a la cuadrilla. **Ya se ha entretenido bastante.** Este es el último minuto de su juego, y el jugador llega justo a verlo terminar.
+- *Juego:* el jugador puede mirar cuanto quiera, y el cuarto no se mueve. Si aparta la mirada y vuelve, **está más cerca**; nunca se le ve moverse. Ocurre una sola vez, o dos como mucho: no es un minijuego.
   - **Abel:** «Todavía hay luz. Todavía hay luz…» / "There's still light. There's still light…"
-- *Sonido:* los grillos del lado del maíz **se callan por tramos**, siguiendo algo que el jugador no ve.
-- *Por qué:* es el terror a plena luz del día. No hay oscuridad que culpar: está ahí, y está jugando.
+- *Sonido:* los grillos del lado del maíz se callan por tramos, siguiendo algo que el jugador no ve.
+- *Por qué funciona:* es terror a plena luz. No hay oscuridad que culpar. Abel no corre todavía, porque correr sería admitirlo.
 
-#### 4 · La huida en camioneta
-Abel corre a su camioneta. Arranca a la segunda: el motor es viejo, no es un truco del monstruo, y eso alivia. Sale por el camino de tierra hacia la FM 9.
-- *Juego:* conducción completa, con la física de la campaña: grava, polvo, suspensión y una camioneta de 1985 que pesa.
-- **Primera respuesta de él:**
-  - **El camino está cortado.** A 300 m, atravesada en el camino de tierra, está **una cisterna del distrito con el número 7**, con los faros de trabajo encendidos en pleno día. Abel la reconoce.
-    - **Abel:** «La Siete. Dios mío, la Siete.» / "Number Seven. God, it's Number Seven."
-  - Abel da media vuelta y cruza el rastrojo campo a través, hacia la otra salida. La camioneta brinca sobre los surcos, y la cámara y las manos sufren cada golpe.
-  - **Algo corre en paralelo** dentro de la franja de maíz. Solo se ve el maíz partiéndose en una ola que **iguala la velocidad de la camioneta**: 40, 50, 60 km/h. Es superioridad física hecha visible.
-  - Al final de la franja la ola se detiene. Silencio. Abel acelera.
-  - **Dos golpes en la ventanilla del copiloto**, suaves, con la uña. Viene sentado en el estribo, agarrado al espejo, mirando a Abel a medio metro.
-- *Juego:* el jugador puede dar volantazos, frenar o acelerar. La criatura **sube y baja la cabeza con los baches, imitando a Abel**. Luego, sin esfuerzo aparente, **arranca la puerta del conductor con la camioneta en marcha** y la tira al rastrojo, donde rebota con su peso real. La corriente de aire entra en la cabina.
-- La camioneta, con el volante soltado en el susto o con el jugador al mando, cae en la acequia seca del pivote 2 y queda volcada sobre un lado. La física decide el ángulo; el estado narrativo continúa igual.
-- *Por qué:* la primera estrategia razonable (huir en vehículo) ya la había previsto él, y le ha divertido dejar que Abel lo intente.
+#### 4 · El ataque (18:40) · *estado: hambre*
+Abel camina hacia su camioneta sin darle la espalda al maíz, despacio. Abre la puerta y arranca a la segunda: el motor es viejo, no es un truco, y eso alivia. Mete primera.
+- **El cuarto espantapájaros ya no está.**
+- *El ataque:* sale del maíz a la carrera, en línea recta y sin aviso, **en tres segundos de rastrojo**. La primera señal es el maíz que revienta hacia fuera. Golpea la camioneta en el costado del conductor con todo su peso: la chapa se hunde hacia dentro, el cristal estalla sobre Abel y la camioneta se levanta sobre dos ruedas.
+  - *Física:* es un impacto simulado. La masa y la velocidad de la criatura frente a una camioneta de 1985 en movimiento hacen que el vehículo pueda volcar, girar o seguir, según el ángulo y la velocidad que el jugador llevaba.
+- *Juego:* si la camioneta sigue en pie, el jugador conduce. Por el hueco del cristal entra una mano que agarra el hombro de Abel y tira; Abel se dobla contra el marco. La única salida es acelerar campo a través por el rastrojo, con la camioneta brincando sobre los surcos.
+  - Él corre al lado, **más rápido que la camioneta en los primeros cincuenta metros**, y arranca la puerta del conductor de cuajo. Es una demostración de fuerza, no un juego: está intentando sacar a Abel de la cabina.
+  - La camioneta cae en la acequia seca del pivote 2 y vuelca sobre un costado. La física decide el ángulo, y el estado narrativo continúa igual.
+- *Por qué:* el jugador tiene que entender en diez segundos que está ante algo **físicamente superior** que viene a matar. La huida razonable (el vehículo) falla porque él es más fuerte, no por un truco.
+- *Si el jugador intenta salir por el camino de tierra:* a 300 m, atravesada en el camino, hay **una cisterna del distrito con el número 7**, parada y con los faros de trabajo apagados. No hay nadie dentro, o eso parece. Abel la reconoce. **Abel:** «La Siete…» / "Number Seven…" Él cierra el ángulo y empuja la camioneta al rastrojo. *(La Siete no se explica aquí; la cabina queda fuera de plano.)*
 
-#### 5 · El agua
-Abel sale de la cabina volcada. Tiene el hombro dislocado y una brecha en la ceja, y la sangre le entra en el ojo: una mancha roja en el borde de la imagen y la vista borrosa de un lado. Por la cuneta llega hasta el cuadro del pivote 2. Recuerda a su padre ("no le gusta el agua que corre") y arranca el pivote.
-- *Juego:* los aspersores sueltan una cortina de agua que avanza a paso humano por el rastrojo. Abel camina dentro de ella, empapado y cojeando.
-  - Fuera del agua, a tres metros, **él camina a la par**, en la luz dorada, despacio, **imitando la cojera de Abel** con medio segundo de retraso.
-  - Cuando Abel se detiene, él se detiene y **se sienta en el rastrojo**, como quien espera un autobús.
-  - Desde allí tararea la canción que suena, lejana, en la radio de la camioneta volcada.
-- *Sonido:* la lluvia del aspersor en primer plano, el tarareo grave y roto, y la radio lejos.
+#### 5 · El agua (18:45) · *estado: hambre, frenada por el agua*
+Abel sale de la cabina volcada. Tiene el hombro dislocado y una brecha en la ceja, y la sangre le entra en el ojo: una mancha roja en el borde de la imagen y la vista borrosa de un lado. No oye a la criatura. Se arrastra por la acequia hasta el cuadro del pivote 2. Recuerda a su padre ("no le gusta el agua que corre") y arranca el pivote.
+- *Juego:* los aspersores sueltan una cortina de agua que avanza a paso humano por el rastrojo. Abel camina dentro de ella, empapado y cojeando, sin poder parar.
+  - Fuera del agua **él se mueve sin parar**, siempre a pocos metros: rodea, se adelanta y vuelve, buscando el hueco entre dos aspersores.
+  - Una vez mete un brazo en la cortina: la mano cruza el agua y se retira, y Abel cae al barro para esquivarla.
+  - *Sonido:* la lluvia de los aspersores en primer plano y su respiración, áspera y rápida, al otro lado, a pocos metros. Nada de tarareos ni burlas: **tiene hambre y está frustrado**.
 - **El walkie.** Abel, llorando, prueba otra vez.
   - **Abel:** «Celso… Celso, por Dios. Estoy en el pivote dos. Ven. Ven por mí.» / "Celso… Celso, for God's sake. I'm at pivot two. Come. Come get me."
   - Esta vez contesta una voz: **Celso**, rota.
     - **Celso:** «Perdóname, compadre.» / "Forgive me, compadre."
   - A 400 m, junto al transformador del camino, hay una camioneta blanca. Una figura humana sube al poste, abre la caja y **corta la corriente**.
-- *Por qué:* la complicidad del pueblo deja de ser una idea y pasa a tener la voz de un amigo.
+- *Por qué:* la complicidad del pueblo deja de ser una idea y pasa a tener la voz de un amigo. El agua era una regla verdadera, pero no una garantía (§3.5).
 
-#### 6 · La ropa en el poste
-El pivote se detiene con un chasquido y el agua cae en las últimas gotas. Abel mira hacia el linde. **El espantapájaros que no quiso vestir lleva ahora su camisa de franela y su gorra, con un brazo atado en alto, saludándolo.** Él lo vistió mientras Abel estaba en la camioneta. El monstruo ya no está sentado en el rastrojo.
-- *Sonido:* silencio total. Ni grillos, ni transformador, ni radio: la batería de la camioneta se ha muerto. Solo la respiración de Abel.
-- *Por qué:* su humor (completa la costumbre con la ropa del hombre que la practicaba) y su inteligencia (preparó la escena mientras Abel creía estar huyendo).
+#### 6 · La última carrera (18:50) · *estado: agresividad*
+El pivote se detiene con un chasquido y las últimas gotas caen sobre el barro. Silencio. **Él ya está dentro del círculo mojado.** No ha esperado a que se secara: cruza el barro hacia Abel, encorvado, rápido.
+- *Juego:* Abel tiene **segundos, no minutos**. Corre cojeando, con una resistencia física muy limitada (la respiración y el pulso suenan cada vez más fuerte) y el brazo dislocado inútil. El jugador elige un intento, y **cada intento dura lo que tarda en fallar**, entre 15 y 40 segundos:
 
-#### 7 · La última carrera (18:55–19:10)
-Ahora el jugador decide. Hay **tres rutas** y una pelea, y todas están pensadas para que parezcan posibles. Cada respuesta tiene una explicación física que el jugador entiende después.
-- *Juego:* Abel corre cojeando, con una resistencia física limitada (la respiración y el pulso suenan cada vez más fuerte) y el brazo dislocado inútil. Puede esconderse en la franja de maíz, pero se mueve cuando nada más se mueve (§2.3).
-
-| Ruta | Lo que espera Abel | La respuesta del Carroñero | Por qué no es trampa |
+| Intento | Lo que espera Abel | Lo que pasa | Por qué es justo |
 |---|---|---|---|
-| **La carretera.** 600 m de rastrojo hasta la FM 9, donde pasa un camión de grano. | Que el camionero lo vea y pare. | El camionero lo ve. **Mira hacia otro lado y acelera.** Detrás de Abel, la risa de carraca. Cuando Abel llega a la alambrada, él está sentado en el poste de la esquina, esperando. | El pueblo sabe qué noche es. El camionero lleva un espantapájaros pequeño en el salpicadero. |
-| **La caseta de bombeo.** Hormigón y puerta de chapa. | Encerrarse. | La puerta no cierra: el pestillo está doblado **hacia fuera** desde hace años. Abel la sujeta con el cuerpo y golpea dos veces la chapa, como le enseñaron. **El golpe de respuesta llega desde dentro, en la oscuridad, detrás de él.** Entró por la trampilla del tejado. | La trampilla está abierta y se ve desde fuera, si el jugador miró hacia arriba al llegar. |
-| **La torre del pivote.** Una escalerilla de 6 m. | Que no pueda subir. | No sube. Espera abajo, mirando hacia arriba con la cabeza ladeada. Luego **empuja la torre**, que está montada sobre ruedas y diseñada para moverse, y el brazo de 400 m cruje y se mueve con él. Abel cae. | Es física real de la estructura: el pivote rueda. |
-| **Pelear.** La llave de tuercas de la camioneta o la pala del cuadro. | Hacerle daño. | El primer golpe entra; suena carne y él retrocede un paso. Es la única vez que se le ve sorprendido. **Le quita la herramienta, la mira y se la devuelve a Abel, por el mango.** El segundo golpe no entra: la para con la mano. | Es más fuerte, y quiere que Abel lo sepa. |
+| **La caseta de bombeo.** Hormigón y puerta de chapa, a 30 m. | Encerrarse. | Llega y cierra, pero el pestillo está doblado hacia fuera y no ajusta. Abel sujeta la puerta con el cuerpo. **El primer golpe de él contra la chapa la dobla hacia dentro; el segundo la saca de las bisagras con Abel detrás.** | La chapa está oxidada. Se ve al llegar, si el jugador se fija en las bisagras. |
+| **La torre del pivote.** Escalerilla de 6 m. | Que no pueda subir. | Sube por la estructura en dos impulsos, con las alas, y arranca a Abel de la escalerilla. Los dos caen al barro. | Ya se vio cómo se mueve. La altura no es refugio para algo con alas. |
+| **La carretera.** Un camión de grano pasa por la FM 9, a 200 m. | Que el camionero pare. | El camionero lo ve y **acelera, mirando hacia otro lado**. Abel no llega a la alambrada: lo derriba por la espalda a mitad del rastrojo. | El pueblo sabe qué noche es. En el salpicadero del camión hay un espantapájaros pequeño. |
+| **Pelear.** La llave de tuercas de la camioneta o la pala del cuadro. | Hacerle daño. | El primer golpe entra, en la cara: suena carne, él retrocede un paso y se oye el sonido grave de su garganta. **El segundo no llega:** le arranca la herramienta y le rompe el brazo bueno de un solo movimiento. | Es más fuerte, y herido es peor (§3.2, agresividad). |
 
-- El jugador puede encadenar rutas: de la carretera a la caseta, de la caseta a la torre. **Él lo deja intentarlo todo.** Cada intento fallido se registra en el modelo de miedo (§9.3) y alarga el juego, hasta que Abel deja de tener miedo y solo tiene cansancio. Entonces se acaba.
-- **La regla de oro aplicada:** si el jugador se rinde (se sienta, deja de correr, suelta el control), él se acerca andando. No hay prisa: Abel ya no le divierte.
+- No hay más rutas. **El prólogo no premia la habilidad con la supervivencia:** premia el intento con la comprensión. El jugador debe sentir que lo hizo todo bien y que no había salida.
 
-#### 8 · La muerte (19:10)
-- *Juego:* hasta el último segundo el jugador tiene la mirada y la mano. Lo atrapa por detrás, por los hombros, y **lo levanta del suelo**: las botas de Abel dejan de tocar el rastrojo y la imagen se balancea con el peso del cuerpo colgando. Lo gira despacio hacia él.
-- *Primer plano en primera persona:* su cara, a plena luz rasante, **por primera vez completa**, a un palmo. Ladea la cabeza. En la radio de la camioneta volcada, que ha vuelto un segundo con el último resto de batería, suena el final de la canción, y **él tararea las dos últimas notas con ella**.
-- La mano buena de Abel araña el antebrazo que lo sujeta: un gesto inútil que el jugador puede hacer pulsando. **Abel:** «Por favor…» / "Please…"
-- *La muerte:* un solo movimiento, por debajo del encuadre. La imagen da una sacudida y el sonido se vacía en un pitido sordo. La vista cae hacia el cielo naranja y la respiración se corta a mitad. El cuerpo se queda flojo, y la cámara, todavía en la cabeza de Abel, se mueve como se mueve un cuerpo sin tono: inercia pura.
+#### 7 · La muerte (18:55)
+- *Juego:* hasta el último segundo el jugador tiene la mirada y la mano. Lo atrapa por los hombros y **lo levanta del suelo** con una facilidad obscena: las botas de Abel dejan de tocar el barro y la imagen se balancea con el peso del cuerpo colgando.
+- *Primer plano en primera persona:* su cara, a plena luz rasante, **por primera vez completa**, a un palmo, respirando sobre Abel.
+- La mano rota de Abel intenta empujarle el pecho, un gesto inútil que el jugador puede hacer pulsando. **Abel:** «Por favor…» / "Please…"
+- **El único rasgo de humor de toda la secuencia:** al oír "por favor", **ladea la cabeza, despacio**, como si la palabra le pareciera curiosa. Dura un segundo. No es una broma; es lo más inquietante del prólogo, porque deja ver que allí dentro hay alguien.
+- *La muerte:* un solo movimiento, rápido y brutal, por debajo del encuadre. La imagen da una sacudida y el sonido se vacía en un pitido sordo. La vista cae hacia el cielo naranja y la respiración se corta a mitad. El cuerpo se queda flojo, y la cámara, todavía en la cabeza de Abel, se mueve como se mueve un cuerpo sin tono: inercia pura.
 - *Límite de contenido:* el golpe no se ve. Se sienten la física y el sonido. La opción de contenido reducido sustituye la sacudida por un fundido.
 
-#### 9 · El vuelo (plano exterior, 19:12)
+#### 8 · El vuelo (plano exterior, 18:57)
 **Corte** de la primera persona a un plano fijo exterior, **desde lo alto de la torre del pivote 1**, a 6 m. En primer término, en desenfoque, el brazo galvanizado del pivote. Detrás, el rastrojo cobre. Al fondo, el sol a dos grados sobre el horizonte, a la izquierda del cuadro, y las capas de calima hasta el elevador de Gilead. **Composición propia:** el horizonte es plano, como el del Llano Estacado, sin montañas; los pivotes marcan la escala y la profundidad.
 
 En el centro del campo, pequeño, él está de pie con Abel cargado contra el pecho. Lo sujeta por debajo de los brazos y Abel cuelga con las piernas sueltas.
@@ -366,7 +348,7 @@ En el centro del campo, pequeño, él está de pie con Abel cargado contra el pe
 **Despliegue de las alas, progresivo y anatómico, sobre el modelo y el rig originales:**
 1. **Liberación:** los hombros se elevan y la espalda se arquea. Las alas plegadas en la espalda (C.wingOut del prototipo) se separan del cuerpo con un tirón visible de músculo.
 2. **Extensión del brazo alar:** primero el hueso largo y después el codo alar, en dos tiempos. La membrana pasa de colgar arrugada a tensarse por tramos; se ve el reflejo de la luz rasante corriendo por ella y la luz del sol atravesándola en los bordes, de color ámbar.
-3. **Apertura de los dedos:** abiertos del todo, con la envergadura completa contra el cielo. Hace una pausa de un segundo, **mirando hacia la torre, hacia la cámara**, como si supiera que hay alguien mirando. Es la última burla.
+3. **Apertura de los dedos:** abiertos del todo, con la envergadura completa contra el cielo. Hace una pausa de un segundo para recolocar el peso de Abel contra el pecho y flexionar las piernas: preparación física, no exhibición.
 
 **Despegue con esfuerzo:**
 - **Flexión y carrera:** flexiona las piernas, con el peso de Abel sumado al suyo, y da tres zancadas pesadas sobre el rastrojo, levantando polvo.
@@ -390,21 +372,21 @@ En el centro del campo, pequeño, él está de pie con Abel cargado contra el pe
 
 **Título: THE SCARECROW.** La música original entra aquí por primera vez.
 
-**Rastro para el acto I:** la Siete sigue aparcada en el camino de tierra con los faros apagados. Volverá por ella. La camioneta de Abel queda volcada en la acequia, sin puerta, y el pivote 2, parado. Celso restablece la corriente una hora después, por costumbre, y el pivote vuelve a regar un campo vacío.
+**Rastro para el acto I:** la Siete sigue aparcada en el camino de tierra con los faros apagados. Volverá por ella, y el jugador no lo verá. La camioneta de Abel queda volcada en la acequia, sin puerta, y el pivote 2, parado. Celso restablece la corriente una hora después, por costumbre, y el pivote vuelve a regar un campo vacío.
 
 #### Criterios de aceptación del prólogo (estándar para toda la campaña)
 | Área | Criterio |
 |---|---|
 | **Luz** | Sol físico con hora real (de 18:25 a 19:15) y sombras de contacto. Calima por capas que da profundidad hasta 9 km. El plano del vuelo a contraluz no tiene la silueta empastada: la membrana deja pasar luz en los bordes. Nada de oscuridad artificial ni filtros para esconder. |
-| **Sonido** | Mezcla diegética sin partitura hasta el título. Silencios deliberados (los grillos se callan siguiéndolo). Atenuación por distancia, filtrado de agudos y retraso acústico en el vuelo. Respiración y pulso de Abel según su esfuerzo real. |
-| **Animación** | Criatura con intención y carácter: cabeza ladeada, imitación de Abel con retraso, tarareo con movimiento de garganta. Despliegue de alas en tres fases. Abel con dolor, cojera y hombro dislocado coherentes con lo que le ha pasado. |
-| **Física** | La camioneta, la puerta arrancada, el vuelco y la torre del pivote son simulación, no animación. El cuerpo de Abel colgado es un ragdoll con restricciones, unido a las manos de la criatura, y reacciona a la gravedad, la aceleración y la inercia de cada aletazo. El abrigo, el pelo, el rastrojo y el maíz responden al aire de las alas. |
+| **Sonido** | Mezcla diegética sin partitura hasta el título. Silencios deliberados (los grillos se callan siguiéndolo). Respiración de la criatura según su estado (silencio en acecho; áspera en hambre). Atenuación por distancia, filtrado de agudos y retraso acústico en el vuelo. Respiración y pulso de Abel según su esfuerzo real. |
+| **Animación** | Criatura con estados legibles por la silueta (acecho, hambre y agresividad), peso y fuerza en cada movimiento, y un único gesto de carácter (el ladeo ante el "por favor"). Despliegue de alas en tres fases. Abel con dolor, cojera y hombro dislocado coherentes con lo que le ha pasado. |
+| **Física** | El impacto contra la camioneta, la puerta arrancada, el vuelco y la puerta de la caseta son simulación, no animación. El cuerpo de Abel colgado es un ragdoll con restricciones, unido a las manos de la criatura, y reacciona a la gravedad, la aceleración y la inercia de cada aletazo. El abrigo, el pelo, el rastrojo y el maíz responden al aire de las alas. |
 | **Diseño original** | El modelo, la vestimenta, las texturas, el rig y las alas membranosas de la criatura son los aprobados, sin cambios. |
-| **Terror** | El jugador intenta sobrevivir de varias maneras y todas fallan por razones que entiende. La muerte nace del juego, no de un temporizador. |
-| **Duración** | 6–8 min de juego y 40 s de plano final con título. |
+| **Terror** | El jugador intenta sobrevivir y falla por razones que entiende: fuerza, velocidad y complicidad. La muerte nace del juego, no de un temporizador. La criatura no se comporta como una caricatura en ningún momento. |
+| **Duración** | 5–7 min de juego y 40 s de plano final con título. |
 
 ### 6.1 Acto I · FM 9
-**Hora:** 19:15, el mismo atardecer visto desde la carretera, minutos antes de la puesta de sol. **Vehículo:** pickup de la tienda Ibarra, con dos balas de paja y una lona en la caja.
+**Hora:** 19:10, el mismo atardecer visto desde la carretera, minutos antes de la puesta de sol. **Vehículo:** pickup de la tienda Ibarra, con dos balas de paja y una lona en la caja.
 
 **Por qué este acto:**
 - Mostrar a los hermanos antes del miedo, para que el miedo les cueste algo.
@@ -423,31 +405,34 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
 | La gasolinera cerrada (km 6) | **Nico:** «Aquí lo dejaste, ¿verdad?» **Lucía:** «Aquí se bajó.» **Nico:** «Mamá dice que lo dejaste.» **Lucía:** «Mamá no estaba.» | **Nico:** "This is where you left him, right?" **Lucía:** "This is where he got out." **Nico:** "Mom says you left him." **Lucía:** "Mom wasn't there." | Primera grieta del secreto. |
 | Espantapájaros en los lindes | **Nico:** «¿Por qué aquí plantan tantos? Si ya no queda nada que comer.» **Lucía:** «Abuela decía que no son para los pájaros.» **Nico:** «¿Y para qué son?» **Lucía:** «No me acuerdo.» *(Sí se acuerda.)* | **Nico:** "Why do they put up so many? There's nothing left to eat." **Lucía:** "Abuela used to say they're not for the birds." **Nico:** "Then what for?" **Lucía:** "I don't remember." *(She does.)* | Siembra la mitología con la voz de la familia. |
 
-**I-b · El campo de Abel.** El pivote está regando y no hay nadie. La camioneta de Abel está volcada en la acequia, sin la puerta del conductor, que sigue tirada en el rastrojo a cuarenta metros. En el poste hay un trapo azul y, junto a él, un espantapájaros con camisa de franela y gorra que **saluda hacia la carretera** con el brazo atado en alto. Lleva una radio colgada del cuello que sigue sonando.
-- *Por qué así:* él sabía que la cinta los traería aquí. El espantapájaros que saluda es **su bienvenida**.
+**I-b · El campo de Abel.** El pivote está regando y no hay nadie.
+- La camioneta de Abel está volcada en la acequia, sin la puerta del conductor, que sigue tirada en el rastrojo a cuarenta metros. Tiene un costado hundido hacia dentro, como golpeado por algo del tamaño de una vaca. La radio de la cabina sigue sonando.
+- Junto al poste del trapo azul, sobre el rastrojo, hay un fardo de arpillera abierto con una camisa de franela y una gorra de la cooperativa, sin colgar. Alrededor, el barro del círculo del pivote está revuelto por huellas que el jugador no sabe leer.
 - *Por qué:* es el campo de la cinta. La búsqueda de Nico tenía sentido, y eso es peor.
 - *Juego:* frenar es opcional y nadie obliga a nada.
-  - **Si Lucía para:** Nico baja a filmar. Lucía puede apagar la radio, encontrar la nota de Celso en el suelo de la cabina (firmada solo «C.») y ver huellas de bota que entran en la caseta y no salen.
+  - **Si Lucía para:** Nico baja a filmar. Lucía puede encontrar la nota de Celso junto al fardo (firmada solo «C.») y ver la puerta de la caseta de bombeo arrancada de las bisagras.
   - **Si no para:** Nico filma por la ventanilla.
-- *Detalle clave:* en el visor, entre el maíz, al fondo, se ve un espantapájaros que a simple vista no está. Nico rebobina y ya no aparece en la cinta. *(Es él, de pie, antes de volver al camión.)*
+- *Detalle clave:* en el visor, entre el maíz, al fondo, se ve un espantapájaros que a simple vista no está. Nico rebobina y ya no aparece en la cinta.
   - **Nico:** «Lucía. En la cinta no está. Lo estoy viendo ahí y en la cinta no está.» / "Lucía. It's not on the tape. I'm looking right at it and it's not on the tape."
   - **Lucía:** «Sube al carro. Ya.» / "Get in the truck. Now."
 
-**I-c · Faros.** Cuando arrancan, unos faros de trabajo se encienden en el camino de tierra que hay detrás de ellos, a 200 metros. El vehículo estaba allí, parado y a oscuras, mirando. El motor diésel se oye antes de verlo.
-- *Por qué:* la amenaza ha estado viendo cómo encontraban el campo. Es de origen desconocido y llega con intención. Lucía reconoce el tipo de camión (una cisterna del distrito, como la que conducía Tomás) y eso la desarma un segundo.
+**I-c · Faros.** Cuando arrancan, unos faros de trabajo se encienden en el camino de tierra que hay detrás de ellos, a 200 metros. El vehículo estaba allí, parado y a oscuras. El motor diésel se oye antes de verlo.
+- *Por qué:* algo los ha visto encontrar el campo. Es de origen desconocido y llega con intención. Lucía reconoce el tipo de camión, una cisterna del distrito como la que conducía Tomás, y eso la desarma un segundo.
 - *Juego:* el vehículo sale a la FM 9 detrás de ellos y se queda a 40 metros. Si Lucía acelera, acelera; si frena, frena; si se aparta al arcén, se detiene detrás con los faros encendidos y no baja nadie. La radio de la pickup, que está en el canal CB del pueblo porque es la radio de la tienda, emite **dos golpes**.
   - **Nico:** «¿Quién es? ¿Por qué no nos adelanta?» / "Who is that? Why won't he pass?"
   - **Lucía:** «Pon el seguro.» / "Lock your door."
-  - Si el camión se pone en paralelo, se ve una silueta encorvada contra el techo de la cabina y un brazo apoyado en la ventanilla **demasiado largo, con el codo doblado en un sitio que no es el codo**. Por la ventanilla abierta llega la canción de la radio de Abel, a todo volumen. **Nico:** «¿Es el señor Abel? ¡Señor Abel!» / "Is that Mr. Abel? Mr. Abel!" La silueta no gira la cabeza. Los dedos del brazo largo tamborilean **dos veces** sobre la puerta.
+- **El conductor nunca se ve.** El parabrisas es una capa de barro seco y polvo de sorgo; los faros de trabajo deslumbran; la cabina va a oscuras. Si el camión se pone en paralelo, solo se adivina una silueta alta y encorvada contra el techo de la cabina, sin rasgos.
+  - **Nico:** «¿Es el señor Abel? ¿Es alguien del pueblo?» / "Is that Mr. Abel? Is it somebody from town?"
+  - **Lucía:** «No lo mires.» / "Don't look at him."
+  - *Dirección:* la pregunta de quién conduce debe quedar abierta. Los hermanos piensan en un hombre, alguien del pueblo, quizá alguien que sabe lo de Tomás. Nada en el acto I la responde.
 
-**I-d · La persecución (sistémica, 4–6 min).** El camión no quiere estrellarlos: **quiere llevarlos**. Los aparta del pueblo y los empuja hacia el camino de la estación de bombeo, donde los espera la siguiente escena que preparó (§3.4). El jugador lo intuye si se fija: el camión solo ataca cuando la pickup va hacia el pueblo, a veces apaga los faros y conduce a oscuras, lo que ningún hombre haría a esa velocidad, y **juega**.
-- *Su repertorio en la carretera:*
-  - **Persecución sin captura:** se queda a la distancia exacta.
-  - **Falsa desaparición:** apaga las luces y se mete por un camino de tierra. Un minuto después reaparece **delante de ellos**, parado en el cruce con los faros encendidos, porque conoce los atajos.
-  - **Burla:** enciende y apaga los faros al ritmo de la canción, y golpea dos veces el micrófono de la CB cuando Lucía se libra de un golpe.
+**I-d · La persecución (sistémica, 4–6 min).** El camión no quiere estrellarlos: **los aparta del pueblo** y los empuja hacia los campos.
+- *Lo que intuye el jugador:* el camión solo ataca cuando la pickup va hacia Gilead. A veces apaga los faros y sigue conduciendo a oscuras a 80 km/h, lo que ningún hombre se atrevería a hacer, y conoce los atajos: si lo pierden de vista, puede aparecer **delante**, parado en un cruce con los faros encendidos.
+- *Lo que no hace:* no se burla, no juega con los faros y no hace exhibiciones. Es una presión **fría y constante**, con la paciencia de quien sabe que el camino se acaba.
 - *Intenciones de la IA (ver §9.3):*
   - adelantar y bloquear el carril en dirección a Gilead;
   - empujar en paralelo hacia los caminos de tierra;
+  - esperar con el motor en marcha;
   - retirarse si la pickup va hacia los campos.
 - *Física:* masa de 9 t contra 1,85 t. Cada contacto nace de la geometría y de la velocidad relativa; no hay golpes guionizados.
   - un roce cambia la trayectoria;
@@ -462,29 +447,26 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
 | Derrape recuperado | «Vale. Vale. Sigue, sigue.» | "Okay. Okay. Keep going." |
 | Camión en paralelo | «¡Izquierda! ¡Está a tu izquierda!» | "Left! He's on your left!" |
 | Pickup hacia el pueblo | «¡No nos deja ir al pueblo! ¡¿Por qué no nos deja ir al pueblo?!» | "He won't let us get to town! Why won't he let us get to town?!" |
+| Faros apagados en marcha | «¿Cómo ve? ¿Cómo ve sin luces?» | "How can he see? How can he see with no lights?" |
 
 - *Salidas reales:*
-  1. **Insistir hacia Gilead:** el camión escala la presión. Un jugador hábil puede ganar terreno hasta el puente del canal (km 20), pero el puente está cortado con vallas de obra (puestas esta tarde por el condado: otra señal de complicidad). Hay que volver y cruzarse con el camión de frente.
-  2. **El camino del distrito de aguas** (km 14): tierra estrecha entre acequias, hacia la estación de bombeo donde trabajaba Tomás. Lucía lo conoce: lo recorría para llevarle la comida. Es la salida principal.
-  3. **Salir al campo (fallo recuperable):** la pickup queda en el maíz. El camión se detiene en la carretera con los faros sobre el campo, como un foco, y no baja nadie. El jugador debe volver a la carretera mientras el maíz cruje alrededor, porque el ruido del motor ha atraído **otra cosa**. Tras un segundo fallo, la pickup queda dañada y la escena continúa en I-f desde otra entrada.
+  1. **Insistir hacia Gilead:** el camión aumenta la presión. Un jugador hábil puede ganar terreno hasta el puente del canal (km 20), pero el puente está cortado con vallas de obra, puestas esta tarde por el condado: otra señal de complicidad. Hay que volver y cruzarse con el camión de frente.
+  2. **El camino del distrito de aguas** (km 14): tierra estrecha entre acequias, hacia la estación de bombeo donde trabajaba Tomás. Lucía lo conoce, porque lo recorría para llevarle la comida. Es la salida principal.
+  3. **Salir al campo (fallo recuperable):** la pickup queda en el maíz. El camión se detiene en la carretera con los faros de trabajo sobre el campo, como un foco que ciega. **Se oye abrirse la puerta de la cabina**, pero la luz no deja ver quién baja. Después, el maíz cruje acercándose. El jugador debe volver a la carretera antes de que llegue. Tras un segundo fallo, la pickup queda dañada y la escena continúa en I-f desde otra entrada. *(Lo que baja del camión no se ve nunca. Al volver al asfalto, la cabina vuelve a estar ocupada.)*
 
-**I-e · El salto.** Es el momento de la criatura del acto. Ocurre en el tramo largo antes del km 14, cuando el camión lleva un minuto pegado a la aleta trasera y no consigue sacarlos del asfalto.
-1. **La puerta del camión se abre en marcha.** Con los dos vehículos en paralelo, a 80 km/h, la figura de la cabina sale por la ventanilla. Se despliega más alta de lo que cabía dentro y trepa al techo de la cabina.
-   - *Por qué:* no porque el camión no baste, sino porque **quiere verles la cara de cerca**. Es la revelación, y también una exhibición: el conductor nunca fue un hombre, y quiere que lo sepan.
-   - El camión sin conductor sigue recto, pierde el carril y se va a la cuneta levantando una nube de polvo. Esa física es simulada y distinta en cada partida.
-2. Por la ventanilla, a dos metros de Lucía, la ve agachada en el techo del camión, contra el cielo morado, con las alas a medio abrir para equilibrarse. Mira a Lucía y **ladea la cabeza**.
-3. **Salta a la caja de la pickup.** La suspensión trasera se hunde de verdad con su peso, la dirección se vuelve ligera, una bala de paja sale despedida y la lona se rasga. Por la ventanilla trasera aparecen unas garras sobre el cristal y una respiración que empaña el vidrio.
-   - *Juego:* no hay QTE. Lucía tiene el coche y la física.
-     - Frenar en seco lo desplaza hacia la cabina.
-     - Un volantazo lo hace agarrarse a la batea.
-     - El guardaganado del camino de tierra lo sacude.
-   - **No intenta entrar.** Pega la cara al cristal trasero, a un palmo de la nuca de Nico, y lo mira mientras Nico grita. Golpea el cristal dos veces con la uña, muy suave, y espera. Si Nico, temblando, responde con un golpe, **la risa de carraca** se oye a través del vidrio.
-   - Se va cuando quiere, a los pocos segundos: **la noche es larga y esto era solo el saludo**. Antes de saltar al maíz arranca la antena de la radio. *(Volverá a aparecer en el acto II, atada al pomo de la puerta de la estación con cordel de empacar.)*
-   - **Nico** (mirando atrás, sin cámara): «Iba conduciendo. Lucía, eso iba conduciendo.» / "It was driving. Lucía, that thing was driving."
-   - **Lucía:** «Ya lo sé. Ya lo sé, mijo.» / "I know. I know, mijo."
+**I-e · El último empujón.** Es el clímax físico del acto, en el tramo largo antes del km 14. El camión lleva un minuto pegado a la aleta trasera y la pickup ya tiene el radiador perforado y un neumático tocado. En la recta, el camión **apaga los faros y desaparece del retrovisor**. Silencio de motor. Diez segundos. Veinte.
+- *Por qué:* no es un juego. Ha tomado el camino de servicio paralelo, que conoce, y los espera en el cruce del km 14 para cerrarles la única salida que queda hacia Gilead.
+- El cruce aparece y los faros de trabajo se encienden **de frente**, a 50 metros, cerrando el carril. Lucía tiene dos segundos: frenar, volantazo al camino del distrito o intentar pasar por el arcén. **La física decide**, y cada opción deja la pickup en un estado distinto:
+  - entera, con el camión detrás;
+  - con un golpe lateral que la hace girar;
+  - en la cuneta, saliendo marcha atrás.
+- **Nico:** «¡El camino de la estación! ¡Métete, métete!» / "The station road! Go, go!"
 
-**I-f · El desvío.** Lucía toma el camino del distrito. Por el retrovisor, lejos, en la cuneta, los faros de trabajo de la Siete se encienden de nuevo: **ha vuelto a la cabina**. Si el radiador está roto, el vapor sale por el capó. El motor se ahoga junto al canal de la estación y llega el silencio. Respiran.
+**I-f · El desvío.** Lucía toma el camino del distrito. El camión **no los sigue**: se detiene en la boca del camino de tierra, con el motor al ralentí y los faros apagándose uno a uno. Por el retrovisor solo queda una sombra parada en el cruce, y luego nada.
+- *Por qué:* ese camino solo lleva a la estación de bombeo y no tiene otra salida. No necesita seguirlos: **sabe dónde van a estar**. Además lleva algo en el depósito que tiene que descargar.
+- Si el radiador está roto, el vapor sale por el capó. El motor se ahoga junto al canal de la estación y llega el silencio. Respiran.
 - *Actuación:* Lucía no puede soltar el volante. Nico le pone la mano encima.
+  - **Nico:** «¿Quién era? Lucía, ¿quién era?» **Lucía:** «No lo sé.» / "Who was that? Lucía, who was that?" "I don't know."
 - **Fin del control de conducción; fin del corte vertical.**
 
 ### 6.2 Acto II · La estación
@@ -518,30 +500,26 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
    - *Por qué:* Tomás vio la Siete un año antes que ellos. Intentó salvar a alguien y el cuaderno no dice si lo consiguió ni qué le pasó. La mentira del distrito es la primera prueba de la complicidad.
    - **Nico:** «"Voy a por él." No se fue, Lucía. No se fue a ningún lado.» / "'Going after him.' He didn't run off, Lucía. He didn't go anywhere."
 4. **La primera cinta.** Pegada con cinta adhesiva en la tapa de la taquilla hay una cinta Hi8 etiquetada «COSECHA 02». Nico la mete en la cámara y el jugador la ve en el visor. Es un plano robado desde un granero: tres hombres visten un espantapájaros con la ropa de un temporero. **Sus caras están en sombra y sus voces son irreconocibles por la distancia.** Uno dice: «Que Dios nos perdone, pero mejor él que uno de los nuestros.» Luego se oye la voz de Tomás, cerca del micrófono: «Lo hacen todos los años. Todos. Y le llaman costumbre.» / "They do it every year. Every one of them. And they call it custom."
-   - *Por qué:* el jugador ya sabe qué conducía el camión, y ahora sabe que el pueblo le prepara la mesa. No sabe quiénes son esos tres hombres, y sospechará de todos.
-5. **La caza en la estación (sigilo, 8–12 min).** La Siete entra por el camino de servicio con los faros apagados, como hizo hace un año. Va a la toma 3, como dice el cuaderno: el motor al ralentí y la manguera dejando caer agua dentro del depósito, para lavarlo. Luego, la puerta de la cabina, y después nada. La criatura sigue a los marcados por el tejado: chapa que cede, polvo, una sombra en el depósito elevado.
-   - *Opcional y terrible:* la escalerilla de la cisterna. Si Lucía sube y abre la escotilla, ve con la linterna paja mojada, arpillera y **un fardo con la forma de un hombre, y una bota de trabajo que no es de Abel**. Es alguien a quien nadie ha echado de menos todavía. Nico se niega a mirar. No hay nada que recoger: es para saber, y cuesta tiempo y ruido.
-   - *El objetivo nace de la historia:* la cinta de la taquilla nombra las compuertas, y abrirlas llenará el canal y el ruido del agua cubrirá su huida hacia la carretera de servicio. La palanca está al otro lado del patio.
+   - *Por qué:* la complicidad del pueblo se revela antes de saber quién conduce el camión. Si el conductor es del pueblo, ¿es uno de estos tres? El jugador sospechará de todos.
+5. **La caza en la estación (sigilo, 8–12 min) · *estado: hambre*.** La criatura llega a pie desde el maíz. Es la primera vez que los hermanos la sienten cerca: chapa del tejado que cede bajo un peso, polvo cayendo por las juntas, una sombra que cruza el depósito elevado. Ha descargado el camión y tiene hambre. **Los hermanos no relacionan esta presencia con el camión:** para ellos son dos amenazas distintas, y eso es lo que más miedo les da.
+   - *El objetivo nace de la historia:* la cinta de la taquilla nombra las compuertas. Abrirlas llenará el canal, y el ruido del agua cubrirá su huida hacia la carretera de servicio. La palanca está al otro lado del patio.
    - *Juego:*
      - En el aire quieto se puede seguir su posición por el sonido.
      - La linterna de Nico lo deslumbra a corta distancia, pero lo atrae.
-     - Los dos golpes lo desvían una vez.
-     - El camión al ralentí enmascara el sonido de los pasos cerca de él, y también el de la criatura.
+     - Los dos golpes lo desvían una vez, y a la segunda revisa el origen.
      - El maíz delata a quien corre.
      - No hay combate ni contador visible.
      - Nico puede quedarse inmóvil de miedo: hay que convencerlo (acercarse y mantener la interacción) o dejarlo y volver a por él.
-     - La IA usa el aburrimiento y el repertorio de §3.4–3.5.
-     - **Sus juegos en la estación:**
-       - La foto de los tres hermanos de la taquilla desaparece mientras Lucía lee el cuaderno y reaparece apoyada en la ventana de la sala de control, mirando hacia dentro.
-       - Por la CB de la Siete, al ralentí en la toma 3, suena la voz de Tomás, montada de dos cintas: «Lucía…» y luego «aquí se bajó». Es la manipulación más cruel de la apertura: Nico sale corriendo hacia el camión y hay que detenerlo o seguirlo.
+     - La IA usa los estados y la memoria de §3.2–3.5. En la estación **caza de verdad**: si encuentra a alguien sin cobertura, ataca.
+   - **Su único gesto de manipulación en la apertura:** por la radio CB de la pickup de los Ibarra, aparcada en el patio, suena la voz de Tomás, montada de dos cintas: «Lucía…» y luego «aquí se bajó». Nico sale corriendo hacia la radio y hay que detenerlo o seguirlo. Es un cebo de caza, no una broma: busca separar a los hermanos.
 6. **El agua.** Lucía empuja la palanca de las compuertas, que pesa: interviene el cuerpo entero y la animación responde a la resistencia real. El canal ruge y se llena alrededor de la sala de bombas.
-   - Por primera vez se ve la criatura **de cuerpo entero**: en la otra orilla del canal, **sentada** en el pretil, con las piernas colgando sobre el agua, en contraluz del último resplandor azul. Mira a los hermanos con la paciencia de quien espera el siguiente acto. No cruza, por ahora: el miedo todavía está creciendo.
+   - Por primera vez se ve la criatura **de cuerpo entero**: en la otra orilla del canal, de pie, en contraluz del último resplandor azul. **Recorre la orilla de un lado a otro**, encorvada, buscando un punto estrecho. Una vez mete un pie en el agua y lo retira. Respira fuerte. No cruza, por ahora: no le gusta pelear en desventaja (§3.5), pero lo está pensando.
    - **Nico** (susurrando): «¿Por qué no cruza?» **Lucía:** «No lo sé. No le preguntes.» / "Why won't it cross?" "I don't know. Don't ask it."
-   - Luego la criatura gira la cabeza hacia el camino de servicio, por donde llegan unos faros. Se levanta, **golpea dos veces el pretil, despacio, como un aplauso**, y se aleja hacia el maíz sin prisa.
+   - Luego la criatura gira la cabeza hacia el camino de servicio, por donde llegan unos faros. Se queda quieta un momento, mirando a Lucía, y se aleja hacia el maíz.
 7. **La patrulla.** Llega el coche de la ayudante Reyes. Es el alivio que el jugador espera.
    - **Reyes:** «Suban. Los llevo a un sitio seguro.» / "Get in. I'm taking you somewhere safe."
-   - Lucía no sabe que Reyes contestó a la llamada sabiendo qué conducía el camión, ni que esperó a oír el motor de la Siete alejarse antes de venir. El jugador tampoco.
-   - Cuando la patrulla sale por el camino de servicio, la toma 3 ya no tiene camión.
+   - Lucía no sabe que Reyes contestó a la llamada sabiendo qué conducía el camión, ni que esperó a que la Siete se alejara del cruce antes de venir. El jugador tampoco.
+   - En el cruce del km 14, al salir, ya no hay ningún camión.
    - En el asiento del copiloto de la patrulla hay una gorra de la cooperativa, igual que la de Abel. **Nadie la menciona.**
    - **Punto de control:** «Estación de bombeo del distrito de Harrow» / "Harrow Water District Pump Station". **Fin de la apertura.**
 
@@ -554,17 +532,26 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
 - Reyes los lleva a la capilla de San Isidro, a las afueras, en lugar de al pueblo. Lo hace "porque es piedra y tiene puerta de roble". Los deja dentro y cierra con llave desde fuera.
   - **Reyes:** «Hasta las seis. Lo siento de verdad.» / "Until six. I really am sorry."
   - Es la primera traición clara de alguien con uniforme.
-- Desde el campanario, la única ventana a la que se llega, Lucía ve a medio kilómetro la **desmotadora de algodón abandonada** de 1926. La Siete está aparcada en el muelle de carga con la escotilla abierta. Por la radio de la patrulla, que Reyes olvidó en la sacristía, se oye a una mujer susurrar en el canal de la cuadrilla: «¿Abel? Abel, ¿eres tú? Estoy abajo.» Es Inés.
-- *Por qué van:* Lucía podría quedarse encerrada hasta las seis, que es lo que el pueblo quiere. Va porque alguien está vivo. Bajan del campanario por la cuerda de la campana, que suena una vez.
+- Desde el campanario, la única ventana a la que se llega, Lucía ve a medio kilómetro la **desmotadora de algodón abandonada** de 1926. En el muelle de carga hay una luz de trabajo encendida, y junto a ella **la cisterna que los persiguió**, aparcada y con la cabina a oscuras. Lucía piensa que el hombre del camión está allí. Por la radio de la patrulla, que Reyes olvidó en la sacristía, se oye a una mujer susurrar en el canal de la cuadrilla: «¿Abel? Abel, ¿eres tú? Estoy abajo.» Es Inés.
+- *Por qué van:* Lucía podría quedarse encerrada hasta las seis, que es lo que el pueblo quiere. Va porque alguien está vivo, y porque quiere verle la cara al hombre del camión. Bajan del campanario por la cuerda de la campana, que suena una vez.
 - La desmotadora es **el taller** de la criatura (§3.6). Lucía recorre setenta años de sus obras: la mesa de domingo, el coro y el retablo de la cosecha. Abel está en la prensa, a medio coser, y es la primera vez que el jugador entiende qué hace con los cuerpos. Por último aparecen **las tres sillas** frente a la ventana: una figura con la chaqueta de Tomás y la cara tapada, dos sillas vacías y la foto de los hermanos clavada con una aguja de colchonero.
-  - *Por qué:* es la escena central del misterio de Tomás. Lucía no puede saber si la figura es él, y no se atreve a levantar el saco; el jugador puede intentarlo, pero en ese momento llega la Siete y hay que esconderse. **La duda es parte de la obra:** él quiere que Lucía no lo sepa.
-  - **Inés** está atrapada en el foso de semillas, bajo la nave, con la pierna rota. Él la dejó viva a propósito, como cebo, porque sabía que Lucía bajaría a por ella.
+  - *Por qué:* es la escena central del misterio de Tomás. Lucía no puede saber si la figura es él, y no se atreve a levantar el saco. El jugador puede intentarlo, pero en ese momento se oye la Siete arrancar en el muelle, maniobrar y dar marcha atrás hasta la puerta de la nave, y hay que esconderse. **La duda es parte de la obra:** él quiere que Lucía no lo sepa.
+- **III-c · El conductor (la revelación).** Escondidos en el altillo de las balas, entre el algodón, Lucía y Nico miran hacia abajo, a la puerta abierta de la nave. Es una escena dirigida, pero el jugador conserva la mirada y puede apartarla.
+  1. La cisterna queda parada con el motor al ralentí y los faros de trabajo apuntando dentro de la nave, contra el polvo de algodón suspendido.
+  2. **La puerta de la cabina se abre.** Lo que baja no es un hombre. Se despliega más alto que la cabina y apoya un pie y luego el otro con un peso que hace crujir la grava del muelle.
+  3. Sube por la escalerilla del depósito sin usar las manos más que para equilibrarse y abre la escotilla. **Saca un cuerpo envuelto en arpillera**, lo deja caer al muelle, baja y repite. Son dos cuerpos: un hombre que nadie ha echado de menos todavía y una mujer con delantal de la desmotadora del condado vecino. Los arrastra dentro de la nave, uno en cada mano, sin esfuerzo, hacia el foso.
+  4. Vuelve al camión. Antes de subir se detiene, olfatea el aire hacia el altillo y escucha. Los hermanos no respiran. **Sube a la cabina**, cierra la puerta y la luz del salpicadero le dibuja la silueta encorvada contra el techo: **la misma silueta que vieron en la FM 9**.
+  5. La Siete se aleja hacia los campos con los faros apagados.
+  - **Nico** (muy bajo): «Era él. En la carretera. Todo el tiempo era él.» / "It was him. On the road. It was him the whole time."
+  - **Lucía:** «Nos dejó ir. Sabía dónde íbamos a estar.» / "He let us go. He knew where we'd be."
+  - *Por qué aquí:* los hermanos descubren la verdad del camión en el lugar donde también descubren qué hace con los cuerpos. Las dos amenazas de la noche (el camión y la criatura) se vuelven una sola, y la persecución del acto I cambia de sentido en la memoria del jugador. Ahora entienden que no huían de un hombre del pueblo: los estaban **llevando**.
+  - **Inés** está atrapada en el foso de semillas, bajo la nave, con la pierna rota. No está muerta porque él tenía otra presa en el depósito; es reserva, no cebo. Para Lucía no hay diferencia.
 - **Elección I:** sacar a Inés, que tiene la pierna rota, o ir a buscar ayuda y volver.
   - Sacarla es lento y ruidoso, y la IA lo escucha.
   - Volver a por ella es más rápido, pero al regresar solo queda su zapato, y su destino se decide en el acto V según lo que haga el jugador.
 - **La segunda cinta de Tomás** aparece en el regazo de la figura de la primera silla y es ambigua a propósito. **Nadie sabe si está montada.** Tomás está en los túneles y está vivo. Dice que el temporero escapó, que él no puede salir del foso y que va a "seguir el canal hasta el elevador". La cinta se corta con dos golpes.
   - *Lectura del jugador:* quizá Tomás salió; quizá no.
-- **Salida:** por el canal de descarga de la desmotadora, que da al canal de riego. Hay que recorrer en la oscuridad un tramo donde el agua baja y la criatura espera. Arriba, en el muelle, la Siete arranca con la canción a todo volumen: él los deja ir, porque las sillas siguen vacías y la noche no ha terminado.
+- **Salida:** por el canal de descarga de la desmotadora, que da al canal de riego. Hay que recorrer en la oscuridad un tramo donde el agua baja y la criatura espera. Arriba, a lo lejos, se oye el diésel de la Siete volviendo por el camino de la desmotadora.
 
 ### IV · El pueblo cierra las puertas
 **Por qué:** la amenaza humana tiene cara, y conocerla duele porque se entiende. El tema se pone a prueba con un culpable.
@@ -585,7 +572,7 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
 - La Siete embiste marcha atrás la puerta trasera del Last Light, y la criatura se lleva la cámara de Tomás del cuello de Nico **con delicadeza, como quien recupera un regalo**. Es la segunda marca sobre la familia, ahora sobre Nico. Poco después, la luz roja de grabación aparece encendida en un espantapájaros en medio de un maizal de varios kilómetros. **La cámara está grabando:** él quiere tener la cara de Nico cuando llegue.
 - Nico va a por ella: la cámara es lo único que le queda de Tomás. Lucía va a por Nico.
 - **Juego abierto:** los campos son un espacio grande con pivotes que se pueden encender (agua en movimiento, ruido y tiempo limitado), caminos de tierra, el canal, molinos y vehículos abandonados de la cosecha, como una cosechadora. La Siete patrulla los caminos con los faros apagados. Hay muchas rutas y ninguna segura.
-- **Robar la Siete:** si la criatura deja la cabina para cazar a pie, Lucía puede llevarse el camión. Es pesado y lento, el depósito vacío retumba y el olor es insoportable, pero no la pueden empujar. **Él lo persigue en estado de rabia (§3.2), sin burlas ni juego:** la persecución del acto I, invertida. Abandonarlo a tiempo es una decisión.
+- **Robar la Siete:** si la criatura deja la cabina para cazar a pie, Lucía puede llevarse el camión. Es pesado y lento, el depósito vacío retumba y el olor es insoportable, pero no la pueden empujar. **Él lo persigue en estado de territorialidad, que se vuelve agresividad (§3.2):** la persecución del acto I, invertida. Abandonarlo a tiempo es una decisión.
 - **Inés:** si quedó en el túnel, aparece aquí, viva y escondida en una tolva. Rescatarla tiene un precio en tiempo y en ruido.
 - **Nico encuentra la cámara.** Rebobina: la cinta tiene su propia cara, grabada mientras corría por el maizal buscándola, y al final, girado hacia la lente, **el rostro de la criatura, de cerca, ladeado**. **Nico deja la cámara en el suelo** para ayudar a Lucía o a Inés a cruzar el canal. *(Es su arco: lo hace sin que se lo pida el juego; es una escena dirigida dentro del juego abierto.)*
 - A las 3:40, la radio anuncia que el frente frío "ha cruzado Amarillo". Falta poco y nadie sabe cuánto.
@@ -621,9 +608,9 @@ El único final completo exige no abandonar a nadie, **incluido el culpable**. E
 
 ## 8. Dirección cinematográfica (Unreal)
 
-- **Cámara del jugador casi siempre.** Las escenas dirigidas son *cinemáticas jugables*: el jugador conserva la mirada y a menudo el movimiento, y la escena se adapta (en el prólogo, girarse o no girarse en la caseta). Los planos no jugables se limitan a cortes de título y finales, y se señalan en el guion.
+- **Cámara del jugador casi siempre.** Las escenas dirigidas son *cinemáticas jugables*: el jugador conserva la mirada y a menudo el movimiento, y la escena se adapta (en el acto III, mirar o apartar la vista mientras descarga los cuerpos). Los planos no jugables se limitan a cortes de título y finales, y se señalan en el guion.
 - **Actuación:** captura facial y corporal (MetaHuman Animator o equivalente) para Lucía, Nico, Celso, Inés, Reyes, Pilar y Abel. Las reacciones físicas en el vehículo y a pie se mezclan en tiempo real sobre la captura según las fuerzas de la simulación: inercias, golpes y miedo.
-- **El Carroñero es un actor, no una amenaza ambiental.** Sus escenas se dirigen como las de un personaje: tiene intención, timing cómico perverso y miradas sostenidas. Su repertorio de animación (§3.7) se graba con un intérprete de movimiento con indicaciones de carácter (anfitrión, artesano, espectador), no solo de locomoción.
+- **El Carroñero es un actor, no una amenaza ambiental.** Sus escenas se dirigen como las de un personaje: tiene intención, peso y miradas sostenidas. Su repertorio de animación (§3.7) se graba con un intérprete de movimiento con indicaciones por estado (acecho, hambre, territorialidad, agresividad y, muy de vez en cuando, entretenimiento), no solo de locomoción.
 - **El Carroñero** usa animación de cuerpo completo con IK de pies, ajuste al terreno y a tejados, simulación secundaria del abrigo y las membranas, y una respiración audible a corta distancia. La pose de espantapájaros es un estado de animación propio, sin microvariación: es lo que lo delata cuando se mira bien.
 - **Luz:** cada acto tiene una hora real (dorado, azul, noche cerrada, la llegada del frente) y la luz cuenta la historia. No se usan filtros para esconder.
 - **Sonido antes que imagen:** cada aparición se anuncia por sonido (peso, crujido, respiración, silencio del maíz). La música original se reserva para el título, la pérdida y el final. Nunca sustituye al sonido físico.
@@ -659,15 +646,20 @@ El único final completo exige no abandonar a nadie, **incluido el culpable**. E
   - vista con deslumbramiento;
   - memoria por noche: escondites, señuelos y rutas;
   - contadores de aburrimiento por táctica (§3.5);
-  - **capa emocional** (§3.7) con los estados `Curiosidad`, `Diversión`, `PuestaEnEscena`, `Caza`, `Rabia` y `Prisa`, que eligen el repertorio, el ritmo de locomoción, la postura base y los sonidos;
-  - **modelo del miedo del jugador**, estimado con señales observables: corre o camina, tiempo escondido, giros de cámara hacia atrás, uso de la linterna, distancia a los compañeros y respuestas a los golpes. La regla de oro (§3.1) prohíbe rematar mientras el miedo esté subiendo, salvo en `Rabia` y `Prisa`;
-  - **perfil del jugador** (escondedor, corredor, desafiante), que elige qué encuentro preparar a continuación;
-  - **escenas preparadas:** una biblioteca de montajes que coloca de forma sistémica en el recorrido probable del jugador (mover un objeto visto, colocar una obra, dejar la cámara grabando, poner una voz en la CB). Cada montaje tiene una ruta física de preparación que el jugador puede llegar a presenciar;
-  - comportamientos: `JuegoDelEspantapájaros`, `PersecuciónSinCaptura`, `FalsaDesaparición`, `Burla`, `Marcar`, `Coser` (cinemática dirigida), `Conducir`, `Retirarse` (herido o con viento) y `Taller`.
+  - **estados** de §3.2: `Acecho`, `Entretenimiento`, `Hambre`, `Territorialidad` y `Agresividad`, con `Prisa` como modificador. Cada estado elige su repertorio, su locomoción, su postura base, su respiración y sus sonidos, y la silueta debe distinguirlo a distancia.
+    - El **hambre** sube con el tiempo y baja al comer.
+    - `Entretenimiento` solo está disponible con el hambre baja y la presa sin salida, y dura poco.
+    - `Territorialidad` salta cuando se tocan el taller, las obras, la Siete o una presa marcada.
+    - `Agresividad` salta con heridas, humillación o una presa a punto de escapar.
+  - **humor:** una tabla de gestos escasos (§3.3), con un enfriamiento largo y una probabilidad baja, nunca en `Hambre` ni en `Agresividad`. Ningún gesto puede repetirse en la misma sesión;
+  - **modelo del miedo del jugador**, estimado con señales observables (corre o camina, tiempo escondido, miradas hacia atrás, uso de la linterna, distancia a los compañeros). Solo se usa en `Entretenimiento` para prolongar el miedo. En el resto de estados la criatura caza para matar;
+  - **memoria táctica:** escondites, señuelos y rutas del jugador en esta noche; cortar salidas anticipando rutas;
+  - comportamientos: `QuietudEspantapájaros`, `CortarSalida`, `Rodear`, `Embestir`, `Marcar`, `SeñueloDeVoz` (raro), `Coser` (cinemática dirigida), `Comer`, `Conducir`, `Retirarse` (herido o con viento) y `Taller`.
   - Se mueve por una red de navegación que incluye tejados y estructuras (salto y planeo corto con las alas).
-- **Director de miedo:** dentro de la ficción, el director es él. Los respiros no los da el sistema: los da la criatura porque le conviene (se sienta a mirar, finge irse o vuelve al taller). Siempre tiene una trayectoria física y nunca se teletransporta.
-- **La Siete (conducida por El Carroñero; es el mismo agente, que entra y sale de la cabina):** estados `Vigilar a oscuras`, `Seguir`, `Bloquear hacia Gilead`, `Empujar hacia los campos`, `Deslumbrar` (faros de golpe), `Esperar con el motor en marcha`, `Abandonar la cabina` (cuando el camión no basta) y `Recuperar el camión`.
-  - Dentro de la cabina, su oído se reduce por el motor (§3.4.8).
+- **Director de ritmo:** los respiros tienen una causa dentro del mundo: tiene que descargar, comer, mover la Siete o cambiar de territorio. Siempre tiene una trayectoria física y nunca se teletransporta.
+- **La Siete (conducida por El Carroñero; es el mismo agente, que entra y sale de la cabina):** estados `Vigilar a oscuras`, `Seguir`, `Bloquear hacia Gilead`, `Empujar hacia los campos`, `Atajar` (cortar el paso por caminos paralelos), `Deslumbrar` (faros de golpe), `Esperar con el motor en marcha`, `Bajar de la cabina` (fuera de la vista de los hermanos durante el acto I) y `Recuperar el camión`.
+  - Durante el acto I, la cabina nunca se ilumina ni se ve desde un ángulo que revele al conductor.
+  - Dentro de la cabina, su oído se reduce por el motor (§3.4.7).
   - El ritmo lo marcan la posición en la ruta y la dirección del jugador, no un número de golpes.
   - Nunca embiste de frente.
 - **Compañeros (Nico, Inés):** seguir, esconderse, miedo, opinión e interacciones de apoyo físico (sujetar, levantar, empujar). Nunca se quedan atascados: si se pierden, se reubican fuera de cámara con un motivo dentro del mundo.
