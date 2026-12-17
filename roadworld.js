@@ -124,7 +124,7 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
   shoulderN:tex('shoulder-n',{srgb:false}),vergeN:tex('verge-n',{srgb:false})};
 
  // ---------- sky and light ----------
- const SKY={day:{file:'sky-day',sunU:.607,sunEl:54.5,rot:2.25,sun:0xfff1dc,sunI:2.9,hemi:[0xbfd3ea,0x6b5a40,.55],fog:0xb9c4cc,fogD:.00042,exposure:1.0},
+ const SKY={day:{file:'sky-day',sunU:.607,sunEl:54.5,rot:4.27,sun:0xfff1dc,sunI:2.3,hemi:[0xbfd3ea,0x6b5a40,.32],fog:0xb9c4cc,fogD:.00042,exposure:1.0},
   dusk:{file:'sky-dusk',sunU:.613,sunEl:15.1,rot:2.6,sun:0xffc48a,sunI:2.3,hemi:[0x9fb3d0,0x4d3a2a,.45],fog:0xc7b9a8,fogD:.0006,exposure:1.05}}[sky];
  const skyTex=loader.load(base+SKY.file+(mobile?'-m':'')+'.webp');skyTex.encoding=THREE.sRGBEncoding;
  const skyMat=new THREE.ShaderMaterial({
@@ -154,7 +154,7 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
 
  // ---------- material helper: world-space splat of up to four textures ----------
  function splatMaterial(maps,{scale=[4,4,4,4],normal=null,nScale=.6,rough=.95,macro=true,lines=false,asphaltNormal=null}={}){
-  const m=new THREE.MeshStandardMaterial({roughness:rough,metalness:0,vertexColors:true,normalMap:normal||null,normalScale:new THREE.Vector2(nScale,nScale)});
+  const m=new THREE.MeshStandardMaterial({roughness:rough,metalness:0,vertexColors:true,normalMap:normal||null,normalScale:new THREE.Vector2(nScale,nScale),envMapIntensity:.35});
   m.onBeforeCompile=sh=>{
    sh.uniforms.t0={value:maps[0]};sh.uniforms.t1={value:maps[1]||maps[0]};sh.uniforms.t2={value:maps[2]||maps[0]};sh.uniforms.t3={value:maps[3]||maps[0]};
    sh.uniforms.sc={value:new THREE.Vector4(...scale)};
@@ -301,12 +301,15 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
   const pos=[],col=[],idx=[],ctr=at(LEN/2);
   for(let a=0;a<=seg;a++)for(let k=0;k<ring.length;k++){
    const ang=a/seg*Math.PI*2,x=ctr.x+Math.cos(ang)*(ring[k]+(k?0:0)),z=ctr.z+Math.sin(ang)*ring[k]*1.45;
-   pos.push(x,terrain(x,z)-1.2-(k>4?(k-4)*6:0),z);const g=.75+.2*vnoise(x/300,z/300);col.push(g*.95,g*.9,g*.7)}
+   pos.push(x,terrain(x,z)-1.2-(k>4?(k-4)*6:0),z);
+   // patchwork of stubble, pasture and ploughed land, fading to haze
+   const pk=hash(Math.floor(x/260),Math.floor(z/260)),g=.8+.2*vnoise(x/300,z/300);
+   const c=pk<.35?[.62,.5,.3]:pk<.65?[.42,.42,.25]:pk<.85?[.4,.31,.22]:[.33,.36,.22];col.push(c[0]*g,c[1]*g,c[2]*g)}
   for(let a=0;a<seg;a++)for(let k=0;k<ring.length-1;k++){const i=a*ring.length+k,j=i+ring.length;idx.push(i,j,i+1,i+1,j,j+1)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   geo.setIndex(idx);geo.computeVertexNormals();if(geo.attributes.normal.getY(0)<0){geo.index.array.reverse();geo.computeVertexNormals()}
-  const far=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,color:0x8c8a5f,map:T.meadow}));
-  far.material.map=null;far.position.y=-.5;far.renderOrder=-1;scene.add(far)}
+  const far=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,color:0xffffff}));
+  far.position.y=-.5;far.renderOrder=-1;scene.add(far)}
 
  // ---------- fences and poles ----------
  const wood=tex('../boards',{});
@@ -347,9 +350,151 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
   props.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x202020,transparent:true,opacity:.6})))}
 
+ // ---------- vegetation: baked impostors ----------
+ // Trees are Poly Haven CC0 models baked offline into 8 side views (tools in HANDOFF);
+ // each instance is a quad that turns to the camera and cross-fades the two nearest views.
+ // In the shadow pass the same quad turns to the sun, so the cast shadow keeps the crown shape.
+ // Plants use one front view per variant (cell) and turn around their vertical axis.
+ const veg=new THREE.Group();scene.add(veg);
+ const wind={t:0,amp:1};
+ const VS=`
+  attribute vec3 tint;attribute float cell;
+  uniform vec4 frame; uniform vec2 off; uniform vec3 grid; uniform float time,windAmp;
+  varying vec2 vUv,vUvB;varying float vK;varying vec3 vTint;
+  #include <fog_pars_vertex>
+  void main(){
+   vec3 ctr=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;
+   float sc=length(instanceMatrix[0].xyz);
+   float th=atan(-instanceMatrix[0].z,instanceMatrix[0].x);
+   vec2 o=vec2(off.x*cos(th)+off.y*sin(th),-off.x*sin(th)+off.y*cos(th))*sc;
+   vec3 base=ctr+vec3(o.x,0.,o.y);
+   vec2 d=normalize(cameraPosition.xz-base.xz+1e-4);
+   vec3 rt=vec3(d.y,0.,-d.x);
+   float h=mix(frame.y,frame.z,position.y);
+   float sway=windAmp*position.y*position.y*(sin(time*1.3+ctr.x*.21+ctr.z*.17)*.6+sin(time*2.9+ctr.z*.5)*.25)*frame.w;
+   vec3 wp=base+rt*(position.x*frame.x*sc+sway*sc)+vec3(0.,h*sc,0.);
+   float cx,cy;
+   #ifdef VIEWS
+    // Column i was baked from angle i/N of a turn around the model.
+    float f=fract((atan(d.x,d.y)-th)/6.2831853)*grid.x, i0=floor(f), i1=mod(i0+1.,grid.x); vK=f-i0;
+    vUv=vec2((i0+position.x*.5+.5)/grid.x,position.y); vUvB=vec2((i1+position.x*.5+.5)/grid.x,position.y);
+   #else
+    cx=mod(cell,grid.x); cy=floor(cell/grid.x);
+    vUv=vec2((cx+position.x*.5+.5)/grid.x,1.-(cy+1.-position.y)/grid.y); vUvB=vUv; vK=0.;
+   #endif
+   vTint=tint;
+   vec4 mvPosition=viewMatrix*vec4(wp,1.);gl_Position=projectionMatrix*mvPosition;
+   #include <fog_vertex>
+  }`;
+ const FS=`
+  uniform sampler2D map;uniform vec3 light;uniform float cut;uniform vec2 texSize;
+  varying vec2 vUv,vUvB;varying float vK;varying vec3 vTint;
+  #include <packing>
+  #include <fog_pars_fragment>
+  void main(){
+   vec4 a=texture2D(map,vUv),b=texture2D(map,vUvB),c=mix(a,b,vK);
+   // Mip levels average thin blades into faint alpha: boost alpha by the sampled LOD so
+   // grass keeps its coverage with distance instead of dissolving (alpha-tested foliage trick).
+   vec2 px=vUv*texSize;float lod=max(0.,.5*log2(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px)))));
+   c.a*=1.+lod*.32;
+   if(c.a<cut)discard;
+   #ifdef DEPTH
+    gl_FragColor=packDepthToRGBA(gl_FragCoord.z);
+   #else
+    vec3 col=pow(c.rgb,vec3(2.2))*vTint*light;
+    gl_FragColor=vec4(col,1.);
+    #include <tonemapping_fragment>
+    #include <encodings_fragment>
+    #include <fog_fragment>
+   #endif
+  }`;
+ function impostor(file,{grid,frame,off=[0,0],views=false,count,cut=.5,light}){
+  const t=new THREE.TextureLoader().load(base+file+(mobile&&views?'-m':'')+'.webp');
+  t.encoding=THREE.LinearEncoding;t.anisotropy=4;t.flipY=true;
+  const u={map:{value:t},frame:{value:new THREE.Vector4(...frame)},off:{value:new THREE.Vector2(...off)},grid:{value:new THREE.Vector3(...grid)},
+   time:{value:0},windAmp:{value:1},light:{value:new THREE.Color(...light)},cut:{value:cut},texSize:{value:new THREE.Vector2(views?(mobile?2048:4096):2048,views?(mobile?256:512):512)}};
+  const defs=views?{VIEWS:1}:{};
+  const mat=new THREE.ShaderMaterial({uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{}]),vertexShader:VS,fragmentShader:FS,defines:defs,fog:true,side:THREE.DoubleSide,extensions:{derivatives:true}});
+  Object.assign(mat.uniforms,u);
+  const depth=new THREE.ShaderMaterial({uniforms:u,vertexShader:VS.replace('#include <fog_pars_vertex>','').replace('#include <fog_vertex>',''),
+   fragmentShader:FS.replace('#include <fog_pars_fragment>','').replace(/#include <(tonemapping|encodings|fog)_fragment>/g,''),defines:{...defs,DEPTH:1},side:THREE.DoubleSide,extensions:{derivatives:true}});
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,0,1,0,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
+  return {mat,depth,g,u}
+ }
+ const dusk=sky==='dusk',L=dusk?[.62,.5,.42]:[1.02,1,.97];
+ // frame = [half width, bottom, top, sway]; off = bake centre (x,z) relative to the trunk.
+ const TREES=[
+  impostor('tree-oak',{views:true,grid:[8,1,0],frame:[2.146,1.686-2.146,1.686+2.146,.05],off:[.052,.921],light:L}),
+  impostor('tree-ash',{views:true,grid:[8,1,0],frame:[2.324,2.254-2.324,2.254+2.324,.06],off:[.149,.764],light:L}),
+  impostor('tree-elm',{views:true,grid:[8,1,0],frame:[2.564,2.493-2.564,2.493+2.564,.05],off:[.033,-.175],light:L})];
+ const PLANTS=impostor('plants',{grid:[8,2,0],frame:[.5,0,1,.12],cut:.4,light:L});
+ const PSIZE=[.335,.246,.23,.209,.34,.295,.192,.23,.163,.272,.376,.376,.225,.225,2.245,2.146];  // baked cell size (m)
+ const treeList=[[],[],[]];
+ function addTree(x,z,kind,scale){const r=nearest(x,z,8);if(r.dist<19.5)return;   // keep clear of the fence line
+  treeList[kind].push({x,y:height(x,z),z,s:scale,yaw:hash(x*7|0,z*7|0)*6.283})}
+ {let n=0;
+  for(const p of parcels){const side=p.side;
+   const lat=s=>{const c=at(s);return [c,-Math.cos(c.h),Math.sin(c.h)]};
+   // Windbreaks along some parcel boundaries, running away from the road.
+   if(hash(n,77)<.42){const [c,lx,lz]=lat(p.s0),hx=Math.sin(c.h),hz=Math.cos(c.h);let d=22+hash(n,3)*6;
+    const kind=hash(n,5)<.5?1:2,len=80+hash(n,8)*220;
+    while(d<len){const j=(hash(n,d|0)-.5)*2.2;addTree(c.x+lx*d*side+hx*j,c.z+lz*d*side+hz*j,hash(d|0,n)<.8?kind:0,2.1+hash(d|0,n+1)*.9);d+=6+hash(n,d*3|0)*5}}
+   // A few lone trees in pasture.
+   if(p.kind==='pasture')for(let k=0;k<1+hash(n,11)*3;k++){const s=p.s0+(p.s1-p.s0)*hash(n,20+k),[c,lx,lz]=lat(s),d=(30+hash(n,30+k)*140)*side;
+    addTree(c.x+lx*d,c.z+lz*d,0,2.4+hash(n,40+k)*1.1)}
+   // A back hedge line at the far end of the parcel.
+   if(hash(n,90)<.55){const dd=(110+hash(n,91)*120);for(let s=p.s0;s<p.s1;s+=7+hash(s|0,n)*8){const [c,lx,lz]=lat(s),d=(dd+(vnoise(s*.02,n)-.5)*20)*side;
+    addTree(c.x+lx*d,c.z+lz*d,hash(s|0,n+2)<.6?2:1,1.9+hash(s|0,n+3)*1.1)}}
+   n++}
+  // Occasional trees right behind the fence, never on the inside of curves near the road.
+  for(let s=60;s<LEN;s+=40+hash(s|0,9)*120){const side=hash(s|0,4)<.5?-1:1,c=at(s),d=(21+hash(s|0,6)*7)*side;
+   addTree(c.x-Math.cos(c.h)*d,c.z+Math.sin(c.h)*d,Math.floor(hash(s|0,7)*3),2+hash(s|0,8)*1.2)}
+ }
+ const treeChunks=[];
+ function instanced(I,list,chunk,fill){const by=new Map();
+  for(const it of list){const k=Math.floor(it.x/chunk)+','+Math.floor(it.z/chunk);if(!by.has(k))by.set(k,[]);by.get(k).push(it)}
+  const out=[];
+  for(const arr of by.values()){const m=new THREE.InstancedMesh(I.g,I.mat,arr.length),o=new THREE.Object3D();
+   const tint=new Float32Array(arr.length*3),cell=new Float32Array(arr.length);let cx=0,cz=0;
+   arr.forEach((it,i)=>{o.position.set(it.x,it.y-.08,it.z);o.rotation.set(0,it.yaw,0);o.scale.setScalar(it.s);o.updateMatrix();m.setMatrixAt(i,o.matrix);
+    fill(it,tint,cell,i);cx+=it.x;cz+=it.z});
+   m.geometry=I.g.clone();m.geometry.setAttribute('tint',new THREE.InstancedBufferAttribute(tint,3));m.geometry.setAttribute('cell',new THREE.InstancedBufferAttribute(cell,1));
+   m.customDepthMaterial=I.depth;m.frustumCulled=false;m.center=new THREE.Vector2(cx/arr.length,cz/arr.length);
+   veg.add(m);out.push(m)}
+  return out}
+ TREES.forEach((I,k)=>treeChunks.push(...instanced(I,treeList[k],240,(it,tint,cell,i)=>{
+  const v=.86+.22*hash(it.x|0,it.z|0),dry=hash(it.z|0,it.x|0)*.12;tint.set([v*(1+dry),v,v*(1-dry*1.5)],i*3)})));
+ treeChunks.forEach(m=>{m.castShadow=true;m.far=2600});
+ // Grass and weeds: dense on the verges and along the fence, sparse in the fields.
+ const plants=[];
+ {const step=mobile?.7:.3;
+  for(let s=2;s<LEN;s+=step)for(const side of [-1,1]){
+   const c=at(s),lx=-Math.cos(c.h),lz=Math.sin(c.h),hx=-Math.sin(c.h),hz=-Math.cos(c.h);
+   for(let k=0;k<4;k++){const r=hash((s*13|0)+k*7,side*5+k),q=hash((s*7|0)+k*5,side+k*3);
+    // Bias toward the fence and the ditch rim; leave the shoulder mostly clear.
+    let d=k===0?4.9+q*q*4:k===1?15.3+(q-.5)*2.6:k===2?9.5+q*6.5:12+q*5;
+    if(k===0&&r<.55)continue;
+    const along=(hash(s*31|0,k+side)-.5)*step;const x=c.x+lx*d*side+hx*along,z=c.z+lz*d*side+hz*along;
+    const nn=nearest(x,z,4);if(nn.dist<4.7)continue;
+    const patch=fbm(x/9,z/9,2);if(patch<.3&&k===0)continue;
+    let cell=Math.floor(hash(x*9|0,z*9|0)*13);if(cell===7||cell===11||cell===13)cell=hash(x|0,z|0)<.5?cell:cell-1;   // fewer green variants
+    const tall=k===1?1.25:1;
+    plants.push({x,y:height(x,z),z,yaw:0,s:PSIZE[cell]*(1.9+patch*2.2)*tall,cell})}}
+  for(let i=0;i<(mobile?6000:22000);i++){const s=hash(i,1)*LEN,side=hash(i,2)<.5?-1:1,c=at(s),d=(17+hash(i,3)**1.6*70)*side,x=c.x-Math.cos(c.h)*d,z=c.z+Math.sin(c.h)*d;
+   const p=parcelAt(s,side);if(p.kind==='ploughed')continue;
+   const cell=Math.floor(hash(i,4)*11);plants.push({x,y:height(x,z),z,yaw:0,s:PSIZE[cell]*(2.4+hash(i,5)*2.2),cell})}
+ }
+ const plantChunks=instanced(PLANTS,plants,120,(it,tint,cell,i)=>{const v=.82+.28*hash(it.x*3|0,it.z*3|0);tint.set([v,v*.97,v*.9],i*3);cell[i]=it.cell});
+ plantChunks.forEach(m=>{m.far=mobile?110:170});
+ const vegMats=[...TREES,PLANTS];
+
  // ---------- per-frame ----------
  const _v=new THREE.Vector3();
- function update(focus){
+ function update(focus,dt=1/60){
+  wind.t+=dt;for(const I of vegMats){I.u.time.value=wind.t;I.u.windAmp.value=wind.amp}
+  for(const m of plantChunks){const dx=m.center.x-focus.x,dz=m.center.y-focus.z;m.visible=dx*dx+dz*dz<m.far*m.far}
+  for(const m of treeChunks){const dx=m.center.x-focus.x,dz=m.center.y-focus.z;m.visible=dx*dx+dz*dz<m.far*m.far}
   // Shadow camera follows the player.
   sun.position.copy(focus).addScaledVector(sunDir,120);sun.target.position.copy(focus);sun.target.updateMatrixWorld();
   skyMesh.position.copy(focus);

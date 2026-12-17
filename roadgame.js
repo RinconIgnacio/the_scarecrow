@@ -77,7 +77,7 @@ function frame(now){
   const r=clock.advance(dt,()=>{car.step(input);stats.steps++});
   car.render(r.alpha,dt,input);
   audio?.update(car,dt,camera);
-  world.update(car.focus);
+  world.update(car.focus,dt);
  }
  renderer.render(scene,camera);
  frames++;fpsT+=dt;ft+=performance.now()-now;

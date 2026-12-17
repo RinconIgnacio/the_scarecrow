@@ -8,7 +8,7 @@
 // Model-space wheel centres (pickup.glb units) and the body's non-uniform scale.
 const MODEL={scale:[2.45,2.2,2.65],wheelY:-.297,wheelZ:[-.529,.601],wheelX:.31,wheelR:.178,offsetY:.318};
 // Cabin layout in body coordinates (metres; origin at the centre of mass, -z forward).
-const CAB={eye:[-.40,.83,-.02],wheel:[-.40,.50,-.52],wheelTilt:1.0,wheelR:.205,floor:-.2,dashZ:-.9,dashY:.58,
+const CAB={eye:[-.40,.83,-.02],wheel:[-.40,.50,-.52],wheelTilt:.85,wheelR:.205,floor:-.2,dashZ:-.9,dashY:.58,
  roof:1.13,back:.27,side:.8,glassZ:-1.13};
 function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
  const V=THREE.Vector3,Q=THREE.Quaternion;
@@ -38,13 +38,30 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
    c.set(0,0,0);for(let v=0;v<3;v++){const i=idx[t*3+v];c.x+=pos.getX(i)/3;c.y+=pos.getY(i)/3;c.z+=pos.getZ(i)/3}
    let w=-1;
    if(Math.abs(c.x)>.212)for(let k=0;k<2;k++)if(Math.hypot(c.y-MODEL.wheelY,c.z-MODEL.wheelZ[k])<MODEL.wheelR)w=k*2+(c.x>0?1:0);
-   // The hay bale rides on its own in the bed (model -z is the rear): drop it, keep the stake rails.
-   const bale=c.z<-.08&&c.z>-.48&&c.y>-.03&&Math.abs(c.x)<.335;
+   // The bed is filled with a hay load (model -z is the rear): drop it, keep the stake rails.
+   const bale=c.z<-.07&&c.z>-.89&&c.y>-.03&&Math.abs(c.x)<.336;
    if(w>=0)wheels[w].push(t);else if(!bale)body.push(t)
   }
   const mat=mesh.material;mat.envMapIntensity=.9;
   const bodyMesh=new THREE.Mesh(subset(geo,body),mat);bodyMesh.castShadow=bodyMesh.receiveShadow=true;
   bodyMesh.scale.set(...MODEL.scale);bodyMesh.position.y=MODEL.offsetY;bodyMesh.rotation.y=Math.PI;shell.add(bodyMesh);   // model faces +z
+  // The model's bed is a solid hay load with no floor under it: build a planked floor and a little cargo.
+  {const bx=.352*MODEL.scale[0],z0=.07*MODEL.scale[2],z1=.89*MODEL.scale[2],fy=-.025*MODEL.scale[1]+MODEL.offsetY;
+   const bt=new THREE.TextureLoader().load('assets/boards.webp');bt.encoding=THREE.sRGBEncoding;bt.wrapS=bt.wrapT=THREE.RepeatWrapping;bt.repeat.set(1.2,2.2);bt.rotation=Math.PI/2;
+   const bn=new THREE.TextureLoader().load('assets/boards-n.webp');bn.wrapS=bn.wrapT=THREE.RepeatWrapping;bn.repeat.copy(bt.repeat);bn.rotation=bt.rotation;
+   const floor=new THREE.Mesh(new THREE.BoxGeometry(bx*2,.035,z1-z0),new THREE.MeshStandardMaterial({map:bt,normalMap:bn,color:0x9a8a74,roughness:.88}));
+   floor.position.set(0,fy-.018,(z0+z1)/2);floor.castShadow=floor.receiveShadow=true;shell.add(floor);
+   // painted steel bedsides up to the stake pockets
+   const paint=new THREE.MeshStandardMaterial({color:0x51708c,roughness:.55,metalness:.3});
+   for(const sx of [-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(.03,.2,z1-z0),paint);w.position.set(sx*(bx-.012),fy+.08,(z0+z1)/2);w.castShadow=w.receiveShadow=true;shell.add(w)}
+   // steel runners under the planks, seen from behind
+   for(const x of [-.5,0,.5]){const r=new THREE.Mesh(new THREE.BoxGeometry(.05,.06,z1-z0),new THREE.MeshStandardMaterial({color:0x2c2a28,roughness:.7,metalness:.4}));r.position.set(x*bx,fy-.065,(z0+z1)/2);shell.add(r)}
+   // a worn spare tyre lying flat and a folded tarp
+   const tyre=new THREE.Mesh(new THREE.TorusGeometry(.27,.1,10,28),new THREE.MeshStandardMaterial({color:0x1d1c1b,roughness:.9}));
+   tyre.rotation.x=Math.PI/2;tyre.position.set(-.32,fy+.1,z1-.45);tyre.castShadow=true;shell.add(tyre);
+   const tarp=new THREE.Mesh(new THREE.BoxGeometry(.7,.09,.5,6,1,4),new THREE.MeshStandardMaterial({color:0x4d5236,roughness:.95}));
+   {const p=tarp.geometry.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>0)p.setY(i,p.getY(i)+(Math.sin(p.getX(i)*9)+Math.cos(p.getZ(i)*11))*.012);tarp.geometry.computeVertexNormals()}
+   tarp.position.set(.3,fy+.045,z0+.5);tarp.rotation.y=.15;tarp.castShadow=true;shell.add(tarp)}
   const ws=(spec.radius/ (MODEL.wheelR*.95));
   wheels.forEach((tris,i)=>{
    const k=i>>1,center=[(i&1?1:-1)*MODEL.wheelX,MODEL.wheelY,MODEL.wheelZ[k]];
@@ -158,7 +175,7 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
  {const cush=add(slab(1.5,.14,.5,.06),seatMat,0,C.floor+.4,.0);
   const back=add(slab(1.5,.62,.13,.06),seatMat,0,C.floor+.78,C.back-.1,-.16)}
  // Sun visors, rear-view mirror, a dangling air freshener, a cassette on the dash.
- for(const s of [-1,1])add(slab(.38,.16,.02,.03),vinyl,s*.4,C.roof-.08,C.glassZ+.42,1.35);
+ for(const s of [-1,1])add(slab(.34,.13,.018,.025),liner,s*.4,C.roof-.045,C.glassZ+.4,1.47);
  const mirrorArm=add(new THREE.CylinderGeometry(.008,.008,.08,8),chrome,0,C.roof-.08,C.glassZ+.43);
  const mirrorBody=add(slab(.25,.075,.035,.03),black,0,C.roof-.135,C.glassZ+.45,0,0,0);
  // ---------- steering column and wheel ----------
@@ -177,7 +194,17 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.016,12,10),black);knob.position.set(.21,-.02,-.14);wheelRig.add(knob)}
  // ---------- hands on the wheel ----------
  const hands={L:null,R:null,ready:false};
- const sleeveMat=new THREE.MeshStandardMaterial({color:0x5a6470,roughness:.9});
+ // Work-jacket sleeves: waxed cotton canvas, a woven texture and bump for the folds.
+ const canvasTex=tex(256,256,(g,w,h)=>{g.fillStyle='#6b6550';g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const v=(x+y)%4?14:-10,n=(Math.random()-.5)*26;g.fillStyle=`rgba(${v>0?255:0},${v>0?240:0},${v>0?200:0},${Math.abs(v+n)/255})`;g.fillRect(x,y,2,2)}
+  for(let i=0;i<40;i++){g.fillStyle=`rgba(40,34,22,${.05+Math.random()*.08})`;g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,8+Math.random()*30,3+Math.random()*8,Math.random()*3,0,7);g.fill()}});
+ canvasTex.wrapS=canvasTex.wrapT=THREE.RepeatWrapping;canvasTex.repeat.set(2,3);
+ const sleeveMat=new THREE.MeshStandardMaterial({color:0x8d8570,map:canvasTex,bumpMap:canvasTex,bumpScale:.0015,roughness:.86,side:THREE.DoubleSide});
+ // A tapered tube with soft fold rings, unit length along +y.
+ function sleeveGeo(r0,r1,folds){const g=new THREE.CylinderGeometry(1,1,1,18,16,true);g.translate(0,.5,0);const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const y=p.getY(i),a=Math.atan2(p.getZ(i),p.getX(i));
+   let r=r0+(r1-r0)*y;r*=1+folds*(.08*Math.max(0,Math.sin(y*26+Math.sin(a*2)*1.4))*(1-y*.5)+.03*Math.sin(a*3+y*9));
+   p.setX(i,Math.cos(a)*r);p.setZ(i,Math.sin(a)*r)}g.computeVertexNormals();return g}
  const arms=[];
  loader.load('assets/hands.glb',({scene:hs})=>{
   for(const code of ['L','R']){
@@ -196,11 +223,18 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
    const tip1=P('f_middle03');for(const m of mids)m.rotation.x+=.6;arm.updateMatrixWorld(true);
    const F=knuckle.clone().sub(wrist).normalize(),Pn=tip1.sub(tip0);Pn.sub(F.clone().multiplyScalar(Pn.dot(F))).normalize();
    const L=new THREE.Matrix4().makeBasis(F,Pn,new V().crossVectors(F,Pn));
-   // Target frame at the grip: rim tangent t, radial r, wheel axis n (toward the driver).
-   const r=new V(Math.cos(ang),Math.sin(ang),0),t=new V(-Math.sin(ang),Math.cos(ang),0),n=new V(0,0,1);
-   // Fingers reach forward through the rim plane and a little outward; the palm faces the rim.
-   const Ft=n.clone().multiplyScalar(-.55).addScaledVector(r,-.25).addScaledVector(t,side*.15).normalize();
-   let Pt=r.clone().multiplyScalar(-1).addScaledVector(n,-.35);Pt.sub(Ft.clone().multiplyScalar(Pt.dot(Ft))).normalize();
+   // Target frame at the grip: rim tangent t, radial r, wheel axis n (toward the driver), in the wheel's frame.
+   const r=new V(Math.cos(ang),Math.sin(ang),0),n=new V(0,0,1);
+   // Aim in cabin space, then bring it into the grip's frame: the forearm (wrist → elbow)
+   // drops back toward a low elbow beside the body; the hand continues it over the rim,
+   // bent toward the wheel centre, with the palm pressed forward onto the rim.
+   const rigQ=wheelRig.quaternion.clone(),toGrip=rigQ.clone().invert();
+   const G=grip.position.clone().applyQuaternion(rigQ).add(wheelRig.position);
+   const S=new V(C.eye[0]+side*.215,C.eye[1]-.34,C.eye[2]+.1),E=S.clone().add(new V(side*.09,-.25,-.07));
+   const D=E.sub(G).normalize(),rc=r.clone().applyQuaternion(rigQ),nc=n.clone().applyQuaternion(rigQ);
+   const Ftc=D.clone().negate().addScaledVector(rc,-.55).addScaledVector(nc,-.35).normalize();
+   let Ptc=nc.clone().multiplyScalar(-.75).addScaledVector(rc,-.45);Ptc.sub(Ftc.clone().multiplyScalar(Ptc.dot(Ftc))).normalize();
+   const Ft=Ftc.applyQuaternion(toGrip),Pt=Ptc.applyQuaternion(toGrip);
    const Tm=new THREE.Matrix4().makeBasis(Ft,Pt,new V().crossVectors(Ft,Pt));
    holder.quaternion.setFromRotationMatrix(Tm.multiply(L.clone().transpose()));
    // Put the palm (between wrist and knuckles, on the palm side) on the rim surface.
@@ -211,10 +245,14 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
    const digits=['f_index','f_middle','f_ring','f_pinky','thumb'].map(n=>[1,2,3].map(j=>arm.getObjectByName(code+'_'+n+'0'+j)));
    hands[code]={arm,holder,grip,digits,side};
    // Sleeve from the wrist toward the shoulder, solved each frame.
-   const fore=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,1,14,1,true),sleeveMat);fore.geometry.translate(0,.5,0);
-   const upper=new THREE.Mesh(new THREE.CylinderGeometry(.05,.058,1,14,1,true),sleeveMat);upper.geometry.translate(0,.5,0);
-   const elbow=new THREE.Mesh(new THREE.SphereGeometry(.052,12,10),sleeveMat);
-   cabin.add(fore,upper,elbow);arms.push({code,side,fore,upper,elbow});
+   // The glove's forearm stub runs from the Arm root to the wrist bone; the sleeve follows
+   // that axis so the cuff always swallows the stub, then the upper arm closes to the shoulder.
+   const fore=new THREE.Mesh(sleeveGeo(.054,.044,1),sleeveMat);
+   const upper=new THREE.Mesh(sleeveGeo(.062,.056,.6),sleeveMat);
+   const elbow=new THREE.Mesh(new THREE.SphereGeometry(.057,14,10),sleeveMat);
+   const cuff=new THREE.Mesh(new THREE.TorusGeometry(.043,.006,8,20),sleeveMat);
+   for(const m of [fore,upper,elbow,cuff]){m.frustumCulled=false;m.castShadow=false}
+   cabin.add(fore,upper,elbow);arms.push({code,side,fore,upper,elbow,cuff,wristBone:arm.getObjectByName(code+'_hand')});
   }
   hands.ready=true
  });
@@ -227,21 +265,27 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
  const sh=new V(),wr=new V(),el=new V(),tmp=new V(),tmp2=new V();
  function solveArms(){
   for(const a of arms){const h=hands[a.code];if(!h)continue;
-   h.arm.getWorldPosition(wr);cabin.worldToLocal(wr);
-   sh.set(CAB.eye[0]+a.side*.2,CAB.eye[1]-.27,CAB.eye[2]+.12);
-   const L1=.3,L2=.29,d=Math.min(sh.distanceTo(wr),L1+L2-.005);
-   const dir=tmp.copy(wr).sub(sh).normalize();
-   const along=(L1*L1-L2*L2+d*d)/(2*d),off=Math.sqrt(Math.max(0,L1*L1-along*along));
-   const pole=tmp2.set(a.side*.9,-1,.25).normalize();pole.sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
-   el.copy(sh).addScaledVector(dir,along).addScaledVector(pole,off);
-   const seg=(m,p,q,len)=>{m.position.copy(p);m.scale.set(1,p.distanceTo(q),1);m.quaternion.setFromUnitVectors(new V(0,1,0),tmp.copy(q).sub(p).normalize())};
-   seg(a.upper,sh,el);seg(a.fore,el,wr);a.elbow.position.copy(el)}
+   a.wristBone.getWorldPosition(wr);cabin.worldToLocal(wr);
+   h.arm.getWorldPosition(tmp2);cabin.worldToLocal(tmp2);
+   const axis=tmp2.sub(wr).normalize();                         // from the wrist back along the stub
+   // Shoulders sit low and wide of the eye, a little behind it.
+   sh.set(CAB.eye[0]+a.side*.215,CAB.eye[1]-.34,CAB.eye[2]+.1);
+   // Forearm along the stub axis, bent a little toward the body and down so the elbow drops.
+   const fdir=axis.clone().addScaledVector(new V(a.side,-.6,.2).normalize(),.12).normalize();
+   const L2=.27;el.copy(wr).addScaledVector(fdir,L2);
+   // Keep the upper arm a plausible length: pull the elbow toward the shoulder if it is too far.
+   const L1=.31,du=el.distanceTo(sh);if(du>L1)el.lerp(sh,(du-L1)/du*.6);
+   const tip=wr.clone().addScaledVector(axis,-.012);              // cuff just past the wrist bone
+   const seg=(m,p,q)=>{m.position.copy(p);m.scale.set(1,p.distanceTo(q),1);m.quaternion.setFromUnitVectors(new V(0,1,0),tmp.copy(q).sub(p).normalize())};
+   seg(a.upper,sh,el);seg(a.fore,el,tip);a.elbow.position.copy(el);
+   a.cuff.position.copy(tip).addScaledVector(axis,.006);a.cuff.quaternion.setFromUnitVectors(new V(0,0,1),axis)}
  }
  // ---------- rear-view mirror: a real reflection at low resolution ----------
  const mirrorRT=new THREE.WebGLRenderTarget(mobile?192:320,mobile?64:104,{encoding:THREE.sRGBEncoding});
  const mirrorCam=new THREE.PerspectiveCamera(22,320/104,.3,900);
  {const m=new THREE.Mesh(new THREE.PlaneGeometry(.235,.065),new THREE.MeshBasicMaterial({map:mirrorRT.texture,toneMapped:false}));
-  m.position.set(0,0,.019);m.scale.x=-1;mirrorBody.add(m);mirrorBody.rotation.y=.13;mirrorBody.rotation.x=.05}
+  mirrorRT.texture.wrapS=THREE.RepeatWrapping;mirrorRT.texture.repeat.x=-1;mirrorRT.texture.offset.x=1;   // flip in UV, keep the face winding
+  m.position.set(0,0,.019);mirrorBody.add(m);mirrorBody.rotation.y=.13;mirrorBody.rotation.x=.05}
  // ---------- driver head and camera ----------
  const head={p:new V(),v:new V(),look:new THREE.Euler(0,0,0,'YXZ')};
  let view='driver';
