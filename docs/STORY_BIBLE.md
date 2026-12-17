@@ -1,254 +1,498 @@
 # THE SCARECROW · LA ÚLTIMA NOCHE
-## Biblia narrativa y base de producción (v1 · 17 dic 2026)
+## Biblia narrativa y base de producción · v2 (17 dic 2026)
 
-> **Estado:** propuesta para aprobación de Ignacio. Es la fuente única de historia para la apertura nueva (prólogo + carretera + persecución + estación de bombeo) y el arco completo que seguirá. Está pensada para trasladarse a Unreal sin depender del prototipo web.
+> **Estado:** revisión según las notas de Ignacio a la v1. Es la fuente única de historia del juego, pensada para producirse en Unreal Engine. El prototipo web solo sirve como banco de pruebas de física, audio y ritmo.
 >
-> **Prevalece sobre:** SCREENPLAY.md ("Cinco con el chofer") y CINEMATIC_STORYLINE.md en todo lo que contradiga. De ellos se conserva: Lucía, Nico, Tomás, Inés, el camcorder, los golpes en la radio/teléfono, la capilla, el diner Last Light y el tema del abandono. Se **archiva**: Bus 12, Ramón, Dani, la vigilia y el asedio.
+> **Cambios desde la v1:**
+> - Texas rural en 2003.
+> - Prólogo de Abel reescrito como pieza cinematográfica.
+> - El destino de Tomás queda abierto hasta el acto VI.
+> - El conductor del camión es un misterio hasta el acto IV.
+> - El Carroñero es el antagonista principal.
+> - Debilidades rediseñadas: no hay ninguna absoluta.
+> - Duraciones recalculadas.
+> - El autobús sigue archivado.
 >
-> **Originalidad (no negociable):** no reproducir escenas, diálogos, personajes, vehículos, música ni encuadres de Jeepers Creepers. La criatura se llama **El Carroñero** (EN: *the Scavenger*), nunca "Creeper". El modelo, la piel, el rig y las alas membranosas aprobadas no se cambian.
+> **Prevalece sobre** SCREENPLAY.md y CINEMATIC_STORYLINE.md. Bus 12, Ramón, Dani y la vigilia quedan en el historial de Git y fuera de la historia.
+>
+> **Originalidad:** no se reproducen escenas, diálogos, personajes, vehículos, música ni encuadres de Jeepers Creepers. La criatura se llama **El Carroñero** (EN: *the Scavenger*); el título es *The Scarecrow*. El modelo, la piel, el rig y las alas membranosas aprobadas no se modifican.
 
 ---
 
 ## 1. Núcleo
 
-**Logline (ES):** La última noche de la cosecha, dos hermanos vuelven por la misma carretera donde desapareció el mayor, y descubren que el pueblo lleva generaciones decidiendo a quién deja atrás.
+**Logline (ES):** En la última noche de la cosecha, dos hermanos tejanos regresan a la carretera donde desapareció el mayor, siguiendo una cinta que alguien dejó en su porche. Descubren que algo los está llamando y que el pueblo lleva generaciones decidiendo a quién deja fuera.
 
-**Logline (EN):** On the last night of harvest, two siblings drive the road where their older brother vanished, and learn the town has spent generations choosing who gets left behind.
+**Logline (EN):** On the last night of harvest, two Tejano siblings drive back to the road where their older brother vanished, following a tape someone left on their porch. They learn something is calling them, and that the town has spent generations deciding who gets left outside.
 
-**Tema:** el miedo hace que la gente se abandone; el jugador puede elegir no hacerlo. Cada acto pone a Lucía frente a alguien a quien sería más seguro dejar: un hermano, una desconocida, un culpable.
+**Tema:** el miedo hace que la gente se abandone; el jugador puede elegir no hacerlo. Cada acto pone a Lucía frente a alguien a quien sería más seguro dejar atrás: un hermano, una desconocida, un culpable, un pueblo entero.
 
-**Pregunta dramática:** ¿Lucía saldrá del condado con Nico, o se quedará a cerrar lo que se llevó a Tomás?
+**Pregunta dramática:** ¿Lucía saldrá del condado con Nico o se quedará para saber qué le pasó a Tomás?
 
-**Tono:** realista, seco y luminoso antes de oscurecer. Terror por espacio, sonido y silencio, no por sustos repetidos. La criatura se ve poco y siempre con causa (viento, sombra, sonido, consecuencia física). Nada aparece de la nada.
+**Los dos antagonistas:**
+1. **El Carroñero, antagonista principal.** Caza, elige, marca y empuja la trama. Todo lo que ocurre esta noche ocurre porque él ha despertado y porque ha marcado a la familia Ibarra.
+2. **El pueblo, antagonista secundario.** Su cara visible es Celso Velasco. No crea la amenaza: la administra. Su complicidad es la respuesta humana y cobarde a algo que no entiende.
 
-**Época y lugar:** finales de agosto de 2003. Condado de San Ciprián (ficticio), meseta agrícola de regadío en plena sequía. Ruta 9 cruza 40 km de maíz y alfalfa secos entre el pueblo de Valdeherrumbre y la nacional. Sin cobertura móvil fuera del pueblo; radio CB en camiones de trabajo; teléfonos de emergencia en postes rojos cada 5 km.
-
-**Duración objetivo:** campaña de 3–4 h en seis actos. La apertura (prólogo → bombeo) dura 8–12 min.
+**Tono:** realista, luminoso y seco antes de oscurecer. El terror nace del espacio, el sonido, el silencio y la consecuencia física, no de sustos repetidos. La criatura se ve poco y nunca aparece de la nada: siempre hay una causa (viento, sonido, sombra, peso o rastro).
 
 ---
 
-## 2. Mitología: El Carroñero
+## 2. Mundo
 
-### Qué es (verdad del guion; el jugador la descubre a pedazos)
-Una criatura antigua, humanoide, de más de dos metros, que despierta **cuando el viento se detiene la última noche de la cosecha**. Come, almacena y se marcha antes del alba. No es un demonio con plan, sino un depredador con costumbres. Su cuerpo es el aprobado: abrigo/piel raída, garras anatómicas y alas membranosas plegadas en la espalda que solo despliega para cazar en campo abierto.
+**Lugar:** condado de **Harrow** (ficticio), en el Llano Estacado del Panhandle de Texas, a unas dos horas de Lubbock. Es tierra plana de algodón, sorgo y maíz, regada con pivotes centrales que bombean del acuífero, con molinos de viento oxidados, elevadores de grano, canales de riego del distrito de aguas y caminos *farm-to-market* rectos durante kilómetros.
+- **Gilead** es la cabecera: 1.900 habitantes, mitad tejanos y mitad anglos. Tiene una desmotadora, un elevador de grano, el diner **Last Light**, la iglesia metodista y una capilla católica antigua a las afueras, la de **San Isidro Labrador**.
+- La carretera principal es la **FM 9** (*Farm-to-Market Road 9*), que cruza 40 km de campo entre Gilead y la autopista estatal.
 
-### Por qué se llama The Scarecrow
-Pasa la noche **de pie en los campos, entre los espantapájaros**, inmóvil, con los brazos abiertos y las alas plegadas bajo el abrigo. Los vecinos plantan espantapájaros cada agosto por costumbre; nadie de menos de sesenta años sabe que la costumbre existe para que él tenga dónde esconderse **y elija lejos de las casas**. Un espantapájaros de más en el campo es la primera señal.
+**Cuándo:** viernes **3 de octubre de 2003**, último día de la cosecha de maíz y sorgo. Hay sequía y el aire está inmóvil y caliente. La radio anuncia todo el día un **frente frío (*blue norther*) que llegará antes del amanecer**. Ese viento es un reloj natural de la noche (ver §2.3).
 
-### Reglas (sistémicas: valen para guion, IA y diseño de nivel)
-| # | Regla | Consecuencia jugable |
+**Tecnología de 2003:** el móvil no tiene cobertura fuera del pueblo. Los camiones de trabajo llevan radio CB y hay teléfono fijo en las instalaciones del distrito. La cámara de vídeo es una Sony Hi8 con visor y luz de grabación roja, y las cintas se rebobinan.
+
+**Idioma:** los Ibarra son tejanos bilingües. En la versión inglesa conservan expresiones en español (*mijo*, *ándale*, *¿qué haces?*) y en la española las réplicas del pueblo anglo se traducen. Los nombres y la identidad hispana no se cambian.
+
+### 2.1 La mitología de los espantapájaros
+En Harrow cada familia planta espantapájaros al terminar la cosecha. Para los jóvenes es tradición de feria. Para los mayores es un sistema:
+- Los espantapájaros se plantan **lejos de las casas**, en los lindes, porque **es allí donde él se queda quieto a mirar**. Durante la noche se mezcla entre ellos.
+- Cuando alguien cuenta uno de más, sabe que ha llegado.
+- Desde 1931 el pueblo tiene una costumbre que nadie escribe: **vestir un espantapájaros con la ropa de una persona** y dejarlo en un campo apartado. Al principio fue la ropa de un temporero de paso; después, la de alguien "que sobraba". Creen que así le señalan a quién llevarse para que no se acerque al pueblo.
+- **Lo que el pueblo no sabe** (verdad del guion) es que él no necesita que le señalen a nadie. La costumbre no lo controla: solo tranquiliza la conciencia de quienes la practican. El Carroñero elige por sí mismo, y a veces acepta lo que le ofrecen porque es fácil.
+
+### 2.2 Los golpes
+- **Dos golpes** sobre metal o madera. **Él responde con uno.** Responde por curiosidad: es cómo localiza lo que está vivo y escondido.
+- El pueblo copió el código. En la radio CB, en las puertas y en los teléfonos, **dos golpes significan "hay un elegido esta noche, cerrad y no salgáis"**. Por eso el jugador oirá golpes de dos orígenes, y durante buena parte del juego no sabrá cuáles son humanos.
+- Golpear dos veces es una apuesta: si responde, sabes dónde está, y él también sabe dónde estás tú.
+
+### 2.3 El viento
+El Carroñero caza en **noches sin viento**. Percibe el movimiento en el cultivo inmóvil: si una hoja se mueve cuando nada debería moverse, hay presa. Con viento el campo entero se mueve, pierde esa ventaja y se retira. Esta noche el aire está quieto hasta que llegue el frente frío, cuya hora nadie conoce con exactitud (la radio dice "entre las cuatro y las seis"). **No es un interruptor:** el viento lo aleja de los campos, pero no le impide terminar lo que ya empezó.
+
+---
+
+## 3. El Carroñero: comportamiento y debilidades (rediseño)
+
+### 3.1 Principio de diseño
+Es un depredador inteligente que **aprende durante la noche**. Toda regla tiene una razón dentro del mundo y un límite. Ninguna estrategia funciona siempre: lo que sirve una vez se vuelve más arriesgado cada vez que se repite. El jugador debe sentir que entiende a la criatura y, aun así, no puede confiarse.
+
+### 3.2 Percepción
+| Sentido | Cómo funciona | Límite / contramedida |
 |---|---|---|
-| R1 | **Oye antes que ve.** Motor, gritos, correr, golpes de metal. | Sigilo a pie: agacharse y caminar reduce el radio de ruido. En coche el motor lo atrae a distancia. |
-| R2 | **Responde a dos golpes con uno.** Es curiosidad, no conversación. | Señuelo: dos golpes en metal lo desvían. El jugador lo aprende de la cinta de Tomás. |
-| R3 | **No cruza agua en movimiento.** Acequias abiertas, aspersores en marcha, el canal. | La estación de bombeo es refugio si se abren las compuertas. Clave del acto II y del final. |
-| R4 | **La luz fuerte lo hace detenerse, no huir.** Faros y linternas le hacen quedarse quieto y "volver a ser espantapájaros". | Mirar con luz congela la amenaza delante y deja libre la espalda. Nunca es un arma. |
-| R5 | **Elige a uno y lo marca.** Toma algo personal (gorra, radio, cámara) y lo deja a la vista para que el marcado vuelva. | Motor del misterio: los objetos de Tomás aparecen en lugares que guían al jugador. |
-| R6 | **Se va al amanecer o cuando sopla el viento.** | Condición de victoria del arco completo: durar hasta el alba o devolver el viento (abrir las compuertas hace girar el molino de la estación). |
-| R7 | **No conduce ni usa herramientas.** | La amenaza vehicular es humana (ver Velasco). Diferencia clave respecto a referencias del género. |
+| **Oído (principal)** | Motores, pasos rápidos, metal, gritos y puertas. Calcula la dirección y la distancia. | El ruido ambiental (agua de riego, motores lejanos, el viento del frente) enmascara. Pero el enmascaramiento es mutuo: tú tampoco lo oyes llegar. |
+| **Movimiento en el cultivo** | En aire quieto detecta el balanceo de plantas a gran distancia. | Moverse despacio, por caminos desnudos o con viento lo anula. Correr en el maíz es gritar. |
+| **Vista** | Buena de noche y mediocre ante luz directa: lo deslumbra un instante, como a cualquier animal nocturno. | La luz le muestra **dónde estás**. Apuntarle es revelarte. |
+| **Memoria** | Recuerda escondites usados, señuelos repetidos y rutas de huida durante la misma noche. | Ver §3.4: habituación. |
 
-### Lo que el jugador nunca recibe
-No hay origen explicado, monólogos ni ciclos numéricos. Solo pistas: fotos de cosechas antiguas (1931, 1958, 1977) donde siempre hay un espantapájaros de más, y la memoria de la abuela Velasco.
+### 3.3 Comportamientos
+1. **Quietud de espantapájaros.** Cuando cree que no lo has detectado, se queda inmóvil entre los espantapájaros, a distancia. No es miedo a la luz: es camuflaje. **Si sabe que lo has visto, la quietud se acaba.** Puede acercarse cuando apartas la mirada, o cargar si le sostienes la luz demasiado cerca. Mirar fijamente no es una solución: es una negociación que pierdes si dura demasiado.
+2. **Luz.** Un haz fuerte a corta distancia le hace apartar la cabeza o cubrirse con el ala medio segundo. Eso da tiempo para cerrar una puerta o girar el volante, nunca para escapar. Repetido, deja de surtir efecto. Una luz que se apaga cerca de él es una invitación.
+3. **Agua.** Evita **cruzar** agua en movimiento cuando tiene otra ruta. No es un tabú mágico: el agua corriente le borra el oído y moja la membrana de las alas, y no le gusta estar en desventaja. **Si tiene hambre, si está herido o si ya te ha marcado, cruza.** Los aspersores y los canales son zonas donde el jugador gana tiempo, no santuarios. Además, el agua de un pivote o de una compuerta se acaba.
+4. **Marca.** Cuando elige a alguien, toma algo personal (un sombrero, una radio, una cámara) y lo deja donde esa persona lo encuentre. **Quiere que vuelva.** Este comportamiento convierte a la criatura en motor de la historia: la cámara de Tomás apareció en el porche de los Ibarra.
+5. **Paciencia.** No persigue a ciegas. Rodea, sube a tejados, aterriza en vehículos y espera donde el jugador tendrá que pasar. Prefiere cansar a la presa.
+6. **Herida y retirada.** Se le puede herir con un vehículo, una caída o una máquina agrícola. Herido se retira y vuelve más tarde, más cauteloso y más agresivo. **No se le puede matar en esta historia.**
+7. **No conduce ni usa herramientas.** Usa estructuras: tejados, silos, postes y el elevador.
+8. **Alba y viento.** Antes del amanecer busca un sitio cerrado y alto para pasar el día. El frente frío lo saca de los campos. Ninguno de los dos es instantáneo: los últimos minutos de la noche son los más peligrosos.
+
+### 3.4 Habituación (para IA)
+Cada táctica del jugador tiene un **contador por noche**:
+- Señuelo de dos golpes: la 1.ª vez lo atrae; la 2.ª lo atrae con cautela; la 3.ª lo hace rodear el origen del golpe y buscar al que golpeó.
+- Escondite: un escondite usado dos veces queda en su memoria y lo revisa primero.
+- Luz en la cara: cada repetición acorta el tiempo de deslumbramiento.
+- Agua: cuanto más tiempo pasa el jugador junto al agua, más cerca se queda esperando a que se acabe.
+
+Un **director de tensión** (ver §9) regula la presión: tras un encuentro intenso, la criatura se aleja de forma creíble (sube a un tejado, vuelve a un campo) para dar respiro. No hay teletransportes ni apariciones sin trayectoria.
+
+### 3.5 Cómo se le ve
+Primero por el sonido y el rastro. Después como silueta inmóvil a distancia. Luego, partes: un ala, unas garras sobre el cristal, el peso sobre un techo. Su cuerpo entero aparece por primera vez al final del acto II, quieto, en contraluz. **Nunca se muestra como jefe de videojuego.**
 
 ---
 
-## 3. Personajes
+## 4. Personajes
 
 ### Lucía Ibarra · 24 · protagonista jugable
-Estudia enfermería en la capital y vuelve cada verano a ayudar en la tienda familiar. Pragmática, controladora y cansada. Hace un año dejó a Tomás en la gasolinera de la Ruta 9 tras una discusión ("Si quieres volver andando, vuelve andando") y él no llegó. No se lo ha contado a nadie. **Arco:** de "salvar lo que se pueda" a "no vuelvo a dejar a nadie", sabiendo que cuesta.
-- Voz: frases cortas, humor seco, nunca grita el nombre de alguien sin necesidad.
-- Habilidad: conduce bien (creció en caminos de tierra) y sabe primeros auxilios. Esto se refleja en mecánicas: vendar a Inés y estabilizar a Nico.
+- **Quién es:** estudia enfermería en Lubbock. Es pragmática, controladora y está cansada. Vuelve a Gilead lo menos posible.
+- **Su secreto:** hace un año, en la gasolinera cerrada de la FM 9, discutió con Tomás, lo dejó allí ("Si quieres volver andando, vuelve andando") y él no llegó a casa. Nunca se lo ha contado a nadie.
+- **Por qué viene esta noche:** su madre la llamó. Nico encontró en el porche la cámara de Tomás y quiere buscar el campo que aparece en la cinta. Lucía viene para impedírselo y, en el fondo, para verlo.
+- **Arco:** de "salvar lo que se pueda" a "no vuelvo a dejar a nadie", aunque cueste.
+- **Actuación:** habla en frases cortas, con humor seco. Cuando tiene miedo baja la voz en lugar de gritar. Sus manos tiemblan después del peligro, no durante.
 
 ### Nico Ibarra · 19 · acompañante
-Filma todo con el camcorder Sony de Tomás, que heredó sin pedirlo. Habla para no pensar. Cree que Tomás se fue a propósito porque es más fácil que lo contrario. **Arco:** de mirar a través del visor a mirar sin él; en el acto V apaga la cámara para ayudar.
-- Función jugable: copiloto que señala, lee el mapa, sostiene la linterna, se asusta físicamente (se agarra al asidero y empuja contra el salpicadero). A pie, compañero con IA y estado de miedo.
+- **Quién es:** filma todo con la cámara de Tomás y habla para no pensar. Cree que Tomás se fue a propósito porque es más soportable que lo contrario.
+- **Por qué viene:** la cinta del porche. Está convencido de que es un mensaje de Tomás.
+- **Arco:** de mirar el mundo a través del visor a actuar sin él. En el acto V suelta la cámara para ayudar a otro.
+- **Actuación y juego:** lleva el mapa y la linterna, y se agarra físicamente durante la persecución. A pie es un compañero con IA, estado de miedo y opinión propia: puede negarse, adelantarse o quedarse quieto.
 
 ### Tomás Ibarra · 27 cuando desapareció · ausente
-El hermano que se quedó en el pueblo. Trabajaba temporadas con la cuadrilla de riego de los Velasco. Descubrió la costumbre y empezó a grabarla. Desapareció la última noche de la cosecha de 2002. **Verdad:** Celso Velasco lo dejó en la estación de bombeo "para que eligiera allí"; Tomás sobrevivió dos días en el túnel de drenaje bajo la capilla. Sus cintas guían al jugador. **No vuelve vivo.** Se encuentra su chaqueta, su voz grabada y, en el final, su decisión (dejó abiertas las compuertas para salvar a otro).
+- **Quién era:** se quedó en el pueblo y trabajaba en el distrito de aguas, en la estación de bombeo, con contratos de temporada en la cuadrilla de los Velasco.
+- **Qué descubrió:** la costumbre, y empezó a grabarla.
+- **Cuándo desapareció:** la última noche de la cosecha de 2002, poco después de que Lucía lo dejara en la gasolinera.
+- **Destino:** **incierto hasta el acto VI.** El jugador encuentra rastros que admiten varias lecturas (sigue vivo, huyó, se lo llevó, se sacrificó). La verdad de guion está en §7, reservada.
 
 ### Abel Duarte · 61 · protagonista del prólogo
-Regador de la cuadrilla Velasco, viudo, que lleva cuarenta cosechas. Sabe de la costumbre y nunca la cuestionó. En el prólogo planta el último espantapájaros, cuenta los del campo y le sale uno de más. Su radio portátil y su gorra serán luego "marcas" (R5) que encuentra Lucía.
+- **Quién es:** regador viudo, que ha trabajado cuarenta cosechas para los Velasco. Es el mejor amigo de Celso desde la infancia.
+- **Su culpa:** ha vestido espantapájaros para la costumbre al menos seis veces, y con él lo hizo Tomás el año pasado. Lo sabe, reza y nunca preguntó.
+- **Esta noche:** descubre que la ropa que le toca colgar es la suya.
 
-### Celso Velasco · 58 · antagonista humano
-Dueño de la cuadrilla de riego y del camión cisterna. Es concejal y hombre respetado. Cree con sinceridad que mantener la costumbre (un forastero o un "sobrante" cada última noche, guiado lejos de las casas) ha salvado al pueblo. Persigue a los hermanos porque Nico filmó el espantapájaros de más junto al camión de Abel. En su lógica, si los marcados escapan hacia el pueblo, la criatura los seguirá hasta las casas. **No es un sádico:** reza, llora y aun así embiste. Es el espejo de Lucía.
-- Vehículo (diseño original): **camión cisterna de riego** de 1978 con depósito de 8.000 L, parachoques de tubo soldado, aspersor trasero y faros de trabajo sobre la cabina. Blanco sucio con el logotipo pintado a mano de la cuadrilla. Masa con depósito lleno: 9–10 t; vacío: 5,5 t. Ver §7.
+### El conductor del camión · identidad oculta hasta el acto IV
+- **El vehículo:** una cisterna de riego de 1978 (diseño original). Tiene un depósito de acero de 8.000 litros, un parachoques de tubo soldado, faros de trabajo sobre la cabina, un aspersor trasero y un parabrisas cubierto de barro seco y polvo de sorgo.
+- **Lo que ve el jugador:** nunca ve la cara del conductor en los actos I–III, solo luces, motor, polvo, una mano enguantada y una silueta detrás del cristal sucio.
+- **Por la radio CB:** el camión solo emite dos golpes.
+- **Su intención aparente:** cerrar a los hermanos el camino al pueblo. El jugador puede creer que lo conduce la criatura, y el acto I desmonta esa idea sin resolver quién es.
+
+### Celso Velasco · 58 · antagonista humano secundario (revelado en el acto IV)
+- **Quién es:** dueño de la cuadrilla de riego, concejal, diácono de San Isidro y hombre respetado.
+- **Qué cree:** que la costumbre ha salvado al pueblo durante setenta años.
+- **Qué hizo esta noche:** eligió a Abel, porque enfermo y sin familia "era lo más justo", y no ha dormido desde entonces.
+- **Por qué persigue a los Ibarra:** cree que la criatura sigue a los marcados. Si los hermanos llegan al pueblo, traerán la amenaza a las casas. Quiere apartarlos hacia los campos, no matarlos con sus manos.
+- **Cómo funciona como espejo:** es Lucía si hubiera elegido no mirar nunca. **No es un villano de película:** reza, llora y aun así embiste.
 
 ### Inés Varela · 22 · aliada
-Camarera del Last Light, forastera (llegó hace dos veranos). Celso la eligió este año: la dejaron "sin querer" en la capilla. Rompió una pierna al caer al drenaje. Lista, sarcástica y la única que dice la verdad del pueblo en voz alta. Es la primera persona a quien sería fácil abandonar.
+- **Quién es:** camarera del Last Light, de El Paso. Llegó hace dos veranos y alquila la caravana de Abel.
+- **Por qué está en peligro:** Abel no volvió a cenar; ella fue a buscarlo siguiendo su camioneta y cayó al drenaje de la capilla.
+- **Cómo es:** lista y sarcástica, y la única que dice en voz alta lo que el pueblo hace.
+- **Función dramática:** es la primera persona a la que sería fácil abandonar.
 
-### Agente Marta Reyes · 45 · ambigua
-Ayudante del sheriff, de guardia sola esa noche. Sabe "algo" y prefiere no saberlo. Al principio sigue la costumbre ("Volved al coche y no salgáis hasta las seis"); en el acto IV elige un bando según lo que el jugador le muestre (la cinta de Tomás).
+### Ayudante Marta Reyes · 45 · ambigua
+- **Quién es:** la única agente de guardia esa noche. Nació en Gilead y sabe más de lo que admite.
+- **Qué hace:** cumple la costumbre "para que nadie más salga herido". En el acto III encierra a los hermanos en la capilla "por su seguridad".
+- **Su giro:** en el acto IV puede cambiar de bando, según lo que el jugador le muestre y cómo la trate.
 
 ### Personajes de fondo
-- **Abuela Velasco (Pilar), 84:** la única que recuerda el porqué. Escena de casa en el acto IV.
-- **El despachador de radio (voz):** contesta por CB y por los postes rojos. A veces no es él quien contesta (R2).
+- **Pilar Velasco, 86:** madre de Celso y la única que recuerda 1931.
+- **"Radio Harrow" KHRW:** locutor del parte agrícola y meteorológico. Es la voz de la normalidad.
+- **El despachador:** voz en los teléfonos del distrito.
 
 ---
 
-## 4. Estructura
+## 5. Estructura y duraciones
 
-| Acto | Título | Lugar | Juego | Duración |
-|---|---|---|---|---|
-| 0 | Prólogo · *El último espantapájaros* | Parcela de Abel | Paseo en 1ª persona, sin HUD | 60–90 s |
-| I | *Ruta 9* | Carretera, gasolinera | Conducción normal → persecución física | 6–9 min |
-| II | *La estación* | Estación de bombeo de San Ciprián | A pie, sigilo ligero, primera cinta, checkpoint | 15–20 min |
-| III | *Lo que hay debajo* | Capilla y drenaje | Exploración, rescate de Inés | 30–40 min |
-| IV | *El pueblo cierra las puertas* | Valdeherrumbre, Last Light, casa Velasco | Social + sigilo, decisión sobre Celso | 40 min |
-| V | *Los campos* | Maizal, molino, acequias | Huida a pie y en vehículo, agua como refugio | 40 min |
-| VI | *Viento* | Estación de bombeo (retorno) | Clímax, finales | 20 min |
+Las duraciones son de juego medio, explorando sin prisa; los rangos dependen de la libertad del jugador.
 
-**Alcance de producción inmediato:** actos 0–II (la "apertura" del reset). III–VI son el arco aprobable; no se producen hasta el visto bueno.
+| Bloque | Acto | Lugar | Duración |
+|---|---|---|---|
+| **Apertura** | Prólogo · *La ropa de Abel* | Pivote y caseta de bombeo de Abel | 4–5 min |
+| | I · *FM 9* | Carretera, gasolinera, campo de Abel, persecución | 10–14 min |
+| | II · *La estación* | Estación de bombeo del distrito | 18–24 min |
+| | **Total de la apertura** | | **32–43 min** |
+| **Noche** | III · *Lo que hay debajo* | Capilla de San Isidro y drenajes | 30–40 min |
+| | IV · *El pueblo cierra las puertas* | Gilead, Last Light, casa Velasco | 35–45 min |
+| | V · *Los campos* | Maizales, pivotes, canal | 35–45 min |
+| | VI · *Norther* | Elevador de grano | 20–30 min |
+| | **Total de la campaña** | | **152–203 min (2,5–3,4 h)** |
+
+**Corte vertical** (equivale al encargo de ROAD_OPENING_RESET): prólogo más acto I hasta el desvío a la estación, **14–19 min**. Es la primera pieza que se produce en Unreal. Las cifras de 6–10 min del documento de reset y de 8–12 min de la v1 se refieren a una apertura más corta que ya no existe; esta tabla las sustituye.
 
 ---
 
-## 5. Apertura detallada (actos 0–II)
+## 6. La apertura, escena a escena
 
-### 5.0 Prólogo · El último espantapájaros
-**Cuándo:** 19:40, sol bajo dorado y viento constante (el maíz suena). **Control:** Abel a pie, solo mirar, andar y usar.
+Cada escena indica **qué ocurre**, **por qué ocurre** (razón narrativa y emocional) y **cómo se juega o se filma**. Los diálogos van en ES / EN.
 
-1. **Normalidad.** Abel cierra la válvula de la bomba de riego (usar: la bomba muere y el silencio se nota). La radio portátil sobre el capó del pickup emite el parte agrícola: precios, sequía y "última noche de cosecha en el valle".
-2. **La costumbre.** Abel clava el último espantapájaros en el linde y, por hábito, los cuenta en voz baja mientras gira la cabeza (el jugador mira). *"Uno, dos, tres… cuatro."* El mismo plano antes tenía tres. El jugador puede volver a mirar y siguen siendo cuatro. El cuarto está más lejos, en contraluz, **con los brazos abiertos como los demás**.
-3. **El viento se detiene.** El maíz deja de moverse en una ola que avanza hacia Abel desde el cuarto espantapájaros. La radio pierde la emisora y entra estática con dos golpes secos. Silencio. Un golpe.
-4. **Abel lo sabe.** No corre. Camina hacia la caseta de la bomba. Si el jugador mira atrás, el cuarto espantapájaros **sigue allí**; si mira atrás otra vez, ya no está. Nunca se ve moverse.
-5. **La caseta.** Abel entra, intenta cerrar y la puerta no ajusta (el pestillo está doblado hacia fuera). El jugador sujeta la puerta (mantener usar). Fuera, la radio del capó vuelve sola a la emisora: una canción alegre de verano. Algo apoya peso sobre el techo de chapa y las cerchas crujen y sueltan polvo por las juntas.
-6. **Corte.** Plano fijo exterior (único plano no jugable): la caseta con la puerta abierta, la gorra de Abel en el umbral y la radio sonando sobre el capó. El viento vuelve una sola vez. **Título: THE SCARECROW.**
+### 6.0 Prólogo · La ropa de Abel
+**Hora:** 19:10, sol rasante y aire inmóvil, con polvo dorado suspendido. **Control:** Abel en primera persona, sin HUD.
 
-> Diálogo del prólogo (Abel, susurros)
-> - ES: «Uno, dos, tres… cuatro.» / «No. Tres. Siempre tres.» / «Ahora no. Todavía hay luz.»
-> - EN: "One, two, three… four." / "No. Three. Always three." / "Not now. It's still light."
->
-> Radio (locutor):
-> - ES: «…y con esto cerramos la cosecha en el valle, amigos. Esta noche, ventanas cerradas y a dormir temprano, que lo dice la abuela.»
-> - EN: "…and that wraps up harvest in the valley, folks. Tonight, windows shut and early to bed, like grandma says."
+**Por qué esta escena:**
+- Mostrar la costumbre desde dentro, a través de un hombre que la ha practicado.
+- Demostrar que la costumbre no protege a nadie, ni siquiera a quien la cumple.
+- Plantar los espantapájaros, los golpes, el agua, el viento y el camión en cuatro minutos, sin explicar ninguno.
 
-### 5.1 Acto I · Ruta 9
-**Cuándo:** 20:05, el mismo atardecer visto desde otra parte del condado. **Vehículo:** pickup familiar de los Ibarra (tienda; caja con dos balas de paja y una lona).
+1. **El final del trabajo.** El último camión de grano se aleja hacia Gilead por el camino de tierra; el polvo queda colgando porque no hay viento. Abel está solo con su camioneta, el pivote de riego y la radio sobre el capó (KHRW: precios del sorgo, sequía y "frente frío antes del amanecer, por fin").
+   - *Juego:* el jugador detiene el pivote desde el cuadro eléctrico. El motor se apaga y el silencio pesa más que el ruido.
+   - *Actuación:* Abel tararea, desafinado, la canción de la radio. Le cuesta agacharse.
+2. **El encargo.** En la caja de la camioneta hay un fardo de arpillera atado con cuerda de embalar y una nota con la letra de Celso: «Gracias por todo, compadre. Dios te lo pague.» Abel sonríe: cree que es el espantapájaros de la costumbre que le toca colgar este año. Lo ha hecho seis veces.
+   - *Juego:* el jugador lleva el fardo hasta el poste del linde, donde ya hay otros tres espantapájaros de familias vecinas.
+3. **La ropa.** Al abrir el fardo aparecen **su camisa de franela, la que "perdió" la semana pasada en el comedor de la cuadrilla, y su gorra de la cooperativa**. Abel tarda en entender, y el jugador con él: la cámara no subraya nada, solo sus manos que se detienen.
+   - **Abel:** «No… Celso, no.» / "No… Celso, no."
+   - *Actuación:* no hay grito. Se sienta en el suelo con la camisa en las manos y mira hacia Gilead, donde se encienden las primeras luces. Prueba con el walkie de la cuadrilla.
+   - **Abel:** «Celso. Contesta, cabrón. Contesta.» / "Celso. Answer me, you son of a bitch. Answer me."
+   - La respuesta del canal son **dos golpes** y luego nada. *(El jugador no sabe aún que es el código del pueblo.)*
+4. **La cuenta.** Abel vuelve a contar los espantapájaros del linde, como le enseñó su padre. Tres. El sol baja un grado. Uno, dos, tres… y un cuarto, más lejos, en contraluz, en un sitio donde no hay poste.
+   - *Juego:* el jugador puede mirar cuanto quiera. El cuarto no se mueve. Si Abel da un paso hacia él, se lo encuentra exactamente igual. **Si el jugador aparta la mirada y vuelve, está diez metros más cerca.** Nunca se le ve moverse.
+   - **Abel:** «Todavía hay luz. Todavía hay luz…» / "There's still light. There's still light…"
+5. **El agua.** Abel recuerda lo que decía su padre ("no le gusta el agua que corre") y vuelve corriendo al cuadro para arrancar el pivote. Los aspersores sueltan una cortina de agua que avanza despacio por el campo, y Abel camina bajo ella, empapado.
+   - *Por qué:* plantar la regla del agua y su fragilidad.
+   - *Juego:* el jugador debe mantenerse bajo el brazo del pivote, que se mueve a paso humano. Fuera del agua, el maíz cruje en algún sitio.
+6. **La avería.** El pivote se detiene con un chasquido: alguien ha cortado la corriente en el transformador del camino. Al fondo, los **faros de trabajo de un camión** se encienden y se apagan en la oscuridad del camino. Abel deja de oír el agua y empieza a oír **otra cosa respirando en el maíz, a su izquierda, a la altura de su cabeza**.
+7. **La caseta.** Abel corre a la caseta de la bomba. La puerta no cierra: el pestillo está doblado **hacia fuera**, desde hace tiempo. El jugador sujeta la puerta con el cuerpo. Abel, temblando, hace lo que le enseñaron de niño: **golpea dos veces la chapa para saber dónde está**.
+   - Llega **un golpe**, desde dentro de la caseta, en la oscuridad detrás de él.
+   - *Cámara:* el jugador conserva el control. Si se gira, la linterna de Abel ilumina un instante algo de pie, demasiado alto para el techo, con la cabeza ladeada contra las vigas. **Si no se gira, no lo ve nunca.** Las dos versiones terminan igual.
+8. **Fuera.** El único plano no jugable del prólogo es un plano fijo exterior, a la altura del maíz:
+   - La puerta de la caseta se abre despacio sobre la oscuridad.
+   - En el camino, el camión se aleja **sin luces**.
+   - El pivote vuelve a arrancar solo cuando alguien restablece la corriente, y el agua avanza sobre la camioneta vacía.
+   - En el poste del linde, un espantapájaros lleva la camisa de franela y la gorra de Abel. **Un minuto antes no estaba vestido.**
+   - La radio sobre el capó termina la canción y el locutor dice: «…y no olviden: viernes de cosecha, ventanas cerradas.»
+   - **Título: THE SCARECROW.**
 
-**I-a · Normalidad (2–3 min de conducción libre).** Recta larga, curvas suaves, dos cruces con caminos de tierra. Nico filma el paisaje y a Lucía. Conversación que define a los dos y menciona a Tomás sin explicarlo. Diálogo por proximidad a hitos de la carretera, nunca por reloj; si el jugador se detiene, la escena también.
+### 6.1 Acto I · FM 9
+**Hora:** 19:45, el mismo atardecer visto desde la carretera. **Vehículo:** pickup de la tienda Ibarra, con dos balas de paja y una lona en la caja.
 
-| Disparador | ES | EN |
+**Por qué este acto:**
+- Mostrar a los hermanos antes del miedo, para que el miedo les cueste algo.
+- Hacer que el jugador conduzca en calma el tiempo suficiente para sentir la carretera como un lugar real.
+- Convertir la cinta del porche en una pregunta que los lleva al campo de Abel.
+- Introducir una amenaza mecánica sin rostro.
+
+**I-a · La cinta del porche (en marcha, 3–4 min de conducción libre).** Nico reproduce en el visor la cinta que apareció en el porche: un campo de noche, un pivote y espantapájaros. Dura cuatro minutos y no pasa nada en ella. Al final, algo tapa el objetivo y se oyen dos golpes sobre la cámara.
+
+El diálogo se dispara por posición en la carretera y por lo que hace el jugador, nunca por un temporizador. Si el jugador para, la conversación también se detiene.
+
+| Momento | ES | EN | Por qué |
+|---|---|---|---|
+| Salida de la gasolinera | **Nico:** «Mira el poste. El de la izquierda tiene un trapo azul. Es este campo, Lucía. Está aquí.» **Lucía:** «Hay diez mil campos con un poste.» | **Nico:** "Look at the post. The left one has a blue rag. It's this field, Lucía. It's out here." **Lucía:** "There's ten thousand fields with a post." | Fija la búsqueda. |
+| Km 3 | **Lucía:** «¿Por qué la cámara iba a aparecer en el porche, Nico? ¿Quién la iba a dejar?» **Nico:** «Él.» **Lucía:** *(silencio)* | **Lucía:** "Why would the camera show up on the porch, Nico? Who'd leave it?" **Nico:** "Him." **Lucía:** *(silence)* | La esperanza de Nico frente a la culpa de Lucía. |
+| La gasolinera cerrada (km 6) | **Nico:** «Aquí lo dejaste, ¿verdad?» **Lucía:** «Aquí se bajó.» **Nico:** «Mamá dice que lo dejaste.» **Lucía:** «Mamá no estaba.» | **Nico:** "This is where you left him, right?" **Lucía:** "This is where he got out." **Nico:** "Mom says you left him." **Lucía:** "Mom wasn't there." | Primera grieta del secreto. |
+| Espantapájaros en los lindes | **Nico:** «¿Por qué aquí plantan tantos? Si ya no queda nada que comer.» **Lucía:** «Abuela decía que no son para los pájaros.» **Nico:** «¿Y para qué son?» **Lucía:** «No me acuerdo.» *(Sí se acuerda.)* | **Nico:** "Why do they put up so many? There's nothing left to eat." **Lucía:** "Abuela used to say they're not for the birds." **Nico:** "Then what for?" **Lucía:** "I don't remember." *(She does.)* | Siembra la mitología con la voz de la familia. |
+
+**I-b · El campo de Abel.** El pivote está regando y no hay nadie. La camioneta tiene la puerta abierta y la radio encendida. En el poste hay un trapo azul, y junto a él un espantapájaros con camisa de franela y gorra.
+- *Por qué:* es el campo de la cinta. La búsqueda de Nico tenía sentido, y eso es peor.
+- *Juego:* frenar es opcional y nadie obliga a nada.
+  - **Si Lucía para:** Nico baja a filmar. Lucía puede apagar la radio, encontrar la nota de Celso en el suelo de la cabina (firmada solo «C.») y ver huellas de bota que entran en la caseta y no salen.
+  - **Si no para:** Nico filma por la ventanilla.
+- *Detalle clave:* en el visor el espantapájaros está más cerca del arcén que a simple vista. Nico rebobina y en la cinta no hay ningún espantapájaros en el poste.
+  - **Nico:** «Lucía. En la cinta no está. Lo estoy viendo ahí y en la cinta no está.» / "Lucía. It's not on the tape. I'm looking right at it and it's not on the tape."
+  - **Lucía:** «Sube al carro. Ya.» / "Get in the truck. Now."
+
+**I-c · Faros.** Cuando arrancan, unos faros de trabajo se encienden en el camino de tierra que hay detrás de ellos, a 200 metros. El vehículo estaba allí, parado y a oscuras, mirando. El motor diésel se oye antes de verlo.
+- *Por qué:* la amenaza ha estado viendo cómo encontraban el campo. Es de origen desconocido y llega con intención.
+- *Juego:* el vehículo sale a la FM 9 detrás de ellos y se queda a 40 metros. Si Lucía acelera, acelera; si frena, frena; si se aparta al arcén, se detiene detrás con los faros encendidos y no baja nadie. La radio de la pickup, que está en el canal CB del pueblo porque es la radio de la tienda, emite **dos golpes**.
+  - **Nico:** «¿Quién es? ¿Por qué no nos adelanta?» / "Who is that? Why won't he pass?"
+  - **Lucía:** «Pon el seguro.» / "Lock your door."
+
+**I-d · La persecución (sistémica, 4–6 min).** El camión no quiere matarlos, **quiere que no lleguen a Gilead**. El jugador no lo sabe; lo deduce, si se fija, porque el camión solo ataca cuando la pickup va hacia el pueblo.
+- *Intenciones de la IA (ver §9.3):*
+  - adelantar y bloquear el carril en dirección a Gilead;
+  - empujar en paralelo hacia los caminos de tierra;
+  - retirarse si la pickup va hacia los campos.
+- *Física:* masa de 9 t contra 1,85 t. Cada contacto nace de la geometría y de la velocidad relativa; no hay golpes guionizados.
+  - un roce cambia la trayectoria;
+  - un golpe en el paragolpes trasero desestabiliza;
+  - un impacto en la aleta trasera provoca un giro.
+- *Nico* reacciona en proporción al impulso real:
+
+| Evento físico | ES | EN |
 |---|---|---|
-| Arranque | **Nico:** «Di algo para la posteridad.» **Lucía:** «Quita eso de mi cara.» | **Nico:** "Say something for posterity." **Lucía:** "Get that out of my face." |
-| Km 3 | **Nico:** «Es la cámara de Tomás. Tiene su voz en la mitad de las cintas.» **Lucía:** «Pues graba encima.» | **Nico:** "It's Tomás's camera. Half the tapes have his voice." **Lucía:** "Then record over them." |
-| Gasolinera cerrada (km 6) | **Nico:** «Aquí fue, ¿no? Donde lo dejaste.» *(pausa)* **Lucía:** «Donde se bajó.» | **Nico:** "This is where, right? Where you left him." *(beat)* **Lucía:** "Where he got out." |
-| Campo con espantapájaros | **Nico:** «¿Por qué aquí plantan tantos? Si ya no hay pájaros.» **Lucía:** «Costumbre.» | **Nico:** "Why do they put up so many? There aren't even birds." **Lucía:** "Habit." |
+| Roce leve | «¡Nos ha tocado!» | "He clipped us!" |
+| Golpe fuerte trasero | grito físico, se golpea contra el reposacabezas. «¡¿Qué quiere?!» | "What does he want?!" |
+| Derrape recuperado | «Vale. Vale. Sigue, sigue.» | "Okay. Okay. Keep going." |
+| Camión en paralelo | «¡Izquierda! ¡Está a tu izquierda!» | "Left! He's on your left!" |
+| Pickup hacia el pueblo | «¡No nos deja ir al pueblo! ¡¿Por qué no nos deja ir al pueblo?!» | "He won't let us get to town! Why won't he let us get to town?!" |
 
-**I-b · El espantapájaros del camión.** En el arcén, el pickup de Abel con la radio todavía sonando y la puerta del conductor abierta. Si Lucía frena, Nico filma; si no, Nico lo filma por la ventanilla igualmente. En el visor (y solo en el visor) hay un espantapájaros más cerca del arcén de lo que debería. Nico rebobina: **ya no está en la cinta**.
-- **Nico:** «Lucía… estaba ahí. Lo tengo grabado. Lo tenía.» / "Lucía… it was right there. I had it on tape. I had it."
+- *Salidas reales:*
+  1. **Insistir hacia Gilead:** el camión escala la presión. Un jugador hábil puede ganar terreno hasta el puente del canal (km 20), pero el puente está cortado con vallas de obra (puestas esta tarde por el condado: otra señal de complicidad). Hay que volver y cruzarse con el camión de frente.
+  2. **El camino del distrito de aguas** (km 14): tierra estrecha entre acequias, hacia la estación de bombeo donde trabajaba Tomás. Lucía lo conoce: lo recorría para llevarle la comida. Es la salida principal.
+  3. **Salir al campo (fallo recuperable):** la pickup queda en el maíz. El camión se detiene en la carretera con los faros sobre el campo, como un foco, y no baja nadie. El jugador debe volver a la carretera mientras el maíz cruje alrededor, porque el ruido del motor ha atraído **otra cosa**. Tras un segundo fallo, la pickup queda dañada y la escena continúa en I-f desde otra entrada.
 
-**I-c · El camión.** Faros de trabajo en el espejo, lejos. El ruido llega antes que la silueta. La cisterna de Celso los alcanza y se queda detrás a distancia constante. Luego adelanta despacio y se coloca delante, frenando suave para que paren. Por la ventanilla, Celso hace un gesto amable: «Orillaos». Celso habla por un megáfono de la cuadrilla, nunca por un altavoz mágico.
-- **Celso:** «¡Chicos! ¿Qué habéis grabado en el campo de Abel? Dadme esa cinta y os escolto al pueblo.» / "Kids! What did you tape at Abel's field? Hand me that tape and I'll see you to town."
-- **Nico:** «¿Cómo sabe que grabamos?» / "How does he know we filmed?"
+**I-e · El techo.** Es el momento de la criatura del acto y ocurre en el tramo largo antes del km 14, cuando ambos motores rugen en el aire quieto.
+1. **Algo cae del cielo sobre el depósito del camión.** La chapa se hunde, el depósito resuena como una campana y saltan los faros de trabajo. El camión da un bandazo, frena y casi vuelca.
+   - *Por qué:* el ruido de ambos motores lo ha atraído (§3.2). **Destruye la sospecha de que la criatura conducía el camión** sin resolver quién lo conduce. Ahora hay dos amenazas, y una de ellas tiene miedo de la otra.
+2. Por el retrovisor de la pickup, una silueta agachada sobre el depósito, contra el cielo morado, con las alas a medio abrir para equilibrarse.
+3. **Salta a la caja de la pickup.** La suspensión trasera se hunde de verdad con su peso, la dirección se vuelve ligera, una bala de paja sale despedida y la lona se rasga. Por la ventanilla trasera aparecen unas garras sobre el cristal y una respiración que empaña el vidrio.
+   - *Juego:* no hay QTE. Lucía tiene el coche y la física.
+     - Frenar en seco lo desplaza hacia la cabina.
+     - Un volantazo lo hace agarrarse a la batea.
+     - El guardaganado del camino de tierra lo sacude.
+   - Se va cuando quiere, a los pocos segundos: **ha marcado a la familia y no tiene prisa**. Antes de saltar al maíz arranca la antena de la radio. *(Es su marca: el jugador lo verá después.)*
+   - **Nico** (mirando atrás, sin cámara): «Eso no era un espantapájaros. Lucía. Eso no era un espantapájaros.» / "That wasn't a scarecrow. Lucía. That wasn't a scarecrow."
+   - **Lucía:** «Ya lo sé. Ya lo sé, mijo.» / "I know. I know, mijo."
 
-**I-d · La elección que no lo es.** Si Lucía para, Celso baja, camina hacia ellos con una linterna y, al ver el camcorder, dice: «Lo siento, de verdad». Pone la mano en la puerta. Lucía arranca (cinemática corta jugable: acelerar). Si Lucía no para, Celso decide antes. **En ambos casos empieza la persecución, pero con estado distinto** (el camión empieza detrás o delante).
+**I-f · El desvío.** Lucía toma el camino del distrito. Si el radiador está roto, el vapor sale por el capó. El motor se ahoga junto al canal de la estación y llega el silencio. Respiran.
+- *Actuación:* Lucía no puede soltar el volante. Nico le pone la mano encima.
+- **Fin del control de conducción; fin del corte vertical.**
 
-**I-e · Persecución (sistémica, 2–4 min).** Celso no quiere matarlos, quiere **sacarlos de la carretera hacia los campos**, donde "está él". Su IA (ver §7.3) alterna presionar desde atrás, ponerse en paralelo y empujar el aleta, bloquear el carril en curvas y retirarse cuando Lucía frena fuerte (no se arriesga a volcar 9 t). Nico reacciona a cada contacto en proporción al impulso.
+### 6.2 Acto II · La estación
+**Hora:** 20:30, crepúsculo azul. **Control:** Lucía a pie, con Nico como compañero.
 
-| Evento físico | Reacción de Nico (ES / EN) |
-|---|---|
-| Roce leve | «¡Nos ha tocado!» / "He clipped us!" |
-| Golpe fuerte trasero | grito físico, se golpea contra el asiento. «¡¿Qué hace?!» / "What is he doing?!" |
-| Derrape recuperado | «Vale. Vale. Sigue.» / "Okay. Okay. Keep going." |
-| Camión en paralelo | «¡A tu izquierda, a tu izquierda!» / "Your left, your left!" |
-| Ve el desvío | «¡El camino de la estación! ¡Es de tierra, él no cabe!» / "The station road! It's dirt, he won't fit!" |
+**Por qué este acto:**
+- Llevar a los hermanos al último lugar donde Tomás fue visto.
+- Darles la primera evidencia de que la costumbre existe.
+- Enseñar al jugador a convivir con la criatura sin herramientas seguras.
+- Terminar con una traición que lanza la noche.
 
-**Las salidas son reales:** el desvío a la estación de bombeo (camino de tierra estrecho entre acequias, km 14) es la salida principal. Hay dos más:
-- **Arcén y campo (fallo recuperable):** salir al maizal detiene la huida; Celso para, baja con la linterna y busca a pie. El jugador debe volver a la carretera mientras la linterna se acerca (tensión sin muerte automática). Tras el segundo fallo, el coche queda encallado y se salta a 5.2 con el coche dañado y otra entrada.
-- **Seguir la recta hasta el puente (km 20):** el puente está cortado con vallas de obra. Obliga a volver y cruzarse con el camión. Es una opción de alto riesgo.
+**El lugar (diseño original):** estación de bombeo del distrito de aguas de Harrow, construida en 1958 en ladrillo y hormigón. Incluye:
+- la sala de bombas, la sala de control con teléfono y cuaderno de turnos, y los vestuarios;
+- un molino de viento de hierro, parado;
+- compuertas al canal, un depósito elevado y un cobertizo de herramientas;
+- alrededor, maíz sin cosechar y acequias secas.
 
-**Momento de la criatura (único en el acto):** en la penúltima recta, con el camión en paralelo, **algo cae sobre el techo de la cisterna** desde el maizal (cruje la chapa, rebota el depósito y saltan los faros de trabajo). El camión da un bandazo, frena y se queda atrás. Por el espejo, una silueta agachada sobre el depósito con las alas a medio abrir contra el cielo morado. Celso no lo ha traído: **lo ha atraído el ruido de ambos motores (R1)**. No se vuelve a ver al camión en este acto.
-- **Nico** (mirando atrás, sin cámara): «Eso no era un espantapájaros.» / "That was not a scarecrow."
-
-**I-f · El desvío.** El camino de tierra baja hacia la estación. Con el coche dañado, un neumático deshinchado y el radiador humeando, Lucía detiene el vehículo junto al canal. El motor se ahoga y llega el silencio. Respiran. **Fin del control de conducción.**
-
-### 5.2 Acto II · La estación
-**Cuándo:** 20:40, crepúsculo azul. **Control:** a pie con Nico como compañero.
-
-**Lugar (diseño original):** estación de bombeo de 1958, de ladrillo. Tiene una sala de bombas, una sala de control con el teléfono de servicio, un **molino de viento** de hierro (bombea con viento y está parado), compuertas al canal, un depósito elevado y un cobertizo de herramientas. Alrededor hay maizal y acequias secas.
-
-1. **Salir del coche.** Lucía revisa a Nico (se ha cortado la ceja). Nico apaga el camcorder **por primera vez**.
-   - **Lucía:** «¿Puedes andar?» **Nico:** «Puedo correr, si hace falta.» / "Can you walk?" "I can run if I have to."
-2. **Llamar.** El teléfono de servicio de la sala de control da tono. El despachador contesta, oye "Velasco" y se calla. Luego dice: «Quedaos dentro y no hagáis ruido hasta las seis». Antes de colgar, en la línea, **dos golpes**. Lucía no responde (o sí: si el jugador golpea dos veces, llega **un golpe** desde el tejado; R2 aprendida antes de explicarla).
-3. **La pista concreta.** En el cobertizo, colgada de un clavo, **la chaqueta vaquera de Tomás** (R5: la dejó la criatura, no Celso). En el bolsillo hay una cinta Hi8 etiquetada a mano: «COSECHA 02 · ESTACIÓN». Nico la mete en el camcorder. Es la **primera cinta de Tomás**, reproducida en el visor:
-   - Tomás graba a Celso y a otros dos hombres dejando a un temporero borracho en la estación «para que elija aquí, lejos de las casas».
-   - **Tomás (voz baja):** «Lo hacen todos los años. Todos. Y le llaman costumbre.» / "They do it every year. Every one of them. And they call it custom."
-   - La cinta se corta y vuelve con la fecha del día siguiente. Tomás jadea desde un sitio con agua corriendo: «Si oís esto: no cruza el agua. Abrid las compuertas.» / "If you hear this: it won't cross water. Open the gates."
-4. **Sigilo ligero.** La criatura llega a la estación (sonido en el tejado, polvo, sombra en el depósito). Lucía y Nico deben llegar a la palanca de las compuertas, que está al otro lado del patio. Aplica R1 y R4: la linterna de Nico la congela en un punto mientras Lucía cruza. Sin combate ni contador visible.
-5. **Agua.** Lucía abre las compuertas (palanca pesada: mantener usar, con brazos y cuerpo). El canal se llena alrededor de la sala de bombas y la criatura se detiene al borde del agua y **se queda mirando**. Es la primera vez que se ve de cuerpo entero, quieta y lejos, en contraluz del último resplandor. Se va hacia el maizal.
-6. **Checkpoint.** Sala de control, con el agua corriendo fuera. Nico se sienta con la cinta. Lucía mira por la ventana el camino de tierra: a lo lejos, faros de trabajo apagados de la cisterna detenida.
-   - **Nico:** «Tomás sabía. Por eso no volvió.» **Lucía:** «No volvió porque lo dejé en una gasolinera.» *(primera vez que lo dice)* / "Tomás knew. That's why he never came back." "He never came back because I left him at a gas station."
-   - **Pantalla:** «Punto de control: Estación de San Ciprián» / "Checkpoint: San Ciprián Pump Station". **Fin de la apertura.**
+1. **Curarse.** Lucía cura la ceja de Nico con el botiquín de la sala de control. Es la primera escena íntima en calma.
+   - *Por qué:* enseña quién es Lucía cuando no tiene miedo.
+   - **Nico:** «Tú sabías lo de los espantapájaros.» **Lucía:** «Abuela contaba cosas. Yo tenía ocho años.» **Nico:** «¿Qué cosas?» **Lucía:** «Que si cuentas uno de más, no lo vuelvas a contar.»
+   - EN: "You knew about the scarecrows." "Abuela used to tell stories. I was eight." "What stories?" "That if you count one too many, don't count again."
+2. **El teléfono.** La línea funciona. Contesta el despachador del condado. Cuando Lucía dice "un camión cisterna nos sacó de la FM 9", hay un silencio largo.
+   - **Despachador:** «¿Dónde están exactamente?… Quédense ahí dentro. No salgan. Mando a alguien.» / "Where are you exactly?… Stay inside. Don't go out. I'm sending someone."
+   - Antes de colgar se oyen **dos golpes** en la línea. Lucía golpea dos veces el auricular sin pensar, y **un golpe responde desde el tejado de chapa**, encima de ellos. Ahora el jugador sabe que hay golpes humanos y golpes que no lo son, pero no cuál es cuál.
+3. **El cuaderno de turnos.** En los vestuarios está la taquilla de Tomás, con su nombre escrito en cinta adhesiva. Dentro hay su ropa de trabajo, una foto de los tres hermanos y el cuaderno de turnos, que el distrito no se llevó. Las anotaciones de la noche del 4 de octubre de 2002 están escritas con su letra:
+   - «21:10 C.V. dice que no abra compuertas esta noche. No da razón.»
+   - «23:40 Abro compuertas 2 y 3. Hay alguien en el linde del km 14.»
+   - «00:15 Voy a por él.»
+   - Las siguientes líneas están escritas por otra persona: «Turno sin incidencias.»
+   - *Por qué:* Tomás intentó salvar a alguien. No dice si lo consiguió ni qué le pasó, y la mentira del distrito es la primera prueba de la complicidad.
+   - **Nico:** «"Voy a por él." No se fue, Lucía. No se fue a ningún lado.» / "'Going after him.' He didn't run off, Lucía. He didn't go anywhere."
+4. **La primera cinta.** Pegada con cinta adhesiva en la tapa de la taquilla hay una cinta Hi8 etiquetada «COSECHA 02». Nico la mete en la cámara y el jugador la ve en el visor. Es un plano robado desde un granero: tres hombres visten un espantapájaros con la ropa de un temporero. **Sus caras están en sombra y sus voces son irreconocibles por la distancia.** Uno dice: «Que Dios nos perdone, pero mejor él que uno de los nuestros.» Luego se oye la voz de Tomás, cerca del micrófono: «Lo hacen todos los años. Todos. Y le llaman costumbre.» / "They do it every year. Every one of them. And they call it custom."
+   - *Por qué:* la complicidad del pueblo se revela antes de saber quién conduce el camión. El jugador sospechará de todos.
+5. **La caza en la estación (sigilo, 8–12 min).** La criatura llega por el tejado: chapa que cede, polvo, una sombra en el depósito elevado. Ha seguido a los marcados.
+   - *El objetivo nace de la historia:* la cinta de la taquilla nombra las compuertas, y abrirlas llenará el canal y el ruido del agua cubrirá su huida hacia la carretera de servicio. La palanca está al otro lado del patio.
+   - *Juego:*
+     - En el aire quieto se puede seguir su posición por el sonido.
+     - La linterna de Nico lo deslumbra a corta distancia, pero lo atrae.
+     - Los dos golpes lo desvían una vez.
+     - El maíz delata a quien corre.
+     - No hay combate ni contador visible.
+     - Nico puede quedarse inmóvil de miedo: hay que convencerlo (acercarse y mantener la interacción) o dejarlo y volver a por él.
+     - La IA usa la habituación de §3.4.
+6. **El agua.** Lucía empuja la palanca de las compuertas, que pesa: interviene el cuerpo entero y la animación responde a la resistencia real. El canal ruge y se llena alrededor de la sala de bombas.
+   - Por primera vez se ve la criatura **de cuerpo entero**: quieta en la otra orilla del canal, de pie, en contraluz del último resplandor azul. Mira a los hermanos. No cruza, por ahora.
+   - **Nico** (susurrando): «¿Por qué no cruza?» **Lucía:** «No lo sé. No le preguntes.» / "Why won't it cross?" "I don't know. Don't ask it."
+   - Luego la criatura gira la cabeza hacia el camino de servicio, por donde llegan unos faros, y se aleja hacia el maíz **sin prisa**.
+7. **La patrulla.** Llega el coche de la ayudante Reyes. Es el alivio que el jugador espera.
+   - **Reyes:** «Suban. Los llevo a un sitio seguro.» / "Get in. I'm taking you somewhere safe."
+   - Lucía no sabe que Reyes contestó a la llamada sabiendo quién conducía el camión. El jugador tampoco.
+   - En el asiento del copiloto de la patrulla hay una gorra de la cooperativa, igual que la de Abel. **Nadie la menciona.**
+   - **Punto de control:** «Estación de bombeo del distrito de Harrow» / "Harrow Water District Pump Station". **Fin de la apertura.**
 
 ---
 
-## 6. Arco completo (actos III–VI, nivel beat)
+## 7. La noche (actos III–VI)
 
-**III · Lo que hay debajo.** El agua no durará: el depósito se vacía a las 23:00. La cinta lleva a la capilla de San Ciprián (a 1 km por la acequia, con agua = camino seguro mientras dure). En el drenaje bajo la capilla está la "despensa" de la criatura. Ahí aparece Inés con la pierna rota. **Elección I:** sacarla (lento, ruidoso) o ir a pedir ayuda y volver (rápido; al volver queda solo su bota). Si se la lleva, Inés aporta la verdad: «Me eligieron a mí. Celso me trajo en persona.» Segunda cinta de Tomás: dos días en el túnel; la criatura le dejó salir una vez para ver a quién elegía después.
+### III · Lo que hay debajo
+**Por qué:** la seguridad que ofrece el pueblo es una trampa. Lucía encuentra a alguien a quien rescatar a costa de sí misma, y el misterio de Tomás se hace más hondo, no más claro.
+- Reyes los lleva a la capilla de San Isidro, a las afueras, en lugar de al pueblo. Lo hace "porque es piedra y tiene puerta de roble". Los deja dentro y cierra con llave desde fuera.
+  - **Reyes:** «Hasta las seis. Lo siento de verdad.» / "Until six. I really am sorry."
+  - Es la primera traición clara de alguien con uniforme.
+- La capilla tiene un drenaje antiguo bajo el altar. Desde abajo, una mujer pide ayuda en voz baja: es Inés.
+- Los túneles son la despensa de la criatura. Hay ropa de muchas décadas, objetos marcados y la radio de Abel, todavía con pilas.
+- **Elección I:** sacar a Inés, que tiene la pierna rota, o ir a buscar ayuda y volver.
+  - Sacarla es lento y ruidoso, y la IA lo escucha.
+  - Volver a por ella es más rápido, pero al regresar solo queda su zapato, y su destino se decide en el acto V según lo que haga el jugador.
+- **La segunda cinta de Tomás** aparece en una galería y es ambigua a propósito. Tomás está en los túneles y está vivo. Dice que el temporero escapó, que él no puede salir y que va a "seguir el agua hasta el elevador". La cinta se corta con dos golpes.
+  - *Lectura del jugador:* quizá Tomás salió; quizá no.
+- **Salida:** por un colector que da al canal. Hay que recorrer en la oscuridad un tramo donde el agua baja y la criatura espera.
 
-**IV · El pueblo cierra las puertas.** Valdeherrumbre a medianoche, con todas las ventanas cerradas y los espantapájaros en cada porche. Nadie abre. El Last Light es el único local con luz. Allí está la agente Reyes. Mostrarle la cinta la convierte en aliada; no mostrarla la deja neutral. En la casa Velasco, la abuela Pilar cuenta lo único que se sabe: «No elige él. Elegimos nosotros. Él solo viene a por lo que dejamos fuera». Celso vuelve herido de la carretera. **Elección II:** dejar a Celso fuera de la casa (la costumbre aplicada a él) o meterlo dentro. Sin juicio en pantalla; las consecuencias llegan en el acto VI.
+### IV · El pueblo cierra las puertas
+**Por qué:** la amenaza humana tiene cara, y conocerla duele porque se entiende. El tema se pone a prueba con un culpable.
+- Gilead a medianoche: todas las ventanas cerradas y espantapájaros en cada porche. Nadie abre. Desde dentro, alguien golpea dos veces la puerta: **"vete"**.
+- El Last Light es el único sitio con luz. Detrás está aparcada **la cisterna, con el depósito hundido y los faros rotos**. Es la revelación por evidencia, no por diálogo.
+- Dentro, **Celso Velasco** se cose el antebrazo con hilo de pescar. No huye.
+  - **Celso:** «Abel era mi compadre. Bauticé a su hija, que en paz descanse. Lo elegí yo, porque si no lo elegía yo, lo elegía él. Y él elige niños.» / "Abel was my compadre. I baptized his girl, God rest her. I chose him, because if I didn't choose, it would. And it chooses children."
+  - Lo que Celso cree no es verdad, pero él lo cree.
+- **Pilar Velasco**, la madre de Celso, cuenta 1931: la primera vez, la primera ropa y cómo el pueblo decidió que "uno de fuera" era un precio justo.
+  - **Pilar:** «No lo inventamos para él. Lo inventamos para nosotros. Para poder dormir.» / "We didn't make it up for him. We made it up for us. So we could sleep."
+- Reyes aparece. Según lo que el jugador le muestre (las cintas o el cuaderno de turnos) y cómo la trate, se une a Lucía o se queda en su coche con las luces apagadas.
+- **Elección II:** la criatura llega al Last Light atraída por la herida de Celso: Celso está marcado desde que tocó la ropa de Abel. Hay que decidir si se deja a Celso fuera, aplicándole la costumbre, o se le mete dentro, arriesgando a todos.
+  - No hay juicio en pantalla.
+  - Las consecuencias llegan en los actos V y VI: Celso, vivo y dentro, es quien sabe arrancar el elevador.
 
-**V · Los campos.** La criatura marca a Nico (le quita el camcorder del cuello). Nico huye hacia el maizal guiado por el piloto rojo de la cámara, que está en un espantapájaros. Lucía lo sigue a pie y luego con la cisterna abandonada de Celso (conducción pesada: el sistema de la persecución, invertido). Las acequias con agua son refugio. Nico **deja la cámara** para ayudar a Lucía a cruzar.
+### V · Los campos
+**Por qué:** la criatura deja de rondar y caza. Nico deja de mirar para actuar.
+- La criatura se lleva la cámara de Tomás del cuello de Nico. Es la segunda marca sobre la familia, ahora sobre Nico. Esa misma noche, la luz roja de grabación aparece encendida en un espantapájaros en medio de un maizal de varios kilómetros.
+- Nico va a por ella: la cámara es lo único que le queda de Tomás. Lucía va a por Nico.
+- **Juego abierto:** los campos son un espacio grande con pivotes que se pueden encender (agua en movimiento, ruido y tiempo limitado), caminos de tierra, el canal, molinos y vehículos abandonados de la cosecha, como una cosechadora y la propia cisterna si Celso está vivo. Hay muchas rutas y ninguna segura.
+- **Inés:** si quedó en el túnel, aparece aquí, viva y escondida en una tolva. Rescatarla tiene un precio en tiempo y en ruido.
+- **Nico encuentra la cámara** y, junto a ella, un rastro de Tomás: su chaqueta, gastada por meses de intemperie. **Nico deja la cámara en el suelo** para ayudar a Lucía o a Inés a cruzar el canal. *(Es su arco: lo hace sin que se lo pida el juego; es una escena dirigida dentro del juego abierto.)*
+- A las 3:40, la radio anuncia que el frente frío "ha cruzado Amarillo". Falta poco y nadie sabe cuánto.
 
-**VI · Viento.** De vuelta en la estación: el molino solo gira con viento. Si se abren todas las compuertas y se suelta el freno del molino, el agua cae por el aliviadero y el aire frío del canal mueve las aspas, lo que la criatura interpreta como viento (R6). Hay que sostener tres minutos hasta el alba bajo asedio. La tercera cinta revela que Tomás hizo exactamente esto un año antes para salvar al temporero y no tuvo tiempo de salir.
+### VI · Norther
+**Por qué:** el pueblo, el culpable y los hermanos tienen que hacer lo que la costumbre impedía: salir juntos. Y Lucía tiene que saber qué le pasó a Tomás.
+- **El elevador de grano de Gilead** es el edificio más alto del condado y el lugar donde la criatura pasa el día (§3.3.8). Lo indicaba la segunda cinta de Tomás.
+- Arriba, en la galería de cintas transportadoras, está el **lugar donde la criatura guarda lo que ha marcado**. Allí se revela la verdad sobre Tomás.
+- **El clímax:**
+  - Faltan veinte minutos para el viento, y la criatura vuelve a su refugio con Nico marcado.
+  - Lucía debe llegar arriba del elevador, sacar a Nico y bajar.
+  - Si Reyes es aliada, enciende las sirenas y los faros de la patrulla y llama casa por casa. Si Celso vive, arranca las cintas y los ventiladores de aireación del silo, y el ruido y el aire forzado ciegan a la criatura en el interior.
+  - Cuantos más aliados se han conservado, más herramientas hay. **Sin aliados, es posible pero brutal.**
+- **El frente frío llega** (4:50–5:20, según el ritmo de la partida): una pared de polvo, el viento de golpe y todos los cultivos del condado moviéndose a la vez. La criatura se retira, sin morir.
 
-### Finales (según las elecciones I y II y si Nico sigue con Lucía)
+### Destino de Tomás (verdad de guion, reservada para el acto VI; propuesta)
+Tomás salió de los túneles la noche de 2002 y llevó al temporero hasta el elevador, donde lo escondió en una tolva hasta el alba. El temporero sobrevivió y se fue del condado sin decir nada. Tomás no salió: la criatura lo había marcado.
+- En la galería superior del elevador, Lucía encuentra su última cinta. Tomás está herido y tranquilo, y habla a la cámara para sus hermanos. Dice que no culpa a Lucía, que se bajó de la camioneta porque quiso grabar esa noche, y que dejó la cámara a la vista "para que alguien termine de grabar".
+- **La cámara del porche no la llevó Tomás: la llevó la criatura**, la noche del aniversario, para llamar a los que faltaban.
+- **No se muestra el cuerpo.** La certeza es emocional, no forense. *(Ignacio puede decidir mantener una puerta abierta para continuar la historia; la cinta lo admite si se corta antes de su última frase.)*
+
+### Finales
 | Final | Condición | Cierre |
 |---|---|---|
-| **Alba** | Inés rescatada, Celso dentro, Nico vivo | Amanece con viento. Reyes conduce a todos al pueblo. Lucía entrega las cintas. Plano final: el campo de Abel con tres espantapájaros. |
-| **Costumbre** | Celso fuera | Amanece. No se encuentra a Celso; en su campo hay un espantapájaros de más con su gorra. Nadie dice nada. Lucía tampoco. |
-| **Dos golpes** | Inés abandonada o Nico perdido | Lucía, sola en la estación al alba, golpea dos veces el teléfono de servicio. No responde nadie. Corte. |
+| **Norther** | Inés y Nico vivos; Celso dentro (elección II) | Amanece con viento. Reyes saca de la capilla las ropas de cincuenta años. Lucía entrega las cintas a la policía estatal. Último plano: el campo de Abel, sin espantapájaros. Fin de la costumbre. |
+| **Costumbre** | Celso fuera | Amanece. A Celso no se le encuentra. En su campo hay un espantapájaros vestido con su camisa. Nadie dice nada, tampoco Lucía. El pueblo ha aprendido a elegir de otra manera. |
+| **Dos golpes** | Nico o Inés perdidos | Lucía, sola al alba en la estación, golpea dos veces el teléfono de servicio. No contesta nadie. Corte. |
 
-El único final "bueno" exige no abandonar a nadie, **incluido el culpable**. Es el tema hecho mecánica.
+El único final completo exige no abandonar a nadie, **incluido el culpable**. Es el tema convertido en sistema.
 
 ---
 
-## 7. Base de producción (para Unreal)
+## 8. Dirección cinematográfica (Unreal)
 
-### 7.1 Sistemas
-| Sistema | Prototipo web (referencia) | Unreal |
-|---|---|---|
-| Vehículos | `driving.js`: paso fijo 1/120 s, suspensión por raycast, neumáticos Pacejka simplificados, caja automática, contactos OBB con impulso | Chaos Vehicles (*WheeledVehiclePawn*); reproducir las tablas de 7.2 |
-| Mezcla de audio | `roadaudio.js`: capas por snapshot físico (RPM/carga, rodadura por superficie, derrape, golpes, viento, filtro de cabina) | MetaSounds con parámetros del vehículo; atenuación interior/exterior |
-| Mundo | `roadworld.js`: carretera por spline con longitud de arco, splat, impostores de vegetación | Landscape + spline de carretera + PCG para el maíz y los linderos; Nanite para la estación |
-| Cabina 1ª persona | `roadcar.js`: brazos IK, volante, espejo con render target | Control Rig (IK de dos huesos a volante/palanca), espejo con SceneCapture a baja frecuencia |
-| Compañero | `companion.js` (Inés) | Behavior Tree: seguir, esconderse y estado de miedo |
-| Criatura | `creature.js` + rig aprobado | Behavior Tree con R1–R7 como servicios (oído, agua, luz, marca) |
+- **Cámara del jugador casi siempre.** Las escenas dirigidas son *cinemáticas jugables*: el jugador conserva la mirada y a menudo el movimiento, y la escena se adapta (en el prólogo, girarse o no girarse en la caseta). Los planos no jugables se limitan a cortes de título y finales, y se señalan en el guion.
+- **Actuación:** captura facial y corporal (MetaHuman Animator o equivalente) para Lucía, Nico, Celso, Inés, Reyes, Pilar y Abel. Las reacciones físicas en el vehículo y a pie se mezclan en tiempo real sobre la captura según las fuerzas de la simulación: inercias, golpes y miedo.
+- **El Carroñero** usa animación de cuerpo completo con IK de pies, ajuste al terreno y a tejados, simulación secundaria del abrigo y las membranas, y una respiración audible a corta distancia. La pose de espantapájaros es un estado de animación propio, sin microvariación: es lo que lo delata cuando se mira bien.
+- **Luz:** cada acto tiene una hora real (dorado, azul, noche cerrada, la llegada del frente) y la luz cuenta la historia. No se usan filtros para esconder.
+- **Sonido antes que imagen:** cada aparición se anuncia por sonido (peso, crujido, respiración, silencio del maíz). La música original se reserva para el título, la pérdida y el final. Nunca sustituye al sonido físico.
 
-### 7.2 Especificaciones de vehículos (validadas en el prototipo)
-| Parámetro | Pickup Ibarra | Sedán (Lada, pendiente de licencia) | Cisterna Velasco (objetivo) |
+---
+
+## 9. Base técnica para Unreal
+
+### 9.1 Estructura modular
+- **Un nivel persistente por acto**, con World Partition y Data Layers para los estados del mundo: hora, viento, compuertas abiertas, pueblo cerrado y vehículos dañados.
+- **Estado narrativo** con Gameplay Tags (`Story.Act.II`, `Choice.Ines.Rescued`, `Ally.Reyes`, `Marked.Nico`, `Wind.Arrived`…) en un *StorySubsystem* guardado en cada punto de control. Cada módulo lee y escribe solo sus tags, así que los actos se pueden probar sueltos.
+- **Cada escena es un módulo** con un ID, sus condiciones de entrada y de salida, sus assets y su Sequencer. Ejemplos: `P0_Clothes`, `I_PorchTape`, `I_AbelField`, `I_Headlights`, `I_Chase`, `I_Roof`, `I_Turnoff`, `II_Ledger`, `II_Tape1`, `II_StationHunt`, `II_Gates`, `II_Patrol`, `III_Chapel`…
+- **Puntos de control:** al final del prólogo, del desvío, de la estación y de cada acto. Al volver a uno se restablecen la física, los daños, el audio y la memoria de la IA a su estado guardado.
+
+### 9.2 Física
+- **Vehículos:** Chaos Vehicles, con los datos validados en el prototipo:
+
+| Parámetro | Pickup Ibarra | Sedán (Lada, licencia sin confirmar) | Cisterna |
 |---|---|---|---|
-| Masa | 1.850 kg | 1.060 kg | 5.500 kg vacía / 9.500 kg llena |
-| Marchas | automática, 4 | 4 (3,753 / 2,303 / 1,493 / 1,0), grupo 4,3 | 5, lenta |
-| Comportamiento verificado | — | 0–100 km/h en 14,3 s; punta 143 km/h; 90–0 en 43,3 m | punta 95 km/h; no puede tomar el camino de tierra (ancho 3,2 m vs. 2,5 m útil) |
-| Rol | jugador, actos I/V | alternativa de jugador | IA rival, conducible en el acto V |
+| Masa | 1.850 kg | 1.060 kg | 5.500 kg vacía / 9.500 kg llena (el agua cambia el centro de masa) |
+| Caja | automática de 3 | 4 marchas (3,753 / 2,303 / 1,493 / 1,0), grupo 4,3 | 5 marchas, lenta |
+| Datos medidos | 0–100 km/h en 9,1 s; 90–0 en 42 m (asfalto) y 56 m (grava) | 0–100 en 14,3 s; punta 143 km/h; 90–0 en 43,3 m | objetivo: punta 95 km/h; no cabe en los caminos del distrito |
 
-### 7.3 IA de la cisterna (Celso)
-Estados: `Seguir` (distancia 25–40 m) → `Adelantar y frenar` → `Presionar` (lateral, aleta con aleta, ángulo de ataque < 20°) → `Bloquear curva` → `Retirarse` (si la velocidad relativa de frenado es > 6 m/s o el riesgo de vuelco es > umbral) → `Buscar a pie` (si el jugador sale al campo). **El ritmo va por posición en la ruta y por eventos, nunca por número de golpes ni temporizador.** Celso evita lo que mata (no embiste de frente) y su objetivo es la cuneta.
+- **Carga variable:** cuando la criatura cae en la caja de la pickup, se aplica como una masa puntual de unos 140 kg sobre la suspensión trasera, con sus propios impulsos de agarre.
+- **Daños persistentes** por zona: guardabarros, paragolpes, radiador, neumático y cristales. Un radiador roto limita el tiempo que queda de conducción.
+- **A pie:** puertas, palancas y compuertas con resistencia física y animación por fuerza; empujar, sujetar y forzar responden a esa resistencia.
 
-### 7.4 Datos y localización
-- Todo el diálogo en tablas `id | speaker | trigger | es | en | notes`. Los ID son estables (`I_km3_nico_tape`, etc.) y sirven para la DataTable de Unreal y los subtítulos.
-- Los disparadores son espaciales (volúmenes en la spline) o de estado; ninguno es de reloj salvo el amanecer.
-- Accesibilidad: subtítulos con hablante, reducción de movimiento (no altera la física), indicación visual de los golpes R2 para jugadores sordos.
+### 9.3 Inteligencia artificial
+- **El Carroñero:** StateTree con percepción propia:
+  - oído con enmascaramiento;
+  - movimiento en el cultivo, usando el campo de viento del Data Layer;
+  - vista con deslumbramiento;
+  - memoria por noche: escondites, señuelos y rutas;
+  - contadores de habituación (§3.4);
+  - estados: `Quietud`, `Rondar`, `Acechar`, `Cazar`, `Marcar`, `Retirarse` (herido o con viento) y `Refugio`.
+  - Se mueve por una red de navegación que incluye tejados y estructuras (salto y planeo corto con las alas).
+- **Director de tensión:** controla la presión global e impone tiempos de respiro creíbles, sin teletransportes. La criatura siempre tiene una trayectoria física.
+- **La cisterna:** estados `Vigilar`, `Seguir`, `Bloquear hacia Gilead`, `Empujar hacia los campos`, `Retirarse` (riesgo de vuelco o pickup lejos del pueblo) y `Esperar con faros`.
+  - El ritmo lo marcan la posición en la ruta y la dirección del jugador, no un número de golpes.
+  - Nunca embiste de frente.
+- **Compañeros (Nico, Inés):** seguir, esconderse, miedo, opinión e interacciones de apoyo físico (sujetar, levantar, empujar). Nunca se quedan atascados: si se pierden, se reubican fuera de cámara con un motivo dentro del mundo.
 
-### 7.5 Recursos y licencias
+### 9.4 Audio
+- Mezcla diegética según el estado físico (prototipo en `roadaudio.js`). La versión de Unreal usa MetaSounds con:
+  - RPM y carga del motor;
+  - superficie del firme;
+  - deslizamiento de los neumáticos;
+  - impactos con la energía de cada contacto;
+  - filtrado según se esté dentro o fuera de la cabina.
+- **El silencio es un recurso de diseño:** cuando el viento se detiene, el mundo baja de volumen.
+
+### 9.5 Diálogo y localización
+- Tabla única con las columnas `id | speaker | scene | trigger | es | en | delivery | notes`.
+- Los disparadores son espaciales o de estado, no de reloj; la única excepción es la llegada del frente.
+- Las réplicas reactivas se generan desde la física: impulso, deslizamiento y distancia a la criatura.
+- **Accesibilidad:** subtítulos con nombre del hablante; indicación visual de los golpes y de su dirección; reducción de movimiento, que no altera la física.
+
+### 9.6 Recursos y licencias
 | Recurso | Licencia | Estado |
 |---|---|---|
-| Modelo, piel y rig de El Carroñero | aprobado (propio) | conservar sin cambios |
+| El Carroñero (modelo, piel, rig) | propio, aprobado | conservar sin cambios |
 | Música original | propia | conservar |
-| Brazos PSX First Person Arms (Drillimpact) | CC0 (confirmado) | usable |
-| Pickup "Farm Pickup Truck" (Mint) | CC0 | en repo |
-| Manos `hands.glb` | CC BY 4.0 | en repo, con créditos |
-| Texturas, cielos y vegetación (Poly Haven) | CC0 | en repo, `assets/road/CREDITS.txt` |
-| Lada 1200 (CGTrader 2564269) | **sin confirmar** | fuera del repo hasta confirmarlo |
-| Cisterna Velasco, estación de bombeo, molino | — | **por crear** (originales) |
+| PSX First Person Arms (Drillimpact) | CC0, confirmada | usable como referencia de rig |
+| Farm Pickup Truck (Mint) | CC0 | en el repo |
+| `hands.glb` | CC BY 4.0 | en el repo, con créditos |
+| Texturas, cielos y vegetación (Poly Haven) | CC0 | en el repo (`assets/road/CREDITS.txt`) |
+| Lada 1200 (CGTrader 2564269) | **sin confirmar** | **no se publica** hasta confirmarla |
+| Cisterna, estación de bombeo, capilla, elevador, pivotes | — | por crear, originales |
 | Seis stills de referencia privados | privados | **nunca** en el repo |
-
-### 7.6 Lista de escenas para producción (apertura)
-`P0_Field` (parcela de Abel, caseta, pickup) · `R9_Road` (14 km jugables + 6 hasta el puente, gasolinera, cruces) · `R9_Chase` (mismo nivel, estados de IA) · `PS_Station` (estación, canal, molino, cobertizo) · `PS_Checkpoint`.
 
 ---
 
-## 8. Preguntas abiertas para Ignacio
-1. ¿Te convence que la amenaza del camión sea **humana** (Celso y la "costumbre") y que la criatura no conduzca? Es lo que más nos separa de las referencias del género.
-2. ¿Tomás muere (propuesta) o lo dejamos abierto para una secuela?
-3. Confirmar el año 2003 y el lugar ficticio "San Ciprián / Valdeherrumbre", o prefieres otro escenario (por ejemplo, el medio oeste de EE. UU. con nombres en inglés).
-4. ¿El prólogo con Abel, o prefieres que el trabajador sea Tomás un año antes (más directo, menos misterio)?
+## 10. Decisiones abiertas para Ignacio
+1. ¿Te convence la verdad sobre Tomás de §7, o prefieres dejar la puerta abierta cortando su última cinta?
+2. ¿Reyes como traidora que puede redimirse, o completamente leal a la costumbre?
+3. El nombre del condado y del pueblo: ¿te convencen Harrow y Gilead, o prefieres otros?
