@@ -1,13 +1,19 @@
 """Build a standalone offline copy using only the Python standard library."""
+import argparse
 import base64
 import json
 import mimetypes
 import re
-import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
-out = Path(sys.argv[1] if len(sys.argv) > 1 else 'The-Scarecrow.html')
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('out', nargs='?', type=Path, default=Path('The-Scarecrow.html'))
+parser.add_argument('--private-motion', type=Path, help="Optional local joint tracks, never for Pages")
+args = parser.parse_args()
+out = args.out
+if args.private_motion and root in out.resolve().parents:
+    parser.error("Choose an output outside this checkout for private motion")
 
 
 # Zone files built in parallel; the game falls back to a placeholder room without them.
@@ -46,4 +52,11 @@ html = re.sub(r'<script src="([^"]+)"></script>', script, html)
 assert '<script src=' not in html and 'href="style.css' not in html, 'a script or stylesheet was not inlined'
 licenses = '\n'.join(p.read_text(encoding='utf8') for p in sorted((root/'assets').glob('*.txt')))
 html = html.replace('</body>', '<script type="text/plain" id="licenses">' + licenses + '</script></body>')
+if args.private_motion:
+    motion = json.loads(args.private_motion.read_text(encoding='utf8'))
+    for key in ('walk', 'run', 'jump', 'standing', 'open', 'close', 'hide', 'exit', 'raiseCam', 'lowerCam'):
+        if not motion.get(key) or any(len(frame) != 49 for frame in motion[key]):
+            parser.error(f"Invalid hand motion track {key}")
+    payload = json.dumps(motion, allow_nan=False, separators=(',', ':')).replace('<', r'\u003c')
+    html = html.replace('</head>', '<script>window.actorMotion=' + payload + ';</script></head>', 1)
 out.write_text(html, encoding='utf8')

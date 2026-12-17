@@ -1,3 +1,5 @@
+- Manos · 48b lista para publicar. bundle.py permite generar fuera de Git la variante con 14 pistas, probada hasta el restaurante. ZIP íntegro y vídeo comparativo de 114 fotogramas. CLAUDE.md detalla reproducción y límites. 430 pruebas de escritorio y 433 táctiles correctas. Revisadas capturas de ambos perfiles, incluidos vuelo, derrota y reinicio. Falta Safari físico, contacto extremo y codos articulados.
+
 - Manos · 48b. doors.js, firstperson.js e index. Las palancas giran y la mano sigue el punto real de cada hoja. Revisadas apertura, cierre y poses de escondite en PC. 418 y 421 pruebas previas correctas, menú 17 y autobús 64 por perfil. Ajustados después alcance y cierre del índice. tests/checks.js añade comprobaciones de palanca aún en ejecución. Falta vídeo final, revisión táctil y empaquetado privado.
 
 - Manos · 48a. CLAUDE.md, tools/hand_motion.py y firstperson.js. Se conservaron cambios de ea17f75. Conversión privada de 14 pistas correcta y sintaxis JS válida. Falta revisar agarre y carrera, capturas y pruebas de juego.

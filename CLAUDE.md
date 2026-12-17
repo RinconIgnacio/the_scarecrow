@@ -9,3 +9,25 @@ GitHub Pages debe funcionar sin window.actorMotion. Las animaciones públicas se
     python tools/hand_motion.py ../work/anims ../work/motion48.json
 
 El adaptador reconoce el esqueleto Hero de 73 huesos. Genera 10 pistas de manos y cuatro de pasajeros. En una copia privada de la página define window.actorMotion con el JSON antes de iniciar game.js. Los primeros 13 números conservan compatibilidad con las pistas anteriores. Desde 13 y 31 hay tres componentes de rotación local de muñeca y tres flexiones por dedo (índice, medio, anular, meñique, pulgar). Se limita el movimiento según el agarre. Los brazos del juego usan mangas orientadas, sin esqueleto continuo de hombro a muñeca. No describir esto como transferencia corporal completa.
+
+    python bundle.py ../work/Manos48.html --private-motion ../work/motion48.json
+
+El empaquetador valida el formato de las manos y rechaza una salida privada dentro del checkout. Para la web pública sirve la raíz con `python -m http.server 8964 --bind 127.0.0.1`. No hace falta crear un HTML ni descargar los recursos del usuario para jugar la versión pública.
+
+## Qué probar primero
+
+1. Desde la portada abre El autobús. El restaurante es el arranque normal. Corre con Shift y W con la cámara arriba y abajo, salta con Espacio, cambia el zoom y agáchate. Con cámara arriba solo queda libre la izquierda durante la carrera. Las opciones de reducir movimiento deben anular las oscilaciones adicionales.
+2. En la campaña prueba las dos caras de las puertas de la casa, granero y capilla con E o el botón de mano. doors.js mueve la palanca con la hoja. firstperson.js fija el lado al empezar la acción y proyecta el centro de la palanca en una cámara de brazos separada. Duraciones de 0,91 s al abrir, 0,80 al cerrar y 0,34 al forzar. Conserva las colisiones y el ruido. Al girar lejos se suelta el agarre.
+3. Entra y sal del armario. Revisa cómo se separan las manos y cómo recuperan la videocámara. Comprueba batería, cintas, tablones y reinicio. En modo desarrollador también existe Capítulos → Prueba de huida, aislada de la campaña. No integrarla automáticamente.
+4. Consulta tests/README.md. Con ego-browser usa `tests/probe.sh tests/checks.js both`, `tests/probe.sh bus-menu both` y `tests/probe.sh bus-touch both`. En la nube se ejecutaron estos mismos guiones mediante Playwright Chromium, inyectados en lugar de la llamada final a frame() y tras esperar assetsReady y C.detailReady. Las pruebas de lógica omiten dibujo. Para revisar imágenes hay que conservar renderer.render en los fotogramas elegidos.
+
+## Deuda y límites
+
+- La mano se alinea visualmente al picaporte mediante proyección. No hay colisión física por falange. Afinar acercamientos extremos, puertas bajas y retirada en carrera. No cambiar la IA ni la geometría de navegación para compensar un fallo de cámara.
+- Los clips de dedos se mezclan con límites anatómicos y el cierre del agarre. Los brazos no tienen IK de hombro y codo. El salto con la cámara arriba solo muestra la izquierda hasta el apoyo de aterrizaje. El movimiento andando se aprecia sobre todo como balanceo.
+- La comparativa privada a 20 fps aísla manos sobre un fotograma fijo del restaurante. No sirve para medir rendimiento ni para valorar la cámara del mundo. Antes de tocar amplitudes compara contra ea17f75 con iguales tiempos, fase de zancada y encuadre.
+- Pendiente probar Safari en dispositivo físico, controles simultáneos durante giros bruscos y todas las combinaciones de inventario. Mantener las voces, créditos, alas, rig del enemigo y música. El usuario quiere preservar el misterio hasta la decisión en el autobús.
+
+## Último control · 48b
+
+Chromium, escritorio 430 y táctil emulado 433 comprobaciones en tests/checks.js, incluidas doce nuevas de palancas. En la pasada inicial de 48b, bus-menu 17 y bus-touch 64 por perfil. Inspección visual por capturas controladas de portada, restaurante, autobús, sigilo, vuelo, derrota, reinicio, puertas y cámara. Para aislar las manos se activaron poses de escondite por código. Paquete privado verificado hasta la llamada del restaurante con 14 pistas cargadas. Ver HANDOFF.md para actualizaciones posteriores.
