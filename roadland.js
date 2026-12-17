@@ -6,7 +6,7 @@ function countryside(scene,assets,compact){
  const texture=name=>{const a=assets[name];a.encoding=T.sRGBEncoding;a.anisotropy=4;return a};
  const soil=texture('soil');soil.wrapS=soil.wrapT=T.RepeatWrapping;
  const colour=hex=>new T.Color(hex).convertSRGBToLinear();
- scene.fog=new T.FogExp2(colour(0xffe6bf),.00345);
+ scene.fog=new T.FogExp2(colour(0xedd4b2),.00315);
  const hemi=new T.HemisphereLight(0xfff4e5,0xb79272,1.01);scene.add(hemi);
  const sun=new T.DirectionalLight(0xffd59c,2.04);
  sun.castShadow=true;sun.shadow.mapSize.setScalar(compact?1024:2048);
@@ -25,12 +25,12 @@ function countryside(scene,assets,compact){
    vec3 d=normalize(dir);float alt=max(d.y,0.);
    float glow=max(dot(d,normalize(vec3(-.46,.11+.31*day,-1.))),0.);
    vec3 horizon=mix(vec3(1.,.51,.20),vec3(.99,.86,.68),day);
-   vec3 c=mix(horizon,vec3(.125,.30,.48),1.-exp(-4.7*alt));
+   vec3 c=mix(horizon,vec3(.054,.188,.34),1.-exp(-5.8*alt));
    vec2 p=4.*d.xz/(alt+.042);float f=0.,a=.53;
    for(int i=0;i<5;i++){f+=noise(p)*a;p=mat2(1.6,-1.2,1.2,1.6)*p;a*=.5;}
    float cl=smoothstep(.44,.81,f)*smoothstep(0.,.14,alt);
    c=mix(c,mix(vec3(.65,.63,.59),vec3(1.,.94,.84),f),cl*.77);
-   c+=vec3(1.,.61,.27)*(.43*pow(glow,10.)+.52*pow(glow,120.));
+   c+=vec3(1.,.61,.27)*(.19*pow(glow,10.)+.52*pow(glow,120.));
    c+=vec3(1.,.95,.72)*smoothstep(.99991,.99997,glow);
    gl_FragColor=vec4(c,1.);
    #include <encodings_fragment>
@@ -45,23 +45,34 @@ function countryside(scene,assets,compact){
     vec3 grain=texture2D(map,lane*.21).rgb;
     float grit=texture2D(map,lane*1.4).g;
     float n=grain.g-.55,wear=grit+n*.45;
-    vec3 road=vec3(.105,.104,.098)*(.73+1.7*n+.52*grit);
-    road*=1.+.15*sin(4.1*d+.1*sin(s))+.12*sin(.2*s);
-    float paint=smoothstep(.28,.56,wear);
-    float w=.052+.016*n;
+    vec3 road=vec3(.083,.082,.079)*(.65+.72*n+.65*grit);
+    road*=1.+.092*sin(4.1*d+.1*sin(s))+.054*sin(.2*s);
+    road*=.77+.39*texture2D(map,vec2(d*.77,s*.018)).g;
+    float chips=texture2D(map,lane*2.82).r;
+    road*=.7+.55*chips;
+    float paint=smoothstep(.31,.74,wear)*.82;
+    float w=.052+.042*n;
     if(abs(d-3.43)<w*1.36)road=mix(road,vec3(.83,.77,.62),paint);
     if(abs(d-.098)<w)road=mix(road,vec3(.89,.49,.08),paint);
-    vec3 edge=vec3(.35,.265,.175)*(.55+1.8*n+.65*grit);
+    vec3 edge=vec3(.233,.163,.092)*(.55+1.8*n+.65*grit);
     vec3 field=mix(vec3(.215,.172,.064),vec3(.37,.245,.088),.5+.5*sin(.23*s+.15*d));
     field*=.6+1.95*n+.7*grit;
-    vec3 base=mix(road,edge,smoothstep(3.69,3.89,d+.44*n));
+    vec3 base=mix(road,edge,smoothstep(3.69,3.89,d+1.23*n));
     diffuseColor.rgb*=mix(base,field,smoothstep(4.7,5.6,d+n*1.8));
   `);
  };
- const wood=new T.MeshLambertMaterial({color:0x735442}),wire=new T.MeshBasicMaterial({color:0x30261e});
+ const wood=new T.MeshLambertMaterial({color:0x3b2a21}),wire=new T.MeshBasicMaterial({color:0x30261e});
+ // Tapered blades soften the cutout edges along the gravel.
+ const tuftGeo=new T.BufferGeometry(),stems=[];
+ for(let i=0;i<44;i++){
+  const x=rand()-.5,z=(rand()-.5)*.75;
+  stems.push(x-.012,0,z,x+.012,0,z,x+.08*rand(),.35+.67*rand(),z+.08)
+ }
+ tuftGeo.setAttribute('position',new T.Float32BufferAttribute(stems,3));
+ const straw=new T.MeshBasicMaterial({color:colour(0xa8944d),side:T.DoubleSide});
  const blade=new T.PlaneGeometry(1,1);blade.translate(0,.5,0);
  const card=(name,tint)=>new T.MeshBasicMaterial({map:texture(name),color:colour(tint),side:T.DoubleSide,alphaTest:.42});
- const grass=card('meadow',0xe1cc9f),corn=card('maize',0xffe9b4),branch=card('crown',0xd7c598);
+ const grass=card('meadow',0xc0b57e),corn=card('maize',0xcabe85),branch=card('crown',0xacac82);
  const bark=wood.clone();const bole=new T.CylinderGeometry(.29,.5,1,7);bole.translate(0,.5,0);
  const board=new T.BoxGeometry(1,1,1);
  const matrix=new T.Object3D(),groups=[],times=[];
@@ -126,12 +137,16 @@ function countryside(scene,assets,compact){
     const s=start+i*4,d=side*9.2;
     if(s>R.end-70&&side>0)continue;
     put(board,wood,d,s,.56,.128,1.46,.122,rand()*.5,(rand()-.5)*.15);
-    for(const h of [.56,1.07])line(d,s,h,d,s+4,h,.025,wire)
+    for(const h of [.56,1.07])line(d,s,h,d,s+4,h,.043,wire)
    }
-   for(let i=0;i<14;i++){
+   for(let i=0;i<10;i++){
     const s=start+rand()*128;
     if(s>R.end-80&&side>0)continue;
     tree(side*(12+rand()**2*98),s,6+rand()*10);
+   }
+   for(let i=0;i<(compact?340:560);i++){
+    const s=start+rand()*128,d=side*(4.36+rand()**1.8*4.6);
+    put(tuftGeo,straw,d,s,-.045,.65+rand(),.14+rand()*.39,.8,rand()*PI,0,.42+rand()*.94)
    }
    for(let i=0;i<(compact?360:610);i++){
     const s=start+rand()*128,d=side*(4.75+rand()**1.45*7.5);
@@ -159,7 +174,7 @@ function countryside(scene,assets,compact){
    const m=new T.InstancedMesh(shape,mat,items.length);
    items.forEach(([a,c],i)=>{m.setMatrixAt(i,a);m.setColorAt(i,new T.Color().setScalar(c))});
    m.castShadow=mat===wood||mat===bark||mat===branch||(!compact&&mat===corn);
-   m.receiveShadow=mat===wood;m.userData.range=mat===grass?104:mat===corn?176:455;g.add(m)
+   m.receiveShadow=mat===wood;m.userData.range=mat===straw?42:mat===grass?104:mat===corn?176:455;g.add(m)
   }
  }
  for(let start=-384;start<2688;start+=128)chunk(start);
@@ -170,10 +185,24 @@ function countryside(scene,assets,compact){
  prop('pumphouse',R.end-10,16,-1.14);prop('harrow',R.end-20,13,-.7);
  prop('harrow',51,-14,.79);prop('pumphouse',63,-22,1.16);
  prop('blacktruck',R.end+17,12,-2.8);
+ // Enamel markers stay outside the drivable shoulder.
+ function sign(s,label){
+  const face=document.createElement('canvas');face.width=512;face.height=160;
+  const c=face.getContext('2d');c.fillStyle='#194338';c.fillRect(0,0,512,160);
+  c.strokeStyle=c.fillStyle='#edead6';c.lineWidth=7;c.strokeRect(7,7,498,146);
+  c.font='bold 80px sans-serif';c.textAlign='center';c.fillText(label,256,109);
+  for(let i=0;i<950;i++){c.fillStyle='rgba(53,27,11,.19)';c.fillRect(rand()*512,rand()*160,rand()*6,rand()*4)}
+  const plate=new T.CanvasTexture(face);plate.encoding=T.sRGBEncoding;
+  const post=new T.Mesh(new T.BoxGeometry(.13,2.9,.12),wood);
+  post.position.set(R.x(s)+7.16,R.ground(s,7.16)+1.4,-s);post.castShadow=true;scene.add(post);
+  const m=new T.Mesh(new T.PlaneGeometry(2.48,.775),new T.MeshLambertMaterial({map:plate,side:T.DoubleSide}));
+  m.position.copy(post.position);m.position.y+=1.2;m.position.z+=.12;m.rotation.y=-.14;scene.add(m)
+ }
+ sign(84,'↑   9   ·   N');sign(1150,'↑   9   ·   N');sign(R.end-175,'P  ·  175 m');sign(R.end-6,'P    →');
  return {shadow,update(p){
   const day=1-R.clamp((p.s-910)/1180,0,1);
   sky.material.uniforms.day.value=day;sky.position.set(p.x,p.y,-p.s);
-  hemi.intensity=.64+day*.37;sun.intensity=1.73+.31*day;
+  hemi.intensity=.48+day*.31;sun.intensity=1.38+.42*day;
   sun.target.position.set(p.x,p.y,-p.s-13);
   sun.position.copy(sun.target.position).add(new T.Vector3(-36,9+24*day,-78));
   for(const clock of times)clock.value=p.time;

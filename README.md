@@ -1,133 +1,36 @@
-# The Scarecrow
+# The Scarecrow · Route 9
 
-A first-person horror game that runs in the browser, built with **Three.js** and plain JavaScript with local assets and an optional standalone HTML build.
+Lucía takes the pickup down Route 9 in the late afternoon. Follow the utility poles through the fields. When the green parking sign appears, slow down and stop beside the pump house on the right.
 
-## The Last Night / La última noche
+This development build covers the normal drive in [Milestone A](docs/ROAD_OPENING_RESET.md). It has one start and one destination. The heavier truck is parked. The pursuit, rural prologue and on-foot sequence await review. The older campaign remains in the history at `9d82ea5`. This entry page does not load its scripts or read or change saved chapters.
 
-A year after Tomás vanished on Route 9, Lucía and Nico drive past the farm with Lucía’s camera. A truck overtakes them. On the recording, the driver’s seat is empty.
+## Play
 
-Press **Play** to begin [one six-chapter story](CAMPAIGN.md). Follow a voice below the chapel, help Inés reach Last Light and board Bus 12 with the others. Who makes it to the farmhouse depends on what you do. The night ends at the station as the bell rings.
+Serve the checkout over HTTP and open `index.html`, or run `python3 bundle.py` to make a single offline HTML file. The web build uses the local Three.js r128 and project assets.
 
-**Chapters** unlocks as you progress. Chapter III, **No Way Home**, takes you from the diner to the stranded bus. **Continue** resumes at a safe point in the diner or aboard the coach. Your choices on the bus carry through to dawn.
+| Action | Keyboard and mouse | Touch |
+|---|---|---|
+| Accelerate or brake | W / S or up / down | Gas / Brake |
+| Turn | A / D or left / right | Left and right arrows |
+| Look around | Drag, release to center | Drag outside the buttons |
+| Switch view | C | Round camera button |
+| Pause and resume | Escape | Pause, then Resume |
+| Hide controls for footage | H | — |
 
-After your first checkpoint, **Continue** shows the saved chapter. **New game** asks for a second press before replacing that save. If the scene cannot load, **Retry** reloads the page and keeps the checkpoint.
+The language button switches between Spanish and English. Settings include steering assistance, reduced movement, look sensitivity and volume. Pause and open settings to restart. Stopping at the pump house ends this preview. Passing the stop gives you a retry.
 
-> Choose **EN** or **ES** on the title screen or in Settings. Spanish is the default. General, Display and Camera preferences are saved locally when browser storage is available.
+## Check the drive
 
-On the web, the game loads a hunter model sized for your device before enabling Play. A stalled model request gets one automatic retry after 15 seconds without progress. The opening lines ship with the page. The game then fetches short clips in the selected language as you play, with captions available even if audio fails. For a fully offline session, use the standalone build.
+`node tests/driving.cjs` compares 30, 60 and 120 fps, checks the road and reset state, and measures braking on asphalt, gravel and grass. The fixed physics step is 1/120 s. The active files are `driving.js`, `roadland.js`, `roadcab.js`, `road.js`, `road.css` and `index.html`. Historical probes target earlier campaigns.
 
-The language switch also selects spoken dialogue. Both the browser and standalone game include the same 228 lines in English and Spanish. The six voices were generated with [Fish Audio](https://fish.audio/) and mixed for the game. The two language tracks use separately timed pauses and recorded gasps, breaths and screams. Playback needs no API key.
+## Assets in this build
 
-With headphones, listen for where a thrown bottle breaks. The hunter’s boots and wings follow its position, even when it moves behind you. Lucía’s own steps grow heavier on hard ground. The buzz of the station lights drops out when the power fails, and the wind outside gives way to dripping water and echoes in the crypt.
+| Model | Size | Origin and treatment |
+|---|---:|---|
+| pickup.glb | 1,122 KiB | [Mint, CC0](assets/pickup-CC0.txt). Rotated and scaled to 5.12 m, split wheel meshes and added inner treads. |
+| farm_pickup_cab.glb | 439 KiB | Project cab. Separate steering, instruments, live rear camera and driver-side crop. |
+| blacktruck.glb | 887 KiB | [Mint, CC0](assets/campaign-CC0.txt). Parked tow vehicle, 5.4 m. |
+| hands.glb | 304 KiB | [DavidFischer, CC BY 4.0](assets/character-credits.txt). Posed on the rim with sleeves. |
+| pumphouse.glb and harrow.glb | 792 and 905 KiB | [Original project models](assets/hollow-CC0.txt). |
 
-## Chapter I · The chapel
-
-Walk with WASD or the left stick. The gold diamond points to the next turn. Pause for the map and clue list. If a second set of footsteps matches yours, stop or crouch.
-
-The red call box and the figure on the road are optional. Press E or tap the hand to answer the knocks. Zoom with Z or the magnifier and keep the figure centered for a battery boost. You can keep walking if you miss either one.
-
-At the chapel, listen for the woman below the drain. Look inside, find Nico's flashing light and return with him.
-
-## Chapters II and III · From the drain to Bus 12
-
-Look for the red light by the valve to recover Tomás's camcorder. Watch his last recording or press Space, Enter or **Skip** to return to the tunnel. Follow the voice through the larder. Light under a wooden door marks the latch. Free Inés, stay low with her and leave through the roots.
-
-At Last Light, call dispatch from the counter and board at the front door. Once the coach stops, watch for dust falling from the ceiling. Move close to Dani and interact when he gets up. After the glass breaks, decide whether to sound the horn or leave together. The lit house is southwest across the corn.
-
-## Listening to the evidence
-
-Aim with the mouse or drag during the drive. Press **Z** or tap **2×** to zoom. Hold each subject in the frame until the red line fills for a battery boost and a Chapter I log entry. If the game has captured the mouse during the drive, click anywhere in the scene to toggle zoom.
-
-In the crypt, use night vision and zoom together on the repaired pocket before picking up the jacket. Lower the camera with **Q** or **CAM** to recover enough charge for night vision. Optional tapes add subtitled recordings to your pause log.
-
-## Features
-- **Storm on Route 9** lights up the wind pump and glints off rainwater in the tire tracks. Listen for the thunder just after the flash. Reduced motion turns off lightning and walking sway.
-- **Environmental sound** changes with shelter and terrain. Rain softens as you enter a building and drops to a murmur when you hide in a wardrobe.
-- **3D world** built procedurally with Three.js: farmhouse, barn, chapel, road, cornfields, trees, moonlight and dynamic shadows
-- **Creature AI** with a state machine — `roam` → `search` → `hunt`, plus scripted `flyby` events
-- **Stealth system**: crouching in the corn makes you almost invisible; sprinting makes noise
-- **Found-footage HUD**: REC indicator, timestamp, battery meter, night-vision filter, film grain and vignette
-- **Footsteps overhead.** Listen for boots on the bus roof and watch for falling dust. In the farmhouse, follow the sound to brace a window before the boards give way.
-- **Omens.** Your camera light stutters when it is close. Crows burst off the roofs as it passes. Sometimes a wingbeat or a rustle in the corn is nothing at all.
-- **Aerial pursuit.** In the fields, the hunter can hear a sprint or spot you in the open. Take cover in the ditch, crouch in the corn or step off the line of a dive after the warning.
-- **Fear and memory.** A red pulse means you leave a short, imprecise scent trail outdoors. Crouch, stay still or hide to calm down. The creature searches around the last sighting, checks the nearest wardrobe and any hiding place you used before. It catches you if it saw you get in, or, after a moment's look, if it already looked inside that wardrobe or you hid there twice.
-- **Empty bottles** lie around the farm. Carry up to three and press G (or tap G) to throw one. Breaking glass draws the creature away unless it is watching you. After two distractions it can trace a throw back to its starting point if it saw or heard the launch.
-- **Survival resources** include stamina and a battery shared by night vision and the directional microphone.
-- **Cinematic cutscenes** use the game's own camera, creature, storm and truck, with lightning timed to each shot. The tracking camera follows the overtaking truck and the flashlight drops through a hinged grate. Nico and Reyes blink and move their jaws to the current voice recording
-- **Objective tracker**, hiding spots, pause / game-over / win screens
-- **Desktop and mobile controls**: pointer-lock mouse look on desktop; virtual joystick, swipe-to-look and touch buttons on phones, with lighter rendering settings for mobile GPUs
-- **Camera evidence** with zoom, infrared markings and battery rewards
-- **Artwork** combining local material maps with procedural meshes, canvas textures and Web Audio sound
-
-## Controls
-| Key | Action |
-|---|---|
-| W A S D | Move |
-| Mouse | Look |
-| Shift | Run |
-| Space | Jump during play or skip a cutscene |
-| C / Ctrl | Crouch |
-| F | Night vision |
-| E | Use an item, open or close doors, enter or leave a hiding place |
-| G | Throw a bottle |
-| Q | Raise or lower the camera, or toggle Nico’s flashlight while the camera is broken |
-| Z | Toggle 2× optical zoom and directional listening |
-| Esc | Pause, check the map or resume |
-
-In the drain, pick up the flashlight and follow the red light to the valve. The flashlight button replaces the camera button until you find Tomás’s camera. The recording can be skipped.
-
-**On phones / tablets:** left joystick to move, swipe the screen to look, and silhouette buttons: a running figure (run), a jumping figure, a crouching figure, the camcorder under a moon (night vision), an open hand (use / hide) and a bottle (throw). At the top, the camcorder raises or lowers the camera, the bars pause and the magnifier toggles zoom. Best in landscape.
-
-Pause with Esc or tap Ⅱ to see the farm map. The arrow shows your position and heading. Circles mark outstanding tasks and ticks mark completed ones. Switch to Tomás’s tapes to read the recordings you found. The map and transcripts also work when on-screen objectives are disabled.
-
-Headphones recommended. Zoom in to listen for footsteps and wingbeats in front of you. A wall blocks amplification. The meter pulses with the sound and the battery counter shows remaining seconds at the current draw. Optical zoom still works when the battery runs out.
-
-Center a mark with night vision and zoom for 1.65 seconds to record it and restore up to 25% charge. On touchscreens, tap the magnifying glass with a second finger while steering. Tap again to zoom out. Sprinting cancels zoom. Lowering the camera saves power and makes you harder to spot.
-
-The creature follows loud footsteps even after losing sight of you. Walls muffle sound. Use the rear crawl gaps to break a chase. The reduced motion setting also softens the capture sequence.
-
-### Doors, pursuit and capture
-
-The house, barn and chapel each have a pair of front doors and a low rear exit. Press E from either side to move the leaves. Sprint for a quicker push. Closed doors break line of sight, but the creature can force the front doors open. Crouching into a rear exit opens it automatically. Only the player fits. All three hiding places have moving doors.
-
-The creature has a separate flight sound. Its whistle is rare, fades with distance and stops when it leaves a walking search. The chase score fades in on detection and cuts out for the roar. The capture sequence includes blood and dismemberment.
-
-## Run it
-Run `python -m http.server 3000` in this folder and open http://localhost:3000/. For offline play, run `python bundle.py` and open `The-Scarecrow.html`. See [HANDOFF.md](HANDOFF.md) for PC setup and deployment.
-
-GitHub Pages serves `main`. All links lead to The Last Night.
-
-## Playtesting
-
-Run `tests/probe.sh tests/checks.js both` for the campaign checks. Run `tests/probe.sh bus-menu both` to check the chapter handoff and `tests/probe.sh bus-touch both` to drive the diner, bus and field escape with scripted desktop and touch controls. Verify the rendered game and the sound separately.
-
-The crypt, diner and station use `crypt.js`, `diner.js` and `station.js`. The passenger and hunter sequences in Chapter III live in `bus.js`. See [ZONES.md](ZONES.md) for the scene contract. The Blender scripts in `tools/` include `crypt_cast.py`, `diner.py` and `hollow_props.py`. Asset credits are in `assets/`.
-
-To measure performance on your device, play for ten seconds and open **Pause → Settings → Display**. The game shows the average FPS and render resolution for the latest active play interval. This information stays in memory and clears when you change graphics settings or restart.
-
-## How it was built
-Designed and iterated with AI-assisted development (Claude). I directed the game design, mechanics and atmosphere, then tested, debugged and tuned the AI behavior, difficulty and controls.
-
-## What I learned
-- 3D scene setup in Three.js: cameras, lighting, shadow maps, fog and materials
-- First-person controls with pointer lock and simple collision detection
-- Building enemy behavior as a finite-state machine
-- Game loop timing with `requestAnimationFrame`
-- Using AI as a development partner while staying responsible for testing and design decisions
-
-## Note
-The current visual pass includes AI-generated artwork and a rigged creature adapted from the supplied Blender model. See [character credits](assets/character-credits.txt) for the hands, traveler and creature, including the gait measurements taken from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu). Three.js r128 uses the MIT license. Anton, Barlow Condensed, Lacquer and Share Tech Mono are bundled under the SIL Open Font License. See the notices in assets/.
-
-### Crows and sound
-
-The title starts moving automatically, including when reduced camera motion is enabled. Use the control beside REC to pause it. In a new run each of the three front roof slopes gets one or two crows. Walking within 7 m or sprinting within 14 m of a perch triggers flight. These distances use the ground plane. The birds are ambient and do not affect enemy AI.
-
-The speaker button starts or mutes menu music. A first click elsewhere in the menu also enables it, except when starting the game. The music slider is independent of master volume. The title fades in over 6 seconds and fades out over 1.4 seconds on Play.
-
-Sound effect licenses and credits are listed in assets/audio-credits.txt. The menu, cinematic score and pursuit use **Low Pressure Swells — Low Bass Continuation** (Take 2), created with [Suno](https://suno.com/) for this personal, non-commercial game. The recording in assets/audio/music/hunt.mp3 is included in the standalone build. It is not licensed for commercial use.
-
-### Title playback
-
-The control beside REC pauses the title or starts it even when reduced motion is enabled. This applies only to the title in the current session. The silent 12-second video uses the same artwork and frame function as the canvas fallback in cover.js. The fallback takes over if playback fails or stalls. Both stop when the tab is hidden or the player starts a game.
-
-With a local server running on port 3000, run `python tests/title.py` (Playwright and Chromium) to compare rendered frames for normal, reduced-motion, saved-preference and blocked-video cases.
+The road uses [Poly Haven ground, CC0](assets/polyhaven-CC0.txt), the project's meadow, maize and crown textures, and procedural sky, markings and grass. Sound uses [kyles' idle recording](assets/audio-credits.txt) and filtered road noise. The title reuses the original cover, [Lacquer](assets/lacquer-OFL.txt), [Anton](assets/anton-OFL.txt) and [Share Tech Mono](assets/sharetechmono-OFL.txt). [Three.js license](assets/three-LICENSE.txt).

@@ -41,7 +41,7 @@ const Route = (() => {
   p.side+=dt*(v*p.spin-lateral-clamp(p.side*6,-left,left));
   p.side=clamp(p.side,-v*.29,v*.29);
   p.slip=abs(desired*v-lateral)+abs(p.side);
-  p.speed=clamp(v+dt*force,0,36);p.acc=(p.speed-v)/dt;
+  p.speed=v===0&&!u?0:clamp(v+dt*force,0,36);p.acc=(p.speed-v)/dt;
   p.yaw=clamp(p.yaw+p.spin*dt,-1.26,1.26);
   p.x+=dt*(sin(p.yaw)*p.speed-cos(p.yaw)*p.side);
   p.s+=dt*(cos(p.yaw)*p.speed+sin(p.yaw)*p.side);
@@ -50,7 +50,7 @@ const Route = (() => {
   if(abs(offset)>5.9){
    const excess=abs(offset)-5.9;
    p.yaw+=(atan(slope(p.s))-edge*.27-p.yaw)*min(1,excess*dt*max(2,v*.42));
-   if(abs(offset)>8){p.x=x(p.s)+edge*8;p.speed*=exp(-4*dt);p.spin-=edge*dt}
+   if(abs(offset)>6.48){p.x=x(p.s)+edge*6.48;p.speed*=exp(-4*dt);p.spin-=edge*dt}
   }
   p.lateral=p.spin*v;
   const road=(ds,a)=>ground(p.s+ds,p.x+a+ds*sin(p.yaw)-x(p.s+ds));
@@ -59,7 +59,7 @@ const Route = (() => {
   p.vy+=((.5*(front+rear)-p.y)*270-25*p.vy)*dt;p.y+=p.vy*dt;
   p.pv+=((atan2(front-rear,wheelbase)+p.acc*.005-p.pitch)*115-15*p.pv)*dt;p.pitch+=p.pv*dt;
   p.rv+=((bank+p.lateral*.006-p.roll)*103-13*p.rv)*dt;p.roll+=p.rv*dt;
-  p.wheel+=p.speed*dt/.403;p.time+=dt;
+  p.wheel+=p.speed*dt/.456;p.time+=dt;
   if(v>p.gear*7.6&&p.gear<5)p.gear++;
   else if(v<(p.gear-1)*7.6-1.8&&p.gear>1)p.gear--;
   p.rpm+=(760+v*410/[1,1,1.56,2.23,2.94,3.64][p.gear]+u*410-p.rpm)*(1-exp(-dt*7));

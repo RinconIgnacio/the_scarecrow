@@ -39,3 +39,5 @@ details{max-width:390px}summary{line-height:44px;text-transform:uppercase}label{
 @media(max-width:570px){#cover{background-position:68% center}.menu{max-width:88%}#caption{width:88%}}
 @media(max-width:740px) and (orientation:portrait){#touch{gap:6px}}
 .menu:has(details[open]) h1,.menu:has(details[open]) .chapter,.menu:has(details[open]) p{display:none}
+#drive.clean{visibility:hidden}
+@media(pointer:coarse){.menu,.menu *:not(input){touch-action:pan-y}}

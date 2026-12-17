@@ -12,6 +12,12 @@ function roadCab(scene,camera,renderer,models,land,compact){
  const shell=inside.getObjectByName('farm_pickup_cab');
  const exterior=models.pickup;exterior.scale.setScalar(2.7);exterior.rotation.y=PI;
  exterior.position.y=1.256;body.add(exterior);
+ shell.material.color.multiplyScalar(.44);
+ // The dark footwell and lower dash close the gap below the instrument panel.
+ const vinyl=new T.MeshLambertMaterial({color:0x080808});
+ mesh(cab,new T.BoxGeometry(1.84,.67,.31),vinyl,0,-.65,-.665);
+ mesh(cab,new T.BoxGeometry(1.91,.08,1.94),vinyl,0,-.74,-.05);
+ mesh(cab,new T.BoxGeometry(1.89,1.5,.09),vinyl,0,-.35,.68);
  const pickup=exterior.getObjectByName('Mesh');
  // Split the indexed triangles once. All parts retain their atlas, UVs and normals.
  function separate(m,part){
@@ -34,20 +40,26 @@ function roadCab(scene,camera,renderer,models,land,compact){
   const x=-v.x*2.7,z=-v.z*2.7,y=v.y*2.7+1.256;
   return abs(x)>.65&&Math.hypot(y-.453,z-(z<0?-1.62:1.43))<.448?1+(x>0?1:0)+(z>0?2:0):0
  });
+ // The sealed exterior has no inner tyre walls. Close the section with a rounded tread.
+ const tireProfile=[[.216,-.15],[.359,-.174],[.432,-.151],[.455,-.111],[.46,.11],[.431,.151],[.36,.174],[.216,.15]];
+ const tread=new T.LatheGeometry(tireProfile.map(([x,y])=>new T.Vector2(x,y)),56);
+ tread.rotateZ(PI/2);
+ const rubber=new T.MeshStandardMaterial({color:0x10100e,roughness:.96,side:T.DoubleSide});
  tires.forEach((m,i)=>{
   const axle=group(body);axle.position.set(i%2?.88:-.88,.453,i<2?-1.62:1.43);
   axle.add(m);m.scale.setScalar(2.7);m.rotation.y=PI;m.position.copy(axle.position).negate();m.position.y+=1.256;
+  mesh(axle,tread,rubber,0,0,0);
   wheels.push(axle)
  });
  body.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
- const dash=new T.PointLight(0xffdda4,.46,2.8);dash.position.set(-.2,.19,-.14);cab.add(dash);
+ const dash=new T.PointLight(0xffdda4,.12,2.1);dash.position.set(-.2,.19,-.14);cab.add(dash);
  const grips=[];
- const fabric=new T.MeshStandardMaterial({color:0x363e3c,roughness:.91,side:T.DoubleSide});
+ const fabric=new T.MeshStandardMaterial({color:0x0c1218,roughness:.91,side:T.DoubleSide});
  for(const side of [-1,1]){
   const code=side<0?'L':'R',arm=models.hands.getObjectByName('Arm'+code);
   arm.add(models.hands.getObjectByName('Hand'+code));
   arm.traverse(o=>{
-   if(o.isMesh){o.frustumCulled=false;o.material=new T.MeshPhongMaterial({vertexColors:true,skinning:true,side:T.DoubleSide,shininess:10})}
+   if(o.isMesh){o.frustumCulled=false;o.material=new T.MeshPhongMaterial({color:0xb78776,vertexColors:true,skinning:true,side:T.DoubleSide,shininess:10})}
   });
   for(const name of ['f_index','f_middle','f_ring','f_pinky','thumb']){
    const [base,mid,tip]=[1,2,3].map(n=>arm.getObjectByName(code+'_'+name+'0'+n));
@@ -55,7 +67,7 @@ function roadCab(scene,camera,renderer,models,land,compact){
     base.rotation.set(-.38,-side*.32,side*.51);mid.rotation.set(-.36,-side*.3,0);tip.rotation.x=-.5
    }else{base.rotation.x=-.96;mid.rotation.x=-1.26;tip.rotation.x=-.67}
   }
-  arm.position.set(side*.215,.02,.075);arm.rotation.set(.14,-side*.22,-side*1.5,'YXZ');
+  arm.position.set(side*.228,.052,.066);arm.rotation.set(.46,-side*.08,-side*1.36,'YXZ');
   rim.add(arm);
   const shape=new T.CylinderGeometry(.05,.083,1,24,32,true),pos=shape.attributes.position;
   for(let i=0;i<pos.count;i++){
@@ -64,13 +76,14 @@ function roadCab(scene,camera,renderer,models,land,compact){
   }
   shape.computeVertexNormals();
   const sleeve=mesh(cab,shape,fabric,0,0,0);
-  grips.push({arm,sleeve,elbow:new T.Vector3(-.47+side*.275,-.45,.11)})
+  const cuff=mesh(cab,new T.CylinderGeometry(.052,.053,.048,20),fabric,0,0,0);
+  grips.push({cuff,arm,sleeve,elbow:new T.Vector3(-.47+side*.275,-.45,.11)})
  }
  // Instrument needle and odometer sit on the existing instrument panel.
  const dial=document.createElement('canvas');dial.width=dial.height=256;
  const g=dial.getContext('2d'),map=new T.CanvasTexture(dial);map.encoding=T.sRGBEncoding;
- const speedo=mesh(cab,new T.CircleGeometry(.071,48),new T.MeshBasicMaterial({map}),-.478,-.20,-.585);
- speedo.rotation.x=-.17;
+ const speedo=mesh(cab,new T.CircleGeometry(.071,48),new T.MeshBasicMaterial({map}),-.478,-.20,-.573);
+ speedo.rotation.x=0;
  let last=-1;
  function speed(kmh){
   if(kmh===last)return;last=kmh;
@@ -85,13 +98,16 @@ function roadCab(scene,camera,renderer,models,land,compact){
   g.rotate(2.39+kmh*.029);g.fillStyle='#ff6535';g.fillRect(-17,-3,116,6);g.restore();map.needsUpdate=true
  }
  const reflection=new T.WebGLRenderTarget(compact?256:512,compact?80:160);
- const rear=new T.PerspectiveCamera(23,3.2,.3,340);
- const mirror=mesh(cab,new T.PlaneGeometry(.233,.067),new T.MeshBasicMaterial({map:reflection.texture}),-.009,.17,-.612);
- mirror.geometry.scale(-1,1,1);mirror.material.side=T.DoubleSide;
- const mirrorUV=mirror.geometry.attributes.uv;
- for(let i=0;i<4;i++)mirrorUV.setX(i,1-mirrorUV.getX(i));
- // Reflection is viewed from the back of this plane.
- mirror.rotation.y=-.25;
+ const rear=new T.PerspectiveCamera(23,3.2,.3,1200);
+ const mirror=mesh(cab,new T.PlaneGeometry(.214,.069),new T.MeshBasicMaterial({map:reflection.texture}),.0,.17,-.623);
+ const glass=mirror.geometry.attributes.uv;
+ for(let i=0;i<4;i++)glass.setX(i,1-glass.getX(i));
+ const sideMirror=mesh(cab,new T.PlaneGeometry(.155,.202),mirror.material,-1.02,.018,-.564);
+ const crop=sideMirror.geometry.attributes.uv;
+ for(let i=0;i<4;i++)crop.setX(i,.84-.244*crop.getX(i));
+ // Shoulder belt at the left pillar and ribbed cuffs in the driver's peripheral view.
+ const belt=mesh(cab,new T.BoxGeometry(.054,.85,.018),fabric,-.755,-.21,.046);
+ belt.rotation.z=-.33;
  const wrist=new T.Vector3(),up=new T.Vector3(0,1,0);
  let mirrorTime=-1;
  function pose(p,look,steady,view){
@@ -103,22 +119,34 @@ function roadCab(scene,camera,renderer,models,land,compact){
   rim.rotation.z=-p.steer*3.15;
   car.updateMatrixWorld(true);
   if(ext){
-   for(let i=0;i<4;i++)wheels[i].rotation.set(-p.wheel,i<2?-p.steer:0,0,'YXZ');
+   for(let i=0;i<4;i++){
+    const axle=wheels[i],pt=axle.position;
+    const s=p.s-pt.z*cos(p.yaw)-pt.x*sin(p.yaw);
+    const d=p.x+pt.x*cos(p.yaw)-pt.z*sin(p.yaw)-Route.x(s);
+    const travel=Route.ground(s,d)-p.y+pt.z*p.pitch-pt.x*p.roll;
+    pt.y=.456+Route.clamp(travel,-.17,.17);
+    axle.rotation.set(-p.wheel,i<2?-p.steer:0,0,'YXZ')
+   }
+   if(view===3){
+    camera.position.set(4.4,1.33,1.75).applyAxisAngle(up,-p.yaw+look.yaw).add(car.position);
+    camera.lookAt(p.x-20,p.y+3.7,-p.s-37);return
+   }
    const side=view===2?1:-1;
    camera.position.set(side*4.55,view===2?1.55:2.28,view===2?-7.9:7.3);
-   camera.position.applyAxisAngle(up,-p.yaw).add(car.position);
+   camera.position.applyAxisAngle(up,-p.yaw+look.yaw).add(car.position);
    camera.lookAt(p.x,p.y+1.23,-p.s+(view===2?2:-2));return
   }
   speed(Math.round(p.speed*3.6));
-  for(const {sleeve,arm,elbow} of grips){
+  for(const {sleeve,cuff,arm,elbow} of grips){
    wrist.set(0,0,.025);arm.localToWorld(wrist);cab.worldToLocal(wrist);
    sleeve.scale.y=wrist.distanceTo(elbow)+.025;sleeve.position.lerpVectors(wrist,elbow,.5);
-   sleeve.quaternion.setFromUnitVectors(up,wrist.sub(elbow).normalize())
+   cuff.position.lerpVectors(wrist,elbow,.09);
+   sleeve.quaternion.setFromUnitVectors(up,wrist.sub(elbow).normalize());cuff.quaternion.copy(sleeve.quaternion)
   }
   const motion=steady?0:1;
-  camera.position.set(-.46-motion*.003*p.lateral,.012+motion*.0011*sin(p.time*41),.145+motion*.003*p.acc);
+  camera.position.set(-.441-motion*.003*p.lateral,-.009+motion*.0011*sin(p.time*41),.134+motion*.003*p.acc);
   cab.localToWorld(camera.position);
-  camera.rotation.set(-.105+look.pitch,look.yaw,0,'YXZ');camera.quaternion.premultiply(car.quaternion);
+  camera.rotation.set(-.058+look.pitch,look.yaw,0,'YXZ');camera.quaternion.premultiply(car.quaternion);
   if(p.time<mirrorTime||p.time-mirrorTime>(compact?.125:.067)){
    mirrorTime=p.time;rear.position.set(0,1.89,.48);car.localToWorld(rear.position);
    rear.rotation.set(-.07,PI,0,'YXZ');rear.quaternion.premultiply(car.quaternion);

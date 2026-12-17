@@ -8,12 +8,13 @@
  const input={throttle:0,brake:0,steer:0,assist:true};
  function labels(){
   document.documentElement.lang=en?'en':'es';$('lang').textContent=en?'ES':'EN';
-  $('chapter').textContent=status==='end'?t('Ruta 9 · Fin de la prueba','Route 9 · End of preview'):t('Ruta 9','Route 9');
-  $('play').textContent=({loading:t('Cargando…','Loading…'),ready:t('Conducir','Drive'),pause:t('Seguir','Resume'),end:t('Volver a conducir','Drive again'),error:t('Reintentar','Retry')})[status];
+  $('chapter').textContent=status==='miss'?t('Pasaste la estación','Missed the stop'):status==='end'?t('Ruta 9 · Fin de la prueba','Route 9 · End of preview'):t('Ruta 9','Route 9');
+  $('play').textContent=({loading:t('Cargando…','Loading…'),ready:t('Conducir','Drive'),pause:t('Seguir','Resume'),miss:t('Reintentar','Retry'),end:t('Volver a conducir','Drive again'),error:t('Reintentar','Retry')})[status];
   $('instructions').textContent=status==='error'?t('No se pudo cargar la carretera.','The road could not load.'):
+   status==='miss'?t('Frena antes, junto a la caseta de la derecha.','Brake earlier, beside the shed on the right.'):
    status==='end'?t('Llegaste a la estación de bombeo. Aquí termina el tramo de prueba.','You reached the pumping station. The test drive ends here.'):
    mobile?t('Usa las flechas y los pedales. Arrastra para mirar.','Use the arrows and pedals. Drag to look around.'):
-   t('W / S  Acelerar y frenar   ·   A / D  Girar   ·   Arrastra para mirar   ·   C  Cámara   ·   Esc  Pausa','W / S  Gas and brake   ·   A / D  Steer   ·   Drag to look   ·   C  Camera   ·   Esc  Pause');
+   t('W / S  Acelerar y frenar   ·   A / D  Girar   ·   Arrastra para mirar   ·   C  Cámara   ·   H  Ocultar HUD   ·   Esc  Pausa','W / S  Gas and brake   ·   A / D  Steer   ·   Drag to look   ·   C  View   ·   H  Hide HUD   ·   Esc  Pause');
   $('options').textContent=t('Ajustes','Settings');$('reduce').textContent=t('Reducir movimiento','Reduce motion');
   $('assistance').textContent=t('Asistencia de dirección','Steering assist');
   $('sensitivity').textContent=t('Sensibilidad','Look sensitivity');$('volume').textContent=t('Volumen','Volume');
@@ -58,11 +59,11 @@
   if(status==='error'){location.reload();return}
   if(status==='loading'||status==='drive')return;
   if(reset||status!=='pause'){sim.reset();view=0;idle.currentTime=0;look={yaw:0,pitch:0}}
-  status='drive';$('cover').hidden=true;$('drive').hidden=false;document.querySelector('details').open=false;
-  engine();last=performance.now();raf=requestAnimationFrame(frame)
+  status='drive';$('drive').classList.remove('clean');$('cover').hidden=true;$('drive').hidden=false;document.querySelector('details').open=false;
+  try{engine()}catch(e){ac=null}last=performance.now();raf=requestAnimationFrame(frame)
  }
  $('play').onclick=()=>play(false);$('restart').onclick=()=>play(true);
- $('pause').onclick=()=>pause();$('view').onclick=()=>{view=(view+1)%3};
+ $('pause').onclick=()=>pause();$('view').onclick=()=>{view=(view+1)%4};
  window.addEventListener('blur',()=>pause());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
  window.addEventListener('keydown',e=>{
@@ -70,6 +71,7 @@
   if(e.code==='Escape'){if(status==='pause')play(false);else pause();return}
   if(status!=='drive')return;
   if(e.code==='KeyC')$('view').click();
+  if(e.code==='KeyH')$('drive').classList.toggle('clean');
   keys.add(e.code)
  });
  window.addEventListener('keyup',e=>keys.delete(e.code));
@@ -93,17 +95,18 @@
  const pressed=(k,a)=>+(keys.has(k)||keys.has(a)||[...pointers.values()].some(v=>v.key===k));
  function frame(now){
   if(status!=='drive')return;
-  const dt=Math.min(.2,(now-last)/1000);last=now;
+  const dt=Route.clamp((now-last)/1000,0,.2);last=now;
   input.throttle=pressed('KeyW','ArrowUp');input.brake=pressed('KeyS','ArrowDown');
   input.steer=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft');input.assist=$('help').checked;
   const p=sim.advance(dt,input);
   if(![...pointers.values()].some(v=>!v.key)){look.yaw*=Math.exp(-dt*5);look.pitch*=Math.exp(-dt*5)}
-  land.update(p);pose(p,look,$('steady').checked,view);renderer.render(scene,camera);sound(p);
+  land.update(p);pose(p,look,$('steady').checked,view);renderer.render(scene,camera);if(ac)sound(p);
   const left=Route.distance(Route.end)-Route.distance(p.s);
   $('speed').textContent=Math.round(p.speed*3.6)+' km/h';
-  $('caption').textContent=left<170?t('Frena junto a la estación de bombeo.','Brake by the pumping station.'):
+  $('caption').textContent=left<195?t('Detente junto a la caseta','Stop by the pump house')+(left>32?' · '+Math.ceil(left/5)*5+' m':t(' · Frena',' · Brake')):
    p.time<7?t('Sigue la Ruta 9 hasta la estación de bombeo.','Follow Route 9 to the pumping station.'):'';
-  if((left<32&&p.speed<.6)||p.s>Route.end+65){pause('end');return}
+  if(left< -37){pause('miss');return}
+  if(left<32&&p.speed<.1){pause('end');return}
   raf=requestAnimationFrame(frame)
  }
  try{
