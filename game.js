@@ -3743,7 +3743,10 @@ showDev();showChapters();
 // A saved run is usable only in the current format (v2: places, not indexes), for a chapter that still exists, with
 // checkpoints cpRestore can place: an older or damaged save offers no Continue.
 const cpUsable=cp=>Array.isArray(cp?.pos)&&cp.pos.length===3&&cp.pos.every(Number.isFinite)&&Number.isFinite(cp.t)&&Number.isFinite(cp.bat);
-function savedRun(){const r=stored('run',null);return r?.v===2&&chapterIndex(r.ch)>=0&&cpUsable(r.cp)&&cpUsable(r.start)?r:null}
+// A save from the old story (an archived chapter, or a goal the last night no longer has) offers no Continue:
+// Play starts the new story instead of dropping the player back into the old one.
+function savedRun(){const r=stored('run',null),c=r?.v===2&&CAMPAIGN[chapterIndex(r.ch)];
+ return c&&!c.archive&&(r.cp.g==null||c.goals.some(g=>g.id===r.cp.g))&&cpUsable(r.cp)&&cpUsable(r.start)?r:null}
 function showContinue(){const r=savedRun(),c=r&&CAMPAIGN[chapterIndex(r.ch)];$('continue').hidden=!c;
  if(c)$('continueAt').textContent=storyTitle(c);
  showModelState()}

@@ -408,7 +408,7 @@ function runChecks(){
    startChapter(CH);skipScenes();calm();
    check(useItem(itemFor('reel'))&&cut?.name==='lastTape','listen at the tape deck');skipScenes();calm();
    check(useItem(itemFor('relay'))&&cut?.name==='blackout','relay plays two voices');skipScenes();
-   cpTake();cpRestore(savedRun().cp);tick();
+   cpTake();check(!savedRun(),'an archived chapter offers no Continue');cpRestore(stored('run',null).cp);tick();
    check(current().id==='voice'&&goalSpots(current()).length===2&&!C.g.visible,'both voices after rewind');
    check(useItem(itemFor('left'))&&cut?.name==='openLeft','open the other shutter');press('Space');
    check(cut?.name==='passenger','the passenger ending follows the clink');press('Space')
