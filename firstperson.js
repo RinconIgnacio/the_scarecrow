@@ -117,7 +117,15 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   const f=clamp(t,0,1)*(clip.length-1),i=Math.floor(f);
   return clip[i].map((v,j)=>lerp(v,clip[Math.ceil(f)][j],f-i));
  }
- function arm(h,x,y,z,pitch,twist,curl,brace,dt){
+ function arm(h,x,y,z,pitch,twist,curl,brace,dt,clip=null,weight=1){
+  // v2 tracks append wrist and 15 local flexion channels per side.
+  // The grip constraint retains priority over captured motion at contact.
+  const joint=h.side<0?13:31;
+  const mix=clip?.length===49?weight:0;
+  if(mix){
+   pitch+=clamp(clip[joint+2],-.52,.52)*mix*.63;
+   twist+=clamp(clip[joint]+h.side*1.58,-.69,.69)*mix*.54;
+  }
   const {side,palm,sleeve,digits}=h;
   palm.position.set(x,y,z);palm.rotation.set(pitch,-side*.22,twist,'YXZ');
   // Lead with the index finger, then wrap the remaining fingers and oppose the thumb.
@@ -134,6 +142,15 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
     base.rotation.y=side*(1.5-j)*(.09+.065*air)*(1-grip);
     mid.rotation.x=lerp(mid.rotation.x,-grip*1.33,follow*.89);
     tip.rotation.x=lerp(tip.rotation.x,-grip*.77,follow*.77);
+   }
+  }
+  if(mix){
+   for(let j=0;j<digits.length;j++){
+    for(let k=0;k<3;k++){
+     const bone=digits[j][k],flex=clip[joint+3+j*3+k];
+     const target=j===4?-clamp(flex*.48,0,.72):-clamp(flex,-.16,[1.23,1.48,1][k]);
+     bone.rotation.x=lerp(bone.rotation.x,target,mix*follow);
+    }
    }
   }
   const dir=tmp.set(side*.262,-.36,.067).sub(palm.position);
@@ -216,12 +233,13 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
    cam.visible=false;
    for(const h of [left,right]){
     const s=h.side,phase=clamp(a+(s*.022),0,1);
+    const locker=sample(action.entering?'hide':'exit',phase);
     const grasp=smooth(phase,0,.16)*(1-smooth(phase,.70,.98));
     const open=smooth(phase,.13,.42)*(1-smooth(phase,.51,.85));
     const retract=action.entering?open:1-open;
     h.palm.visible=h.sleeve.visible=true;
     arm(h,s*width*(.085+.191*retract),-.365+grasp*(.29-.037*retract),-.295-.17*grasp+.117*open,
-     .78+.31*open,-s*(.21+.65*open),.17+.46*grasp-.26*open,.49*grasp,dt);
+     .78+.31*open,-s*(.21+.65*open),.17+.46*grasp-.26*open,.49*grasp,dt,locker,.8*grasp);
    }
    return;
   }
@@ -292,7 +310,9 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
     cam.position.set(x-.082,y+.074,z-.064);
     cam.rotation.set(.14+.12*progress,-.32*(1-progress),-.14+.156*progress);
    }
-   arm(h,x,y,z,pitch,twist,curl,push?reach:0,dt);
+   const clip=push?transfer:hold?pickup:air>.05?jump:step;
+   const weight=push?reach*.46:hold?.48:air>.05?air:free&&!P.crouch?run:0;
+   arm(h,x,y,z,pitch,twist,curl,push?reach:0,dt,clip,weight);
   }
   cam.visible=raise<1&&brace<.025;
  }
