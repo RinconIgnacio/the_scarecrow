@@ -516,6 +516,10 @@ const heart=v=>fx('heart',.42*v,{length:.82});
 // ---------- state ----------
 const neck={roll:0,rv:0,pitch:0,pv:0,dip:0,dv:0,fwd:0,yaw:0};// see headSprings
 const P={vel:new THREE.Vector3(),pos:new THREE.Vector3(),yaw:0,pitch:0,eye:1.62,crouch:false,stam:1,tired:false,bat:.6,nv:false,hidden:null,got:{},dead:false,won:false,bob:0,step:0};
+// Escape lab (developer prototype, chase.js): fences to vault, things to pull over.
+let lab=false;
+const chase=createChase({scene,cols,P,C,neck,fx:(...a)=>fx(...a),soundAt:(...a)=>soundAt(...a),noise:(p,r)=>predator.noise(p,r),rebuildNav:()=>rebuildNav(),
+ cube:(...a)=>farm.cube(...a),wood:M.wood2,dark:M.dark,hay:M.hay,height:(x,z)=>Hollow.height(x,z),msg:(...a)=>msg(...a)});
 const S={running:false,started:false,t:0,lockOK:false,deadT:0};
 const filmed=new Set();   // zoneId+':'+markIndex, every mark filmed this run
 // Use real intervals before clamping simulation time. Only keep the last
@@ -801,6 +805,7 @@ function updateGuide(dt){
 const siegeClock=g=>{const s=Math.ceil(Math.max(0,g.seconds-goalT));return ' · '+(s/60|0)+':'+String(s%60).padStart(2,'0')+(siegeWhy?' · '+tr(siegeWhy):'')};
 function updObj(){
  guide.remove();trailPoint=null;trail.hidden=true;
+ if(lab){$('obj').innerHTML=`<div>${tr('Prueba de huida: escapa del cazador.')}</div><div class="tapes">${tr(TOUCH?'Salta vallas · tira la estantería o las pacas · agachada por la ventana trasera':'Espacio: saltar vallas · E: tirar estantería o pacas · C: pasar agachada por la ventana trasera')}</div>`;return}
  $('obj').classList.toggle('chapel',chap().id==='chapel');
  const before=$('obj').innerHTML,c=chap(),line=(ok,text)=>`<div class="${ok?'ok':''}">${text}</div>`;
  $('obj').innerHTML=(c.any?c.goals:[current()].filter(Boolean)).map(g=>g.kind==='collect'&&!g.items?line(false,tr(g.text)+` ${g.ids.filter(gotId).length}/${g.ids.length}`):g.kind==='collect'?
@@ -1002,6 +1007,7 @@ function atGap(range){
 
 // ---------- input ----------
 function act(code){if(!S.running||P.dead)return;
+ if(code==='Space'&&chase.tryVault())return;
  if(code==='Space'&&!P.hidden&&!P.crouch&&!P.airTime&&P.stam>.13){
   P.airTime=.001;P.vertical=6.4;P.stam-=.12;P.runningJump=P.sprint;
   fx('cloth',.17,{rate:1.14,detail:true});
@@ -1055,7 +1061,7 @@ function begin(id){away=false;$(id).classList.add('hide');disarmAll();$('hud').h
 $('go').onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress($('go')))return;newRun();startChapter(0,'start')};
 $('busEscape').onclick=()=>{if(modelsReady())startProto('start')};
 $('resume').onclick=()=>begin('pause');
-$('retry').onclick=()=>proto?startProto('over'):cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{if(proto)return startProto('win');newRun();startChapter(0,'win')};
+$('retry').onclick=()=>lab?startLab('over'):proto?startProto('over'):cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{if(proto)return startProto('win');newRun();startChapter(0,'win')};
 renderer.domElement.addEventListener('click',()=>{
  // While the mouse is captured the lens button cannot receive a click.
  if(cut?.lens&&document.pointerLockElement===renderer.domElement)zoomRoad();
@@ -1133,6 +1139,7 @@ function pickupSound(id){
  fx(clip||'cloth',.22,{rate:clip==='water1'?.64:1})
 }
 function use(){if(P.hidden){const w=P.hidden;if(C.g.visible&&C.state!=='wait'&&C.y<1.2&&C.pos.distanceTo(w.front)<2.5)return msg('Está justo afuera.',1.5);hands.hide(false);if(w.leaves.length){P.exitWard=w;w.anim=.92}else w.anim=.74;C.sawHide=false;P.hidden=null;P.pos.copy(w.front);P.yaw=w.camYaw;$('slit').style.display='none';fx(w.leaves.length?'door':'cloth',.23);return}
+ if(!P.busy&&chase.tryDrop())return;
  if(!focus?.on||P.busy)return;const o=focus;focus=null;
  if(o.kind==='door'){if(doors.toggle(o,P,P.sprint)){hands.touch(o);predator.noise(o.pos,P.sprint?25:11)}}
  else if(o.kind==='bat'){const gain=Math.min(.4,1-P.bat);if(gain<.01){msg('La batería está llena.',2);o.on=true;return}o.on=false;o.mesh.visible=false;P.bat+=gain;hands.react('battery');fx('lock',.16,{rate:1.35});fx('switch',.23,{delay:.18});msg(()=>tr('Batería +{n}%').replace('{n}',Math.round(gain*100)),2)}
@@ -2344,7 +2351,7 @@ function cUpdate(dt){
     else if((C.wait-=dt)<=0){C.wait=0;if(P.hidden===w){w.used=2;msg('Sacudió la puerta y siguió de largo. La próxima vez la abre.',4)}C.check=null}}}
   else if(C.state==='search'){goal=C.tgt;speed=see&&pd>STRIKE_NEAR?0:3.3;if(!speed)C.face=P.pos;C.search-=dt;if(!C.fly&&C.pos.distanceTo(C.tgt)<1.3)C.tgt=searchPick();if(C.search<0){C.aware=0;if(current()?.siege)siegeResume();else{C.state='roam';C.tgt=roamPick()}}}   // a search that sees you stops and stares while it makes you out
   else if(C.state==='hunt'&&!predator.locked){
-   speed=5.1+.3*items;
+   speed=(lab?6.6:5.1)+.3*items;   // the escape lab: faster than her sprint, so obstacles and sight lines decide it
    if((current()?.chase||C.breakOff)&&!P.hidden){C.last.copy(P.pos);C.lost=0;speed=pd<CHASE_GAP?Math.min(speed,CHASE_CLOSE):Math.max(speed,CHASE_FAST)}   // the chase band: in the fog behind you
    if(C.sawHide&&P.hidden){
     goal=P.hidden.front;
@@ -2883,6 +2890,8 @@ function pUpdate(dt){
   P.pos.set(camera.position.x,0,camera.position.z);
   return;
  }
+ if(chase.stepVault(dt)){P.walk=true;P.eye+=((1.62)-P.eye)*Math.min(1,dt*8);neck.dip+=neck.dv*dt;neck.dv+=(-140*neck.dip-15*neck.dv)*dt;
+  camera.position.set(P.pos.x,P.eye+P.altitude+(Z.farm?Hollow.height(P.pos.x,P.pos.z):0)+neck.dip,P.pos.z);return}
  const fw=new THREE.Vector3(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),rt=new THREE.Vector3(Math.cos(P.yaw),0,-Math.sin(P.yaw)),dir=new THREE.Vector3();
  if(keys.KeyW||keys.ArrowUp)dir.add(fw);if(keys.KeyS||keys.ArrowDown)dir.sub(fw);if(keys.KeyD||keys.ArrowRight)dir.add(rt);if(keys.KeyA||keys.ArrowLeft)dir.sub(rt);
  if(joy.id!==null&&Math.hypot(joy.x,joy.y)>.15){dir.addScaledVector(fw,-joy.y).addScaledVector(rt,joy.x)}
@@ -3535,7 +3544,7 @@ function finish(){
 function newRun(){campaignT=0;filmed.clear();P.bat=.6;P.bottles=0}
 // A chapter start carries the battery and bottles held now; newRun() sets the defaults first. Tapes carry over.
 function startChapter(i,screen){
- leaveProto();
+ leaveProto();if(!labStarting){lab=false;chase.setActive(false)}
  const bat=P.bat,bottles=P.bottles;
  CH=i;const c=chap();
  reset(true);P.bat=bat;P.bottles=bottles;
@@ -3568,6 +3577,7 @@ function coachLight(dt){
  for(const id of ['horn','rear','dani'])itemFor(id)?.mesh.traverse(m=>{if(m.name==='pickup')m.visible=false});
 }
 function startProto(screen){
+ lab=false;chase.setActive(false);
  clearCoachDust();newRun();tapeRun=null;
  const c=STORY.prototypes[0];
  proto=c;coachDir=coachDir||coachDirector({coach,C,P,fx,speak,msg,soundAt,inView,figure:story.figure,THREE,nico:story.nico,
@@ -3576,6 +3586,20 @@ function startProto(screen){
  reset(true);P.bat=.8;applyChapter();coachDir.reset();
  if(screen)begin(screen);
  place(spawnPoint(c));resumePlay();card('Autobús 12','SIN CAMINO A CASA');advance();
+}
+// The escape lab: the farm at night (Las alas), the hunter already looking for her,
+// and the obstacles around the farmhouse. Nothing here is saved.
+let labStarting=false;
+function startLab(screen){
+ labStarting=true;newRun();startChapter(CAMPAIGN.findIndex(c=>c.id==='wings'),screen);labStarting=false;
+ while(cut)endCut();sayQ=[];sayNow=null;
+ lab=true;chase.reset();chase.setActive(true);
+ P.pos.set(-32,0,49);P.yaw=0;P.pitch=0;P.vel.set(0,0,0);P.bat=.8;
+ // it comes from behind her, out of sight, already searching toward the yard
+ Object.assign(C,{fly:false,drop:false,roost:null,approach:null,check:null,y:0,hold:0,grace:0,aware:0,flyT:Infinity});
+ // far off in the corn, drawn to something in the east field first: she has a minute to learn the yard
+ C.pos.set(10,0,84);C.g.visible=true;searchAt(new THREE.Vector3(2,0,66),25,'sound');C.grace=12;
+ updObj();card(tr('Prueba'),tr('HUIDA'))
 }
 function leaveProto(){if(!proto)return;clearCoachDust();coachDir.end();proto=null;coachIn=0;setNV(P.nv);coach.setActive(false);for(const p of Object.values(coachDir.people))p.fig.visible=false;C.roofWalk=false}
 function protoEnd(){
@@ -3630,7 +3654,9 @@ $('chapters').onclick=()=>{
    if(devMode&&$('devSkip').checked)while(cut)endCut()};
   li.append(b);return li}),
   ...(devMode?STORY.prototypes.map(c=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=tr('Autobús 12')+' · '+tr(c.title);
-   b.onclick=()=>{if(!modelsReady())return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');startProto('start')};li.append(b);return li}):[]));
+   b.onclick=()=>{if(!modelsReady())return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');startProto('start')};li.append(b);return li}):[]),
+  ...(devMode?[(()=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=tr('Prueba de huida');
+   b.onclick=()=>{if(!modelsReady())return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');startLab('start')};li.append(b);return li})()]:[]));
  chapterMenu.showModal();
 };
 showDev();showChapters();
@@ -3775,7 +3801,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  timing.record(real,S.running&&!cut&&!P.dead&&!P.won&&!document.hidden);
  if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
- if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);followSteps(dt);if(P.dead)return;if(!Z.farm)reveal();
+ if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);chase.update(dt);followSteps(dt);if(P.dead)return;if(!Z.farm)reveal();
   if(proto&&coachDir.owns())coachTick(dt);
   else{
    if(proto){coachDir.escapeTick(dt);coachLight(dt)}
@@ -3795,6 +3821,8 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
    if(want!==hideTag&&(r<0||was<0||was===0||(r>was?hideT:hideLow)>=HIDE_HOLD)){hideTag=want;hideLow=hideT=0}
    p=keyTag('E')+tr('Salir')+' · '+tr(hideTag)}
   else if(hideTag='',P.busy){const k=Math.min(10,Math.round((1-P.busy.left/P.busy.hold)*10));p=labelOf(P.busy.o)+' '+'▮'.repeat(k)+'▯'.repeat(10-k)}
+  else if(chase.nearDrop())p=keyTag('E')+tr(chase.nearDrop().label);
+  else if(chase.canVault())p=keyTag('Space')+tr('Saltar');
   else if(focus)p=keyTag('E',holdOf(focus))+labelOf(focus);
   else if(atGap(2.5))p=P.crouch?tr('Pasa por debajo'):keyTag('C')+tr('Agáchate para pasar');
   if($('prompt').textContent!==p)$('prompt').textContent=p;

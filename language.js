@@ -2,6 +2,10 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+ 'Saltar':'Vault','Prueba de huida':'Escape test','Prueba de huida: escapa del cazador.':'Escape test: get away from the hunter.',
+ 'Salta vallas · tira la estantería o las pacas · agachada por la ventana trasera':'Vault fences · pull over the shelf or the bales · crouch through the back window',
+ 'Espacio: saltar vallas · E: tirar estantería o pacas · C: pasar agachada por la ventana trasera':'Space: vault fences · E: pull over the shelf or bales · C: crouch through the back window',
+ 'Prueba':'Test','HUIDA':'ESCAPE','Tirar la estantería':'Pull over the shelf','Tirar las pacas':'Pull over the bales',
   'Sigue la ruta a la capilla':'Follow the road to the chapel',
   'Sigue los surcos de las llantas':'Follow the tire tracks',
   'Recoge el reloj junto al costal':'Take the watch by the sack',

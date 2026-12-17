@@ -1,3 +1,5 @@
+- 17 dic · v47d. Laboratorio de huida en modo desarrollador: vallas saltables, estantería y pacas que tirar, caza más rápida que el sprint. Falta que el propietario lo pruebe y lo apruebe antes de llevarlo a la campaña.
+
 - 17 dic · v47a. Peso en primera persona (inercia, resortes de cabeza, retraso de manos). Revisión del depredador en docs/PREDATOR_REVIEW.md. Siguen, si el propietario aprueba: director de tensión, caza peligrosa, regla de quietud en el maíz, textos de ayuda opcionales, quitar apariciones visibles.
 
 - 16 dic · v46. Integración lista para Pages. Campaña 418 escritorio y 421 táctiles. Tras ajustar el menú, el idioma y la luz se repitieron 22 recorridos, 427 comprobaciones correctas. tests/probes/bus-touch.js cubre cuatro finales de recorrido y la vuelta al correr. Vista previa de la copia autónoma verificada a 844 × 390. El tacto se simuló. Quedan por valorar las escenas propuestas fuera del episodio y probar en un teléfono físico.
