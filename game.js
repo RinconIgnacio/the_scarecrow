@@ -514,7 +514,8 @@ function stopThreat(){
 }
 const heart=v=>fx('heart',.42*v,{length:.82});
 // ---------- state ----------
-const P={pos:new THREE.Vector3(),yaw:0,pitch:0,eye:1.62,crouch:false,stam:1,tired:false,bat:.6,nv:false,hidden:null,got:{},dead:false,won:false,bob:0,step:0};
+const neck={roll:0,rv:0,pitch:0,pv:0,dip:0,dv:0,fwd:0,yaw:0};// see headSprings
+const P={vel:new THREE.Vector3(),pos:new THREE.Vector3(),yaw:0,pitch:0,eye:1.62,crouch:false,stam:1,tired:false,bat:.6,nv:false,hidden:null,got:{},dead:false,won:false,bob:0,step:0};
 const S={running:false,started:false,t:0,lockOK:false,deadT:0};
 const filmed=new Set();   // zoneId+':'+markIndex, every mark filmed this run
 // Use real intervals before clamping simulation time. Only keep the last
@@ -651,7 +652,7 @@ function reset(first){
  timing.clear();
  doors.reset();hands.reset();predator.reset();silence();
  if(Z.farm)rebuildNav();
- P.airTime=P.altitude=P.vertical=P.land=0;
+ P.airTime=P.altitude=P.vertical=P.land=0;P.vel.set(0,0,0);Object.assign(neck,{roll:0,rv:0,pitch:0,pv:0,dip:0,dv:0,fwd:0,yaw:P.yaw});
  for(const w of wards){w.inspected=false;w.anim=0;for(const l of w.leaves)l.hinge.rotation.y=0}
  P.exitWard=null;
  stopThreat();capture.reset();C.wasSearching=false;C.nextWhistle=0;
@@ -2830,6 +2831,23 @@ function hideView(w){P.sway=0;
  const d=.51+.61*THREE.MathUtils.smoothstep(w.anim,.28,.74);
  $('slit').style.display=w.anim<.25?'block':'none';
  camera.position.set(w.pos.x-Math.sin(w.camYaw)*d,1.6,w.pos.z-Math.cos(w.camYaw)*d);P.yaw=clamp(P.yaw,w.camYaw-.5,w.camYaw+.5);P.pitch=clamp(P.pitch,-.3,.3);P.pos.set(camera.position.x,0,camera.position.z);P.sprint=P.moving=false}
+// The body under the camera: speed builds and bleeds off instead of switching,
+// each heel strike drops the eye a little and recovers, the head rolls into turns
+// and strafes, pitches back when she sets off and forward when she stops, and a
+// landing compresses by how far she fell. Springs at fixed substeps, so the feel
+// does not change with frame rate. Aim (yaw, pitch) is never delayed.
+function headSprings(dt,fw,rt){
+ const fwd=P.vel.dot(fw),side=P.vel.dot(rt);
+ let turn=P.yaw-neck.yaw;turn=Math.atan2(Math.sin(turn),Math.cos(turn));neck.yaw=P.yaw;
+ const rate=dt>0?turn/dt:0,acc=dt>0?(fwd-neck.fwd)/dt:0;neck.fwd=fwd;
+ const scare=1+.6*Math.min(1,P.fear||0);
+ const rollTo=clamp(rate*.0065,-.035,.035)-side*.006*scare,pitchTo=clamp(acc*.0045,-.03,.03);
+ for(let n=Math.max(1,Math.ceil(dt/(1/120))),h=dt/n,i=0;i<n;i++){
+  neck.rv+=(-70*(neck.roll-rollTo)-11*neck.rv)*h;neck.roll+=neck.rv*h;
+  neck.pv+=(-55*(neck.pitch-pitchTo)-8.5*neck.pv)*h;neck.pitch+=neck.pv*h;
+  neck.dv+=(-140*neck.dip-15*neck.dv)*h;neck.dip+=neck.dv*h;
+ }
+}
 function pUpdate(dt){
  const room=Z.farm?bAt(P.pos):Z.interior||Z.roofs?.some(r=>P.pos.x>r.x0&&P.pos.x<r.x1&&P.pos.z>r.z0&&P.pos.z<r.z1)?{name:'capilla'}:null;weatherAudio(room);
  for(const w of wards)if(w.anim>0){
@@ -2843,13 +2861,14 @@ function pUpdate(dt){
   P.airTime+=dt;P.altitude+=P.vertical*dt-10*dt*dt;P.vertical-=20*dt;
   const head=ceiling(P.pos.x,P.pos.z)-P.eye-.15;if(P.altitude>head){P.altitude=Math.max(0,head);P.vertical=Math.min(P.vertical,0)}   // heads stop short of lintels and ceilings
   if(P.altitude<=0){
+   neck.dv-=clamp(-P.vertical*.045,.18,.6);
    P.altitude=P.vertical=P.airTime=0;P.land=1;P.step=0;
    collide(P.pos,.35);footfall(room,inCorn(P.pos));
   }
  }
  if(P.hidden&&!P.hidden.leaves.length)return hideView(P.hidden);   // a zone's own spot (desk, dumpster, locker): the campaign's step-back view
  if(P.hidden){
-  P.sway=0;P.sprint=P.moving=false;
+  P.sway=0;P.sprint=P.moving=false;P.vel.set(0,0,0);
   const w=P.hidden,t=1-w.anim/.92,steady=$('steady').checked||reduced.matches;
   const enter=THREE.MathUtils.smoothstep(t,.21,.68);
   const yaw=w.camYaw;
@@ -2874,18 +2893,24 @@ function pUpdate(dt){
  const run=go&&ahead>.5&&(keys.ShiftLeft||keys.ShiftRight||tRun)&&!P.tired&&!P.crouch;
  const sp=(P.crouch?1.6:run?6.4:3.2)*(corn?.85:1)*(1-.2*Math.max(0,-ahead));
  let travel=0;
- if(go){const x=P.pos.x,z=P.pos.z;P.pos.addScaledVector(dir,sp*dt);collide(P.pos,.35);travel=Math.min(sp*dt,Math.hypot(P.pos.x-x,P.pos.z-z))}
+ // Setting off takes about a third of a second (more into a sprint or through corn); stopping, about a fifth.
+ const grip=(go?(run?3.6:6):11)*(corn?.75:1)*(P.airTime?.15:1);
+ P.vel.lerp(go?dir.clone().multiplyScalar(sp):new THREE.Vector3(),1-Math.exp(-dt*grip));
+ if(!go&&P.vel.lengthSq()<1e-4)P.vel.set(0,0,0);
+ if(P.vel.lengthSq()>0){const x=P.pos.x,z=P.pos.z;P.pos.addScaledVector(P.vel,dt);collide(P.pos,.35);const moved=Math.hypot(P.pos.x-x,P.pos.z-z);travel=moved;
+  // a wall takes the speed out of the push
+  if(moved<P.vel.length()*dt*.5)P.vel.multiplyScalar(.5)}
  // walk = move input (a hold cancels on it); moving and sprint = ground really covered, so pushing a wall is neither
- P.walk=go;P.moving=travel>sp*dt*.5;P.sprint=run&&P.moving;
+ P.walk=go;P.moving=go&&travel>sp*dt*.3;P.sprint=run&&P.moving;
  if(P.sprint){P.stam-=dt/6;if(P.stam<=0){P.stam=0;P.tired=true}}else{P.stam=Math.min(1,P.stam+dt/9);if(P.stam>.3)P.tired=false}
  if(P.stam<.46&&S.t>=nextBreath){
   nextBreath=S.t+1.05+P.stam*1.85;
   fx('pant',(.46-P.stam)*.37,{rate:.93+(1-P.stam)*.17,detail:true})
  }
- if(go){
+ if(travel>0){
   const stride=P.sprint?1.9:P.crouch?1.05:1.5;
   if(!P.airTime){P.bob+=travel*Math.PI/stride;P.step+=travel/stride}
-  if(P.step>=1){P.step-=1;footfall(room,corn)}
+  if(P.step>=1){P.step-=1;footfall(room,corn);neck.dv-=P.sprint?.26:P.crouch?.05:.12*Math.min(1,travel/dt/3.2)}
  }
  P.eye+=((P.crouch?1.0:1.62)-P.eye)*Math.min(1,dt*8);
  // The camera settles after each stride without changing the player's aim or collision radius.
@@ -2894,7 +2919,8 @@ function pUpdate(dt){
  const steady=$('steady').checked||reduced.matches;
  const lateral=steady?0:Math.sin(P.bob)*P.sway*.63;
  const rise=steady?0:-Math.cos(2*P.bob)*P.sway+.004*Math.sin(S.t*2.1);
- camera.position.set(P.pos.x+rt.x*lateral,P.eye+rise+P.altitude+(Z.farm?Hollow.height(P.pos.x,P.pos.z):0)-(steady?0:P.land*.095),P.pos.z+rt.z*lateral);
+ headSprings(dt,fw,rt);
+ camera.position.set(P.pos.x+rt.x*lateral,P.eye+rise+P.altitude+(Z.farm?Hollow.height(P.pos.x,P.pos.z):0)-(steady?0:P.land*.095-neck.dip),P.pos.z+rt.z*lateral);
  if(P.exitWard&&P.pos.distanceTo(P.exitWard.front)>1.45)P.exitWard=null;
  if(P.exitWard){
   const w=P.exitWard,t=1-w.anim/.92;
@@ -3826,6 +3852,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
 
  if(!P.dead){
   camera.rotation.set(P.pitch,P.yaw,0);
+  if(!P.hidden&&!$('steady').checked&&!reduced.matches){camera.rotation.x+=neck.pitch;camera.rotation.z+=neck.roll}
   if(P.hidden?.anim&&P.hidden.startEye&&!$('steady').checked&&!reduced.matches){
    const w=P.hidden,t=THREE.MathUtils.smoothstep(1-w.anim/.92,.3,.81);
    camera.rotation.set(w.startPitch*(1-t)+P.pitch*t-.125*Math.sin(t*Math.PI),

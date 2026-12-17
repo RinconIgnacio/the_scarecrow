@@ -168,6 +168,7 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   pack.rotation.z=-.13*away+shake*8;
   arm(left,px-.061,py-.034,-.267+.052*away,.51,1.39,.64-.25*insert,0,dt)
  }
+ const sway={yaw:0,pitch:0,y:0,p:0,vy:0,vp:0};
  function update(dt,still){
   if(action&&(action.t+=dt/action.duration)>1)action=null;
   if(action?.kind&&(action.raised!==P.raised||P.hidden||P.busy||P.zoom||P.sprint||P.airTime))action=null;
@@ -199,6 +200,14 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
    camera.rotation.z+=lean*run+(transfer?transfer[0]*.001:-.034)*reach+.021*catchWeight*sin(impact*7);
    camera.rotation.x+=run*(step?step[1]*.002:.012*cos(P.bob*2))-.046*P.land-.056*reach;
   }
+  // What she holds lags a turn by a few hundredths of a second and settles back:
+  // the arms have mass, the aim does not wait for them.
+  {let dy=P.yaw-sway.yaw;dy=Math.atan2(sin(dy),cos(dy));const dp=P.pitch-sway.pitch;sway.yaw=P.yaw;sway.pitch=P.pitch;
+   const k=dt>0&&!still?1/dt:0,ty=clamp(dy*k*.016,-.07,.07),tp=clamp(dp*k*.012,-.05,.05);
+   for(let n=Math.max(1,Math.ceil(dt*120)),h=dt/n,i=0;i<n;i++){
+    sway.vy+=(-90*(sway.y-ty)-13*sway.vy)*h;sway.y+=sway.vy*h;sway.vp+=(-90*(sway.p-tp)-13*sway.vp)*h;sway.p+=sway.vp*h}
+   if(still)sway.y=sway.p=sway.vy=sway.vp=0;
+   lens.rotation.set(sway.p,sway.y,0)}
   if(!visible)return;
   lens.aspect=camera.aspect;lens.updateProjectionMatrix();
   const width=Math.min(1,lens.aspect*.9);

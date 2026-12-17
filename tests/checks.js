@@ -115,7 +115,7 @@ function runChecks(){
   if(TOUCH){
    const r=$('joy').getBoundingClientRect();touch($('joy'),'touchstart');touch($('joy'),'touchmove',1,r.left+r.width/2,r.top);touch($('tbRun'),'touchstart',2)
   }else{press('KeyW');press('ShiftLeft')}
-  tick(8);check(P.sprint&&P.pos.z<74,'sprint');if(TOUCH)touch($('tbP'),'touchstart');else press('Escape');
+  tick(14);check(P.sprint&&P.pos.z<74,'sprint');if(TOUCH)touch($('tbP'),'touchstart');else press('Escape');
   const prev=S.t;tick(3);check(!S.running&&S.t===prev,'pause');
   check(!$('mapPage').hidden&&$('logPage').hidden&&$('pauseTime').textContent===timecode(campaignT),'pause map and frozen tape counter');
   $('logTab').click();check(!$('logPage').hidden&&!$('emptyTapes').hidden,'empty log');
