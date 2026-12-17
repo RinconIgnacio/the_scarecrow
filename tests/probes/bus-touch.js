@@ -1,22 +1,29 @@
-// Drive the touch controls through the bus and the walk to the house.
+// Drive keyboard or touch controls through the bus and the walk to the house.
 // Draw calls are skipped. Keep the normal hunter and one reproducible seed per route.
 {
  const lines=[],check=(ok,name)=>lines.push((ok?'PASS ':'FAIL ')+name);
  window.requestAnimationFrame=()=>{};renderer.render=()=>{};clock.getDelta=()=>1/30;
+ const key=(code,on)=>window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code}));
  function touch(el,type,x,y){
+  if(!TOUCH&&el===$('tbRun'))return key('ShiftLeft',type==='start');
   const t=new Touch({identifier:el===$('joy')?1:2,target:el,clientX:x,clientY:y});
   el.dispatchEvent(new TouchEvent('touch'+type,{changedTouches:[t],bubbles:true,cancelable:true}))
  }
  function tap(id){
+  if(!TOUCH){
+   const code={tbE:'KeyE',tbC:'KeyC',tbZoom:'KeyZ'}[id];key(code,true);key(code,false);return
+  }
   const el=$(id),r=el.getBoundingClientRect();
   for(const type of ['start','end'])touch(el,type,r.x+r.width/2,r.y+r.height/2)
  }
  function forward(on){
+  if(!TOUCH)return key('KeyW',on);
   const el=$('joy'),r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
   touch(el,on?'start':'end',x,y);
   if(on)touch(el,'move',x,y-58)
  }
  function face(x,z){
+  if(!TOUCH){P.yaw=Math.atan2(P.pos.x-x,P.pos.z-z);return}
   const turn=Math.atan2(P.pos.x-x,P.pos.z-z)-P.yaw;
   const dx=-Math.atan2(Math.sin(turn),Math.cos(turn))/(.000055*aimSensitivity());
   const n=Math.ceil(Math.abs(dx)/(innerWidth*.38)),el=renderer.domElement;
@@ -28,7 +35,7 @@
  }
  const status=()=>[coachDir.state,current()?.id,focus?.id,P.pos.x.toFixed(2),P.pos.z.toFixed(2),C.state,deathAt].join(' ');
  function until(condition,label,frames=900){
-  while(frames--&&S.running&&!P.dead&&!condition())frame();
+  while(frames--&&(S.running||cut)&&!condition())frame();
   if(!condition())throw Error(label+' '+status())
  }
  function walk(x,z,r=.15){
@@ -44,14 +51,17 @@
   const o=itemFor(id);face(o.pos.x,o.pos.z);frame();
   until(()=>focus?.id===id,'prompt '+id,8);tap('tbE');frame()
  }
- for(const [choice,move,initial,stop=true] of [['rear',false,1],['horn',false,2],['rear',true,3],['rear',false,4,false],['horn',false,5]])try{
+ for(const [choice,move,initial,stop=true] of [['rear',false,1],['horn',false,2],['rear',true,3],['rear',false,4,false],['rear',true,5]])try{
   let seed=initial;
   Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   lines.push('route '+choice+(move?' walking':' still')+(stop?'':' Dani leaves'));
   if(P.won)$('again').click();else $('busEscape').click();
-  until(()=>C.g.visible,'road sighting');
-  tap('tbZoom');check(P.zoom,'touch zoom at the windshield');
-  until(()=>coachDir.state==='pass','follow road figure');tap('tbZoom');
+  walk(.1,-3.3);useSpot('dispatch');
+  until(()=>!cut,'dispatch');
+  walk(0,3.65);useSpot('board12');until(()=>!cut,'coach');
+  check(Z.farm&&coachDir.state==='settle'&&!C.g.visible,'arrive without a reveal');
+  tap('tbZoom');check(P.zoom,'optical zoom at the windshield');
+  until(()=>coachDir.state==='pass','first shadow');tap('tbZoom');
   walk(16.6,-87.6);
   until(()=>coachDir.people.dani.panic,'Dani leaves his seat');
   check($('msg').textContent===tr('Acércate a Dani y detenlo.'),'warn as Dani gets up');
@@ -66,25 +76,22 @@
   check(current()?.id==='window'&&!offered(itemFor('rear'))&&!offered(itemFor('horn')),'no false exit prompts during the window attack');
   until(()=>coachDir.state==='choose','window break');
   check(coachDir.people.dani.alive===stop&&coach.windows.some(w=>w.broken),'Dani only stays if stopped before the window breaks');
+  check(!C.g.visible,'no full hunter before decision');
+  check(coach.sheltered({x:6.8,z:-68.5})&&!coach.sheltered({x:15,z:-68.5}),'roof covers ditch but leaves road exposed');
   if(choice==='horn'){walk(16.6,-94.6);useSpot('horn');check($('msg').textContent===tr('Ramón se queda. Sal por atrás.'),'horn directs the player back');walk(16.6,-85.15)}
   else{walk(16.6,-85.15);useSpot('rear')}
   check(coachDir.summary().decision===choice&&current()?.id==='house','choose '+choice+' once and show the destination');
   tap('tbC');walk(13,-85.15);walk(3,-70);
-  until(()=>coachDir.state==='over','low pass');
-  check($('msg').textContent===tr('Agáchate y no te muevas.'),'show the low pass warning before the dive');
-  if(move){tap('tbC');forward(true)}
-  check(P.crouch!==move,'crouch toggle at the low pass');
-  until(()=>coachDir.state==='escape','let the hunter pass');
-  if(move){forward(false);tap('tbC')}
-  check(coachDir.summary().taken.includes('Dani')===(!stop||move),'Dani is taken if he leaves or the group walks during the low pass');
-  if(initial===5){
-   // A short burst is safe. Holding Run within earshot turns it back.
-   tap('tbC');face(-4,-55);forward(true);touch($('tbRun'),'start',0,0);
-   for(let i=0;i<12;i++)frame();
-   check(C.state==='wait','a short dash does not trigger a return');
-   until(()=>C.state==='hunt','sprint calls it back',50);
-   check(C.fly&&C.g.visible&&C.hold>0&&C.last.distanceTo(P.pos)<1,'warn before a return flight to the noisy spot');
-   touch($('tbRun'),'end',0,0);forward(false);
+  check(C.g.visible&&C.fly,'roof takeoff');
+  if(move){
+   tap('tbC');touch($('tbRun'),'start',0,0);face(-4,-55);forward(true);
+   until(()=>C.state==='hunt','dive warning',900);
+   forward(false);touch($('tbRun'),'end',0,0);
+   check(!P.dead&&C.last.distanceTo(P.pos)<1,'warn at last perceived position');
+   if(initial===5)tap('tbC');
+   until(()=>P.dead||C.state!=='hunt','resolve dive');
+   check(P.dead===(initial!==5),'crouch dodges the committed pass');
+   if(P.dead){until(()=>!$('over').classList.contains('hide'),'game over');$('retry').click();check(!P.dead&&coachDir.state==='settle','retry');}
    continue
   }
   walk(-4,-55);walk(-30,-13);walk(-37,22,1);

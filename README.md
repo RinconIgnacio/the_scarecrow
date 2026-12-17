@@ -8,7 +8,7 @@ A year after Tomás vanished on Route 9, Lucía and Nico drive past the farm wit
 
 Press **Play** to follow a single story through the chapel, the drain, the farmhouse, the harvest, the cornfield, Last Light Diner, the station, the bell and the mill. **Chapters** unlocks as you play. This campaign uses its own saves.
 
-Choose **El autobús** (English **Bus escape**) for a standalone night on Bus 12. Lucía and four other people are stranded beside the corn. Use zoom or night vision to watch the road. Listen at the dashboard radio, watch who gets up when footsteps cross the roof, and decide who leaves through the rear door. This episode has its own retry and results screen. It leaves campaign progress intact.
+Choose **El autobús** (English **Bus escape**) for a standalone night on Bus 12. Meet Inés and Dani at Last Light, call dispatch at the back and board at the front door. Once stranded, use zoom or night vision to watch the road. Listen at the dashboard radio, watch who gets up when footsteps cross the roof, and decide who leaves through the rear door. This episode has its own retry and results screen. It leaves campaign progress intact.
 
 After your first checkpoint, **Continue** shows the saved chapter. **New game** asks for a second press before replacing that save. If the scene cannot load, **Retry** reloads the page and keeps the checkpoint.
 

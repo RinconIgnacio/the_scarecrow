@@ -348,9 +348,28 @@ STORY.aftervoices={
   g.id==='jacket'?{...g,say:null}:g)};
  const route=[chapel,descent,{...house,outro:'lastCall'},harvest,wings,diner,station,bell,mill];
  // Standalone episode outside campaign progression. Act IV of docs/CINEMATIC_STORYLINE.md.
+ STORY.busDiner={id:'bus',chapter:10,title:'ÚLTIMA LUZ',zone:'diner',spawn:'start',creature:'off',goals:[
+  {id:'dispatch',kind:'use',label:'Llamar a la central',text:'Llama a la central desde la caja.'},
+  {id:'board12',kind:'use',label:'Subir al doce',text:'Sal con Inés por la puerta del restaurante.'}
+ ]};
+ STORY.stage.dispatch12=STORY.stage.detour='diner';
+ const phoneShot={from:[.5,1.53,-3.38],to:[.37,1.5,-3.9],look:[.21,1.46,-4.62]};
+ const aisleShot={from:[.36,1.57,-3.45],to:[.23,1.52,-3.08],look:[-.6,1.42,-.16]};
+ STORY.scenes.dispatch12=[
+  {...phoneShot,dur:2.8,line:'LUCÍA: Sacamos a Inés de debajo de la capilla. Está herida.'},
+  {...phoneShot,dur:2.3,line:'CENTRAL: ¿Sigue ahí el doce?',cue:'dispatch12'},
+  {...aisleShot,dur:2.5,line:'LUCÍA: ¿El qué?   DANI: Mi autobús.'},
+  {...phoneShot,dur:5.5,line:'CENTRAL: El puente está cerrado. Ramón puede llevarlos a la comisaría por el camino viejo. ¿Cuántos son?'},
+  {...aisleShot,dur:1.3,line:'DANI: Cuatro.'},
+  {...aisleShot,dur:2.4,look:[.34,1.51,4.31],fov:29,line:'RAMÓN: Cinco con el chofer.'},
+  {...phoneShot,dur:3.7,line:'CENTRAL: Dígale a Ramón que si vuelve a ver a alguien en la carretera…'}
+ ];
+ STORY.scenes.detour=[
+  {from:[-6,1.42,15],to:[-4,1.52,14],look:[0,1.4,8],lookTo:[-6,1.5,8],dur:4.6,cue:'departure12',line:'RAMÓN: Inés, cerca de la puerta. Dani, sujétale el café.'}
+ ];
  STORY.prototypes=[{id:'bus',chapter:10,title:'SIN CAMINO A CASA',zone:'farm',spawn:{x:16.6,z:-85.3,yaw:0},creature:'off',
   goals:[
-   {id:'field',kind:'event',text:'Usa el zoom o la visión nocturna. Mira al final de los faros.'},
+   {id:'field',kind:'event',text:'La radio de Ramón está junto al volante.'},
    {id:'dani',kind:'use',item:'dani',label:'Detener a Dani',text:'Escucha el techo. Que nadie abra la puerta.'},
    {id:'window',kind:'event',text:'Vigila las ventanas.'},
    {id:'choose',kind:'use',choices:{horn:'Tocar el claxon',rear:'Salir por la puerta de emergencia'},text:'Decide: el claxon de Ramón o la puerta trasera'},

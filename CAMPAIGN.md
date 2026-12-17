@@ -6,7 +6,9 @@ The opening leads into nine playable chapters. The direct route with cutscenes t
 
 ## No Way Home · Standalone episode
 
-**Bus escape** starts a separate recording on the county road. The driver Ramón, Inés, Nico and Dani can all reach the house. Interact with Dani before he leaves. At the wheel, sounding the horn buys time but leaves Ramón aboard. The rear door lets everyone go immediately. Follow the diamond southwest. Get low and stop when the wings pass over the corn. Wait for the noise to fade before you run again. The roll call includes Lucía and distinguishes those left aboard from those taken. See the [screenplay](docs/SCREENPLAY.md) for the proposed story around this episode.
+**Bus escape** begins after Lucía and Nico have rescued Inés. In Last Light, walk to the payphone at the back, call dispatch and return to the door. Ramón drives Twelve onto the detour. The phone and departure shots can be skipped. Dying after boarding rewinds to the stranded coach. No campaign save is replaced.
+
+The first crossing is audible through the directional mic. Zoom and night vision are optional. Listen for steps moving up the aisle. Stop Dani before he reaches the door or continue without him. Sound the horn to draw the hunter forward and leave Ramón behind, or take the emergency door together. Follow the diamond southwest. The amber roof by the ditch offers cover. Running within earshot or crossing the flight path upright can trigger a lethal dive. Crouch or leave the attack line after the warning. The group is counted at the lit house.
 
 ## Cast
 
