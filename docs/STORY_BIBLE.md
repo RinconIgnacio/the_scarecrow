@@ -1,13 +1,13 @@
 # THE SCARECROW · LA ÚLTIMA NOCHE
-## Biblia narrativa y base de producción · v7 (17 dic 2026)
+## Biblia narrativa y base de producción · v8 (17 dic 2026)
 
-> **Estado:** v7: el descubrimiento lejano en la desmotadora vuelve al acto I como detonante de la persecución. v6: El Carroñero es primero un depredador hambriento y peligroso, con cinco estados diferenciados y un humor escaso e impredecible. El prólogo es más directo y brutal. La revelación del conductor pasa al acto III. v5: el prólogo se convierte en la muerte jugable de Abel y termina con el vuelo de la criatura sobre los campos. v4: El Carroñero pasa a ser un personaje (inteligente, sádico, con humor perverso y obsesionado con coser cuerpos en composiciones) y conserva solo su identidad visual original, sin la ropa de sus víctimas. En la v3 empezó a conducir la cisterna y a transportar los cuerpos en ella. La v2 incorporó las notas a la v1. Es la fuente única de historia del juego, pensada para producirse en Unreal Engine. El prototipo web solo sirve como banco de pruebas de física, audio y ritmo.
+> **Estado:** v8: el descubrimiento del acto I es exactamente el pedido por el propietario: en una carretera solitaria, los hermanos ven a lo lejos a la figura arrojar cuerpos a un foso junto a la Siete; la criatura los advierte y empieza la persecución. Se añade la dirección cinematográfica de la escena y de la persecución. v7: el descubrimiento lejano en la desmotadora vuelve al acto I. v6: El Carroñero es primero un depredador hambriento y peligroso, con cinco estados diferenciados y un humor escaso e impredecible. El prólogo es más directo y brutal. La revelación del conductor pasa al acto III. v5: el prólogo se convierte en la muerte jugable de Abel y termina con el vuelo de la criatura sobre los campos. v4: El Carroñero pasa a ser un personaje (inteligente, sádico, con humor perverso y obsesionado con coser cuerpos en composiciones) y conserva solo su identidad visual original, sin la ropa de sus víctimas. En la v3 empezó a conducir la cisterna y a transportar los cuerpos en ella. La v2 incorporó las notas a la v1. Es la fuente única de historia del juego, pensada para producirse en Unreal Engine. El prototipo web solo sirve como banco de pruebas de física, audio y ritmo.
 >
 > **Cambios desde la v1:**
 > - Texas rural en 2003.
 > - Prólogo de Abel reescrito como pieza cinematográfica. En la v5, Abel muere tras intentar sobrevivir de forma jugable, y El Carroñero se lo lleva volando en un plano exterior al atardecer. Es el estándar de luz, sonido, animación y física de la campaña.
 > - El destino de Tomás queda abierto hasta el acto VI.
-> - En el acto I, Lucía y Nico ven a lo lejos, desde la carretera, una figura que descarga fardos de la Siete en la desmotadora. No la identifican ni entienden lo que ven, y la luz roja de la cámara los delata, lo que desencadena la persecución (v7). La revelación completa (es El Carroñero, y conduce) llega en el acto III (v6).
+> - En el acto I, Lucía y Nico ven a lo lejos, desde una carretera solitaria, una figura que arroja cuerpos a un foso junto a la Siete. No la identifican ni entienden del todo lo que ven. La figura advierte su presencia y empieza la persecución (v7–v8). La revelación completa (es El Carroñero, y conduce) llega en el acto III (v6).
 > - La despensa se traslada de la capilla a la desmotadora abandonada, para alejarse de la tubería de la iglesia de la película (v3). En la v4 pasa a ser **el taller** de sus composiciones.
 > - El Carroñero es un personaje: inteligencia, sadismo, humor, manipulación y obras de horror corporal (§3). No lleva la ropa de sus víctimas: conserva su modelo, su vestimenta y sus texturas originales (v4).
 > - El Carroñero es el antagonista principal.
@@ -17,7 +17,7 @@
 >
 > **Prevalece sobre** SCREENPLAY.md y CINEMATIC_STORYLINE.md. Bus 12, Ramón, Dani y la vigilia quedan en el historial de Git y fuera de la historia.
 >
-> **Originalidad:** no se reproducen escenas, diálogos, personajes, vehículos, música ni encuadres de Jeepers Creepers. La criatura se llama **El Carroñero** (EN: *the Scavenger*); el título es *The Scarecrow*. El modelo, la vestimenta, las texturas, el rig y las alas membranosas aprobadas no se modifican, y la criatura no lleva prendas ni accesorios añadidos.
+> **Originalidad y visión del propietario:** los personajes, el mundo, la criatura (El Carroñero, EN: *the Scavenger*), la Siete y la mitología son propios. Las secuencias de género que el propietario ha pedido de forma explícita (el descubrimiento desde la carretera de la figura que arroja cuerpos a un foso junto a su camión, y la persecución que desencadena) **se conservan tal como las ha pedido**, con puesta en escena propia. No se usan diálogos, música, matrículas ni planos copiados. **No se eliminan ni se alteran acontecimientos pedidos por el propietario sin su aprobación.** El modelo, la vestimenta, las texturas, el rig y las alas membranosas aprobadas no se modifican, y la criatura no lleva prendas ni accesorios añadidos.
 
 ---
 
@@ -193,7 +193,7 @@ Primero por el sonido y por sus obras. Después como silueta inmóvil a distanci
 - **La primera lectura:** el jugador puede pensar que es un hombre del pueblo; Nico pregunta si es Abel. La silueta escucha la pregunta por la ventanilla abierta, ladea la cabeza y sube el volumen de la canción.
 - **Por la radio CB:** el camión solo emite dos golpes.
 - **Su intención real:** no es cerrarles el camino al pueblo, sino **llevarlos** por el recorrido que preparó: el campo de Abel, la carretera y la estación donde Tomás desapareció. Los Ibarra no huyen de él: van exactamente adonde él quiere.
-- **El descubrimiento (acto I, §6.1 I-c):** desde la FM 9, a 400 metros y al anochecer, Lucía y Nico ven a una figura descargar fardos de la Siete sobre la cinta transportadora de la desmotadora. No le ven la cara, no pueden juzgar su escala y no entienden qué son los fardos. El piloto rojo de la cámara los delata, y empieza la persecución.
+- **El descubrimiento (acto I, §6.1 I-c):** desde la FM 9, a 350 metros y al anochecer, Lucía y Nico ven a una figura arrojar fardos desde la Siete a un foso de la desmotadora. No le ven la cara, no pueden juzgar su escala y no entienden qué son los fardos. El piloto rojo de la cámara los delata, y empieza la persecución.
 - **La revelación (acto III, §7 III-c):** escondidos en la desmotadora, la ven de cerca descargar un cuerpo y volver a la cabina. Comprenden lo que vieron desde la carretera y que era ella quien los perseguía. Hasta entonces creen que el conductor es un hombre del pueblo.
 
 ### Celso Velasco · 58 · antagonista humano secundario (revelado en el acto IV)
@@ -229,7 +229,7 @@ Las duraciones son de juego medio, explorando sin prisa; los rangos dependen de 
 | Bloque | Acto | Lugar | Duración |
 |---|---|---|---|
 | **Apertura** | Prólogo · *La ropa de Abel* | Campo de Abel: pivotes, caseta de bombeo y transformador | 5–7 min, más 40 s de vuelo y título |
-| | I · *FM 9* | Carretera, gasolinera, campo de Abel, desmotadora a lo lejos, persecución | 11–15 min |
+| | I · *FM 9* | Carretera, gasolinera, campo de Abel, el foso de la desmotadora a lo lejos, persecución | 11–15 min |
 | | II · *La estación* | Estación de bombeo del distrito | 18–24 min |
 | | **Total de la apertura** | | **34–46 min** |
 | **Noche** | III · *Lo que hay debajo* | Capilla de San Isidro y desmotadora abandonada | 30–40 min |
@@ -418,49 +418,65 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
   - **Nico:** «Lucía. En la cinta no está. Lo estoy viendo ahí y en la cinta no está.» / "Lucía. It's not on the tape. I'm looking right at it and it's not on the tape."
   - **Lucía:** «Sube al carro. Ya.» / "Get in the truck. Now."
 
-**I-c · La desmotadora (el descubrimiento, 2–3 min).** Es el detonante de la persecución.
-- **Lugar (diseño original):** la **desmotadora Harrow Co-op Gin No. 2**, cerrada desde 1979, a 400 metros de la FM 9 (km 8), al otro lado de un campo de algodón sin cosechar.
-  - Es una nave de chapa ondulada de tres alturas con el tejado hundido en un extremo.
-  - Tiene una **cinta transportadora de módulos** a la intemperie, que sube en diagonal desde el patio hasta una boca oscura en el costado de la nave.
-  - En el patio hay una báscula de camiones, la caseta de la báscula y un poste con un foco de trabajo amarillo que alguien ha vuelto a conectar.
-  - Detrás, contra el cielo, los conductos de aspiración de la desmotadora se recortan como tubos de órgano.
-- **Hora y luz:** 19:25, tres minutos después de la puesta de sol. El cielo detrás de la nave es una franja naranja sobre azul oscuro. Todo lo que hay en el patio es silueta, salvo lo que toca el foco amarillo. Entre la carretera y la nave, el algodón abierto refleja la última luz como un campo de nieve sucia, y el polvo del patio cuelga bajo el foco.
-- **Cómo lo ven:** Nico está filmando el atardecer sobre el algodón por la ventanilla, con el zoom de la Hi8.
-  - **Nico:** «Para… para un segundo. Hay alguien en la desmotadora vieja. Lleva cuarenta años cerrada.» / "Stop… stop a second. There's someone at the old gin. It's been shut for forty years."
-  - Si Lucía para en el arcén, el motor queda al ralentí. Si no para, la escena ocurre igual en marcha, más breve y vista de refilón.
-- **Lo que ven** (a 400 metros a simple vista, o en el visor, con el zoom al máximo, grano de vídeo, temblor de la mano de Nico y el autoenfoque buscando):
-  1. **La Siete** está aparcada junto a la báscula, con el depósito iluminado de lado por el foco. Tiene la escotilla abierta y la escalerilla en sombra. Lucía no la reconoce todavía: es una cisterna del distrito, como tantas.
-  2. **Una figura alta** baja de lo alto del depósito con un fardo largo de arpillera a la espalda. Lo deja sobre la cinta transportadora y lo coloca con cuidado, como quien endereza un colchón.
-  3. La cinta está en marcha, con un traqueteo metálico que llega con medio segundo de retraso por la distancia, y sube el fardo despacio hacia la boca oscura de la nave. Hay **otro fardo** ya a mitad de la subida. Al llegar arriba, el primero vuelca dentro y desaparece.
-  4. La figura vuelve a subir al depósito. **Sus proporciones no se pueden juzgar:** está a contraluz, lejos, entre polvo, y no hay nada a su lado que dé escala salvo el camión. El visor no ayuda, porque el autoenfoque se va al foco y la figura se queda borrosa.
-- **El diálogo** es lo que ellos creen ver, no lo que es:
-  - **Lucía:** «Será alguien tirando basura. Gente de por aquí.» / "Someone dumping trash. Local folks."
-  - **Nico:** «¿En una desmotadora cerrada? ¿Con un camión del distrito?» / "At a closed gin? With a district truck?"
-  - El tercer fardo resbala en la cinta y **algo se sale de la arpillera**: una mano, o un guante, o una manga. A esa distancia no se puede saber. La figura lo recoloca sin prisa.
-  - **Nico** (muy bajo): «Lucía… eso era un brazo.» / "Lucía… that was an arm."
-  - **Lucía:** «No. No era nada. Apaga eso.» / "No. It was nothing. Turn that off."
-- **El detonante: la luz roja.** En la penumbra azul de la cabina, la única luz es **el piloto rojo de grabación** de la Hi8, a la altura de la ventanilla.
-  - La figura, en lo alto del depósito, **se detiene**.
-  - No se gira de golpe. Endereza el cuerpo despacio y la cabeza se orienta hacia la carretera: una silueta inmóvil contra el cielo naranja, como uno más de los espantapájaros del algodón.
-  - La cinta transportadora sigue subiendo el último fardo, que nadie vigila.
-  - Diez segundos sin que nada se mueva. Es el plano que el jugador debe recordar.
-  - **Nico** (sin apartar el ojo del visor): «Nos está mirando.» / "It's looking at us."
-  - **Lucía:** «Apágala. Nico, apágala.» / "Turn it off. Nico, turn it off."
-- **El foco amarillo del patio se apaga.** La desmotadora desaparece en la oscuridad. Solo quedan la franja naranja del cielo y la silueta de los conductos. Se oye un motor diésel que arranca.
-- *Por qué así:*
-  - **Descubren algo que no entienden.** Han visto a alguien deshacerse de bultos que podrían ser cuerpos, con un camión del distrito, en un lugar donde no debería haber nadie. Ni la cara, ni la escala, ni la naturaleza de la figura se pueden leer.
-  - **Los delata la cámara de Tomás.** La herramienta con la que Nico intenta entender el mundo es la que los señala. El motivo de la persecución es narrativo, no un temporizador: **son testigos, y han tocado lo suyo** (§3.2, territorialidad).
-  - **El jugador puede o no haber parado.** Si Lucía no paró, la luz roja los delata igual, en marcha, y la persecución empieza con menos distancia.
-- **Lo que se queda en la cinta de Nico:** cuarenta segundos de imagen temblorosa, desenfocada y con grano: un camión, un foco y una figura que no se puede identificar. Más adelante es una prueba que se puede enseñar a Reyes (acto IV) y que no demuestra nada sin contexto.
-- **Originalidad, frente a la referencia de género:**
-  - el lugar es una desmotadora agrícola;
-  - el método es una cinta transportadora de módulos;
-  - los ven a 400 metros y a través de un visor;
-  - el detonante es el piloto de grabación;
-  - nadie vuelve a investigar: los hermanos **huyen**, y no regresan a la desmotadora hasta el acto III, por otra razón (Inés).
+**I-c · El foso (el descubrimiento, 2–3 min).** Es el detonante de la persecución principal.
+
+**Lugar:** la **desmotadora Harrow Co-op Gin No. 2**, cerrada desde 1979, a 350 metros de la FM 9 (km 8), al otro lado de un campo de algodón sin cosechar.
+- **La nave:** de chapa ondulada, de tres alturas, con el tejado hundido en un extremo y los conductos de aspiración recortados contra el cielo.
+- **El patio:** delante está la báscula de camiones y, junto a ella, **el foso de descarga**. Es una boca rectangular de hormigón de cuatro metros, con la reja oxidada arrancada y apoyada en la pared, que baja a oscuras hacia el foso de semillas bajo la nave. Del borde sale un olor que llega hasta la carretera cuando se baja la ventanilla.
+- **La luz:** un poste con un foco de trabajo amarillo, que alguien ha vuelto a conectar, ilumina el borde del foso y el costado de la cisterna.
+
+**Hora y luz:** 19:25, tres minutos después de la puesta de sol.
+- El cielo detrás de la nave es una franja naranja que se apaga sobre un azul profundo, y la primera estrella está encima del tejado hundido.
+- Todo lo que hay en el patio es silueta, salvo lo que toca el foco amarillo: el borde del foso, el polvo suspendido y la chapa del depósito.
+- Entre la carretera y la nave, el algodón abierto refleja la última luz como un campo de nieve sucia. La luz azul de la cabina de los Ibarra contrasta con el ámbar del foco: dos temperaturas de color separadas por el campo.
+
+**La carretera:** solitaria, recta y sin otro vehículo en kilómetros. Los postes de teléfono pasan uno a uno. Es el momento más tranquilo del acto I, justo después de la conversación sobre los espantapájaros: el silencio entre los hermanos es cómodo por primera vez.
+
+**Cómo lo ven:** Nico está filmando el atardecer sobre el algodón por la ventanilla, con la cámara Hi8 de Tomás.
+- **Nico:** «Para… para un segundo. Hay alguien en la desmotadora vieja. Eso lleva cerrado desde antes de que naciéramos.» / "Stop… stop a second. There's someone at the old gin. That place has been shut since before we were born."
+- Lucía reduce la marcha y se detiene en el arcén con el motor al ralentí. Si el jugador no para, la escena ocurre igual en marcha, más breve y vista por la ventanilla, y Nico se gira en el asiento para no perderla.
+
+**Lo que ven**, a 350 metros a simple vista o por el visor con el zoom al máximo (grano de vídeo, temblor de la mano de Nico y el autoenfoque buscando):
+1. **La Siete** está aparcada junto al foso, con el foco dándole de lado y la escotilla del depósito abierta. Para Lucía es una cisterna del distrito, como tantas.
+2. **Una figura alta**, de pie sobre el depósito, sube un fardo largo de arpillera desde la escotilla. Lo sostiene un momento contra el cielo naranja y **lo arroja al foso**. El fardo cae, y el golpe sordo contra el fondo llega a la carretera con un segundo de retraso.
+3. La figura baja por la escalerilla, rodea el depósito y saca otro fardo de la caja de herramientas del camión. Lo lleva **arrastrando hasta el borde del foso** y lo empuja con el pie.
+4. **Sus proporciones no se pueden juzgar.** Está a contraluz, lejos, entre polvo, y no hay nada a su lado que dé escala salvo el camión. Los hermanos no le ven la cara. Por el visor, el autoenfoque se va al foco y la figura queda borrosa.
+
+**Lo que dicen** (lo que creen ver, no lo que es):
+- **Lucía:** «Será alguien tirando basura. Gente de por aquí.» / "Someone dumping trash. Local folks."
+- **Nico:** «¿En una desmotadora cerrada? ¿Con un camión del distrito?» / "At a closed gin? With a district truck?"
+- El tercer fardo **se abre al caer por el borde** y, durante un instante, bajo el foco, asoma algo pálido que podría ser una mano.
+- **Nico** (muy bajo): «Lucía… eso era una mano.» / "Lucía… that was a hand."
+- **Lucía:** «No. No era nada. Apaga eso.» / "No. It was nothing. Turn that off."
+
+**Cómo se da cuenta de ellos.** En la penumbra de la cabina hay dos luces que no deberían estar: **el piloto rojo de grabación** de la Hi8, a la altura de la ventanilla, y las luces de freno de la pickup, que Lucía mantiene pisadas.
+- La figura, al borde del foso, **se detiene a mitad de un movimiento**, con el último fardo todavía en la mano.
+- No se gira de golpe. Endereza el cuerpo despacio y la cabeza se orienta hacia la carretera: una silueta inmóvil contra el cielo naranja, como uno más de los espantapájaros que salpican el algodón.
+- **Suelta el fardo dentro del foso sin mirarlo.**
+- Diez segundos sin que nada se mueva. Es el plano que el jugador debe recordar.
+- **Nico** (sin apartar el ojo del visor): «Nos está mirando.» / "It's looking at us."
+- **Lucía:** «Apágala. Nico, apágala.» / "Turn it off. Nico, turn it off."
+- **El foco amarillo se apaga.** El patio desaparece y solo quedan la franja de cielo y los conductos recortados. Se oye un motor diésel que arranca. Lucía mete primera y la pickup patina en la grava del arcén antes de agarrar el asfalto.
+
+**Dirección cinematográfica de la escena**
+- **Cámara:** primera persona de Lucía, con el plano partido: a la izquierda, la cabina en azul; a la derecha, la ventanilla abierta con el patio en ámbar a lo lejos. El jugador puede mirar a Nico, al visor o al patio.
+  - Si mira el visor de Nico, la imagen pasa a vídeo Hi8: grano, líneas, autoenfoque y el contador de tiempo.
+  - Ver la escena por el visor da más detalle, pero el piloto rojo sigue encendido todo el tiempo que se graba.
+- **Sonido:**
+  - el ralentí de la pickup;
+  - los grillos del algodón;
+  - el zumbido lejano del foco;
+  - los golpes de los fardos en el fondo del foso, con el retraso de la distancia (unos 1,0 s a 350 m);
+  - la respiración de Nico;
+  - la radio, que Lucía baja sin darse cuenta;
+  - cuando la figura se detiene, **los grillos más cercanos al patio se callan en una onda** que avanza por el algodón hacia la carretera.
+- **Animación de la figura:** trabaja con una economía de movimiento que da miedo: levanta, arroja y vuelve sin esfuerzo aparente. El peso de los fardos se lee en cómo se dobla la arpillera y en cómo caen; la figura apenas se inmuta. Al detenerse, la quietud es absoluta (estado de acecho, §3.2).
+- **Física:** los fardos son cuerpos simulados dentro de arpillera, con un ragdoll restringido. Caen, chocan con el borde, se doblan y se deslizan. Ninguno cae igual dos veces.
+- **Por qué los persigue:** han visto lo que no debían, y él lo vive como una intrusión en lo suyo (territorialidad, §3.2). Además, la pickup lleva la cámara de Tomás, que es suya. *(Esto último el jugador no puede saberlo todavía.)*
+- **Lo que se queda en la cinta de Nico:** cuarenta segundos temblorosos, con grano y desenfocados: un camión, un foco, un foso y una figura que se detiene. Más adelante es una prueba que se puede enseñar a Reyes (acto IV) y que no demuestra nada sin contexto.
 
 **I-d · Faros.** Unos faros de trabajo se encienden en el camino de acceso de la desmotadora y bajan hacia la FM 9 por el borde del campo de algodón. El ruido del diésel llega antes que la forma. Lucía arranca.
-- *Por qué:* la figura ha dejado su trabajo a medias para ir a por ellos. El camión sale a la carretera a 200 metros por detrás.
+- *Por qué:* la figura ha dejado su trabajo a medias para ir a por ellos. El camión baja por el camino de acceso de la desmotadora con los faros de trabajo barriendo el algodón, y sale a la carretera a 200 metros por detrás. En el retrovisor, el polvo que levanta se ilumina con sus propias luces.
 - *Juego:* el camión se coloca a 40 metros de ellos. Si Lucía acelera, acelera; si frena, frena; si se aparta al arcén, se detiene detrás con los faros encendidos y no baja nadie. La radio de la pickup, que está en el canal CB del pueblo porque es la radio de la tienda, emite **dos golpes**.
   - **Nico:** «Es el de la desmotadora. Es el mismo camión.» / "It's the one from the gin. It's the same truck."
   - **Lucía:** «Pon el seguro.» / "Lock your door."
@@ -468,7 +484,7 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
 - **El conductor nunca se ve.** El parabrisas es una capa de barro seco y polvo de sorgo, los faros de trabajo deslumbran y la cabina va a oscuras. Si el camión se pone en paralelo, solo se adivina una silueta alta y encorvada contra el techo de la cabina, sin rasgos.
   - **Nico:** «¿Es alguien del pueblo? ¿Es el señor Abel?» / "Is it somebody from town? Is it Mr. Abel?"
   - **Lucía:** «No lo mires.» / "Don't look at him."
-  - *Dirección:* los hermanos dan por hecho que el hombre de la desmotadora es quien conduce, y que es un hombre. La pregunta de qué era lo que vieron queda abierta. Nada en el acto I la responde.
+  - *Dirección:* los hermanos dan por hecho que la figura del foso es quien conduce, y que es un hombre. La pregunta de qué era lo que vieron queda abierta. Nada en el acto I la responde.
 
 **I-e · La persecución (sistémica, 4–6 min).** El camión no quiere estrellarlos: **los aparta del pueblo** y los empuja hacia los campos.
 - *Lo que intuye el jugador:* el camión solo ataca cuando la pickup va hacia Gilead. A veces apaga los faros y sigue conduciendo a oscuras a 80 km/h, lo que ningún hombre se atrevería a hacer, y conoce los atajos: si lo pierden de vista, puede aparecer **delante**, parado en un cruce con los faros encendidos.
@@ -497,6 +513,64 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
   1. **Insistir hacia Gilead:** el camión aumenta la presión. Un jugador hábil puede ganar terreno hasta el puente del canal (km 20), pero el puente está cortado con vallas de obra, puestas esta tarde por el condado: otra señal de complicidad. Hay que volver y cruzarse con el camión de frente.
   2. **El camino del distrito de aguas** (km 14): tierra estrecha entre acequias, hacia la estación de bombeo donde trabajaba Tomás. Lucía lo conoce, porque lo recorría para llevarle la comida. Es la salida principal.
   3. **Salir al campo (fallo recuperable):** la pickup queda en el maíz. El camión se detiene en la carretera con los faros de trabajo sobre el campo, como un foco que ciega. **Se oye abrirse la puerta de la cabina**, pero la luz no deja ver quién baja. Después, el maíz cruje acercándose. El jugador debe volver a la carretera antes de que llegue. Tras un segundo fallo, la pickup queda dañada y la escena continúa en I-g desde otra entrada. *(Lo que baja del camión no se ve nunca. Al volver al asfalto, la cabina vuelve a estar ocupada.)*
+
+**Dirección de la persecución (calidad, tensión, luz, animación y física)**
+
+*Luz.* La persecución empieza en el crepúsculo azul (19:28) y termina casi de noche (19:34). La luz baja minuto a minuto, y eso aumenta la tensión.
+- **Faros de la Siete:** cuatro focos de trabajo sobre la cabina y dos faros bajos. Cuando están detrás, inundan la cabina de la pickup y proyectan hacia delante las sombras de los reposacabezas y de las cabezas de los hermanos. Lucía ve su propia sombra sobre el salpicadero.
+- **Faros apagados:** el mundo cae de golpe al azul. Solo quedan las luces de la pickup y el resplandor de los instrumentos. El camión se vuelve un volumen negro que se percibe por el sonido y por cómo tapa el horizonte en el retrovisor.
+- **Retrovisores:** son funcionales y renderizados. En el interior se ve el camión entero; en el lateral, la rueda delantera de la Siete a un metro, girando.
+- **Polvo:** la Siete levanta polvo de los arcenes que sus propios faros iluminan, y la pickup lo atraviesa cuando la presión la saca del asfalto.
+
+*Cámara.* Primera persona de Lucía, montada en el chasis. Cuello, hombros y manos responden a la aceleración real mediante resortes amortiguados:
+- frenar: el cuerpo se va hacia delante y el cinturón lo sujeta;
+- curva: inclinación lateral;
+- golpe: impulso direccional proporcional al contacto.
+
+La mirada es libre e independiente del volante. **Nunca se roba el control.** Mirar atrás para ver el camión cuesta precisión al volante: es una decisión de juego.
+
+*Animación de los ocupantes.*
+- **Manos de Lucía:** siguen el volante con IK, con correcciones rápidas en los derrapes. Cambian de agarre en las curvas cerradas. Tras un golpe fuerte, durante un segundo, los nudillos aparecen blancos y el agarre tiembla.
+- **Nico:** se agarra al asidero del techo y apoya el pie en el salpicadero.
+  - En los golpes, su cuerpo se mueve con la inercia y el cinturón lo frena.
+  - Se gira a mirar atrás y vuelve.
+  - Grita según la energía del impacto (tabla de reacciones).
+  - **Nunca suelta la cámara**: la aprieta contra el pecho.
+- **Objetos sueltos en la cabina:** la nevera, los mapas y una lata. Son física pura, no animación: vuelan en cada impacto.
+
+*Física.*
+- **Masas:** 9.500 kg de cisterna, con el depósito parcialmente cargado y el centro de masa alto, contra 1.850 kg de pickup.
+- **La Siete:** gira tarde y frena largo, pero empuja como una pared.
+- **Contactos:** colisiones de cajas orientadas con barrido y subpasos. El impulso se calcula con la normal, la velocidad relativa y las masas e inercias reales, más fricción.
+  - Un contacto excéntrico produce giro.
+  - Un golpe trasero a 20 km/h de diferencia hace patinar la trasera.
+  - Un roce lateral a velocidad parecida empuja sin girar.
+- **Superficies:** el asfalto agarra, la grava del arcén resbala y el algodón frena y tira de la dirección.
+- **Daños persistentes:**
+  - la aleta y el paragolpes se hunden donde golpean;
+  - el cristal trasero se agrieta con un golpe fuerte y estalla con el segundo;
+  - un neumático tocado tira hacia su lado;
+  - el radiador perforado deja una estela de vapor y limita el tiempo útil del motor.
+- **Comprobación:** cada contacto se registra (masas, delta‑v, giro inducido, penetración y daño) para afinar la sensación y verificar que no hay golpes guionizados.
+
+*Sonido.*
+- **El diésel de la Siete:** posicional y enorme, ocluido por la carrocería de la pickup y más presente por la ventanilla trasera rota.
+- **Golpes:** metal contra metal con la energía real del contacto, cristal, el chasquido de la suspensión al tocar el tope y el traqueteo de la cabina.
+- **Neumáticos:** el silbido del deslizamiento sube con el ángulo de derrape.
+- **La CB:** los dos golpes suenan solo una vez, al principio.
+- **Música:** ninguna durante la persecución. Tras cada golpe fuerte llegan medio segundo de silencio relativo y la respiración de Lucía.
+
+*Ritmo.* La persecución se estructura por posición en la carretera, no por tiempo:
+
+| Tramo | Kilómetros | Qué ocurre |
+|---|---|---|
+| Presión | km 8–10 | Se acerca y prueba distancias. |
+| Primer contacto | km 10–12 | Roces y golpes traseros. |
+| Desaparición | km 12–13 | Apaga los faros. |
+| Bloqueo | km 13–14 | Sale de frente en el cruce (I-f). |
+| Desvío | km 14 | El camino del distrito. |
+
+Entre tramos hay respiros de 15–30 s con la carretera vacía, que son los más tensos.
 
 **I-f · El último empujón.** Es el clímax físico del acto, en el tramo largo antes del km 14. El camión lleva un minuto pegado a la aleta trasera y la pickup ya tiene el radiador perforado y un neumático tocado. En la recta, el camión **apaga los faros y desaparece del retrovisor**. Silencio de motor. Diez segundos. Veinte.
 - *Por qué:* no es un juego. Ha tomado el camino de servicio paralelo, que conoce, y los espera en el cruce del km 14 para cerrarles la única salida que queda hacia Gilead.
@@ -576,7 +650,7 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
 - Reyes los lleva a la capilla de San Isidro, a las afueras, en lugar de al pueblo. Lo hace "porque es piedra y tiene puerta de roble". Los deja dentro y cierra con llave desde fuera.
   - **Reyes:** «Hasta las seis. Lo siento de verdad.» / "Until six. I really am sorry."
   - Es la primera traición clara de alguien con uniforme.
-- Desde el campanario, la única ventana a la que se llega, Lucía ve a medio kilómetro la **desmotadora de algodón abandonada** de 1926. Es **la misma desmotadora que vieron desde la carretera**, ahora vista desde el otro lado. El foco amarillo del patio vuelve a estar encendido y la cinta transportadora, parada. Lucía piensa que el hombre del camión está allí. Por la radio de la patrulla, que Reyes olvidó en la sacristía, se oye a una mujer susurrar en el canal de la cuadrilla: «¿Abel? Abel, ¿eres tú? Estoy abajo.» Es Inés.
+- Desde el campanario, la única ventana a la que se llega, Lucía ve a medio kilómetro la **desmotadora de algodón abandonada** de 1926. Es **la misma desmotadora que vieron desde la carretera**, ahora vista desde el otro lado. El foco amarillo del patio vuelve a estar encendido sobre el foso. Lucía piensa que el hombre del camión está allí. Por la radio de la patrulla, que Reyes olvidó en la sacristía, se oye a una mujer susurrar en el canal de la cuadrilla: «¿Abel? Abel, ¿eres tú? Estoy abajo.» Es Inés.
 - *Por qué van:* Lucía podría quedarse encerrada hasta las seis, que es lo que el pueblo quiere. Va porque alguien está vivo, y porque quiere verle la cara al hombre del camión. Bajan del campanario por la cuerda de la campana, que suena una vez.
 - La desmotadora es **el taller** de la criatura (§3.6). Lucía recorre setenta años de sus obras: la mesa de domingo, el coro y el retablo de la cosecha. Abel está en la prensa, a medio coser, y es la primera vez que el jugador entiende qué hace con los cuerpos. Por último aparecen **las tres sillas** frente a la ventana: una figura con la chaqueta de Tomás y la cara tapada, dos sillas vacías y la foto de los hermanos clavada con una aguja de colchonero.
   - *Por qué:* es la escena central del misterio de Tomás. Lucía no puede saber si la figura es él, y no se atreve a levantar el saco. El jugador puede intentarlo, pero en ese momento se oye la Siete arrancar en el muelle, maniobrar y dar marcha atrás hasta la puerta de la nave, y hay que esconderse. **La duda es parte de la obra:** él quiere que Lucía no lo sepa.
@@ -584,7 +658,7 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
   1. La cisterna queda parada con el motor al ralentí y los faros de trabajo apuntando dentro de la nave, contra el polvo de algodón suspendido.
   2. **La puerta de la cabina se abre.** Lo que baja no es un hombre. Se despliega más alto que la cabina y apoya un pie y luego el otro con un peso que hace crujir la grava del muelle.
   3. Sube por la escalerilla del depósito sin usar las manos más que para equilibrarse y abre la escotilla. **Saca un cuerpo envuelto en arpillera** y lo deja caer al muelle. Por la gorra que asoma, es el camionero de grano que vio a Abel pedir ayuda y aceleró: haber mirado hacia otro lado no lo protegió. Lo arrastra con una mano, sin esfuerzo, hacia el foso.
-     - Ahora, a diez metros y bajo el foco, Lucía ve lo que desde la carretera no pudo ver: **los fardos de la cinta eran cuerpos, y la figura no era un hombre.**
+     - Ahora, a diez metros y bajo el foco, Lucía ve lo que desde la carretera no pudo ver: **lo que arrojaba al foso eran cuerpos, y la figura no era un hombre.**
   4. Vuelve al camión. Antes de subir se detiene, olfatea el aire hacia el altillo y escucha. Los hermanos no respiran. **Sube a la cabina**, cierra la puerta y la luz del salpicadero le dibuja la silueta encorvada contra el techo: **la misma silueta que vieron en la FM 9**.
   5. La Siete se aleja hacia los campos con los faros apagados.
   - **Nico** (muy bajo): «Era él. En la desmotadora. En la carretera. Todo el tiempo era él.» / "It was him. At the gin. On the road. It was him the whole time."
@@ -667,7 +741,7 @@ El único final completo exige no abandonar a nadie, **incluido el culpable**. E
 ### 9.1 Estructura modular
 - **Un nivel persistente por acto**, con World Partition y Data Layers para los estados del mundo: hora, viento, compuertas abiertas, pueblo cerrado y vehículos dañados.
 - **Estado narrativo** con Gameplay Tags (`Story.Act.II`, `Choice.Ines.Rescued`, `Ally.Reyes`, `Marked.Nico`, `Wind.Arrived`…) en un *StorySubsystem* guardado en cada punto de control. Cada módulo lee y escribe solo sus tags, así que los actos se pueden probar sueltos.
-- **Cada escena es un módulo** con un ID, sus condiciones de entrada y de salida, sus assets y su Sequencer. Ejemplos: `P0_Clothes`, `I_PorchTape`, `I_AbelField`, `I_GinSighting`, `I_Headlights`, `I_Chase`, `I_LastPush`, `I_Turnoff`, `II_Ledger`, `II_Tape1`, `II_StationHunt`, `II_Gates`, `II_Patrol`, `III_Chapel`…
+- **Cada escena es un módulo** con un ID, sus condiciones de entrada y de salida, sus assets y su Sequencer. Ejemplos: `P0_Clothes`, `I_PorchTape`, `I_AbelField`, `I_PitSighting`, `I_Headlights`, `I_Chase`, `I_LastPush`, `I_Turnoff`, `II_Ledger`, `II_Tape1`, `II_StationHunt`, `II_Gates`, `II_Patrol`, `III_Chapel`…
 - **Puntos de control:** al final del prólogo, del desvío, de la estación y de cada acto. Al volver a uno se restablecen la física, los daños, el audio y la memoria de la IA a su estado guardado.
 
 ### 9.2 Física
@@ -704,7 +778,7 @@ El único final completo exige no abandonar a nadie, **incluido el culpable**. E
 - **Director de ritmo:** los respiros tienen una causa dentro del mundo: tiene que descargar, comer, mover la Siete o cambiar de territorio. Siempre tiene una trayectoria física y nunca se teletransporta.
 - **La Siete (conducida por El Carroñero; es el mismo agente, que entra y sale de la cabina):** estados `Vigilar a oscuras`, `Seguir`, `Bloquear hacia Gilead`, `Empujar hacia los campos`, `Atajar` (cortar el paso por caminos paralelos), `Deslumbrar` (faros de golpe), `Esperar con el motor en marcha`, `Bajar de la cabina` (fuera de la vista de los hermanos durante el acto I) y `Recuperar el camión`.
   - Durante el acto I, la cabina nunca se ilumina ni se ve desde un ángulo que revele al conductor.
-  - **I_GinSighting:** la figura de la desmotadora es la criatura en `Acecho`/trabajo, con una rutina de descarga (subir al depósito, bajar el fardo, colocarlo en la cinta). Percibe el piloto rojo de la cámara como un estímulo de luz a 400 m solo si el jugador graba más de 3 s, o si la pickup se detiene más de 8 s; si el jugador no se detiene, se usa el evento de paso. Entonces pasa a `Territorialidad` y apaga el foco (interacción con el mundo), sube a la cabina fuera del ángulo visible desde la FM 9 y sale con la Siete. La silueta se renderiza con un LOD y una luz que impiden leer rostro y escala.
+  - **I_PitSighting:** la figura de la desmotadora es la criatura en `Acecho`/trabajo, con una rutina de descarga (subir al depósito, sacar el fardo, arrojarlo al foso; arrastrar otro desde la caja de herramientas). Percibe el piloto rojo de la cámara y las luces de freno como estímulos de luz a 350 m solo si el jugador graba más de 3 s, o si la pickup se detiene más de 8 s; si el jugador no se detiene, se usa el evento de paso. Entonces pasa a `Territorialidad` y apaga el foco (interacción con el mundo), sube a la cabina fuera del ángulo visible desde la FM 9 y sale con la Siete. La silueta se renderiza con un LOD y una luz que impiden leer rostro y escala.
   - Dentro de la cabina, su oído se reduce por el motor (§3.4.7).
   - El ritmo lo marcan la posición en la ruta y la dirección del jugador, no un número de golpes.
   - Nunca embiste de frente.
