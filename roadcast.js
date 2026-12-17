@@ -5,12 +5,12 @@ function roadActor(parts,operator=false){
  const root=new T.Group(),torso=group(root,0,.92,0),head=group(torso,0,.68,0);
  const part=name=>parts.getObjectByName(name).clone();
  const arms=[],legs=[],elbows=[];
- torso.add(part(operator?'uniform':'jacket'),part('seams'),part('gussets'));
+ torso.add(part('jacket'),part('seams'),part('gussets'));
  head.add(part(operator?'deputy':'head'),part('mouth'),part('lashes'));
  if(!operator)head.add(part('baseball'));
  for(const side of [-1,1]){
   const arm=group(torso,side*.222,.58,0);arm.scale.x=side;
-  const cloth=operator?'cotton':'';
+  const cloth='';
   arm.add(part(cloth+'sleeve'));
   const bend=group(arm,.03,-.29,.02),hand=part('hand');
   bend.add(part(cloth+'forearm'),hand);hand.scale.x=-1;hand.position.set(.025,-.33,.025);

@@ -201,7 +201,7 @@ function countryside(scene,assets,compact){
   const obj=assets[name].clone();obj.position.set(R.x(s)+d,R.ground(s,d),-s);
   obj.rotation.y=angle;obj.traverse(o=>{if(o.isMesh)o.receiveShadow=o.castShadow=true});scene.add(obj);return obj
  }
- const pump=prop('pumphouse',R.end-8,30,-1.14);prop('harrow',R.end-21,33,-.7);
+ const pump=prop('pumphouse',R.end-8,30,-PI/2-Math.atan(R.slope(R.end-8)));prop('harrow',R.end-28,37,-.7);
  prop('harrow',51,-14,.79);prop('pumphouse',63,-22,1.16);
 
  // Enamel markers stay outside the drivable shoulder.

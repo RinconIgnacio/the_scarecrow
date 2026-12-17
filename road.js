@@ -8,21 +8,141 @@
  const t=(es,eng)=>en?eng:es;
  $('steady').checked=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const input={throttle:0,brake:0,steer:0,assist:true};
+ const saveKey='the-scarecrow.route9.intake.v1';
+ let set,phase='intro',elapsed=0,played=false,walk,recorded=false,scare=0;
+ const caption=$('caption'),action=$('action');
+ function saved(){
+  try{
+   const entry=JSON.parse(localStorage.getItem(saveKey));
+   if(Number.isFinite(entry?.s)&&Math.abs(Route.end-entry.s)<=38&&Number.isFinite(entry.lane)&&Math.abs(entry.lane-17.45)<3.1)return entry
+  }catch{}
+ }
+ function stage(name){
+  $('gas').textContent=name==='foot'?'↑':'GAS';$('brake').textContent=name==='foot'?'↓':t('Freno','Brake');
+  phase=name;elapsed=0;release();$('drive').dataset.phase=name;
+  action.hidden=true;caption.textContent='';$('titleCard').hidden=true;
+  line='';lineUntil=0;cues.clear();look.yaw=look.pitch=0;
+  set.worker.root.visible=set.beast.visible=false;
+  pose.car.visible=pose.contact.visible=name!=='intro';
+  set.door.rotation.y=name==='intro'?0:-1.57;
+  set.yard.visible=name!=='road';
+  threat.rival.visible=threat.shadow.visible=false;
+  if(name!=='road'){idle.pause();if(gain)gain.gain.value=0}
+  else{played=true;idle.play().catch(()=>{})}
+ }
+ function startDrive(){
+  mix?.reset();stage('road');set.yard.visible=true;
+  set.wind.value=18;set.light.intensity=1.4;
+  try{localStorage.setItem('the-scarecrow.route9.seen','yes')}catch{}
+ }
+ function beforeRoad(dt){
+  elapsed+=dt;
+  const at=(s,fn)=>{if(elapsed>=s&&elapsed-dt<s)fn()};
+  if(mix)mix.master.gain.value=$('level').value/100;
+  at(.52,()=>{mix?.play('wind',.72,0,1,16);mix?.play('generator',.44,-.3,1,16)});
+  at(4,()=>mix?.play('pipe',.43,.4));
+  at(9,()=>say('state',elapsed));
+  at(14,()=>mix?.play('static',.34,.3,1,2.6));
+  at(24,()=>mix?.play('pipe',.42,-.5,.67));
+  at(30,()=>mix?.play('grass1',.9,.7,.79));
+  at(37,()=>mix?.play('wings',.73,.6));
+  at(39.8,()=>mix?.play('door',.8));
+  at(45.5,()=>mix?.play('rattle',.54,-.4,.66));
+  at(51,()=>mix?.play('static',.36,.26,1,7));
+  at(53,()=>mix?.play('pipe',.82,.32));
+  at(53.48,()=>mix?.play('pipe',.82,.32));
+  at(55,()=>mix?.play('pipe',.96,.32));
+  at(57.5,()=>mix?.play('music/hunt',.28,0,1,4.5));
+  const yard=set.yard.position;
+  land.update({x:yard.x,y:yard.y,s:-yard.z,time:Math.min(17,elapsed)});
+  set.intro(elapsed,$('steady').checked);
+  caption.textContent=line&&elapsed<lineUntil?roadLines[line][+en]:'';
+  $('titleCard').hidden=elapsed<57.5;
+  if(elapsed>=62){startDrive();return}
+  renderer.render(scene,camera)
+ }
+ function park(){
+  const p=sim.state;
+  p.speed=p.side=p.spin=0;stage('park');mix?.reset();
+  land.update(p);pose(p,look,true,0);
+  $('speed').textContent='0 km/h';
+  action.textContent=t('Salir','Get out')+(mobile?'':'  [E]');action.hidden=false;
+  caption.textContent=t('La radio sigue encendida.','The radio is still on.');
+  try{localStorage.setItem(saveKey,JSON.stringify({s:p.s,lane:p.x-Route.x(p.s)}))}catch{}
+  renderer.render(scene,camera)
+ }
+ function exitTruck(){
+  stage('foot');const p=sim.state;
+  pose(p,look,true,1);
+  walk={x:p.x+2.14,s:p.s,yaw:0,tilt:-.08,step:0};
+  const point=set.local(2.35,1.09,3.84);
+  walk.yaw=Math.atan2(point.x-walk.x,-point.z-walk.s);
+  mix?.play('door',.76);mix?.play('wind',.58,0,1,0,true);mix?.play('static',.2,.42,1,0,true);
+  recorded=false;scare=0;say('stay',0)
+ }
+ function interact(){
+  if(status!=='drive'||action.hidden)return;
+  if(phase==='park')exitTruck();
+  else if(phase==='foot'){
+   if(recorded){pause('end');return}
+   recorded=true;scare=elapsed;mix?.play('cassette',.93);say('tape',elapsed);
+   action.hidden=true
+  }
+ }
+ action.onclick=interact;
+ function onFoot(dt){
+  elapsed+=dt;
+  const p=sim.state,w=walk,step=input.throttle-input.brake,old=w.step;
+  w.yaw+=input.steer*dt*1.86;
+  const nx=w.x+dt*step*2.8*Math.sin(w.yaw),ns=w.s+dt*step*2.8*Math.cos(w.yaw);
+  const pos=set.yard.worldToLocal(new T.Vector3(nx,0,-ns));
+  const dx=nx-p.x,ds=ns-p.s;
+  const blocked=Math.abs(dx*Math.cos(p.yaw)-ds*Math.sin(p.yaw))<1.46&&Math.abs(ds*Math.cos(p.yaw)+dx*Math.sin(p.yaw))<2.99;
+  if(!blocked&&Math.abs(pos.x)<61&&pos.z>3.12&&pos.z<25&&nx-Route.x(ns)>7&&!(Math.abs(pos.x-2.5)<1.08&&pos.z<4.45)&&!(Math.abs(pos.x+2.2)<.86&&pos.z<4.85)){
+   w.x=nx;w.s=ns;w.step+=Math.abs(step)*dt*2.73
+  }
+  if(Math.floor(w.step)!==Math.floor(old))mix?.play('grass'+(Math.floor(w.step)%2),.57);
+  const target=set.local(2.35,1.09,3.84),distance=Math.hypot(w.x-target.x,w.s+target.z);
+  const angle=Math.atan2(target.x-w.x,-target.z-w.s)-w.yaw;
+  const bearing=Math.atan2(Math.sin(angle),Math.cos(angle));
+  const can=distance<2.45&&Math.abs(bearing)<1.08;
+  if(distance<6&&!recorded&&!cues.has('signal')&&elapsed>lineUntil)say('signal',elapsed);
+  const since=elapsed-scare;
+  if(recorded){
+   for(const [i,when] of [4.9,5.38,6.9].entries())if(since>=when&&since-dt<when)mix?.play('pipe',.81,i===2?-.67:.2,.88);
+   if(since>=7.65&&!cues.has('answer'))say('answer',elapsed)
+  }
+  set.beast.visible=distance<10&&distance>4.6&&!recorded;
+  set.hunter(-.48,2.18,elapsed,.16);
+  set.wind.value=elapsed;set.light.intensity=1.8+Math.sin(elapsed*9)*.59;
+  camera.position.set(w.x,Route.ground(w.s,w.x-Route.x(w.s))+1.62+($('steady').checked?0:.019*Math.sin(w.step*Math.PI)),-w.s);
+  camera.rotation.set(w.tilt,-w.yaw,0,'YXZ');
+  action.hidden=recorded?since<10:!can;
+  action.textContent=(recorded?t('Guardar la cinta','Keep the tape'):t('Grabar la radio','Record radio'))+(mobile?'':'  [E]');
+  $('speed').textContent=recorded?'● REC':(Math.abs(bearing)<.24?'↑':bearing>0?'→':'←')+' '+Math.ceil(distance)+' m';
+  caption.textContent=line&&elapsed<lineUntil?roadLines[line][+en]:
+   recorded?t('Dos golpes. Luego uno. Tomás está debajo de la caseta.','Two knocks. Then one. Tomás is under the pump house.'):
+   t('Busca la luz de la radio','Find the radio light')+(mobile?'':'  ·  W/S  ·  A/D');
+  renderer.render(scene,camera)
+ }
+
  function labels(){
+  $('fresh').hidden=status!=='ready'||!saved();
+  $('fresh').textContent=t('Nueva partida','New game');
   document.documentElement.lang=en?'en':'es';$('lang').textContent=en?'ES':'EN';
   $('chapter').textContent=status==='wreck'?t('Motor averiado','Engine failure'):status==='miss'?t('Pasaste la salida','Missed the turn'):status==='end'?t('Ruta 9 · Fin de la prueba','Route 9 · End of preview'):t('Ruta 9','Route 9');
-  $('play').textContent=({loading:t('Cargando…','Loading…'),ready:t('Conducir','Drive'),pause:t('Seguir','Resume'),wreck:t('Reintentar','Retry'),miss:t('Reintentar','Retry'),end:t('Volver a conducir','Drive again'),error:t('Reintentar','Retry')})[status];
+  $('play').textContent=({loading:t('Cargando…','Loading…'),ready:saved()?t('Continuar · 9B','Continue · 9B'):t('Jugar','Play'),pause:t('Seguir','Resume'),wreck:t('Reintentar','Retry'),miss:t('Reintentar','Retry'),end:t('Volver a conducir','Drive again'),error:t('Reintentar','Retry')})[status];
   $('instructions').textContent=status==='error'?t('No se pudo cargar la carretera.','The road could not load.'):
    status==='wreck'?t('Frena cuando se ponga a tu lado.','Brake when it pulls alongside.'):
    status==='miss'?t('Gira a la derecha después del letrero 9B. Sigue el camino de tierra.','Turn right after the 9B sign. Stay on the dirt track.'):
 
-   status==='end'?t('Llegaste a la estación de bombeo. Aquí termina el tramo de prueba.','You reached the pumping station. The test drive ends here.'):
+   status==='end'?t('Cinta guardada · La señal de Tomás viene de debajo de la caseta. Fin de la prueba.','Tape saved · The signal from Tomás came from under the pump house. End of preview.'):
    mobile?t('Usa las flechas y los pedales. Arrastra para mirar.','Use the arrows and pedals. Drag to look around.'):
    t('W / S  Acelerar y frenar   ·   A / D  Girar   ·   Arrastra para mirar   ·   C  Cámara   ·   H  Ocultar HUD   ·   Esc  Pausa','W / S  Gas and brake   ·   A / D  Steer   ·   Drag to look   ·   C  View   ·   H  Hide HUD   ·   Esc  Pause');
   $('options').textContent=t('Ajustes','Settings');$('reduce').textContent=t('Reducir movimiento','Reduce motion');
   $('assistance').textContent=t('Asistencia de dirección','Steering assist');
   $('sensitivity').textContent=t('Sensibilidad','Look sensitivity');$('volume').textContent=t('Volumen','Volume');
-  $('restart').textContent=t('Reiniciar','Restart');$('restart').hidden=status!=='pause';$('brake').textContent=t('Freno','Brake');
+  $('restart').textContent=t('Reiniciar','Restart');$('restart').hidden=status!=='pause';if(phase!=='foot')$('brake').textContent=t('Freno','Brake');
  }
  labels();$('lang').onclick=()=>{en=!en;labels()};
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(61,1,.032,1200);
@@ -67,10 +187,19 @@
    if(reset||status==='end')checkpoint=0;
    sim.reset(checkpoint);threat.reset();mix?.reset();hitCount=0;line='';lineUntil=0;cues.clear();
    view=0;idle.currentTime=0;look={yaw:0,pitch:0}}
-  status='drive';$('drive').classList.remove('clean');$('cover').hidden=true;$('drive').hidden=false;document.querySelector('details').open=false;
-  try{engine()}catch(e){ac=null}last=performance.now();raf=requestAnimationFrame(frame)
+  const from=status;status='drive';$('drive').classList.remove('clean');$('cover').hidden=true;$('drive').hidden=false;document.querySelector('details').open=false;
+  try{engine()}catch(e){ac=null}
+  if(!reset&&from==='pause'){
+   if(phase!=='road')idle.pause()
+  }else if(!reset&&from==='ready'&&saved()){
+   const entry=saved();sim.reset(entry.s);const p=sim.state;
+   p.x=Route.x(p.s)+entry.lane;p.y=Route.ground(p.s,entry.lane);p.escaped=1;park();exitTruck()
+  }else if(from==='ready'||from==='end'||reset&&!played){
+   stage('intro')
+  }else startDrive();
+  last=performance.now();raf=requestAnimationFrame(frame)
  }
- $('play').onclick=()=>play(false);$('restart').onclick=()=>play(true);
+ $('fresh').onclick=()=>play(true);$('play').onclick=()=>play(false);$('restart').onclick=()=>play(true);
  $('pause').onclick=()=>pause();$('view').onclick=()=>{view=(view+1)%4};
  window.addEventListener('blur',()=>pause());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -78,8 +207,9 @@
   if(e.repeat)return;
   if(e.code==='Escape'){if(status==='pause')play(false);else pause();return}
   if(status!=='drive')return;
-  if(e.code==='KeyC')$('view').click();
-  if(e.code==='KeyH')$('drive').classList.toggle('clean');
+  if(e.code==='KeyE')interact();
+  if(e.code==='KeyC'&&phase==='road')$('view').click();
+  if(e.code==='KeyH'&&phase==='road')$('drive').classList.toggle('clean');
   keys.add(e.code)
  });
  window.addEventListener('keyup',e=>keys.delete(e.code));
@@ -97,6 +227,7 @@
  $('world').onpointermove=e=>{
   const v=pointers.get(e.pointerId);if(!v)return;
   const f=$('sense').value*.00004;
+  if(phase==='foot'){walk.yaw-=(e.clientX-v.x)*f;walk.tilt=Route.clamp(walk.tilt+(e.clientY-v.y)*f,-1.22,.83);v.x=e.clientX;v.y=e.clientY;return}
   look.yaw=Route.clamp(look.yaw+(e.clientX-v.x)*f,-1.23,1.23);
   look.pitch=Route.clamp(look.pitch+(e.clientY-v.y)*f,-.46,.36);v.x=e.clientX;v.y=e.clientY
  };
@@ -109,6 +240,11 @@
   const dt=Route.clamp((now-last)/1000,0,.2);last=now;
   input.throttle=pressed('KeyW','ArrowUp');input.brake=pressed('KeyS','ArrowDown');
   input.steer=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft');input.assist=$('help').checked;
+  if(phase!=='road'){
+   if(phase==='intro')beforeRoad(dt);
+   if(phase==='foot')onFoot(dt);
+   raf=requestAnimationFrame(frame);return
+  }
   const p=sim.advance(dt,input);
   if(![...pointers.values()].some(v=>!v.key)){look.yaw*=Math.exp(-dt*5);look.pitch*=Math.exp(-dt*5)}
   threat.update(p,sim.enemy,$('steady').checked);
@@ -135,7 +271,7 @@
    gap<6&&Math.abs(gap)<18&&!cues.has('drive')?t('Frena para que te adelante.','Brake to let him pass.'):'';
   if(p.damage>=1){pause('wreck');return}
   if(left< -37||(!p.escaped&&turn< -66)){pause('miss');return}
-  if(p.escaped&&left<32&&p.speed<.1){pause('end');return}
+  if(p.escaped&&left<32&&p.speed<.1)park();
   raf=requestAnimationFrame(frame)
  }
  try{
@@ -147,9 +283,12 @@
    const url='assets/'+name+(i<4?'.webp':'.glb');
    assets[name]=i<4?await textures.loadAsync(url):(await loader.loadAsync(url)).scene
   }));
-  await Promise.all(['road/asphalt','road/tree-oak-m','road/tree-ash-m'].map(async name=>assets[name]=await textures.loadAsync('assets/'+name+'.webp')));
+  assets.hunter=(await loader.loadAsync('assets/creeper-mobile.glb')).scene;
+  assets.crate=(await loader.loadAsync('assets/crate.glb')).scene;
+  await Promise.all(['boards','road/asphalt','road/tree-oak-m','road/tree-ash-m'].map(async name=>assets[name]=await textures.loadAsync('assets/'+name+'.webp')));
   land=countryside(scene,assets,mobile);pose=roadCab(scene,camera,renderer,assets,land,mobile);
   threat=roadThreat(scene,assets,pose,land,mobile);threat.update(sim.state,sim.enemy,true);
+  set=intake(scene,camera,land,assets);set.yard.visible=false;
   land.update(sim.state);pose(sim.state,look,true,0);renderer.render(scene,camera);status='ready'
  }catch(e){console.error(e);status='error'}
  labels();$('play').disabled=false;

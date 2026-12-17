@@ -41,3 +41,15 @@ details{max-width:390px}summary{line-height:44px;text-transform:uppercase}label{
 .menu:has(details[open]) h1,.menu:has(details[open]) .chapter,.menu:has(details[open]) p{display:none}
 #drive.clean{visibility:hidden}
 @media(pointer:coarse){.menu,.menu *:not(input){touch-action:pan-y}}
+
+#fresh{display:block;color:#f7e6ce;text-transform:uppercase}#fresh[hidden]{display:none}
+#titleCard{position:absolute;inset:0;background:#080706;color:#ece0c8;font:clamp(32px,8vw,126px) Lacquer;text-align:center;padding-top:40vh;letter-spacing:-.055em;animation:burn 4.5s both}
+@keyframes burn{0%,100%{color:#080706}38%,70%{color:#ece0c8}}
+#drive[data-phase=intro] :is(#speed,#touch,#view),#drive[data-phase=park] :is(#view,#touch),#drive[data-phase=foot] #view{display:none}
+#drive[data-phase=intro] #caption{bottom:10%}
+#drive[data-phase=intro]:before{content:"";position:absolute;inset:0;border-block:6vh solid #080706}
+#drive #action{position:absolute;width:max-content;max-width:86%;padding:0 1em;bottom:21%;left:50%;transform:translateX(-50%);font:17px Mono;background:#201506e6;border:1px solid #ffbf72;border-radius:4px;color:#ffe6b9}
+#drive[data-phase=foot] #speed{color:#ffd68a}
+#pause{z-index:1}
+@media(pointer:coarse){#drive #action{bottom:8%}#drive[data-phase=foot] #action{bottom:43%}}
+@media (max-height:480px){#drive[data-phase=foot] #caption{bottom:27%;font-size:14px;width:90%}#drive[data-phase=foot] #action{bottom:42%}}

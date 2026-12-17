@@ -44,7 +44,7 @@ css = re.sub(r'url\((assets/[^)]+)\)', lambda m: 'url(' + uri(root / m[1]) + ')'
 html = html.replace('<link rel="stylesheet" href="road.css">', '<style>' + css + '</style>')
 assets = ('soil.webp', 'crown.webp', 'maize.webp', 'meadow.webp', 'pickup.glb',
           'farm_pickup_cab.glb', 'hands.glb', 'pumphouse.glb', 'harrow.glb', 'blacktruck.glb',
-          'double-face.glb', 'road/asphalt.webp','road/tree-ash-m.webp','road/tree-oak-m.webp')
+          'creeper-mobile.glb', 'crate.glb', 'boards.webp','double-face.glb', 'road/asphalt.webp','road/tree-ash-m.webp','road/tree-oak-m.webp')
 assets += tuple('audio/' + name + '.mp3' for name in
                 ('rev','horn','rattle','slam','glass','pant','clatter','generator','wind','static',
                  'camera','pipe','cassette','door','grass0','grass1','wings','music/hunt'))
