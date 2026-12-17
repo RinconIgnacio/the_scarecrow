@@ -1,11 +1,11 @@
 # THE SCARECROW · LA ÚLTIMA NOCHE
-## Biblia narrativa y base de producción · v4 (17 dic 2026)
+## Biblia narrativa y base de producción · v5 (17 dic 2026)
 
-> **Estado:** v4: El Carroñero pasa a ser un personaje (inteligente, sádico, con humor perverso y obsesionado con coser cuerpos en composiciones) y conserva solo su identidad visual original, sin la ropa de sus víctimas. En la v3 empezó a conducir la cisterna y a transportar los cuerpos en ella. La v2 incorporó las notas a la v1. Es la fuente única de historia del juego, pensada para producirse en Unreal Engine. El prototipo web solo sirve como banco de pruebas de física, audio y ritmo.
+> **Estado:** v5: el prólogo se convierte en la muerte jugable de Abel y termina con el vuelo de la criatura sobre los campos. v4: El Carroñero pasa a ser un personaje (inteligente, sádico, con humor perverso y obsesionado con coser cuerpos en composiciones) y conserva solo su identidad visual original, sin la ropa de sus víctimas. En la v3 empezó a conducir la cisterna y a transportar los cuerpos en ella. La v2 incorporó las notas a la v1. Es la fuente única de historia del juego, pensada para producirse en Unreal Engine. El prototipo web solo sirve como banco de pruebas de física, audio y ritmo.
 >
 > **Cambios desde la v1:**
 > - Texas rural en 2003.
-> - Prólogo de Abel reescrito como pieza cinematográfica.
+> - Prólogo de Abel reescrito como pieza cinematográfica. En la v5, Abel muere tras intentar sobrevivir de forma jugable, y El Carroñero se lo lleva volando en un plano exterior al atardecer. Es el estándar de luz, sonido, animación y física de la campaña.
 > - El destino de Tomás queda abierto hasta el acto VI.
 > - El conductor del camión es un misterio durante la persecución; en el acto I se revela que es El Carroñero (v3).
 > - La despensa se traslada de la capilla a la desmotadora abandonada, para alejarse de la tubería de la iglesia de la película (v3). En la v4 pasa a ser **el taller** de sus composiciones.
@@ -166,7 +166,7 @@ Su guarida es **la desmotadora de algodón abandonada de 1926** a las afueras de
 - **Estados emocionales visibles** (para animación y IA): *curiosidad*, *diversión*, *puesta en escena*, *caza*, *rabia* y *prisa* (viento o alba). Cada uno tiene su postura base, su ritmo y su paleta de sonidos, y el jugador aprende a leerlos.
 
 ### 3.8 Cómo se le ve
-Primero por el sonido y por sus obras. Después como silueta inmóvil a distancia. Luego, partes: un ala, unas manos sobre el cristal, el peso sobre un techo, la cabeza inclinada al otro lado de una ventana. Su cuerpo entero aparece por primera vez al final del acto II, sentado en la orilla del canal, mirando. **Nunca se muestra como jefe de videojuego. Se muestra como un anfitrión.**
+Primero por el sonido y por sus obras. Después como silueta inmóvil a distancia. Luego, partes: un ala, unas manos sobre el cristal, el peso sobre un techo, la cabeza inclinada al otro lado de una ventana. El jugador lo ve de cerca por primera vez con los ojos de Abel, a plena luz, en el prólogo, y en vuelo, como silueta, en el plano final. Los hermanos lo ven de cuerpo entero por primera vez al final del acto II, sentado en la orilla del canal, mirando. **Nunca se muestra como jefe de videojuego. Se muestra como un anfitrión.**
 
 ---
 
@@ -235,17 +235,17 @@ Las duraciones son de juego medio, explorando sin prisa; los rangos dependen de 
 
 | Bloque | Acto | Lugar | Duración |
 |---|---|---|---|
-| **Apertura** | Prólogo · *La ropa de Abel* | Pivote y caseta de bombeo de Abel | 4–5 min |
+| **Apertura** | Prólogo · *La ropa de Abel* | Campo de Abel: pivotes, caseta de bombeo y transformador | 6–8 min, más 40 s de vuelo y título |
 | | I · *FM 9* | Carretera, gasolinera, campo de Abel, persecución | 10–14 min |
 | | II · *La estación* | Estación de bombeo del distrito | 18–24 min |
-| | **Total de la apertura** | | **32–43 min** |
+| | **Total de la apertura** | | **34–46 min** |
 | **Noche** | III · *Lo que hay debajo* | Capilla de San Isidro y desmotadora abandonada | 30–40 min |
 | | IV · *El pueblo cierra las puertas* | Gilead, Last Light, casa Velasco | 35–45 min |
 | | V · *Los campos* | Maizales, pivotes, canal | 35–45 min |
 | | VI · *Norther* | Elevador de grano | 20–30 min |
-| | **Total de la campaña** | | **152–203 min (2,5–3,4 h)** |
+| | **Total de la campaña** | | **154–206 min (2,6–3,4 h)** |
 
-**Corte vertical** (equivale al encargo de ROAD_OPENING_RESET): prólogo más acto I hasta el desvío a la estación, **14–19 min**. Es la primera pieza que se produce en Unreal. Las cifras de 6–10 min del documento de reset y de 8–12 min de la v1 se refieren a una apertura más corta que ya no existe; esta tabla las sustituye.
+**Corte vertical** (equivale al encargo de ROAD_OPENING_RESET): prólogo más acto I hasta el desvío a la estación, **16–22 min**. Es la primera pieza que se produce en Unreal. Las cifras de 6–10 min del documento de reset y de 8–12 min de la v1 se refieren a una apertura más corta que ya no existe; esta tabla las sustituye.
 
 ---
 
@@ -254,45 +254,157 @@ Las duraciones son de juego medio, explorando sin prisa; los rangos dependen de 
 Cada escena indica **qué ocurre**, **por qué ocurre** (razón narrativa y emocional) y **cómo se juega o se filma**. Los diálogos van en ES / EN.
 
 ### 6.0 Prólogo · La ropa de Abel
-**Hora:** 19:10, sol rasante y aire inmóvil, con polvo dorado suspendido. **Control:** Abel en primera persona, sin HUD.
+**Duración:** 6–8 min jugables, más 40 s de plano final y título.
+**Hora:** de 18:25 a 19:15. Viernes de cosecha, sol todavía alto al empezar y rasante al terminar. Puesta de sol a las 19:22.
+**Control:** Abel en primera persona, sin HUD. El único plano exterior es el del vuelo.
+
+> **Esta secuencia es el estándar de la campaña.** Lo que se apruebe aquí en luz, sonido, animación, física y terror es la vara de medir de cada acto posterior. Ver los criterios de aceptación al final de la sección.
 
 **Por qué esta escena:**
-- Mostrar la costumbre desde dentro, a través de un hombre que la ha practicado.
-- Presentar al Carroñero como personaje desde el primer minuto: no ataca, **juega**. Abel muere porque a él le divierte cómo tiene miedo un hombre que creía conocer las reglas.
-- Demostrar que la costumbre no protege a nadie, ni siquiera a quien la cumple.
-- Plantar los espantapájaros, los golpes, el agua, el viento y la Siete en cuatro minutos, sin explicar ninguno.
+- El jugador debe **sufrir** al Carroñero en persona antes de conocer a Lucía: su fuerza, su inteligencia, su paciencia y su humor.
+- La lección del prólogo es que **cada idea razonable para sobrevivir ya la ha pensado él antes**.
+- Muestra la costumbre desde dentro, a través de un hombre que la practicó, y demuestra que no protege a nadie, ni siquiera a quien la cumple.
+- Hace que la complicidad del pueblo sea personal: el mejor amigo de Abel le corta el agua.
+- Siembra los espantapájaros, los golpes, el agua, el viento, la Siete, la canción y la radio.
+- Abel muere. El jugador lo intentó todo, y el monstruo se lo lleva volando sobre los campos.
 
-1. **El final del trabajo.** El último camión de grano se aleja hacia Gilead por el camino de tierra; el polvo queda colgando porque no hay viento. Abel está solo con su camioneta, el pivote de riego y la radio sobre el capó (KHRW: precios del sorgo, sequía y "frente frío antes del amanecer, por fin").
-   - *Juego:* el jugador detiene el pivote desde el cuadro eléctrico. El motor se apaga y el silencio pesa más que el ruido.
-   - *Actuación:* Abel tararea, desafinado, la canción de la radio. Le cuesta agacharse.
-2. **El encargo.** En la caja de la camioneta hay un fardo de arpillera atado con cuerda de embalar y una nota con la letra de Celso: «Gracias por todo, compadre. Dios te lo pague.» Abel sonríe: cree que es el espantapájaros de la costumbre que le toca colgar este año. Lo ha hecho seis veces.
-   - *Juego:* el jugador lleva el fardo hasta el poste del linde, donde ya hay otros tres espantapájaros de familias vecinas.
-3. **La ropa.** Al abrir el fardo aparecen **su camisa de franela, la que "perdió" la semana pasada en el comedor de la cuadrilla, y su gorra de la cooperativa**. Abel tarda en entender, y el jugador con él: la cámara no subraya nada, solo sus manos que se detienen.
-   - **Abel:** «No… Celso, no.» / "No… Celso, no."
-   - *Actuación:* no hay grito. Se sienta en el suelo con la camisa en las manos y mira hacia Gilead, donde se encienden las primeras luces. Prueba con el walkie de la cuadrilla.
-   - **Abel:** «Celso. Contesta, cabrón. Contesta.» / "Celso. Answer me, you son of a bitch. Answer me."
-   - La respuesta del canal son **dos golpes** y luego nada. *(El jugador no sabe aún que es el código del pueblo.)*
-4. **La cuenta.** Abel vuelve a contar los espantapájaros del linde, como le enseñó su padre. Tres. El sol baja un grado. Uno, dos, tres… y un cuarto, más lejos, en contraluz, en un sitio donde no hay poste.
-   - *Juego:* es el juego del espantapájaros (§3.4.1), y él lo está jugando con Abel. El jugador puede mirar cuanto quiera: el cuarto no se mueve. **Si aparta la mirada y vuelve, está diez metros más cerca.** Nunca se le ve moverse. Si el jugador lo mira fijamente mucho tiempo, la cabeza del cuarto espantapájaros **se inclina despacio hacia un lado**, como quien escucha un chiste. Luego vuelve a su sitio.
-   - **Abel:** «Todavía hay luz. Todavía hay luz…» / "There's still light. There's still light…"
-5. **El agua.** Abel recuerda lo que decía su padre ("no le gusta el agua que corre") y vuelve corriendo al cuadro para arrancar el pivote. Los aspersores sueltan una cortina de agua que avanza despacio por el campo, y Abel camina bajo ella, empapado.
-   - *Por qué:* plantar la regla del agua y su fragilidad.
-   - *Juego:* el jugador debe mantenerse bajo el brazo del pivote, que se mueve a paso humano. Fuera del agua, el maíz cruje en algún sitio, siempre a la misma distancia. Él camina junto a la cortina de agua, al ritmo de Abel, **acompañándolo**. Cuando Abel se detiene, él se detiene. Desde el maíz llega el tarareo grave de la canción de la radio.
-6. **La avería.** El pivote se detiene con un chasquido: alguien ha cortado la corriente en el transformador del camino. Al fondo, en el camino de tierra, se encienden un instante los **faros de trabajo de un camión cisterna** y se vuelven a apagar. Abel reconoce la forma. **Abel:** «La Siete. Dios mío, la Siete.» / "Number Seven. God, it's Number Seven." Abel deja de oír el agua y empieza a oír **otra cosa respirando en el maíz, a su izquierda, a la altura de su cabeza**.
-7. **La caseta.** Abel corre a la caseta de la bomba. La puerta no cierra: el pestillo está doblado **hacia fuera**, desde hace tiempo. El jugador sujeta la puerta con el cuerpo. Abel, temblando, hace lo que le enseñaron de niño: **golpea dos veces la chapa para saber dónde está**.
-   - Llega **un golpe**, desde dentro de la caseta, en la oscuridad detrás de él. Después, la risa: un chasquido seco de garganta, como una carraca de feria.
-   - *Cámara:* el jugador conserva el control. Si se gira, la linterna de Abel ilumina un instante algo de pie, demasiado alto para el techo, con la cabeza ladeada contra las vigas. **Si no se gira, no lo ve nunca.** Las dos versiones terminan igual.
-8. **Fuera.** El único plano no jugable del prólogo es un plano fijo exterior, a la altura del maíz:
-   - La puerta de la caseta se abre despacio sobre la oscuridad.
-   - Una figura alta sale de la caseta y se detiene en el poste del linde. Sus manos trabajan un momento: el espantapájaros vacío que Abel no quiso vestir ahora lleva **la camisa de franela y la gorra de Abel**, con el brazo atado en alto, **saludando hacia la carretera**, y la radio colgada del cuello. Es su chiste: completa la costumbre del pueblo con la ropa del hombre que la practicaba.
-   - Luego vuelve a la caseta y sale cargando al hombro un fardo de arpillera del tamaño de un hombre. Camina sin prisa hacia el camino y se ve de espaldas, a contraluz, sin rasgos. Sube el fardo por la escalerilla de la cisterna y lo deja caer por la escotilla. El depósito suena hueco.
-   - La figura entra en la cabina. El camión se aleja **sin luces**.
-   - El pivote vuelve a arrancar solo cuando alguien restablece la corriente desde el transformador, y el agua avanza sobre la camioneta vacía.
-   - La radio, ahora colgada del espantapájaros que saluda, termina la canción y el locutor dice: «…y no olviden: viernes de cosecha, ventanas cerradas.»
-   - **Título: THE SCARECROW.**
+**Referencia tonal:** el arranque a plena luz del día de las aperturas rurales del género, con aislamiento, espantapájaros y la caída repentina de la normalidad al horror. **La composición, el lugar, la acción y los planos son propios.** No se reproduce ninguna escena, vehículo ni encuadre. Las imágenes de referencia del propietario son solo de atmósfera, contraste, escala y sensación de vuelo, y **no entran en el repositorio**.
+
+#### Luz y espacio (vale para todo el prólogo)
+- **El campo:** un campo de 800 m de lado. Media parte es rastrojo de sorgo recién cosechado, color cobre. La otra media es una franja de maíz seco sin cosechar, de 2,2 m de alto, a lo largo del linde.
+- **Las instalaciones:** dos pivotes centrales, con sus torres de acero galvanizado y sus brazos de 400 m, y la caseta de bombeo de bloque de hormigón con puerta de chapa. Junto al camino, el transformador sobre un poste, y un molino viejo sin aspas útiles.
+- **El horizonte:** al fondo, el elevador de grano de Gilead, a 9 km, apenas una línea blanca en la calima.
+- **La luz:** sol real direccional, con sombras de contacto largas que se estiran durante la secuencia. El polvo de la cosecha queda suspendido en un aire sin viento, y la atmósfera tiene profundidad por capas: la calima dorada se vuelve naranja y después cobre.
+  - **Sin oscuridad para esconder nada:** el terror es a plena luz. El sol baja durante el prólogo y las sombras de los espantapájaros cruzan el rastrojo como dedos.
+- **El sonido base:** grillos de tarde, el zumbido del transformador, el motor del pivote, la radio KHRW sobre el capó (parte agrícola, sequía, "frente frío antes del amanecer, por fin") y la canción de verano. **No hay música de partitura hasta el título.**
+
+#### 1 · La normalidad (18:25)
+El último camión de grano de la cuadrilla se aleja por el camino de tierra. El conductor saluda con la mano por la ventanilla y Abel le devuelve el saludo. El polvo del camión queda colgando: no hay viento.
+- *Juego:* Abel cierra el pivote 1 desde su cuadro eléctrico (palanca con resistencia y chasquido de contactor). El motor muere y el silencio de golpe pesa más que el ruido. Recoge la nevera de la comida y apaga la radio, que vuelve a sonar sola porque el botón está flojo; sonríe y la deja.
+- *Actuación:* Abel tiene 61 años y le duele la cadera al agacharse. Tararea desafinado la canción de la radio, se seca la nuca con el pañuelo y mira el cielo esperando el frente.
+- *Por qué:* el jugador tiene que querer a Abel, o al menos su tarde, antes de perderla.
+
+#### 2 · El encargo y la ropa
+En la caja de la camioneta hay un fardo de arpillera atado con cordel de empacar y una nota con la letra de Celso: «Gracias por todo, compadre. Dios te lo pague.» Abel sonríe: cree que es el espantapájaros de la costumbre que le toca colgar este año. Lo ha hecho seis veces.
+- *Juego:* Abel lleva el fardo al poste del linde, donde ya hay otros tres espantapájaros de familias vecinas, y lo abre.
+- Dentro está **su camisa de franela, la que "perdió" la semana pasada en el comedor de la cuadrilla, y su gorra de la cooperativa.** Abel tarda en entender, y el jugador con él. La cámara no subraya nada: solo sus manos que se detienen.
+  - **Abel:** «No… Celso, no.» / "No… Celso, no."
+- *Actuación:* no hay grito. Se sienta en el rastrojo con la camisa en las manos y mira hacia Gilead. Coge el walkie de la cuadrilla.
+  - **Abel:** «Celso. Contesta, cabrón. Contesta.» / "Celso. Answer me, you son of a bitch. Answer me."
+  - El canal responde con **dos golpes**. Luego, nada. *(Es Celso usando el código del pueblo. El jugador aún no lo sabe.)*
+- Abel deja la ropa en el suelo, sin colgarla, y se levanta para irse. Es la decisión que lo condena, aunque nada habría cambiado si hubiera elegido otra cosa.
+
+#### 3 · La cuenta, a plena luz (18:35)
+Abel vuelve a contar los espantapájaros del linde, como le enseñó su padre. Uno, dos, tres… y un cuarto, más lejos, al borde de la franja de maíz, en un sitio donde no hay poste. El sol le da de lado, así que es una silueta con los brazos abiertos y la cabeza baja, nítida, sin bruma ni sombra que la explique.
+- *Juego:* es el juego del espantapájaros (§3.4.1), y lo juega él.
+  - El jugador puede mirar cuanto quiera: el cuarto no se mueve.
+  - **Si aparta la mirada y vuelve, está diez metros más cerca.** Nunca se le ve moverse.
+  - Si el jugador lo mira fijamente mucho tiempo, la cabeza **se inclina despacio hacia un lado** y vuelve a su sitio.
+  - **Abel:** «Todavía hay luz. Todavía hay luz…» / "There's still light. There's still light…"
+- *Sonido:* los grillos del lado del maíz **se callan por tramos**, siguiendo algo que el jugador no ve.
+- *Por qué:* es el terror a plena luz del día. No hay oscuridad que culpar: está ahí, y está jugando.
+
+#### 4 · La huida en camioneta
+Abel corre a su camioneta. Arranca a la segunda: el motor es viejo, no es un truco del monstruo, y eso alivia. Sale por el camino de tierra hacia la FM 9.
+- *Juego:* conducción completa, con la física de la campaña: grava, polvo, suspensión y una camioneta de 1985 que pesa.
+- **Primera respuesta de él:**
+  - **El camino está cortado.** A 300 m, atravesada en el camino de tierra, está **una cisterna del distrito con el número 7**, con los faros de trabajo encendidos en pleno día. Abel la reconoce.
+    - **Abel:** «La Siete. Dios mío, la Siete.» / "Number Seven. God, it's Number Seven."
+  - Abel da media vuelta y cruza el rastrojo campo a través, hacia la otra salida. La camioneta brinca sobre los surcos, y la cámara y las manos sufren cada golpe.
+  - **Algo corre en paralelo** dentro de la franja de maíz. Solo se ve el maíz partiéndose en una ola que **iguala la velocidad de la camioneta**: 40, 50, 60 km/h. Es superioridad física hecha visible.
+  - Al final de la franja la ola se detiene. Silencio. Abel acelera.
+  - **Dos golpes en la ventanilla del copiloto**, suaves, con la uña. Viene sentado en el estribo, agarrado al espejo, mirando a Abel a medio metro.
+- *Juego:* el jugador puede dar volantazos, frenar o acelerar. La criatura **sube y baja la cabeza con los baches, imitando a Abel**. Luego, sin esfuerzo aparente, **arranca la puerta del conductor con la camioneta en marcha** y la tira al rastrojo, donde rebota con su peso real. La corriente de aire entra en la cabina.
+- La camioneta, con el volante soltado en el susto o con el jugador al mando, cae en la acequia seca del pivote 2 y queda volcada sobre un lado. La física decide el ángulo; el estado narrativo continúa igual.
+- *Por qué:* la primera estrategia razonable (huir en vehículo) ya la había previsto él, y le ha divertido dejar que Abel lo intente.
+
+#### 5 · El agua
+Abel sale de la cabina volcada. Tiene el hombro dislocado y una brecha en la ceja, y la sangre le entra en el ojo: una mancha roja en el borde de la imagen y la vista borrosa de un lado. Por la cuneta llega hasta el cuadro del pivote 2. Recuerda a su padre ("no le gusta el agua que corre") y arranca el pivote.
+- *Juego:* los aspersores sueltan una cortina de agua que avanza a paso humano por el rastrojo. Abel camina dentro de ella, empapado y cojeando.
+  - Fuera del agua, a tres metros, **él camina a la par**, en la luz dorada, despacio, **imitando la cojera de Abel** con medio segundo de retraso.
+  - Cuando Abel se detiene, él se detiene y **se sienta en el rastrojo**, como quien espera un autobús.
+  - Desde allí tararea la canción que suena, lejana, en la radio de la camioneta volcada.
+- *Sonido:* la lluvia del aspersor en primer plano, el tarareo grave y roto, y la radio lejos.
+- **El walkie.** Abel, llorando, prueba otra vez.
+  - **Abel:** «Celso… Celso, por Dios. Estoy en el pivote dos. Ven. Ven por mí.» / "Celso… Celso, for God's sake. I'm at pivot two. Come. Come get me."
+  - Esta vez contesta una voz: **Celso**, rota.
+    - **Celso:** «Perdóname, compadre.» / "Forgive me, compadre."
+  - A 400 m, junto al transformador del camino, hay una camioneta blanca. Una figura humana sube al poste, abre la caja y **corta la corriente**.
+- *Por qué:* la complicidad del pueblo deja de ser una idea y pasa a tener la voz de un amigo.
+
+#### 6 · La ropa en el poste
+El pivote se detiene con un chasquido y el agua cae en las últimas gotas. Abel mira hacia el linde. **El espantapájaros que no quiso vestir lleva ahora su camisa de franela y su gorra, con un brazo atado en alto, saludándolo.** Él lo vistió mientras Abel estaba en la camioneta. El monstruo ya no está sentado en el rastrojo.
+- *Sonido:* silencio total. Ni grillos, ni transformador, ni radio: la batería de la camioneta se ha muerto. Solo la respiración de Abel.
+- *Por qué:* su humor (completa la costumbre con la ropa del hombre que la practicaba) y su inteligencia (preparó la escena mientras Abel creía estar huyendo).
+
+#### 7 · La última carrera (18:55–19:10)
+Ahora el jugador decide. Hay **tres rutas** y una pelea, y todas están pensadas para que parezcan posibles. Cada respuesta tiene una explicación física que el jugador entiende después.
+- *Juego:* Abel corre cojeando, con una resistencia física limitada (la respiración y el pulso suenan cada vez más fuerte) y el brazo dislocado inútil. Puede esconderse en la franja de maíz, pero se mueve cuando nada más se mueve (§2.3).
+
+| Ruta | Lo que espera Abel | La respuesta del Carroñero | Por qué no es trampa |
+|---|---|---|---|
+| **La carretera.** 600 m de rastrojo hasta la FM 9, donde pasa un camión de grano. | Que el camionero lo vea y pare. | El camionero lo ve. **Mira hacia otro lado y acelera.** Detrás de Abel, la risa de carraca. Cuando Abel llega a la alambrada, él está sentado en el poste de la esquina, esperando. | El pueblo sabe qué noche es. El camionero lleva un espantapájaros pequeño en el salpicadero. |
+| **La caseta de bombeo.** Hormigón y puerta de chapa. | Encerrarse. | La puerta no cierra: el pestillo está doblado **hacia fuera** desde hace años. Abel la sujeta con el cuerpo y golpea dos veces la chapa, como le enseñaron. **El golpe de respuesta llega desde dentro, en la oscuridad, detrás de él.** Entró por la trampilla del tejado. | La trampilla está abierta y se ve desde fuera, si el jugador miró hacia arriba al llegar. |
+| **La torre del pivote.** Una escalerilla de 6 m. | Que no pueda subir. | No sube. Espera abajo, mirando hacia arriba con la cabeza ladeada. Luego **empuja la torre**, que está montada sobre ruedas y diseñada para moverse, y el brazo de 400 m cruje y se mueve con él. Abel cae. | Es física real de la estructura: el pivote rueda. |
+| **Pelear.** La llave de tuercas de la camioneta o la pala del cuadro. | Hacerle daño. | El primer golpe entra; suena carne y él retrocede un paso. Es la única vez que se le ve sorprendido. **Le quita la herramienta, la mira y se la devuelve a Abel, por el mango.** El segundo golpe no entra: la para con la mano. | Es más fuerte, y quiere que Abel lo sepa. |
+
+- El jugador puede encadenar rutas: de la carretera a la caseta, de la caseta a la torre. **Él lo deja intentarlo todo.** Cada intento fallido se registra en el modelo de miedo (§9.3) y alarga el juego, hasta que Abel deja de tener miedo y solo tiene cansancio. Entonces se acaba.
+- **La regla de oro aplicada:** si el jugador se rinde (se sienta, deja de correr, suelta el control), él se acerca andando. No hay prisa: Abel ya no le divierte.
+
+#### 8 · La muerte (19:10)
+- *Juego:* hasta el último segundo el jugador tiene la mirada y la mano. Lo atrapa por detrás, por los hombros, y **lo levanta del suelo**: las botas de Abel dejan de tocar el rastrojo y la imagen se balancea con el peso del cuerpo colgando. Lo gira despacio hacia él.
+- *Primer plano en primera persona:* su cara, a plena luz rasante, **por primera vez completa**, a un palmo. Ladea la cabeza. En la radio de la camioneta volcada, que ha vuelto un segundo con el último resto de batería, suena el final de la canción, y **él tararea las dos últimas notas con ella**.
+- La mano buena de Abel araña el antebrazo que lo sujeta: un gesto inútil que el jugador puede hacer pulsando. **Abel:** «Por favor…» / "Please…"
+- *La muerte:* un solo movimiento, por debajo del encuadre. La imagen da una sacudida y el sonido se vacía en un pitido sordo. La vista cae hacia el cielo naranja y la respiración se corta a mitad. El cuerpo se queda flojo, y la cámara, todavía en la cabeza de Abel, se mueve como se mueve un cuerpo sin tono: inercia pura.
+- *Límite de contenido:* el golpe no se ve. Se sienten la física y el sonido. La opción de contenido reducido sustituye la sacudida por un fundido.
+
+#### 9 · El vuelo (plano exterior, 19:12)
+**Corte** de la primera persona a un plano fijo exterior, **desde lo alto de la torre del pivote 1**, a 6 m. En primer término, en desenfoque, el brazo galvanizado del pivote. Detrás, el rastrojo cobre. Al fondo, el sol a dos grados sobre el horizonte, a la izquierda del cuadro, y las capas de calima hasta el elevador de Gilead. **Composición propia:** el horizonte es plano, como el del Llano Estacado, sin montañas; los pivotes marcan la escala y la profundidad.
+
+En el centro del campo, pequeño, él está de pie con Abel cargado contra el pecho. Lo sujeta por debajo de los brazos y Abel cuelga con las piernas sueltas.
+
+**Despliegue de las alas, progresivo y anatómico, sobre el modelo y el rig originales:**
+1. **Liberación:** los hombros se elevan y la espalda se arquea. Las alas plegadas en la espalda (C.wingOut del prototipo) se separan del cuerpo con un tirón visible de músculo.
+2. **Extensión del brazo alar:** primero el hueso largo y después el codo alar, en dos tiempos. La membrana pasa de colgar arrugada a tensarse por tramos; se ve el reflejo de la luz rasante corriendo por ella y la luz del sol atravesándola en los bordes, de color ámbar.
+3. **Apertura de los dedos:** abiertos del todo, con la envergadura completa contra el cielo. Hace una pausa de un segundo, **mirando hacia la torre, hacia la cámara**, como si supiera que hay alguien mirando. Es la última burla.
+
+**Despegue con esfuerzo:**
+- **Flexión y carrera:** flexiona las piernas, con el peso de Abel sumado al suyo, y da tres zancadas pesadas sobre el rastrojo, levantando polvo.
+- **Primer aletazo:** una bajada brutal. El aire empuja hacia fuera una onda radial que **aplasta el rastrojo y dobla la franja de maíz** en un círculo, y el polvo sale despedido y queda flotando. No se despega: las botas de Abel arrastran por el suelo.
+- **Segundo aletazo:** se despega medio metro. Las piernas de Abel quedan atrás por inercia y luego se balancean hacia delante como un péndulo. La cabeza cae hacia un lado y el pelo gris y la camiseta se agitan con el aire de las alas.
+- **Tercer y cuarto aletazos:** gana altura. Cada bajada **lo sube a tirones**, y entre tirón y tirón el cuerpo de Abel **cede hacia abajo** por la gravedad y vuelve a tensarse. Es peso real, no un objeto rígido.
+- **El abrigo de la criatura** (su vestimenta original) se arrastra y flamea con cada batida. **Nunca flota:** en cada subida de las alas pierde unos centímetros.
+
+**Alejamiento:**
+- La cámara no se mueve. Él vuela hacia el sol, en diagonal, sobre los campos de Harrow.
+- El ritmo de aleteo baja a medida que gana velocidad y alterna batidas con planeos cortos, en los que se ve el cuerpo de Abel balanceándose bajo él.
+- Se convierte en silueta recortada contra el disco del sol y luego en una mancha sobre la calima naranja, más allá de los pivotes.
+- Se pierde en el horizonte, hacia el elevador de grano.
+
+**Sonido del vuelo:**
+- Cada aletazo es un golpe grave de aire desplazado, con el chasquido de la membrana al tensarse, y se siente en el subgrave.
+- Con la distancia el sonido pierde agudos y volumen y se retrasa respecto a la imagen, con la velocidad del sonido simulada: a 300 m, unos 0,9 s.
+- Al final solo queda el rumor de las últimas batidas, y luego nada.
+
+**El plano que respira (6–8 s):** cielo vacío. El polvo del despegue desciende muy despacio a contraluz. En primer término, en el linde, el espantapájaros con la camisa y la gorra de Abel saluda hacia la cámara con el brazo en alto. **No hay viento.** No se oye nada más que un grillo que vuelve a cantar, y después otro.
+
+**Título: THE SCARECROW.** La música original entra aquí por primera vez.
+
+**Rastro para el acto I:** la Siete sigue aparcada en el camino de tierra con los faros apagados. Volverá por ella. La camioneta de Abel queda volcada en la acequia, sin puerta, y el pivote 2, parado. Celso restablece la corriente una hora después, por costumbre, y el pivote vuelve a regar un campo vacío.
+
+#### Criterios de aceptación del prólogo (estándar para toda la campaña)
+| Área | Criterio |
+|---|---|
+| **Luz** | Sol físico con hora real (de 18:25 a 19:15) y sombras de contacto. Calima por capas que da profundidad hasta 9 km. El plano del vuelo a contraluz no tiene la silueta empastada: la membrana deja pasar luz en los bordes. Nada de oscuridad artificial ni filtros para esconder. |
+| **Sonido** | Mezcla diegética sin partitura hasta el título. Silencios deliberados (los grillos se callan siguiéndolo). Atenuación por distancia, filtrado de agudos y retraso acústico en el vuelo. Respiración y pulso de Abel según su esfuerzo real. |
+| **Animación** | Criatura con intención y carácter: cabeza ladeada, imitación de Abel con retraso, tarareo con movimiento de garganta. Despliegue de alas en tres fases. Abel con dolor, cojera y hombro dislocado coherentes con lo que le ha pasado. |
+| **Física** | La camioneta, la puerta arrancada, el vuelco y la torre del pivote son simulación, no animación. El cuerpo de Abel colgado es un ragdoll con restricciones, unido a las manos de la criatura, y reacciona a la gravedad, la aceleración y la inercia de cada aletazo. El abrigo, el pelo, el rastrojo y el maíz responden al aire de las alas. |
+| **Diseño original** | El modelo, la vestimenta, las texturas, el rig y las alas membranosas de la criatura son los aprobados, sin cambios. |
+| **Terror** | El jugador intenta sobrevivir de varias maneras y todas fallan por razones que entiende. La muerte nace del juego, no de un temporizador. |
+| **Duración** | 6–8 min de juego y 40 s de plano final con título. |
 
 ### 6.1 Acto I · FM 9
-**Hora:** 19:45, el mismo atardecer visto desde la carretera. **Vehículo:** pickup de la tienda Ibarra, con dos balas de paja y una lona en la caja.
+**Hora:** 19:15, el mismo atardecer visto desde la carretera, minutos antes de la puesta de sol. **Vehículo:** pickup de la tienda Ibarra, con dos balas de paja y una lona en la caja.
 
 **Por qué este acto:**
 - Mostrar a los hermanos antes del miedo, para que el miedo les cueste algo.
@@ -311,7 +423,7 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
 | La gasolinera cerrada (km 6) | **Nico:** «Aquí lo dejaste, ¿verdad?» **Lucía:** «Aquí se bajó.» **Nico:** «Mamá dice que lo dejaste.» **Lucía:** «Mamá no estaba.» | **Nico:** "This is where you left him, right?" **Lucía:** "This is where he got out." **Nico:** "Mom says you left him." **Lucía:** "Mom wasn't there." | Primera grieta del secreto. |
 | Espantapájaros en los lindes | **Nico:** «¿Por qué aquí plantan tantos? Si ya no queda nada que comer.» **Lucía:** «Abuela decía que no son para los pájaros.» **Nico:** «¿Y para qué son?» **Lucía:** «No me acuerdo.» *(Sí se acuerda.)* | **Nico:** "Why do they put up so many? There's nothing left to eat." **Lucía:** "Abuela used to say they're not for the birds." **Nico:** "Then what for?" **Lucía:** "I don't remember." *(She does.)* | Siembra la mitología con la voz de la familia. |
 
-**I-b · El campo de Abel.** El pivote está regando y no hay nadie. La camioneta tiene la puerta abierta. En el poste hay un trapo azul y, junto a él, un espantapájaros con camisa de franela y gorra que **saluda hacia la carretera** con el brazo atado en alto. Lleva una radio colgada del cuello que sigue sonando.
+**I-b · El campo de Abel.** El pivote está regando y no hay nadie. La camioneta de Abel está volcada en la acequia, sin la puerta del conductor, que sigue tirada en el rastrojo a cuarenta metros. En el poste hay un trapo azul y, junto a él, un espantapájaros con camisa de franela y gorra que **saluda hacia la carretera** con el brazo atado en alto. Lleva una radio colgada del cuello que sigue sonando.
 - *Por qué así:* él sabía que la cinta los traería aquí. El espantapájaros que saluda es **su bienvenida**.
 - *Por qué:* es el campo de la cinta. La búsqueda de Nico tenía sentido, y eso es peor.
 - *Juego:* frenar es opcional y nadie obliga a nada.
@@ -376,7 +488,7 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
 - **Fin del control de conducción; fin del corte vertical.**
 
 ### 6.2 Acto II · La estación
-**Hora:** 20:30, crepúsculo azul. **Control:** Lucía a pie, con Nico como compañero.
+**Hora:** 19:50, crepúsculo azul. **Control:** Lucía a pie, con Nico como compañero.
 
 **Por qué este acto:**
 - Llevar a los hermanos al último lugar donde Tomás fue visto.
@@ -408,7 +520,7 @@ El diálogo se dispara por posición en la carretera y por lo que hace el jugado
 4. **La primera cinta.** Pegada con cinta adhesiva en la tapa de la taquilla hay una cinta Hi8 etiquetada «COSECHA 02». Nico la mete en la cámara y el jugador la ve en el visor. Es un plano robado desde un granero: tres hombres visten un espantapájaros con la ropa de un temporero. **Sus caras están en sombra y sus voces son irreconocibles por la distancia.** Uno dice: «Que Dios nos perdone, pero mejor él que uno de los nuestros.» Luego se oye la voz de Tomás, cerca del micrófono: «Lo hacen todos los años. Todos. Y le llaman costumbre.» / "They do it every year. Every one of them. And they call it custom."
    - *Por qué:* el jugador ya sabe qué conducía el camión, y ahora sabe que el pueblo le prepara la mesa. No sabe quiénes son esos tres hombres, y sospechará de todos.
 5. **La caza en la estación (sigilo, 8–12 min).** La Siete entra por el camino de servicio con los faros apagados, como hizo hace un año. Va a la toma 3, como dice el cuaderno: el motor al ralentí y la manguera dejando caer agua dentro del depósito, para lavarlo. Luego, la puerta de la cabina, y después nada. La criatura sigue a los marcados por el tejado: chapa que cede, polvo, una sombra en el depósito elevado.
-   - *Opcional y terrible:* la escalerilla de la cisterna. Si Lucía sube y abre la escotilla, ve con la linterna paja mojada, arpillera y **un fardo con la forma de un hombre y una bota de trabajo que asoma**. Es Abel. Nico se niega a mirar. No hay nada que recoger: es para saber, y cuesta tiempo y ruido.
+   - *Opcional y terrible:* la escalerilla de la cisterna. Si Lucía sube y abre la escotilla, ve con la linterna paja mojada, arpillera y **un fardo con la forma de un hombre, y una bota de trabajo que no es de Abel**. Es alguien a quien nadie ha echado de menos todavía. Nico se niega a mirar. No hay nada que recoger: es para saber, y cuesta tiempo y ruido.
    - *El objetivo nace de la historia:* la cinta de la taquilla nombra las compuertas, y abrirlas llenará el canal y el ruido del agua cubrirá su huida hacia la carretera de servicio. La palanca está al otro lado del patio.
    - *Juego:*
      - En el aire quieto se puede seguir su posición por el sonido.
