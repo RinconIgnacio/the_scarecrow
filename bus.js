@@ -2,7 +2,7 @@
 // the Ibarra farm (docs/CINEMATIC_STORYLINE.md, Act IV, development prototype).
 // The playable cabin retains separate panes, doors and seat colliders.
 function buildCoach(g){
- const {scene,cols,figure,touch,height}=g;
+ const {scene,cols,model,touch,height}=g;
  const X=16.6,Z0=-90,L=12,W=2.55,H=3.1,front=Z0-L/2,rear=Z0+L/2;
  const y0=height(X,Z0),root=new THREE.Group();root.position.set(X,y0,Z0);root.visible=false;scene.add(root);
  // Safety glass after a blow: a crazed star around the impact, rings, and a
@@ -19,7 +19,7 @@ function buildCoach(g){
  }
  const phong=(color,o={})=>new THREE.MeshPhongMaterial({color,specular:0x111111,shininess:14,...o});
  const M={
-  paint:phong(0x9b9585,{specular:0x1e1e1e,shininess:26}),stripe:phong(0x2b4f4f,{specular:0x222222,shininess:30}),
+  paint:phong(0xaf6829,{specular:0x1e1e1e,shininess:26}),stripe:phong(0x29221e,{specular:0x222222,shininess:30}),
   skirt:phong(0x2a2b2c),tyre:phong(0x141414),rim:phong(0x777a7c,{specular:0x444444,shininess:50}),
   glass:new THREE.MeshPhongMaterial({color:0x1b2428,specular:0x0c0f10,shininess:30,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide}),
   cracked:new THREE.MeshPhongMaterial({color:0xaab3b5,map:crackTex(),specular:0x262c2e,shininess:24,transparent:true,depthWrite:false,side:THREE.DoubleSide}),
@@ -46,10 +46,20 @@ function buildCoach(g){
  box(W,2.25,.08,M.paint,0,1.6,L/2);box(W,.45,.1,M.skirt,0,.42,L/2);
  const tails=sides.map(s=>box(.22,.4,.04,M.red,s*.98,1.05,L/2+.05));
  box(W,.95,.1,M.paint,0,.95,-L/2);box(W,.32,.1,M.skirt,0,.38,-L/2);box(W,.35,.1,M.paint,0,2.55,-L/2);
- const heads=sides.map(s=>box(.32,.16,.04,M.head,s*.86,.78,-L/2-.06));
+ const heads=sides.map(s=>{
+  const lamp=new THREE.Mesh(new THREE.CircleGeometry(.121,16),M.head);
+  lamp.rotation.y=Math.PI;lamp.position.set(s*1.03,.84,-L/2-1.86);
+  root.add(lamp);return lamp
+ });
  // Bumper, destination sign and mirrors give the front its silhouette.
  box(W+.06,.18,.16,M.skirt,0,.42,-L/2-.08);box(W+.06,.18,.16,M.skirt,0,.42,L/2+.08);
- const sign=box(1.7,.2,.03,new THREE.MeshBasicMaterial({color:0xff9b3a}),0,2.58,-L/2-.06);
+ const routePlate=document.createElement('canvas');routePlate.width=512;routePlate.height=64;
+ const ink=routePlate.getContext('2d');ink.fillStyle='#19130e';ink.fillRect(0,0,512,64);
+ ink.fillStyle='#ffb251';ink.font='bold 54px monospace';ink.textAlign='center';ink.fillText('12   IBARRA',256,51);
+ const plate=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(routePlate)});
+ box(1.7,.22,.03,plate,0,2.51,-L/2-.06);
+ const aislePlate=new THREE.Mesh(new THREE.PlaneGeometry(1.18,.15),plate);
+ aislePlate.position.set(0,2.43,-L/2+.08);root.add(aislePlate);
  for(const s of sides){box(.05,.05,.55,M.skirt,s*(W/2+.25),2.25,-L/2-.1);box(.06,.38,.2,M.skirt,s*(W/2+.5),2.05,-L/2-.35)}
  box(1.3,.22,2.2,M.skirt,0,2.94,1.2);   // roof air conditioner
  const hazards=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([s,e])=>box(.12,.08,.12,M.amber,s*(W/2+.01),2.62,e*(L/2-.1)));
@@ -71,10 +81,27 @@ function buildCoach(g){
  const leaf=box(.05,2.1,1,M.glass,0,1.3,.5,door);box(.06,2.12,.06,M.skirt,0,1.3,0,door);box(.06,2.12,.06,M.skirt,0,1.3,1,door);
  const hatch=new THREE.Group();hatch.position.set(-W/2,0,L/2-1.6);root.add(hatch);
  box(.06,1.9,.9,M.paint,0,1.2,.45,hatch);box(.07,.08,.5,M.red,-.01,1.95,.45,hatch);
- // Cut the lower panels at both exits too. A swinging leaf cannot open through a solid skirt.
+ // Reuse the scanned bonnet, grille and front wheels without importing
+ // the wreck's sealed walls over the playable doorways. Share mesh buffers.
+ model('schoolbus',source=>{
+  source.traverse(o=>{
+   if(!o.isMesh)return;
+   const {attributes,index}=o.geometry,indices=[];
+   for(let i=0;i<index.count;i+=3){
+    const tri=[index.getX(i),index.getX(i+1),index.getX(i+2)];
+    if(tri.every(j=>attributes.position.getZ(j)<-3.06&&attributes.position.getY(j)<1.71))indices.push(...tri)
+   }
+   const geo=new THREE.BufferGeometry();
+   for(const [key,a] of Object.entries(attributes))geo.setAttribute(key,a);
+   geo.setIndex(indices);
+   const nose=new THREE.Mesh(geo,o.material);
+   nose.name='Twelve bonnet';nose.position.set(0,0,-L/2+3.16);nose.scale.set(.91,.84,1);
+   nose.castShadow=nose.receiveShadow=true;root.add(nose)
+  })
+ });
  // Wheels: the rear pair sits flat on cut tyres.
  const wheel=new THREE.CylinderGeometry(.5,.5,.32,16);wheel.rotateZ(Math.PI/2);
- for(const s of sides)for(const [z,flat] of [[-L/2+2.1,false],[L/2-2.6,true]]){
+ for(const s of sides)for(const [z,flat] of [[L/2-2.6,true]]){
   const t=new THREE.Mesh(wheel,M.tyre);t.position.set(s*(W/2-.12),flat?.4:.5,z);if(flat)t.scale.set(1,.8,1);t.castShadow=true;root.add(t);
   const r=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.34,10).rotateZ(Math.PI/2),M.rim);r.position.copy(t.position);root.add(r)
  }
@@ -99,7 +126,7 @@ function buildCoach(g){
  const strips=[-3.2,1.6].map(z=>box(.14,.03,2.4,M.lamp,0,2.57,z));
  const cabin=[-3.2,1.6].map((z,i)=>{const l=new THREE.PointLight(0xe9efe4,i?1:1.15,8.5,2);l.position.set(0,2.35,z);root.add(l);return l});
  if(touch)cabin[1].visible=false;
- const beam=new THREE.SpotLight(0xfff0d0,2.2,42,.42,.6,1.4);beam.position.set(0,.9,-L/2-.2);beam.target.position.set(0,0,-L/2-20);root.add(beam,beam.target);
+ const beam=new THREE.SpotLight(0xfff0d0,2.2,42,.42,.6,1.4);beam.position.set(0,.9,-L/2-2);beam.target.position.set(0,0,-L/2-20);root.add(beam,beam.target);
  const blink=new THREE.PointLight(0xff9a2a,0,10,2);blink.position.set(0,2.9,0);root.add(blink);
  // The wing wipes the windows in travel order. Three parallel gouges descend from the rain rail.
  const shade=new THREE.MeshBasicMaterial({color:0x030509,transparent:true,opacity:.86,depthWrite:false});
@@ -112,6 +139,7 @@ function buildCoach(g){
  // Colliders (world space): the shell with its two doorways, and the seat banks.
  const wx=a=>X+a,wz=b=>Z0+b,c=(x0,x1,z0,z1,o={})=>{const e={x0:wx(x0),x1:wx(x1),z0:wz(z0),z1:wz(z1),...o};cols.push(e);return e};
  const shell=[
+  c(-W/2,W/2,-L/2-1.84,-L/2,{low:1,top:1.45}),
   c(-W/2-.05,-W/2+.05,-L/2,L/2-1.6),c(-W/2-.05,-W/2+.05,L/2-.7,L/2),
   c(W/2-.05,W/2+.05,-L/2+1.6,L/2),c(-W/2,W/2,-L/2-.05,-L/2+.05),c(-W/2,W/2,L/2-.05,L/2+.05),
   c(-W/2,W/2,-L/2,-L/2+.6,{low:1,top:1.25})
@@ -136,7 +164,14 @@ function buildCoach(g){
 // player and the hunter actually do (a sighting through the camera, a door, a
 // horn), never on a countdown dressed up as a task. g: the game's helpers.
 function coachDirector(g){
- const {coach,C,P,fx,speak,msg,soundAt,inView,figure,THREE}=g;
+ const {coach,C,P,fx,speak,msg,soundAt,tracks,figure,THREE}=g;
+ // Optional camera-relative actor capture. Tracks are supplied locally.
+ // Normalised phase is driven by distance, not render frame rate.
+ function sample(key,u){
+  const clip=tracks?.[key];if(!clip?.length)return null;
+  const at=u*(clip.length-1),i=Math.floor(at);
+  return clip[i].map((v,j)=>THREE.MathUtils.lerp(v,clip[Math.ceil(at)][j],at-i))
+ }
  const V=THREE.Vector3,here=new V(),tmp=new V();
  // Four people besides Lucía. Nico is the existing cast figure.
  const people={
@@ -187,7 +222,8 @@ function coachDirector(g){
  function rise(p,dt){
   if(!p.seated)return true;
   p.rise=Math.min(1,p.rise+dt/.83);
-  const u=p.rise,lift=smooth(u,.2,1),f=p.fig;
+  const u=p.rise,source=sample('rise',u),f=p.fig;
+  const lift=source?clamp((source[0]-.27)/.62,0,1):smooth(u,.2,1);
   f.upper.rotation.x=.09+.52*Math.sin(Math.PI*u);
   f.upper.position.y=.61+.31*lift;
   for(const {side,leg,knee,arm,elbow} of p.rig){
@@ -223,6 +259,25 @@ function coachDirector(g){
   p.motion+=(Math.min(1,distance/Math.max(.001,dt*3.2))-p.motion)*blend;
   p.stride+=distance*(4.4-1.8*p.motion);
   const swing=Math.sin(p.stride)*p.motion,hip=.92-.16*duck+.025*Math.abs(swing);
+  const phase=(p.stride/(2*Math.PI))%1;
+  const captured=sample(duck>.55?'low':p.motion>.73?'dash':'stride',phase);
+  if(captured){
+   // The source crouch is a crawl. Preserve the height of our shorter stride.
+   const weight=p.motion*(duck>.55?.36:.84);
+   const lean=clamp(Math.PI-captured[1],0,.65);
+   f.upper.rotation.x+=weight*(lean-f.upper.rotation.x);
+   f.upper.position.y=hip+weight*(captured[0]-(duck>.55?.27:.89));
+   for(const {side,leg,knee,ankle,arm,elbow} of p.rig){
+    const i=side===1?2:6,blend=(a,b)=>a+(b-a)*weight;
+    leg.position.y=f.upper.position.y+.02;
+    leg.rotation.x=blend(.53*side*swing-.59*duck,captured[i]);
+    knee.rotation.x=blend(1.16*duck,captured[i+1]);
+    ankle.rotation.x=-.65*(leg.rotation.x+knee.rotation.x);
+    arm.rotation.x=blend(-.13-.4*side*swing,captured[i+2]);
+    elbow.rotation.x=blend(-.24-.5*p.motion,captured[i+3])
+   }
+   return
+  }
   f.upper.position.y=hip;f.upper.rotation.y=.11*swing;
   for(const {side,leg,knee,ankle,arm,elbow} of p.rig){
    const step=side*swing,lift=Math.max(0,-side*Math.cos(p.stride))*p.motion;
@@ -308,10 +363,15 @@ function coachDirector(g){
   if(st==='roof'){
    if(t>.65){
     stepT-=dt;
+    if(roofZ>-coach.L/2+1){
+     const first=roofZ===coach.L/2-.55;
+     roofZ-=dt*.98;
+     trace(coach.X+.3*Math.sin(roofZ),coach.H,coach.Z0+roofZ,dt);
+     if(first)msg('[Pasos en el techo hacia el frente]',4)
+    }
     if(stepT<=0&&roofZ>-coach.L/2+1){
-     if(roofZ===coach.L/2-.55)msg('[Pasos en el techo hacia el frente]',4);
-     stepT=.85+Math.random()*.4;roofZ-=.9;const p=world(.3*Math.sin(roofZ),roofZ);
-     trace(p.x,coach.H,p.z,dt);g.beat(.14,170,.7);fx('wood0',.18,{pos:soundAt(p,coach.H),rate:.5,delay:.12});
+     stepT=.85+Math.random()*.4;const p=C.pos;
+     g.beat(.14,170,.7);fx('wood0',.18,{pos:soundAt(p,coach.H),rate:.5,delay:.12});
      flick=.25;look(p.x,p.z,3);g.dust(p,coach.H-.4)}
     if(roofZ<.5&&beat<4){beat=4;speak(['DANI: Está encima. Abran la puerta, me voy.','RAMÓN: ¡Siéntate! Afuera no hay nada que hacer.']);msg('Acércate a Dani y detenlo.',5);people.dani.panic=true}
     if(people.dani.panic&&!decision){
@@ -355,12 +415,18 @@ function coachDirector(g){
    }
    return
   }
-  if(st==='choose')return;
+  if(st==='choose'){
+   // Shift weight above the broken pane. The roof still conceals the hunter.
+   if((stepT-=dt)<=0){
+    stepT=2.5+Math.random()*3;g.beat(.14,170,.42);g.dust(C.pos,coach.H-.4)
+   }
+   return
+  }
   hunt(dt,inside)
  }
  // One physical flight. The route is fixed to the county, never centred on
  // Lucía. Only a real sighting or sustained noise can divert it from the road.
- const route=[[6,-82],[-5,-49],[-33,-3],[-50,16],[-21,-38],[9,-86]];
+ const route=[[15,-68],[-5,-49],[-33,-3],[-50,16],[-21,-38],[9,-86]];
  function flyTo(target,y,speed,dt){
   const dx=target.x-C.pos.x,dz=target.z-C.pos.z,d=Math.hypot(dx,dz);
   const yaw=Math.atan2(dx,dz),delta=yaw-C.yaw;
@@ -417,8 +483,9 @@ function coachDirector(g){
    warning=Math.max(0,warning-dt);
    const range=C.pos.distanceTo(lock);
    const speed=warning?Math.min(6,Math.max(0,range-13)):11;
-   flyTo(lock,warning?8:Math.max(.2,range*.55),speed,dt);
-   if(!warning&&range<2.3&&C.y<1.6&&open&&dist<1.95&&!P.crouch){
+   const obstructed=g.blocked(C.pos.x,C.pos.z,lock.x,lock.z);
+   flyTo(lock,warning||obstructed?8:clamp(range*.55,.2,8),speed,dt);
+   if(!warning&&!obstructed&&range<2.3&&C.y<1.6&&open&&dist<1.95&&!P.crouch){
     g.score(0);g.shadow.hide();g.die();return
    }
    if(!warning&&(range<1||C.y<1.1||C.pos.distanceTo(lock)>range+.01)){
@@ -445,8 +512,10 @@ function coachDirector(g){
   }
   if(st==='choose'&&(id==='horn'||id==='rear')){
    decision=id;st='launch';t=0;attention=null;
-   // Start below the opaque roofline from the same point as the scratches.
-   departure=C.pos.clone();C.g.visible=true;C.state='search';C.y=2.84;
+   // The roof hides the initial running pose from inside the aisle.
+   departure=C.pos.clone();C.state='search';C.y=2.84;
+   C.g.position.set(C.pos.x,C.y,C.pos.z);C.g.rotation.y=id==='horn'?Math.PI:0;
+   C.g.visible=true;g.interrupt();
    coach.openRear(true);g.done('choose');g.score(.4);
    fx('door',.23,{pos:soundAt(coach.doorAt.rear,1)});
    if(id==='horn'){

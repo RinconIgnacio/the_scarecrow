@@ -204,7 +204,7 @@ const callGlow=farm.halo(beacon,0,0,0,1.6,0xff3417,.85);
 const signal=item('look','signal','Contestar con un golpe',beacon,2.55,1.61,60,{only:['chapel']});
 let heardBox=false,filmTime=0;
 // The stranded coach is an independent episode on the county road.
-const coach=buildCoach({scene,cols,figure:story.figure,touch:LOWGFX,height:(x,z)=>Hollow.height(x,z)});coach.setActive(false);
+const coach=buildCoach({scene,cols,model:props.model,touch:LOWGFX,height:(x,z)=>Hollow.height(x,z)});coach.setActive(false);
 const coachBld={name:'coach',cx:coach.X,cz:coach.Z0,w:coach.W,d:coach.L,height:3,dIn:coach.doorAt.rear.clone(),dOut:coach.doorAt.rear.clone()};
 {const s=coach.root.localToWorld.bind(coach.root),v=(x,y,z)=>{coach.root.updateMatrixWorld(true);return s(new THREE.Vector3(x,y,z))};
  for(const [id,label,x,y,z] of [['horn','Tocar el claxon',-coach.W/2+.6,1.25,-coach.L/2+.85],['rear','Salir por la puerta de emergencia',-coach.W/2+.35,1.2,coach.L/2-1.15]]){const at=v(x,y,z);item('use',id,label,new THREE.Object3D(),at.x,at.y,at.z,{only:['bus']})}
@@ -1220,7 +1220,8 @@ function die(){
  if(direction.lengthSq()<.001)direction.set(-Math.sin(P.yaw),0,-Math.cos(P.yaw));
  direction.setLength(1.17);
  const at=P.pos.clone().add(direction);
- if(!blocked(P.pos.x,P.pos.z,at.x,at.z))C.pos.copy(at);
+ if(!proto&&!blocked(P.pos.x,P.pos.z,at.x,at.z))C.pos.copy(at);
+ if(proto)deathAt='swoop';
  C.y=0;C.yaw=Math.atan2(-direction.x,-direction.z);C.g.visible=true
 }
 // ---------- bottles ----------
@@ -3574,9 +3575,10 @@ function startProto(screen,boarded=false){
  const onboard=boarded||screen==='over'||(!screen&&Z.farm);
  const c=onboard?STORY.prototypes[0]:STORY.busDiner;
  parked12.visible=!onboard;parked12.position.x=0;
- proto=c;coachDir=coachDir||coachDirector({coach,C,P,fx,speak,msg,soundAt,inView,figure:story.figure,THREE,nico:story.nico,
+ proto=c;coachDir=coachDir||coachDirector({coach,C,P,fx,speak,msg,soundAt,tracks:window.actorMotion,figure:story.figure,THREE,nico:story.nico,
   lambert:c=>new THREE.MeshLambertMaterial({color:c}),height:(x,z)=>Hollow.height(x,z),collide,now:()=>S.t,
   looking:(v,cone)=>{const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(cone)},talking:()=>!!sayNow||sayQ.length>0,shadow:wingShadow,blocked,cover:bAt,die,beat:creatureSound,steady:()=>$('steady').checked||reduced.matches,
+  interrupt:()=>{sayQ=[];sayNow=null;dialogue?.stop();subT=0;$('sub').classList.remove('on')},
   score:v=>sound?.tension?.(v*Number($('musicVolume').value)/100),inCorn,animate:animateCreature,done,dust:coachDust});
  reset(true);P.bat=.8;applyChapter();coachDir.reset(!onboard);
  if(screen)begin(screen);
