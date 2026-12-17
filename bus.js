@@ -209,6 +209,18 @@ function coachDirector(g){
  const spots={nico:[.76,2.7],ramon:[-.68,-4.5],ines:[.76,-.95],dani:[-.76,1.45]};
  let st,t,beat,taken,decision,roofZ,windowAt,stepT,flick,quiet;
  let attention,side,departure,patrol,warning,lock,relief,heard,seen,flap;
+ // The vigil: after the first pane goes, it waits in the corn. Never a full body before the decision:
+ // only the corn, its eyes when light or night vision finds them, and the claws at the glass.
+ let vg=null;
+ const eyes=new THREE.Group(),eyeMat=new THREE.MeshBasicMaterial({color:0xffe2a0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,fog:false});
+ for(const x of [-.07,.07]){const e=new THREE.Mesh(new THREE.SphereGeometry(.028,8,6),eyeMat);e.position.x=x;eyes.add(e);
+  const halo=new THREE.Mesh(new THREE.PlaneGeometry(.46,.46),new THREE.MeshBasicMaterial({map:glowTex(),color:0xffb86a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,fog:false}));
+  halo.position.x=x;e.userData.halo=halo;eyes.add(halo)}
+ eyes.visible=false;eyes.renderOrder=5;for(const e of eyes.children)e.renderOrder=5;
+ function glowTex(){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),q=x.createRadialGradient(16,16,0,16,16,16);
+  q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.3,'rgba(255,255,255,.35)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)}
+ const VIGIL={strikes:3,max:330,far:[24,30],quiet:[14,26],lurk:[4,7],tell:2.3};
+ const rnd=(a,b)=>a+Math.random()*(b-a);
  const clamp=THREE.MathUtils.clamp,smooth=THREE.MathUtils.smoothstep;
  const world=(x,z)=>here.set(coach.X+x,0,coach.Z0+z);
  function put(id,x,z){const p=people[id];world(x,z);p.fig.position.set(here.x,g.height(here.x,here.z),here.z);p.fig.rotation.set(0,Math.PI,0);p.fig.visible=true;p.alive=true;p.follow=false;p.slow=false;p.stayed=false;p.panic=false;p.cower=false;sit(p,true)}
@@ -231,7 +243,7 @@ function coachDirector(g){
   roofZ=coach.L/2-.55;side=Math.random()<.5?-1:1;
   departure=patrol=warning=relief=heard=seen=flap=0;lock=null;
   coach.beam.intensity=2.2;coach.smear.visible=coach.talons.visible=false;
-  g.shadow.hide();g.score(0);
+  g.shadow.hide();g.score(0);vg=null;eyes.visible=false;
   coach.reset();coach.setActive(true);coach.openFront(false);coach.openRear(false);
   for(const [id,[x,z]] of Object.entries(spots))put(id,x,z);
   C.g.visible=false;C.fly=false;C.y=0;C.state='wait';C.timer=Infinity;
@@ -438,13 +450,11 @@ function coachDirector(g){
     msg((w.x-P.pos.x)*Math.cos(P.yaw)-(w.z-P.pos.z)*Math.sin(P.yaw)>0?'[Cruje el vidrio a la derecha]':'[Cruje el vidrio a la izquierda]',2.4)
    }
    if(t>=4.6){
-    smash(w);flick=.65;quiet=0;st='choose';t=0;
-    for(const p of Object.values(people))p.cower=true;
-    speak(['INÉS: La casa con la luz. Cruzando el maíz, al suroeste. Tendrán teléfono.','RAMÓN: Yo no dejo mi autobús. Si toco el claxon viene adelante, por mí.','NICO: Lu. O nos vamos ahora o no nos vamos.']);
-    g.done('window')
+    smash(w);flick=.65;quiet=0;st='vigil';t=0;startVigil(w);
    }
    return
   }
+  if(st==='vigil'){vigil(dt,inside);return}
   if(st==='choose'){
    // Shift weight above the broken pane. The roof still conceals the hunter.
    if((stepT-=dt)<=0){
@@ -453,6 +463,162 @@ function coachDirector(g){
    return
   }
   hunt(dt,inside)
+ }
+ // ---------- the vigil ----------
+ // Four sectors round the coach: where Lucía has been looking keeps a guard value; it comes in
+ // where nobody has looked for a while, toward a pane with somebody sitting beside it.
+ const centre=()=>here.set(coach.X,0,coach.Z0);
+ function sectorOf(x,z){const a=Math.atan2(x-coach.X,z-coach.Z0);return ((Math.round(a/(Math.PI/2))%4)+4)%4}
+ function ring(angle,r){return new V(coach.X+Math.sin(angle)*r,0,coach.Z0+Math.cos(angle)*r*1.25)}
+ function startVigil(w){
+  if(!eyes.parent)C.g.parent.add(eyes);
+  vg={mode:'drop',t:0,strikes:0,guard:[0,0,0,0],angle:Math.atan2(w.x-coach.X,w.z-coach.Z0),from:C.pos.clone(),
+   quiet:rnd(...VIGIL.quiet),said:new Set(),near:0,out:0,rustle:0,eye:0,spotted:0,target:null,victim:null};
+  C.g.visible=false;C.fly=false;
+  speak(['NICO: ¿Dónde está? ¿Dónde se fue?','RAMÓN: Al maíz. Lo oí bajar.']);
+ }
+ const LINES=[
+  ['ramon','RAMÓN: La central dijo que esperáramos. Que alguien viene por la nueve.'],
+  ['dani','DANI: ¿Y si se fue? A lo mejor ya se fue.'],
+  ['ines','INÉS: No se fue. Escucha el maíz.'],
+  ['nico','NICO: Lu, alumbra las ventanas. Le molesta la luz.'],
+  ['ramon','RAMÓN: Treinta años en esta ruta. Nunca paré aquí de noche.'],
+  ['dani','DANI: Son dos kilómetros. Si corro llego.'],
+  ['ramon','RAMÓN: Nadie se baja de mi autobús.'],
+  ['ines','INÉS: A mí me trajo por el techo. No grita. Respira.'],
+  ['nico','NICO: Mira por dónde no miramos. Por ahí entra.'],
+  ['ines','INÉS: Escoge. Se queda mirando y escoge.']
+ ];
+ const CRY={nico:'NICO: ¡Lu! ¡Lu, la ventana!',ramon:'RAMÓN: ¡Aquí! ¡Está en mi ventana!',ines:'INÉS: ¡Lucía! ¡Detrás de mí!',dani:'DANI: ¡No, no, no! ¡La ventana!'};
+ const GONE={nico:['LUCÍA: ¡Nico!','RAMÓN: ¡Se lo llevó! ¡Por la ventana!'],ramon:['NICO: ¡Ramón!','NICO: Se lo llevó. Por la ventana, Lu.'],
+  ines:['NICO: ¡Inés!','NICO: Se la llevó. Ni gritó.'],dani:['NICO: ¡Dani!','NICO: Se lo llevó. Por la ventana, Lu.']};
+ function chatter(){
+  if(g.talking()||vg.quiet>0)return;
+  const line=LINES.find(([id,l])=>!vg.said.has(l)&&people[id].alive);
+  if(line){vg.said.add(line[1]);speak(line[1])}vg.quiet=rnd(...VIGIL.quiet)
+ }
+ function victimFor(sector){
+  // A seated passenger nearest a pane on the quiet side. Ramón's seat faces the door.
+  const sideOf=sector===1?1:sector===3?-1:0;
+  const list=Object.entries(people).filter(([id,p])=>p.alive&&!p.stayed&&p.fig.visible&&(sideOf===0||Math.sign(p.fig.position.x-coach.X)===sideOf));
+  if(!list.length)return null;
+  const [id,p]=list[Math.floor(Math.random()*list.length)];
+  const pane=coach.windows.filter(w=>!w.front&&w.side===Math.sign(p.fig.position.x-coach.X)).sort((a,b)=>Math.abs(a.z-p.fig.position.z)-Math.abs(b.z-p.fig.position.z))[0];
+  return pane&&{id,p,pane}
+ }
+ const angleOf=p=>Math.atan2(p.x-coach.X,(p.z-coach.Z0)/1.25),radiusOf=p=>Math.hypot(p.x-coach.X,(p.z-coach.Z0)/1.25);
+ const way=new V();
+ function walkTo(target,speed,dt){
+  // Never through the coach: swing round it on an ellipse until the target's bearing is clear.
+  let da=angleOf(target)-angleOf(C.pos);da=Math.atan2(Math.sin(da),Math.cos(da));
+  const r=Math.max(9,radiusOf(C.pos));
+  if(Math.abs(da)>.35&&radiusOf(target)<r+1){const a=angleOf(C.pos)+Math.sign(da)*Math.min(Math.abs(da),.5);way.copy(ring(a,r));
+   step(way,speed,dt);return C.pos.distanceTo(target)}
+  return step(target,speed,dt)
+ }
+ function step(target,speed,dt){
+  const dx=target.x-C.pos.x,dz=target.z-C.pos.z,d=Math.hypot(dx,dz);
+  if(d>.05){const s=Math.min(d,speed*dt);C.pos.x+=dx/d*s;C.pos.z+=dz/d*s;C.yaw=Math.atan2(dx,dz);C.phase+=s*(C.gaitPace||2.8)}
+  return d
+ }
+ function vigil(dt,inside){
+  const v=vg;v.t+=dt;v.quiet-=dt;
+  const lamp=P.raised&&!P.nv&&P.bat>0,optic=(P.nv||P.zoom)&&P.bat>0;
+  // Guard: the side Lucía faces, more with the lamp or the lens.
+  const facing=sectorOf(P.pos.x-Math.sin(P.yaw)*20,P.pos.z-Math.cos(P.yaw)*20);
+  for(let i=0;i<4;i++)v.guard[i]=Math.max(0,Math.min(3,v.guard[i]+(i===facing?dt*(lamp||optic?2.2:1):-dt*.3)));
+  const dist=C.pos.distanceTo(P.pos);
+  // Spotted: the eyes catch the camera light, or show up green in night vision.
+  const range=lamp?17:optic?32:6;
+  const caught=v.mode!=='drop'&&v.mode!=='strike'&&dist<range&&g.looking(C.pos,P.zoom?.16:.24);
+  v.eye+=((caught?1:0)-v.eye)*Math.min(1,dt*(caught?9:3));
+  eyes.visible=v.eye>.02;eyes.position.set(C.pos.x,g.height(C.pos.x,C.pos.z)+1.96,C.pos.z);eyes.rotation.y=Math.atan2(P.pos.x-C.pos.x,P.pos.z-C.pos.z);
+  for(const e of eyes.children){if(e.material===eyeMat)continue;e.material.opacity=.8*v.eye}eyeMat.opacity=v.eye;
+  // Corn: a rustle where it moves, louder the closer and faster it goes.
+  v.rustle-=dt;
+  const moving=v.mode==='circle'||v.mode==='approach'||v.mode==='flee';
+  if(moving&&v.rustle<=0){v.rustle=v.mode==='flee'?.22:rnd(.6,1.4);
+   if(!g.inCorn(C.pos))fx('sole',.1*clamp(1-dist/24,0,1),{pos:soundAt(C.pos,.1),rate:.55+.1*Math.random()});else fx('grass'+Math.floor(Math.random()*3),(v.mode==='flee'?.36:.2)*clamp(1-dist/34,0,1),{pos:soundAt(C.pos,1),rate:.62+.2*Math.random()})}
+  // Lucía steps outside: it stops circling and comes for her. Back inside, it gives up.
+  if(!inside&&!P.hidden&&!coach.sheltered(P.pos)){v.out+=dt;if(v.out>.1&&v.out-dt<=.1)speak(people.ramon.alive?'RAMÓN: ¡Lucía! ¡Adentro, ahora!':'NICO: ¡Lu! ¡Adentro!',3)}else v.out=0;
+  if(v.out>2.2&&v.mode!=='strike'&&v.mode!=='drop'){
+   v.mode='charge';C.state='hunt';
+   if(step(P.pos,6.2,dt)<1.4){eyes.visible=false;C.g.visible=true;g.die();return}
+   g.animate(dt,0,false,true,dist);return
+  }
+  if(v.mode==='charge'&&v.out===0){v.mode='flee';v.t=0;C.state='search'}
+  C.state=v.mode==='circle'?'roam':'search';
+  if(v.mode==='drop'){
+   // Off the roof on the side it broke, into the rows.
+   const k=smooth(v.t,0,.9),out=ring(v.angle,VIGIL.far[0]*.45);
+   C.pos.lerpVectors(v.from,out,k);C.y=coach.H*(1-k*k);
+   if(v.t>=.35&&v.t-dt<.35)fx('slam',.3,{pos:soundAt(C.pos,.5),rate:.7});
+   if(k>=1){C.y=0;v.mode='flee';v.t=0}
+  }
+  else if(v.mode==='flee'){
+   // Back out to the far ring, fast, then quiet for a while.
+   if(walkTo(ring(v.angle,rnd(VIGIL.far[0],VIGIL.far[1])),5.6,dt)<1.5||v.t>6){v.mode='circle';v.t=0;v.hold=rnd(...VIGIL.quiet)+8}
+  }
+  else if(v.mode==='circle'){
+   // It drifts round the far ring, slowly, toward the side nobody is watching.
+   const quietSide=v.guard.indexOf(Math.min(...v.guard)),goal=quietSide*Math.PI/2;
+   let da=goal-v.angle;da=Math.atan2(Math.sin(da),Math.cos(da));
+   v.angle+=clamp(da,-dt*.05,dt*.05);walkTo(ring(v.angle,VIGIL.far[0]),1.4,dt);
+   chatter();
+   if(v.t>v.hold&&v.guard[quietSide]<.4){
+    const pick=victimFor(quietSide);
+    if(pick){v.target=pick;v.mode='approach';v.t=0;v.angle=Math.atan2(pick.pane.x-coach.X,pick.pane.z-coach.Z0)}
+    else v.hold+=4
+   }
+  }
+  else if(v.mode==='approach'||v.mode==='lurk'){
+   const pane=v.target.pane,stand=tmp.set(pane.x+pane.side*5,0,pane.z);
+   if(v.mode==='approach'&&walkTo(stand,2.1,dt)<.4){v.mode='lurk';v.t=0;v.wait=rnd(...VIGIL.lurk);g.beat(.14,170,.5)}
+   if(v.mode==='lurk'){C.yaw=Math.atan2(pane.x-C.pos.x,pane.z-C.pos.z);if(Math.floor(v.t/1.7)!==Math.floor((v.t-dt)/1.7))g.beat(.3,120,.35*clamp(1-dist/18,0,1),.8)}
+   if(caught){
+    // Found in the light: it holds a heartbeat, then it is gone into the corn.
+    v.spotted+=dt;
+    if(v.spotted>.45){v.spotted=0;v.mode='flee';v.t=0;fx('swish',.35,{pos:soundAt(C.pos,1.5),rate:.7});g.score(.5);
+     msg(people.nico.alive?'NICO: ¡Ahí! ¡Lo viste!':'[Se mete en el maíz]',2.5);v.guard[sectorOf(C.pos.x,C.pos.z)]=3}
+   }else if(v.mode==='lurk'&&v.t>v.wait){v.mode='strike';v.t=0;v.saved=false;
+    const p=v.target.p;look(pane.x,pane.z,1.5);
+    speak(CRY[v.target.id],3);
+    msg(((pane.x-P.pos.x)*Math.cos(P.yaw)-(pane.z-P.pos.z)*Math.sin(P.yaw)>0?'[Raspa el vidrio a la derecha]':'[Raspa el vidrio a la izquierda]'),2.4)}
+  }
+  else if(v.mode==='strike'){
+   const {pane,p,id}=v.target;
+   walkTo(tmp.set(pane.x+pane.side*.6,0,pane.z),7,dt);
+   coach.talons.visible=v.t>.5;coach.talons.position.set(pane.side*(coach.W/2-.03),2.3-.7*smooth(v.t,.5,VIGIL.tell),pane.z-coach.Z0);
+   if(v.t>.6&&v.t-dt<=.6){crack(pane);fx('glass',.22,{pos:soundAt(tmp.set(pane.x,0,pane.z),1.6),rate:1.5})}
+   // Defend: be at the pane and facing it, or hold the lamp on it.
+   const at=Math.hypot(P.pos.x-pane.x,P.pos.z-pane.z);
+   if(!v.saved&&(at<2.7&&g.looking(tmp.set(pane.x,1.5,pane.z),.6)||lamp&&at<9&&g.looking(tmp.set(pane.x,1.5,pane.z),.3))){v.saved=true;
+    msg('[Lo apartas de la ventana]',2.5);rise(p,1);p.fig.position.x+=(coach.X-p.fig.position.x)*.8}
+   if(v.t>=VIGIL.tell){
+    smash(pane);flick=.65;coach.talons.visible=false;v.strikes++;
+    if(v.saved){fx('roar',.4,{pos:soundAt(C.pos,2),rate:.8});speak(id==='ines'?'INÉS: Gracias. Gracias.':id==='dani'?'DANI: Me tenía. Me tenía del brazo.':id==='nico'?'NICO: Estoy bien. Estoy bien, Lu.':'RAMÓN: Mi chamarra. Se llevó la manga.',2)}
+    else if(v.strikes===1&&!vg.warned||id==='nico'||id==='ines'){vg.warned=true;
+     // Nico and Inés are needed later in the night: the others drag them back, bleeding.
+     if(v.strikes>1){fx('cutCry',.4,{pos:soundAt(p.fig.position,1.3)});speak(id==='nico'?['NICO: ¡Ah! ¡Mi hombro!','INÉS: Te tengo. Te tengo. No mires.']:['INÉS: ¡Suéltame!','NICO: ¡Jálala! ¡Jálala!'],3)}else
+     // The first one is pulled back by the others: it shows what the next one costs.
+     {fx('cutCry',.35,{pos:soundAt(p.fig.position,1.3)});speak(['INÉS: ¡Agárrenlo!','RAMÓN: ¡Lo tengo! ¡Lo tengo!','NICO: Lu, no puedes dejar un lado sin mirar.'].filter(l=>people[l.startsWith('INÉS')?'ines':l.startsWith('RAMÓN')?'ramon':'nico'].alive),3)}}
+    else{p.alive=false;p.fig.visible=false;taken.push(id);fx('cutCry',.45,{pos:soundAt(p.fig.position,1.5)});fx('flap',.4,{pos:soundAt(C.pos,3)});
+     const left=Object.values(people).filter(q=>q.alive).map(q=>q.name);
+     speak(GONE[id].filter(l=>!l.startsWith('NICO')||left.includes('Nico')),3)}
+    v.mode='flee';v.t=0;v.target=null;
+   }
+  }
+  g.animate(dt,0,false,false,dist);C.g.visible=false;
+  if(v.strikes>=VIGIL.strikes&&v.mode!=='strike'||st==='vigil'&&v.t>VIGIL.max&&v.mode==='circle'||vg.skip)endVigil()
+ }
+ function endVigil(){
+  eyes.visible=false;coach.talons.visible=false;vg=null;st='choose';t=0;
+  for(const p of Object.values(people))p.cower=true;
+  const alive=id=>people[id].alive;
+  speak([alive('ines')?'INÉS: La casa con la luz. Cruzando el maíz, al suroeste. Tendrán teléfono.':'NICO: Hay una casa con luz al suroeste. Tendrán teléfono.',
+   alive('ramon')?'RAMÓN: Yo no dejo mi autobús. Si toco el claxon viene adelante, por mí.':'NICO: El claxon. Si suena adelante, va para allá.',
+   'NICO: Lu. O nos vamos ahora o no nos vamos.']);
+  g.done('window')
  }
  // One physical flight. The route is fixed to the county, never centred on
  // Lucía. Only a real sighting or sustained noise can divert it from the road.
@@ -541,6 +707,7 @@ function coachDirector(g){
    decision='dani-stayed';people.dani.panic=false;msg('Dani se queda contigo.',2);
    speak(['LUCÍA: Dani. Mírame. Afuera es donde quiere que estés.','DANI: … Está bien. Está bien.']);return true
   }
+  if(st==='choose'&&id==='horn'&&!people.ramon.alive){msg('Ramón ya no está. Sal por atrás.',3);return true}
   if(st==='choose'&&(id==='horn'||id==='rear')){
    decision=id;st='launch';t=0;attention=null;msg('',0);
    // The roof hides the initial running pose from inside the aisle.
@@ -553,7 +720,7 @@ function coachDirector(g){
     people.ramon.stayed=true;people.ramon.cower=false;
     fx('horn',.6,{pos:soundAt(coach.doorAt.front,1)});msg('Ramón se queda. Sal por atrás.',10);
     speak('RAMÓN: Váyanse por atrás. Yo lo entretengo.',2)
-   }else speak('RAMÓN: Voy con ustedes. No me dejen atrás.',2);
+   }else if(people.ramon.alive)speak('RAMÓN: Voy con ustedes. No me dejen atrás.',2);
    speak('INÉS: Si vuelve, bajo el techo de la luz amarilla.');
    return true
   }
@@ -567,7 +734,7 @@ function coachDirector(g){
   const alive=Object.entries(people).filter(([,p])=>p.alive&&!p.stayed).map(([,p])=>p.name),stayed=Object.values(people).filter(p=>p.stayed).map(p=>p.name);
   return {alive,stayed,taken:taken.map(id=>people[id].name),decision}
  }
- return {reset,tick,use,summary,people,get state(){return st},get hushed(){return !!quiet},end(){
+ return {reset,tick,use,summary,people,get state(){return st},get vigil(){return vg},skipVigil(){if(vg)vg.skip=true},get hushed(){return !!quiet},end(){
   st='end';g.shadow.hide();g.score(0);sit(people.nico,false)
  }}
 }

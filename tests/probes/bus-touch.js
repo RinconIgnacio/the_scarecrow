@@ -75,7 +75,10 @@
   }
   until(()=>coachDir.state==='window','watch the glass');
   check(current()?.id==='window'&&!offered(itemFor('rear'))&&!offered(itemFor('horn')),'no false exit prompts during the window attack');
-  until(()=>coachDir.state==='choose','window break');
+  until(()=>coachDir.state==='vigil','window break opens the vigil');
+  check(!C.g.visible,'vigil keeps the hunter hidden');
+  coachDir.skipVigil();
+  until(()=>coachDir.state==='choose','vigil ends in the choice');
   check(coachDir.people.dani.alive===stop&&coach.windows.some(w=>w.broken),'Dani only stays if stopped before the window breaks');
   check(!C.g.visible,'no full hunter before decision');
   check(coach.sheltered({x:6.8,z:-68.5})&&!coach.sheltered({x:15,z:-68.5}),'roof covers ditch but leaves road exposed');

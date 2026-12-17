@@ -39,3 +39,7 @@ Brazos con IK de dos huesos (limb() en firstperson.js). Alas plegadas en la espa
 ## 49c · La última noche
 
 La campaña sigue docs/SCREENPLAY.md: STORY.journey en story.js (sermon, rescue, twelve, lit, station, bell; archive para lo antiguo). El autobús entra con storyBus y vuelve con roll. Inés vive en companion.js. Ver HANDOFF.md.
+
+## 51a · La vigilia del autobús
+
+Entre la ventana rota y la elección, bus.js corre st='vigil' (VIGIL, vigil(), endVigil()). La criatura sigue oculta; solo ojos, maíz y garras. coachDir.vigil y coachDir.skipVigil() para pruebas. tests/probes/bus-vigil.js. Ver HANDOFF.md.
