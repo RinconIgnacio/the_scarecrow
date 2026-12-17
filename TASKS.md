@@ -1,3 +1,5 @@
+- 17 dic · v49a en curso (Claude, rama claude/ecstatic-lovelace-x8lqlu). Brazos con IK hombro‑codo‑muñeca hechos. Siguen: carrera desesperada con antebrazo visible, vídeo comparativo, alas y vuelo del cazador (sin cambiar su aspecto), misterio en el maíz.
+
 - Manos · 48b lista para publicar. bundle.py permite generar fuera de Git la variante con 14 pistas, probada hasta el restaurante. ZIP íntegro y vídeo comparativo de 114 fotogramas. CLAUDE.md detalla reproducción y límites. 430 pruebas de escritorio y 433 táctiles correctas. Revisadas capturas de ambos perfiles, incluidos vuelo, derrota y reinicio. Falta Safari físico, contacto extremo y codos articulados.
 
 - Manos · 48b. doors.js, firstperson.js e index. Las palancas giran y la mano sigue el punto real de cada hoja. Revisadas apertura, cierre y poses de escondite en PC. 418 y 421 pruebas previas correctas, menú 17 y autobús 64 por perfil. Ajustados después alcance y cierre del índice. tests/checks.js añade comprobaciones de palanca aún en ejecución. Falta vídeo final, revisión táctil y empaquetado privado.

@@ -15,6 +15,15 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
  function oval(parent,m,x,y,z,w,h,d){
   const o=new THREE.Mesh(sphere,m);parent.add(o);o.position.set(x,y,z);o.scale.set(w,h,d);return o;
  }
+ const upperGeo=new THREE.CylinderGeometry(1,1,1,24,10,true);
+ upperGeo.rotateX(PI/2);upperGeo.translate(0,0,.5);
+ {const a=upperGeo.attributes.position;
+  for(let i=0;i<a.count;i++){
+   const x=a.getX(i),y=a.getY(i),u=a.getZ(i),t=Math.atan2(y,x);
+   // Creases gather inside the elbow and fade toward the shoulder.
+   const r=.07+.018*u+.005*sin(t*4+9*u)*(1-u)+.003*sin(t*7);
+   a.setXYZ(i,r*cos(t),r*.93*sin(t),u)}
+  upperGeo.computeVertexNormals()}
  function hand(side){
   const palm=group(stage),sleeve=group(stage);
   // The cuff covers the arm cut. The cloth pleats at the wrist and opens toward the elbow.
@@ -28,7 +37,11 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   sleeve.add(new THREE.Mesh(geo,fabric));
   farm.rod(sleeve,rubber,[0,0,.014],[0,0,.066],.041,.047,32);
   farm.rod(sleeve,stitch,[0,0,.061],[0,0,.068],.048,.048,32);
-  return {palm,sleeve,side,digits:[]};
+  // Upper arm and elbow: a second jacket segment that the two-bone solver
+  // swings from the shoulder, so a reach unfolds the whole arm.
+  const upper=group(stage),bend=new THREE.Mesh(sphere,fabric);
+  upper.add(new THREE.Mesh(upperGeo,fabric));stage.add(bend);bend.scale.setScalar(.071);
+  return {palm,sleeve,upper,bend,side,digits:[],sh:new V(side*.2,-.29,.07),pole:new V()};
  }
  const left=hand(-1),right=hand(1);
  const ready=loadActorModel('assets/hands.glb').then(({scene})=>{
@@ -118,6 +131,38 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   const f=clamp(t,0,1)*(clip.length-1),i=Math.floor(f);
   return clip[i].map((v,j)=>lerp(v,clip[Math.ceil(f)][j],f-i));
  }
+ // Two-bone arm: shoulder, elbow, wrist. The wrist goes where the pose asks,
+ // the shoulder protracts when that is out of reach, and the elbow takes the
+ // side the back of the hand and the pose's pole vector point to.
+ const L1=.3,L2=.285,wr=new V(),el=new V(),sh=new V(),ax=new V(),pv=new V(),hz=new V(),fd=new V();
+ const twistQ=new THREE.Quaternion(),fullQ=new THREE.Quaternion();
+ function limb(h){
+  const {palm,sleeve,upper,bend}=h;
+  for(let pass=0;pass<2;pass++){
+   palm.updateMatrix();
+   wr.set(0,0,.034).applyMatrix4(palm.matrix);
+   hz.set(0,0,1).applyQuaternion(palm.quaternion);
+   sh.copy(h.sh);ax.subVectors(wr,sh);
+   let d=ax.length();const span=L1+L2-.006;
+   if(d>span){sh.addScaledVector(ax,Math.min(.12,d-span)/d);ax.subVectors(wr,sh);d=ax.length()}
+   d=clamp(d,.06,span);ax.normalize();
+   const along=(L1*L1-L2*L2+d*d)/(2*d),out=Math.sqrt(Math.max(0,L1*L1-along*along));
+   pv.copy(h.pole).addScaledVector(hz,.45);pv.addScaledVector(ax,-pv.dot(ax));
+   if(pv.lengthSq()<1e-6)pv.set(0,-1,0);pv.normalize();
+   el.copy(sh).addScaledVector(ax,along).addScaledVector(pv,out);
+   wr.copy(sh).addScaledVector(ax,d);
+   // A wrist bends about 70 degrees: past that the forearm drags the hand round.
+   fd.subVectors(el,wr).normalize();const ang=hz.angleTo(fd);
+   if(pass||ang<1.22)break;
+   fullQ.setFromUnitVectors(hz,fd);twistQ.identity().slerp(fullQ,(ang-1.22)/ang);
+   palm.quaternion.premultiply(twistQ);
+  }
+  sleeve.position.copy(wr);sleeve.scale.z=wr.distanceTo(el)+.035;
+  sleeve.quaternion.setFromUnitVectors(axis,fd.subVectors(el,wr).normalize());
+  upper.position.copy(el);upper.scale.set(1,1,el.distanceTo(sh)+.04);
+  upper.quaternion.setFromUnitVectors(axis,fd.subVectors(sh,el).normalize());
+  bend.position.copy(el);
+ }
  function arm(h,x,y,z,pitch,twist,curl,brace,dt,clip=null,weight=1){
   // v2 tracks append wrist and 15 local flexion channels per side.
   // The grip constraint retains priority over captured motion at contact.
@@ -154,9 +199,7 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
     }
    }
   }
-  const dir=tmp.set(side*.262,-.36,.067).sub(palm.position);
-  sleeve.position.copy(palm.position);
-  sleeve.scale.z=dir.length();sleeve.quaternion.setFromUnitVectors(axis,dir.normalize());
+  limb(h);
  }
  function handleItem(a,width,dt,still){
   const lift=smooth(a,0,.25)*(1-smooth(a,.78,1));
@@ -187,7 +230,7 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   arm(left,px-.061,py-.034,-.267+.052*away,.51,1.39,.64-.25*insert,0,dt)
  }
  const sway={yaw:0,pitch:0,y:0,p:0,vy:0,vp:0};
- function update(dt,still){
+ function pose(dt,still){
   if(action&&(action.t+=dt/action.duration)>1)action=null;
   if(action?.kind&&(action.raised!==P.raised||P.hidden||P.busy||P.zoom||P.sprint||P.airTime))action=null;
   cell.visible=spent.visible=cassette.visible=false;
@@ -213,6 +256,17 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   const catchWeight=smooth(impact,0,.19)*(1-smooth(impact,.24,1));
   const visible=action?.ward||!P.hidden&&(run>.04||air>.04||!!action||moving||!P.raised||brace>.025||crawl>.025||catchWeight>.025);
   stage.visible=visible;
+  // Shoulders carry the stride: the side whose hand drives forward rolls
+  // forward and up, both drop into a crawl, the reaching one protracts.
+  for(const h of [left,right]){
+   const s=h.side,beat=s*sin(P.bob),stride=still?0:run*(1-air);
+   const own=action?.door&&h===left?reach:0;
+   h.sh.set(s*(.2-.025*crawl-.02*own),
+    -.29+.022*stride*beat-.012*stride+.028*air-.045*crawl-.03*catchWeight+.03*own+.015*brace,
+    .07-.05*stride*beat-.045*crawl-.075*own-.05*brace);
+   // Pole vectors: down and out at rest, back while pumping, down when planting.
+   h.pole.set(s*(1.15-.35*crawl-.3*own),-.55-.4*crawl+.2*own,.1+.6*stride-.2*own);
+  }
   if(!still&&!P.hidden&&!action?.ward){
    const lean=clamp((step?step[0]*.002:0)+sin(P.bob-.32)*.021,-.035,.035);
    camera.rotation.z+=.009*sin(P.bob-.22)*Math.min(1,P.sway/.03)*(1-run)*(P.zoom?.1:1);
@@ -324,6 +378,10 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
    arm(h,x,y,z,pitch,twist,curl,push?reach*.15:0,dt,clip,weight);
   }
   cam.visible=raise<1&&brace<.025;
+ }
+ function update(dt,still){
+  pose(dt,still);
+  for(const h of [left,right])h.upper.visible=h.bend.visible=h.sleeve.visible;
  }
  function render(){
   if(!stage.visible)return;

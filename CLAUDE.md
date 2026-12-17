@@ -8,7 +8,7 @@ GitHub Pages debe funcionar sin window.actorMotion. Las animaciones públicas se
 
     python tools/hand_motion.py ../work/anims ../work/motion48.json
 
-El adaptador reconoce el esqueleto Hero de 73 huesos. Genera 10 pistas de manos y cuatro de pasajeros. En una copia privada de la página define window.actorMotion con el JSON antes de iniciar game.js. Los primeros 13 números conservan compatibilidad con las pistas anteriores. Desde 13 y 31 hay tres componentes de rotación local de muñeca y tres flexiones por dedo (índice, medio, anular, meñique, pulgar). Se limita el movimiento según el agarre. Los brazos del juego usan mangas orientadas, sin esqueleto continuo de hombro a muñeca. No describir esto como transferencia corporal completa.
+El adaptador reconoce el esqueleto Hero de 73 huesos. Genera 10 pistas de manos y cuatro de pasajeros. En una copia privada de la página define window.actorMotion con el JSON antes de iniciar game.js. Los primeros 13 números conservan compatibilidad con las pistas anteriores. Desde 13 y 31 hay tres componentes de rotación local de muñeca y tres flexiones por dedo (índice, medio, anular, meñique, pulgar). Se limita el movimiento según el agarre. Desde 49a los brazos son cadenas de dos huesos (hombro, codo, muñeca) resueltas en firstperson.js limb(); las pistas privadas siguen moviendo solo muñeca y dedos. No describir esto como transferencia corporal completa.
 
     python bundle.py ../work/Manos48.html --private-motion ../work/motion48.json
 
@@ -24,7 +24,7 @@ El empaquetador valida el formato de las manos y rechaza una salida privada dent
 ## Deuda y límites
 
 - La mano se alinea visualmente al picaporte mediante proyección. No hay colisión física por falange. Afinar acercamientos extremos, puertas bajas y retirada en carrera. No cambiar la IA ni la geometría de navegación para compensar un fallo de cámara.
-- Los clips de dedos se mezclan con límites anatómicos y el cierre del agarre. Los brazos no tienen IK de hombro y codo. El salto con la cámara arriba solo muestra la izquierda hasta el apoyo de aterrizaje. El movimiento andando se aprecia sobre todo como balanceo.
+- Los clips de dedos se mezclan con límites anatómicos y el cierre del agarre. Los brazos tienen IK de dos huesos desde 49a (limb() en firstperson.js: hombro con protracción, polo por estado, límite de muñeca ~70°). El salto con la cámara arriba solo muestra la izquierda hasta el apoyo de aterrizaje. El movimiento andando se aprecia sobre todo como balanceo.
 - La comparativa privada a 20 fps aísla manos sobre un fotograma fijo del restaurante. No sirve para medir rendimiento ni para valorar la cámara del mundo. Antes de tocar amplitudes compara contra ea17f75 con iguales tiempos, fase de zancada y encuadre.
 - Pendiente probar Safari en dispositivo físico, controles simultáneos durante giros bruscos y todas las combinaciones de inventario. Mantener las voces, créditos, alas, rig del enemigo y música. El usuario quiere preservar el misterio hasta la decisión en el autobús.
 
