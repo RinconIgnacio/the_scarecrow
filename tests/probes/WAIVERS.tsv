@@ -18,3 +18,4 @@ perf-baseline-frame	budget GL station search triangles	v18 rigged creature (main
 perf-baseline-frame	budget GL station hunt triangles	v18 rigged creature (main 4e59c65/409aafa): about 115k triangles with its shadow pass where the procedural one cost far less; GL frame-time budgets still pass. Lead decides before push
 creature-T2-beats	ch7.an_idle_player_is_not_caught_before_8s	margin, not a merge change: seed 8 traced alone dies at 7.8 s on 54c4bfd too (before v15-v19 came back); other seeds 8.5-9.4 s
 perf-28-dom-alloc	no-redundant-dom-writes-	predator.js #pulse (main 52f31d4, kept as written) sets hidden, --fear and trailing every frame; info-hud-write-cost: write-on-change would save 0.61 us a frame
+stealth-T4-siege	the-table.an-attentive-player-sometimes-loses-a-board	49a: the hunter now walks along the wall to the second window instead of appearing there; baseline was 1/30 (lower edge), now 0/30. Retune SIEGE.late/second if the owner wants that pressure back

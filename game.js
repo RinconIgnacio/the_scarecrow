@@ -1328,10 +1328,12 @@ function standingPose(x,z,yaw){
 }
 // Bends both legs at hip and knee by k radians at the knee, the boots kept flat (k 0 straightens them).
 function crouch(k){for(const s of ['L','R']){C['l'+s].rotation.x=-.62*k;C['k'+s].rotation.x=k;C['boot'+s].rotation.x=-.38*k}}
-// Wing spread 0 is folded, 1 is fully open, matching animateCreature on the ground.
+// Wing spread 0 is folded into the back, 1 is fully open, matching animateCreature on the ground.
+// The first third of any opening is the wings pushing out of the back.
+const stowK=k=>.14+.86*THREE.MathUtils.smoothstep(k,0,.3);
 function wings(k){
  for(const side of ['L','R']){const sign=side==='L'?-1:1;
-  C['w'+side].scale.set(.74+.88*k,.78+.46*k,1);C['w'+side].rotation.set(0,sign*1.28*(1-k),-sign*.98*(1-k),'YXZ')}
+  const st=stowK(k);C['w'+side].scale.set((.74+.88*k)*st,(.78+.46*k)*st,1);C['w'+side].rotation.set(0,sign*1.28*(1-k),-sign*.98*(1-k),'YXZ')}
 }
 function rivalOnRoad(x,z){park(story.rival,x+roadX(z),z,Math.PI+Math.atan(roadX(z+.5)-roadX(z-.5)))}
 function park(g,x,z,yaw){g.position.set(x,0,z);g.rotation.set(0,yaw,0);g.visible=true}
@@ -1486,7 +1488,7 @@ function overpass(t){
  const spread=ease(t,1.7,3.02);
  for(const s of ['L','R']){
   const sign=s==='L'?-1:1,w=C['w'+s];
-  w.scale.set(.74+1.02*spread,.78+.47*spread,1);
+  w.scale.set((.74+1.02*spread)*stowK(spread),(.78+.47*spread)*stowK(spread),1);
   w.rotation.set(-.12*leap,sign*(1.28-1.09*spread),sign*(-.98+1.18*spread+.54*beat*leap),'YXZ');
   C['a'+s].rotation.set(-.6*leap,0,-sign*(.08+.35*spread));
   C['l'+s].rotation.x=-.65*coil+leap*1.41;
@@ -2253,10 +2255,10 @@ function siegeHit(){
  if(planks(b)<k)fx('clatter',.4*near+.05,{pos});
  if(!b.hp){breakBoard(C.attack);Object.assign(C,{mode:'climb',st:SIEGE.climb});speak('NICO: ¡Arrancó las tablas! ¡Tápala o escóndete!',3,3);return}
  // The last SIEGE.late s it tears at the window beside this one too, every SIEGE.second-th hit (none beside the door):
- // a board you are not holding can give way there, and it climbs in at that one, SIEGE.shift s later than at its own.
+ // a board you are not holding can give way there, and it walks along the wall to that one and climbs in there (never a jump between windows).
  const w2=C.attack!=='puerta'&&goalT>=current().seconds-SIEGE.late&&++C.side%SIEGE.second===0&&Object.keys(boards).filter(i=>i!=='puerta'&&i!==C.attack&&boards[i].hp&&P.busy?.id!==i&&Math.sign(boards[i].out.x-boards[i].position.x)===Math.sign(b.out.x-b.position.x)).sort((i,j)=>boards[i].hp-boards[j].hp)[0];
  if(w2){const b2=boards[w2];b2.hp--;planks(b2);b2.rotation.x=.04;fx('door',.4*clamp(1-P.pos.distanceTo(b2.position)/22,0,1)+.1,{rate:.6,pos:soundAt(b2.position)});
-  if(!b2.hp){if(held){P.busy=null;msg('Aguantó. Se fue a otra.',2)}C.left={id:C.attack,t:S.t};breakBoard(w2);C.pos.copy(b2.out);Object.assign(C,{attack:w2,mode:'climb',st:SIEGE.climb+SIEGE.shift});speak('NICO: ¡Arrancó las tablas! ¡Tápala o escóndete!',3,3);return}}
+  if(!b2.hp){if(held){P.busy=null;msg('Aguantó. Se fue a otra.',2)}C.left={id:C.attack,t:S.t};breakBoard(w2);Object.assign(C,{attack:w2,mode:'walk'});speak('NICO: ¡Arrancó las tablas! ¡Tápala o escóndete!',3,3);return}}
  if(C.vt>=(C.attack==='puerta'?SIEGE.visitDoor:SIEGE.visit)||C.braced>=SIEGE.braced){
   if(held){P.busy=null;msg('Aguantó. Se fue a otra.',2)}   // it moves on while you brace: the hold ends as a success
   C.left={id:C.attack,t:S.t};siegeGo(siegePick())}
@@ -2405,6 +2407,13 @@ function cUpdate(dt){
   if(safe>goalY&&C.y<safe-2)speed*=.35;
   goalY=safe;
  }
+ // Cause before effect: the wings live folded into its back. When it decides to fly it stops,
+ // hunches, and they push out and unfurl; only then does it leave the ground or the roof.
+ if(C.y>2&&!C.g.visible)C.wingOut=1;   // already airborne out of sight (a pass from 85 m)
+ if(C.fly&&!C.wasFly&&(C.wingOut||0)<.5)C.perch=true;
+ if(C.perch&&(!C.fly||C.wingOut>=.92))C.perch=false;
+ if(C.perch&&!pass){goalY=C.y;speed=0}
+ C.wasFly=C.fly;
  // move
  // The last half metre of a landing is a fall under gravity, so the touchdown carries weight.
  if(C.fly)C.drop=false;
@@ -2428,7 +2437,7 @@ function cUpdate(dt){
  // A dive misses a player under a roof or crouched in the corn, and only connects on its line (1.16 m).
  if(!P.hidden&&(!predator.locked||!bAt(P.pos)&&!(P.crouch&&inCorn(P.pos)))&&C.y<1.2&&C.state==='hunt'&&C.pos.distanceTo(P.pos)<(predator.locked?1.16:CONTACT)&&!blocked(P.pos.x,P.pos.z,C.pos.x,C.pos.z,true))return die();
  // sounds
- const air=(C.fly||C.state==='flyby')&&C.roost?.phase!=='watch',pace=C.gaitPace||2.8;
+ const air=(C.fly||C.state==='flyby')&&C.roost?.phase!=='watch'&&!C.perch,pace=C.gaitPace||2.8;   // unfurling on the ground is still standing
  sound?.hunt(C.state==='hunt'&&!cut&&!P.dead&&!P.won);
  searchVoice(dt,moved,air,pd);
  const previousPhase=C.phase,beat=Math.floor(previousPhase/Math.PI);
@@ -2492,7 +2501,12 @@ function animateCreature(dt,moved,air,see,pd){
  const braking=C.drop?1:air?(1-THREE.MathUtils.smoothstep(C.y,.8,4))*clamp(-C.climbV/2,0,1):0;
  C.flare=(C.flare||0)+(braking-(C.flare||0))*(1-Math.exp(-8*dt));
  if(C.drop)C.wingAdd=(C.wingAdd||0)+dt*8;
- const flare=C.flare,open=Math.max(C.lift,flare),effort=(1+.35*rising+.55*launch)*(1+.25*flare);
+ // Wings out: 0 folded into the back, .5 pushed out but still folded, 1 unfurled for flight.
+ const wantWings=C.fly||C.drop||C.state==='flyby'||(C.y>.05&&C.roost?.phase!=='watch');
+ const was=C.wingOut||0;C.wingOut=clamp(was+(wantWings?dt/.8:-dt/1.3),0,1);
+ if(was<.02&&C.wingOut>=.02&&C.g.visible&&dt>0){const d=C.pos.distanceTo(P.pos);fx('cloth',.3*clamp(1-d/30,0,1),{rate:.6,pos:soundAt(C.pos)});fx('flap',.32*clamp(1-d/40,0,1),{rate:.5,delay:.42,pos:soundAt(C.pos)})}
+ const emerge=THREE.MathUtils.smoothstep(C.wingOut,0,.5),unfurl=THREE.MathUtils.smoothstep(C.wingOut,.42,1);
+ const flare=C.flare,open=Math.max(C.lift,flare,.62*unfurl*(1-C.lift)),effort=(1+.35*rising+.55*launch)*(1+.25*flare);
  // A slower recovery and a short loaded stroke. Keep the sound phase
  // and dive timing intact as the wing tips trail the shoulder.
  const stroke=C.phase-.31*sw,flight=open*(1-.84*C.dive);
@@ -2520,8 +2534,10 @@ function animateCreature(dt,moved,air,see,pd){
  if(C.twitch<0){C.twitch=rnd(.65,2.7);C.tilt=rnd(-.24,.21)}
  C.head.rotation.z+=((1-alert)*C.tilt+.42*lean-C.head.rotation.z)*blend;
  C.head.rotation.x+=(-C.tor.rotation.x-.47*lean+Math.atan2(.37,see?Math.max(pd,1):14)+.038*breath+.25*lift-C.head.rotation.x)*blend;
- const confined=!Z.farm||bAt(C.pos)||blds.some(b=>Math.abs(C.pos.x-b.cx)<b.w/2+1.8&&Math.abs(C.pos.z-b.cz)<b.d/2+1.8);
- const spread=open+(1-open)*alert*(confined?.08:.54);
+ // No half-spread display on the ground any more: folded wings stay folded until it means to fly.
+ const spread=open;
+ // The shoulders hunch forward while the wings work their way out of the back.
+ C.tor.rotation.x+=.16*Math.sin(Math.PI*emerge)*(1-C.lift);C.head.rotation.x-=.08*Math.sin(Math.PI*emerge)*(1-C.lift);
  for(const side of ['L','R']){
   const sign=side==='L'?-1:1,knee=C['k'+side],leg=C['l'+side],wing=C['w'+side];
   // The foot travels backwards at body speed in stance. Solve a two-link
@@ -2553,7 +2569,8 @@ function animateCreature(dt,moved,air,see,pd){
   C['e'+side].rotation.x=-.091-.42*alert-.14*stride*(1-armSwing)-.074*stride*sign*Math.sin(C.phase-.89)-.032*breath;
   // Fold the wrists behind the shoulder blades. The outer membranes
   // follow the downstroke with a delay, then fan out in flight.
-  wing.scale.set(.74+.88*spread-.56*C.dive-.24*fold,.78+.46*spread-.17*C.dive-.09*fold,1);
+  const stow=.14+.86*emerge;
+  wing.scale.set((.74+.88*spread-.56*C.dive-.24*fold)*stow,(.78+.46*spread-.17*C.dive-.09*fold)*stow,1);
   const assist=.42*alert*stride*(1-lift)*Math.sin(2*C.phase);
   // Fast power stroke, slower recovery. Fold the wrist into the airflow
   // on the return and let the tip trail the shoulder through the reversal.
@@ -2854,7 +2871,10 @@ function headSprings(dt,fw,rt){
  let turn=P.yaw-neck.yaw;turn=Math.atan2(Math.sin(turn),Math.cos(turn));neck.yaw=P.yaw;
  const rate=dt>0?turn/dt:0,acc=dt>0?(fwd-neck.fwd)/dt:0;neck.fwd=fwd;
  const scare=1+.6*Math.min(1,P.fear||0);
- const rollTo=clamp(rate*.0065,-.035,.035)-side*.006*scare,pitchTo=clamp(acc*.0045,-.03,.03);
+ // A sprint drops the head into the run; a spent runner's head lolls with each stride.
+ const spent=P.sprint?Math.max(0,.5-P.stam)*2:0;
+ const rollTo=clamp(rate*.0065,-.035,.035)-side*.006*scare+(P.sprint?Math.sin(P.bob)*(.008+.016*spent):0),
+  pitchTo=clamp(acc*.0045,-.03,.03)-(P.sprint?.03+.02*Math.min(1,P.fear||0)+.025*spent:0);
  for(let n=Math.max(1,Math.ceil(dt/(1/120))),h=dt/n,i=0;i<n;i++){
   neck.rv+=(-70*(neck.roll-rollTo)-11*neck.rv)*h;neck.roll+=neck.rv*h;
   neck.pv+=(-55*(neck.pitch-pitchTo)-8.5*neck.pv)*h;neck.pitch+=neck.pv*h;
@@ -3166,7 +3186,8 @@ function wake(mode){
 }
 function appear(mode){
  if(Z.farm&&mode!=='hunt'){startFlyby();return}
- if(Z.farm){C.pos.set(clamp(P.pos.x+(P.pos.x>0?-30:30),-EDGE,EDGE),0,P.pos.z);C.y=0;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity;C.state='hunt';C.last.copy(P.pos);C.aware=1;C.lost=0;return}
+ // On the farm it starts out of sight and searches where she roughly is: it has to find her, never just know.
+ if(Z.farm){const s=hiddenSpot(30),guess=P.pos.clone().add(V3([rnd(-9,9),0,rnd(-9,9)]));C.pos.set(s.x,0,s.z);C.y=0;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity;searchAt(guess,25,'sound');C.grace=GRACE;return}
  // A zone hunt is the chapter 7 opening: it stands at its spawn behind you and roars (first hold frame), then searches.
  if(mode==='hunt'){C.pos.set(Z.creature.spawn.x,0,Z.creature.spawn.z);C.y=0;C.g.visible=true;C.g.rotation.set(0,0,0);C.flyT=Infinity;
   searchAt(C.pos,HEARD);C.grace=GRACE;C.hold=OPEN_HOLD;return}
@@ -3888,7 +3909,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
    C.head.rotation.set(.209-.423*lunge,0,still?0:tilt*(1-reach)+.07*reach);
    for(const side of ['L','R']){
     const sign=side==='L'?-1:1,wing=C['w'+side];
-    wing.scale.setScalar(1);wing.rotation.set(0,0,sign*(.27-.2*lunge));
+    wing.scale.setScalar(stowK(Math.max(C.wingOut||0,THREE.MathUtils.clamp(S.deadT*1.4,0,1))));wing.rotation.set(0,0,sign*(.27-.2*lunge));
     C['fan'+side].rotation.z=sign*.12*Math.cos(S.deadT*3);
     C['a'+side].rotation.set(-1.31-.32*lunge,0,-sign*.265);
     C['e'+side].rotation.set(-.41,0,0);

@@ -527,6 +527,8 @@ function chapelPose(C,story,t){
    elbow.quaternion.slerp(forearm,reach);
   }
   // The folded membranes and coat lag the shoulders by a fraction of a step.
+  // Folded into the back: the chapel never shows the wings.
+  C['w'+side].scale.set(.104,.11,1);
   C['w'+side].rotation.set(-.14*lean,sign*(1.43-.08*recoil),sign*(-1.06+.036*breath+.08*swing),'YXZ');
   C['fan'+side].rotation.z=sign*(.08*Math.sin(t*2.4-.7)+.17*recoil);
  }
