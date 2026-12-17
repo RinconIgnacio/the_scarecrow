@@ -10,9 +10,16 @@ const MODEL={scale:[2.45,2.2,2.65],wheelY:-.297,wheelZ:[-.529,.601],wheelX:.31,w
 // Cabin layout in body coordinates (metres; origin at the centre of mass, -z forward).
 const CAB={eye:[-.40,.83,-.02],wheel:[-.40,.50,-.52],wheelTilt:.85,wheelR:.205,floor:-.2,dashZ:-.9,dashY:.58,
  roof:1.13,back:.27,side:.8,glassZ:-1.13};
-function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
+// The sedan (CGTrader "Lada 1200" body, exported from its .blend): uniform scale to 4.07 m,
+// model front is +z. Body origin sits at the centre of mass: model (cx, oy, cz) after the half turn.
+const LADA_MODEL={url:'assets/lada.glb',scale:1.5158,cx:-.056,oy:-.5145,cz:1.2955};
+// Lada cabin, left-hand drive, measured on the model (body coordinates, -z forward).
+const CAB_LADA={eye:[-.36,.6,.12],wheel:[-.36,.31,-.3],wheelTilt:.42,wheelR:.195,floor:-.32,dashZ:-.6,dashY:.33,
+ roof:.76,back:.55,side:.68,glassZ:-.74};
+function createCar(THREE,{scene,world,camera,mobile=false,reduced=false,kind='pickup'}){
  const V=THREE.Vector3,Q=THREE.Quaternion;
- const vehicle=Driving.createVehicle(Driving.PICKUP);
+ const SEDAN=kind==='lada';
+ const vehicle=Driving.createVehicle(SEDAN?Driving.LADA:Driving.PICKUP);
  const spec=vehicle.spec,st=vehicle.state;
  const root=new THREE.Group();scene.add(root);
  const shell=new THREE.Group();root.add(shell);          // exterior body
@@ -30,7 +37,7 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
   if(center){const p=out.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)-center[0],p.getY(i)-center[1],p.getZ(i)-center[2])}
   return out
  }
- const ready=new Promise(res=>loader.load('assets/pickup.glb',g=>{
+ const ready=SEDAN?loadSedan():new Promise(res=>loader.load('assets/pickup.glb',g=>{
   let mesh=null;g.scene.traverse(o=>{if(o.isMesh)mesh=o});
   const geo=mesh.geometry,pos=geo.attributes.position,idx=geo.index.array,triCount=idx.length/3;
   const body=[],wheels=[[],[],[],[]],c=new V();
@@ -73,6 +80,34 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
   });
   res()
  }));
+ // ---------- exterior: the sedan, a multi-part model with its own wheels ----------
+ function loadSedan(){return new Promise(res=>loader.load(LADA_MODEL.url,g=>{
+  const L=LADA_MODEL,m=g.scene;m.scale.setScalar(L.scale);m.rotation.y=Math.PI;m.position.set(L.cx,L.oy,L.cz);shell.add(m);
+  // Procedural Blender materials do not survive glTF: give seats, trim plastic, chrome, rubber and glass real ones.
+  const fabric=new THREE.MeshStandardMaterial({color:0x6d675e,map:seatTex,roughness:.92});
+  const plastic=new THREE.MeshStandardMaterial({color:0x1c1b1a,roughness:.62,map:vinylTex});
+  const headGlass=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.08,transparent:true,opacity:.35,depthWrite:false});
+  m.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;const n=o.material.name||'';
+   if(n==='Headlight_Glass'){o.material=headGlass;o.castShadow=false}
+   else if(/Glass/.test(n)){o.material=glass;o.castShadow=false;o.renderOrder=2}
+   else if(/Fabric/.test(n))o.material=fabric;
+   else if(/Plastic/.test(n))o.material=plastic;
+   else if(/Procideral metal|Exhaust/.test(n))o.material=chrome;
+   else if(/rubber|Rubber|bottom|Brake/i.test(n))o.material=rubber;
+   else o.material.envMapIntensity=.85});
+  // Wheels: move each wheel node into its physics wheel's spin group, centred on the hub.
+  const keep={p:root.position.clone(),q:root.quaternion.clone()};root.position.set(0,0,0);root.quaternion.identity();
+  for(const w of wheelGroups){w.g.position.set(0,0,0);w.g.rotation.set(0,0,0);w.spin.rotation.set(0,0,0)}
+  root.updateMatrixWorld(true);
+  const wheelNodes=[];m.traverse(o=>{const k=(o.name||'').replace(/[^a-z]/gi,'');if(/wheel(Bk|Ft)(L|R)$/i.test(k)&&!wheelNodes.some(n=>n===o.parent))wheelNodes.push(o)});
+  for(const node of wheelNodes){const box=new THREE.Box3().setFromObject(node),c=box.getCenter(new V());
+   let best=0;st.wheels.forEach((w,j)=>{if(Math.hypot(w.x-c.x,w.z-c.z)<Math.hypot(st.wheels[best].x-c.x,st.wheels[best].z-c.z))best=j});
+   const sp=wheelGroups[best].spin;sp.updateMatrixWorld(true);sp.attach(node);node.position.sub(c);
+   node.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+  root.position.copy(keep.p);root.quaternion.copy(keep.q);
+  sedanReady=wheelNodes.length;res()
+ },undefined,e=>{console.warn('sedan model failed',e);res()}))}
+ let sedanReady=0;
  // ---------- cabin ----------
  const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
  const grain=(g,w,h,base,amp,seed=1)=>{g.fillStyle=base;g.fillRect(0,0,w,h);let s=seed;const r=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296);
@@ -80,7 +115,7 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
  const vinylTex=tex(256,256,(g,w,h)=>grain(g,w,h,'#2a2622',.09,3));vinylTex.wrapS=vinylTex.wrapT=THREE.RepeatWrapping;vinylTex.repeat.set(3,3);
  const paintIn=new THREE.MeshStandardMaterial({color:0x6f8ea6,roughness:.45,metalness:.25});         // body colour painted inside
  const vinyl=new THREE.MeshStandardMaterial({color:0x8a8178,map:vinylTex,roughness:.72});
- const dashMat=new THREE.MeshStandardMaterial({color:0x6c8aa2,roughness:.5,metalness:.2});
+ const dashMat=new THREE.MeshStandardMaterial({color:SEDAN?0x242321:0x6c8aa2,roughness:.5,metalness:.2});
  const black=new THREE.MeshStandardMaterial({color:0x151515,roughness:.55});
  const chrome=new THREE.MeshStandardMaterial({color:0xcfd3d6,roughness:.18,metalness:1});
  const rubber=new THREE.MeshStandardMaterial({color:0x1b1a19,roughness:.85});
@@ -99,7 +134,7 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
  function slab(w,h,d,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;r=Math.min(r,w/2,h/2);
   s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
   const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:Math.min(.012,d/3),bevelSize:Math.min(.012,r),bevelSegments:3,curveSegments:6});g.translate(0,0,-d/2);g.computeVertexNormals();return g}
- const C=CAB;
+ const C=SEDAN?CAB_LADA:CAB;
  // Dashboard: painted steel swept back under the windscreen, a short lip over the
  // gauges, no padding (a 1960s half-ton). Its driver-side face sits at z = C.dashZ.
  const FACE=C.dashZ+.002;
@@ -128,8 +163,8 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
     labels.forEach((l,i)=>{const a=a0+(a1-a0)*i/(labels.length-1);g.lineWidth=i%2?1.5:3;
      g.beginPath();g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);g.lineTo(cx+Math.cos(a)*(r-(big?16:10)),cy+Math.sin(a)*(r-(big?16:10)));g.stroke();
      if(l!=='')g.font=(big?'bold 22px':'bold 16px')+' sans-serif',g.textAlign='center',g.fillText(l,cx+Math.cos(a)*(r-(big?36:24)),cy+Math.sin(a)*(r-(big?36:24))+7)})};
-   dial(256,150,120,Math.PI*1.1,Math.PI*1.9,['0','','20','','40','','60','','80','','100'],true);
-   g.font='bold 15px sans-serif';g.fillText('MPH',256,200);
+   dial(256,150,120,Math.PI*1.1,Math.PI*1.9,SEDAN?['0','','40','','80','','120','','160','','200']:['0','','20','','40','','60','','80','','100'],true);
+   g.font='bold 15px sans-serif';g.fillText(SEDAN?'km/h':'MPH',256,200);
    dial(80,150,52,Math.PI*1.15,Math.PI*1.85,['E','','½','','F'],false);dial(432,150,52,Math.PI*1.15,Math.PI*1.85,['C','','','','H'],false);
    g.font='12px sans-serif';g.fillText('FUEL',80,190);g.fillText('TEMP',432,190);
    g.fillStyle='#57524a';g.font='11px monospace';g.fillText('0 4 7 1 2 6',256,232)});
@@ -145,7 +180,7 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
  // Floor, firewall, door cards, pillars, roof liner, back wall with rear window.
  add(new THREE.BoxGeometry(C.side*2,.04,1.45),rubber,0,C.floor,-.43);
  add(slab(C.side*2-.04,.34,.03,.02),paintIn,0,C.dashY-.34,C.dashZ-.04);
- for(const s of [-1,1]){
+ if(!SEDAN)for(const s of [-1,1]){
   const door=add(slab(1.3,C.dashY-C.floor+.02,.05,.04),paintIn,s*(C.side+.02),(C.dashY+C.floor)/2,-.43,0,Math.PI/2);
   add(slab(.95,.3,.02,.03),vinyl,s*(C.side-.015),C.floor+.46,-.36,0,Math.PI/2);
   add(new THREE.BoxGeometry(.06,.04,1.35),paintIn,s*(C.side-.01),C.dashY+.02,-.43);       // sill under the window
@@ -158,6 +193,7 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
   // B-pillar at the back corner
   add(new THREE.BoxGeometry(.08,C.roof-C.dashY,.09),paintIn,s*(C.side-.03),(C.roof+C.dashY)/2,C.back-.03);
  }
+ if(!SEDAN){   // the sedan model brings its own roof lining, pillars, doors, seats and glass
  add(slab(C.side*2,.05,1.25,.02),liner,0,C.roof,-.36);
  add(new THREE.BoxGeometry(C.side*2,.07,.06),paintIn,0,C.roof-.05,C.glassZ+.34);                  // header rail
  // Back wall: painted steel below and around a small rear window.
@@ -174,6 +210,7 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
  // Bench seat: tuck-and-roll cushion and backrest.
  {const cush=add(slab(1.5,.14,.5,.06),seatMat,0,C.floor+.4,.0);
   const back=add(slab(1.5,.62,.13,.06),seatMat,0,C.floor+.78,C.back-.1,-.16)}
+ }
  // Sun visors, rear-view mirror, a dangling air freshener, a cassette on the dash.
  for(const s of [-1,1])add(slab(.34,.13,.018,.025),liner,s*.4,C.roof-.045,C.glassZ+.4,1.47);
  const mirrorArm=add(new THREE.CylinderGeometry(.008,.008,.08,8),chrome,0,C.roof-.08,C.glassZ+.43);
@@ -283,7 +320,7 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
    h.arm.getWorldPosition(tmp2);cabin.worldToLocal(tmp2);
    const axis=tmp2.sub(wr).normalize();                         // from the wrist back along the stub
    // Shoulders sit low and wide of the eye, a little behind it.
-   sh.set(CAB.eye[0]+a.side*.215,CAB.eye[1]-.34,CAB.eye[2]+.1);
+   sh.set(C.eye[0]+a.side*.215,C.eye[1]-.34,C.eye[2]+.1);
    // Forearm along the stub axis, bent a little toward the body and down so the elbow drops.
    const fdir=axis.clone().addScaledVector(new V(a.side,-.6,.2).normalize(),.12).normalize();
    const L2=.27;el.copy(wr).addScaledVector(fdir,L2);
@@ -319,7 +356,7 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
    g.g.position.set(w.x,spec.mountY-ext,w.z);g.g.rotation.y=w.steer;g.spin.rotation.x=-w.angle});
   steer.rotation.z=st.steer*4.6;
   // Gauges.
-  gauges.speed.rotation.z=-(Math.min(100,Math.abs(vehicle.speed)*2.237)/100*Math.PI*.8-Math.PI*.4);
+  const vmax=SEDAN?200:100,vk=SEDAN?3.6:2.237;gauges.speed.rotation.z=-(Math.min(vmax,Math.abs(vehicle.speed)*vk)/vmax*Math.PI*.8-Math.PI*.4);
   gauges.fuel.rotation.z=-(.62*Math.PI*.7-Math.PI*.35);gauges.temp.rotation.z=-(Math.min(1,.35+st.t/400)*Math.PI*.7*.55-Math.PI*.35);
   poseFingers(dt);
   // Head: a damped spring in the cabin, pushed by the acceleration the seat feels.
@@ -334,7 +371,7 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
   const rumble=reduced?0:(.0006+.0004*st.throttle)*Math.sin(st.t*st.rpm/60*Math.PI*2*.5)+(st.wheels[0].surface!=='asphalt'?.0025:.0004)*Math.sin(st.t*61.7)*Math.min(1,Math.abs(vehicle.speed)/8);
   if(view==='driver'){
    cabin.visible=true;
-   const eye=tmp.set(CAB.eye[0]+head.p.x,CAB.eye[1]+head.p.y+rumble,CAB.eye[2]+head.p.z);
+   const eye=tmp.set(C.eye[0]+head.p.x,C.eye[1]+head.p.y+rumble,C.eye[2]+head.p.z);
    camera.position.copy(eye).applyQuaternion(bodyQ).add(bodyP);
    head.look.set(input.lookPitch-.06+(reduced?0:-head.p.z*.6),input.lookYaw,(reduced?0:-head.p.x*.5),'YXZ');
    camera.quaternion.copy(bodyQ).multiply(new Q().setFromEuler(head.look));
@@ -353,7 +390,7 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
    const r=ROAD.renderer,was=cabin.visible;cabin.visible=false;r.setRenderTarget(mirrorRT);r.render(ROAD.scene,mirrorCam);r.setRenderTarget(null);cabin.visible=was}
  }
  function toggleView(){view=view==='driver'?'chase':'driver';cabin.visible=view==='driver';if(view==='chase')camera.position.set(focus.x,focus.y+4,focus.z+10)}
- return {vehicle,root,cabin,shell,ready,reset,step:stepSim,render,toggleView,get view(){return view},set view(v){view=v},focus,CAB,hands,steer}
+ return {vehicle,root,cabin,shell,ready,reset,step:stepSim,render,toggleView,get view(){return view},set view(v){view=v},focus,CAB:C,kind,hands,steer,get sedanReady(){return sedanReady}}
 }
 const api={createCar,CAB,MODEL};
 if(typeof module!=='undefined')module.exports=api;else root.RoadCar=api;

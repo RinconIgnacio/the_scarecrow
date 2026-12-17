@@ -19,7 +19,7 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(MOBILE?72:66,innerWidth/innerHeight,.05,5200);
 const world=RoadWorld.createRoadWorld(THREE,{scene,renderer,mobile:MOBILE,sky:qs.get('sky')||'day'});
 renderer.toneMappingExposure=+(qs.get('exp')||(qs.get('sky')==='dusk'?.8:.68));
-const car=window.RoadCar?RoadCar.createCar(THREE,{scene,world,camera,mobile:MOBILE,reduced}):null;
+const car=window.RoadCar?RoadCar.createCar(THREE,{scene,world,camera,mobile:MOBILE,reduced,kind:qs.get('car')||'pickup'})   // ?car=lada once the CGTrader licence is confirmed and assets/lada.glb is committed:null;
 const audio=window.RoadAudio?RoadAudio.createAudio():null;
 // ---------- input ----------
 const keys=new Set();

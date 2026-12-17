@@ -47,6 +47,24 @@ const PICKUP={
  gears:[2.52,1.52,1.0],final:3.73,reverse:2.2,shiftUp:3900,shiftDown:1500,
  brake:7200,handbrake:2600,cdA:1.35,roll:.013
 };
+// The sedan from the CGTrader "Lada 1200" body: 4.07 m, 2.49 m wheelbase (measured on the model),
+// VAZ-2101-like numbers: 1.2 l, 87 N·m at 3400 rpm, 4 speeds, ~1050 kg with a driver. Much lighter
+// than the pickup: against a 4-7 t truck that difference is the point of the chase.
+const LADA={
+ name:'lada',mass:1060,inertia:[1110,1380,425],
+ com:[0,-.02,-.05],
+ half:[.84,.585,2.03],boxY:.235,                        // ground clearance ~0.17 m
+ wheels:[{x:-.673,z:-1.192,front:true},{x:.673,z:-1.192,front:true},
+  {x:-.673,z:1.301,front:false,drive:true},{x:.673,z:1.301,front:false,drive:true}],
+ mountY:-.012,rest:.3,radius:.3,wheelMass:17,
+ spring:[28000,26000],damp:[2700,2400],bump:.12,
+ antiroll:[9000,0],                                     // live rear axle, no rear bar
+ grip:.82,B:10,C:1.45,E:.2,Blat:8,Clat:1.35,
+ steerMax:.6,steerRate:2.4,steerReturn:3.6,
+ engine:{idle:750,stall:1500,red:6000,torque:[[700,62],[1500,74],[2500,83],[3400,87],[4500,82],[5600,72],[6100,60]],brake:28,inertia:.12},
+ gears:[3.753,2.303,1.493,1.0],final:4.3,reverse:3.65,shiftUp:5200,shiftDown:1900,
+ brake:4300,handbrake:1700,cdA:.8,roll:.014
+};
 const SURFACES={asphalt:{mu:1.0,rough:.0,drag:0},gravel:{mu:.72,rough:.6,drag:.02},grass:{mu:.58,rough:.45,drag:.05},dirt:{mu:.66,rough:.5,drag:.035}};
 
 function createVehicle(spec=PICKUP,{x=0,z=0,yaw=0,y=null}={}){
@@ -262,6 +280,6 @@ function createClock(){
  }
 }
 
-const api={createVehicle,createClock,PICKUP,SURFACES,STEP,qrot,qinvrot,qyaw};
+const api={createVehicle,createClock,PICKUP,LADA,SURFACES,STEP,qrot,qinvrot,qyaw};
 if(typeof module!=='undefined')module.exports=api;else root.Driving=api;
 })(typeof window!=='undefined'?window:globalThis);
