@@ -33,12 +33,12 @@ const magic=(s,B,C,E)=>Math.sin(C*Math.atan(B*s-E*(B*s-Math.atan(B*s))));
 // spec lives next to it for milestone B. Numbers are starting points, tuned by tests.
 const PICKUP={
  name:'pickup',mass:1780,inertia:[2900,3600,1050],      // pitch (x), yaw (y), roll (z) about the CoM
- com:[0,-.06,.18],                                      // CoM offset from the body origin (slightly rearward of centre, low)
- half:[.95,.76,2.56],boxY:.38,                          // collision box half extents, centre raised boxY above the CoM
+ com:[0,-.06,-.1],                                      // CoM offset from the body origin (slightly rearward of centre, low)
+ half:[.98,.82,2.58],boxY:.5,                          // collision box half extents, centre raised boxY above the CoM
  wheels:[ // mount (body frame, top of travel), front?, driven?
-  {x:-.82,z:-1.40,front:true},{x:.82,z:-1.40,front:true},
-  {x:-.82,z:1.59,front:false,drive:true},{x:.82,z:1.59,front:false,drive:true}],
- mountY:-.02,rest:.36,radius:.445,wheelMass:28,
+  {x:-.76,z:-1.59,front:true},{x:.76,z:-1.59,front:true},
+  {x:-.76,z:1.40,front:false,drive:true},{x:.76,z:1.40,front:false,drive:true}],
+ mountY:-.064,rest:.36,radius:.385,wheelMass:26,
  spring:[52000,46000],damp:[4300,3900],bump:.17,          // front, rear; bump stop travel
  antiroll:[18000,6000],
  grip:.84,B:9.5,C:1.45,E:.25,Blat:7.2,Clat:1.35,         // longitudinal and lateral curve shapes

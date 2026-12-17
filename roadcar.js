@@ -1,0 +1,280 @@
+// Lucía's pickup for the road opening: the visible truck, cabin and driver camera,
+// all mounted on the physics body from driving.js. Rendering never moves the body;
+// it only reads the interpolated state (docs/ROAD_OPENING_RESET.md §3).
+// Body: assets/pickup.glb (Mint, CC0), rescaled to period proportions, wheels cut
+// from the mesh so they turn, steer and ride the suspension. Cabin: original, built here.
+(function(root){
+'use strict';
+// Model-space wheel centres (pickup.glb units) and the body's non-uniform scale.
+const MODEL={scale:[2.45,2.2,2.65],wheelY:-.297,wheelZ:[-.529,.601],wheelX:.31,wheelR:.178,offsetY:.318};
+// Cabin layout in body coordinates (metres; origin at the centre of mass, -z forward).
+const CAB={eye:[-.40,.83,-.02],wheel:[-.40,.50,-.52],wheelTilt:1.0,wheelR:.205,floor:-.2,dashZ:-.9,dashY:.58,
+ roof:1.13,back:.27,side:.8,glassZ:-1.13};
+function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
+ const V=THREE.Vector3,Q=THREE.Quaternion;
+ const vehicle=Driving.createVehicle(Driving.PICKUP);
+ const spec=vehicle.spec,st=vehicle.state;
+ const root=new THREE.Group();scene.add(root);
+ const shell=new THREE.Group();root.add(shell);          // exterior body
+ const cabin=new THREE.Group();root.add(cabin);          // interior
+ const wheelGroups=st.wheels.map(()=>{const g=new THREE.Group(),spin=new THREE.Group();g.add(spin);root.add(g);return {g,spin}});
+ const loader=new THREE.GLTFLoader();
+ // ---------- exterior: cut wheels out of the single Mint mesh ----------
+ function subset(geo,tris,center){
+  const src=geo.index?geo.index.array:null,out=new THREE.BufferGeometry();
+  for(const name of Object.keys(geo.attributes)){
+   const a=geo.attributes[name],k=a.itemSize,arr=new Float32Array(tris.length*3*k);
+   let o=0;for(const t of tris)for(let v=0;v<3;v++){const i=src?src[t*3+v]:t*3+v;for(let c=0;c<k;c++)arr[o++]=a.array[i*k+c]}
+   out.setAttribute(name,new THREE.BufferAttribute(arr,k))
+  }
+  if(center){const p=out.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)-center[0],p.getY(i)-center[1],p.getZ(i)-center[2])}
+  return out
+ }
+ const ready=new Promise(res=>loader.load('assets/pickup.glb',g=>{
+  let mesh=null;g.scene.traverse(o=>{if(o.isMesh)mesh=o});
+  const geo=mesh.geometry,pos=geo.attributes.position,idx=geo.index.array,triCount=idx.length/3;
+  const body=[],wheels=[[],[],[],[]],c=new V();
+  for(let t=0;t<triCount;t++){
+   c.set(0,0,0);for(let v=0;v<3;v++){const i=idx[t*3+v];c.x+=pos.getX(i)/3;c.y+=pos.getY(i)/3;c.z+=pos.getZ(i)/3}
+   let w=-1;
+   if(Math.abs(c.x)>.212)for(let k=0;k<2;k++)if(Math.hypot(c.y-MODEL.wheelY,c.z-MODEL.wheelZ[k])<MODEL.wheelR)w=k*2+(c.x>0?1:0);
+   // The hay bale rides on its own in the bed (model -z is the rear): drop it, keep the stake rails.
+   const bale=c.z<-.08&&c.z>-.48&&c.y>-.03&&Math.abs(c.x)<.335;
+   if(w>=0)wheels[w].push(t);else if(!bale)body.push(t)
+  }
+  const mat=mesh.material;mat.envMapIntensity=.9;
+  const bodyMesh=new THREE.Mesh(subset(geo,body),mat);bodyMesh.castShadow=bodyMesh.receiveShadow=true;
+  bodyMesh.scale.set(...MODEL.scale);bodyMesh.position.y=MODEL.offsetY;bodyMesh.rotation.y=Math.PI;shell.add(bodyMesh);   // model faces +z
+  const ws=(spec.radius/ (MODEL.wheelR*.95));
+  wheels.forEach((tris,i)=>{
+   const k=i>>1,center=[(i&1?1:-1)*MODEL.wheelX,MODEL.wheelY,MODEL.wheelZ[k]];
+   // body coordinates of this model wheel after the half turn
+   const bx=-center[0]*MODEL.scale[0],bz=-center[2]*MODEL.scale[2];
+   let best=0;st.wheels.forEach((w,j)=>{if(Math.hypot(w.x-bx,w.z-bz)<Math.hypot(st.wheels[best].x-bx,st.wheels[best].z-bz))best=j});
+   const m=new THREE.Mesh(subset(geo,tris,center),mat);m.castShadow=true;m.scale.setScalar(ws*.98);m.rotation.y=Math.PI;
+   wheelGroups[best].spin.add(m)
+  });
+  res()
+ }));
+ // ---------- cabin ----------
+ const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
+ const grain=(g,w,h,base,amp,seed=1)=>{g.fillStyle=base;g.fillRect(0,0,w,h);let s=seed;const r=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<w*h/6;i++){const v=(r()-.5)*amp;g.fillStyle=v>0?`rgba(255,255,255,${v})`:`rgba(0,0,0,${-v})`;g.fillRect(r()*w,r()*h,1+r()*2,1)}};
+ const vinylTex=tex(256,256,(g,w,h)=>grain(g,w,h,'#2a2622',.09,3));vinylTex.wrapS=vinylTex.wrapT=THREE.RepeatWrapping;vinylTex.repeat.set(3,3);
+ const paintIn=new THREE.MeshStandardMaterial({color:0x6f8ea6,roughness:.45,metalness:.25});         // body colour painted inside
+ const vinyl=new THREE.MeshStandardMaterial({color:0x8a8178,map:vinylTex,roughness:.72});
+ const dashMat=new THREE.MeshStandardMaterial({color:0x6c8aa2,roughness:.5,metalness:.2});
+ const black=new THREE.MeshStandardMaterial({color:0x151515,roughness:.55});
+ const chrome=new THREE.MeshStandardMaterial({color:0xcfd3d6,roughness:.18,metalness:1});
+ const rubber=new THREE.MeshStandardMaterial({color:0x1b1a19,roughness:.85});
+ const liner=new THREE.MeshStandardMaterial({color:0xb8ae99,roughness:.95,map:tex(256,256,(g,w,h)=>{grain(g,w,h,'#bdb39d',.05,7);g.strokeStyle='rgba(0,0,0,.07)';for(let x=0;x<w;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}})});
+ const seatTex=tex(512,256,(g,w,h)=>{grain(g,w,h,'#6a3b2b',.08,11);for(let x=0;x<w;x+=42){const gr=g.createLinearGradient(x,0,x+42,0);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(.15,'rgba(255,255,255,.08)');gr.addColorStop(.85,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=gr;g.fillRect(x,0,42,h)}});
+ const seatMat=new THREE.MeshStandardMaterial({map:seatTex,roughness:.6});
+ const glass=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.05,transmission:0,transparent:true,opacity:.09,envMapIntensity:1.2,depthWrite:false,side:THREE.DoubleSide});
+ // Sun-baked dust on the windscreen: dense at the base and edges, wiper arcs cleaner.
+ const dustTex=tex(512,256,(g,w,h)=>{g.clearRect(0,0,w,h);
+  for(let i=0;i<9000;i++){const x=Math.random()*w,y=Math.random()*h;const cx=(x<w/2?w*.27:w*.73),arc=Math.hypot((x-cx)/1.1,(y-h*1.05))/(h*.95);
+   const a=(.02+.06*Math.pow(y/h,2)+(arc<1&&arc>.25?-.03:.03)+.05*Math.pow(Math.abs(x/w-.5)*2,3));if(a<=0)continue;g.fillStyle=`rgba(196,180,150,${a})`;g.fillRect(x,y,1.5,1.5)}
+  for(let i=0;i<25;i++){g.fillStyle='rgba(60,50,40,.25)';const x=Math.random()*w,y=Math.random()*h*.8;g.beginPath();g.arc(x,y,1+Math.random()*1.5,0,7);g.fill()}});
+ const dust=new THREE.MeshBasicMaterial({map:dustTex,transparent:true,depthWrite:false,opacity:.8});
+ const add=(geo,m,x,y,z,rx=0,ry=0,rz=0,parent=cabin)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);parent.add(o);o.castShadow=false;o.receiveShadow=true;return o};
+ // Rounded slab: extruded rounded rectangle, for panels that should not read as boxes.
+ function slab(w,h,d,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;r=Math.min(r,w/2,h/2);
+  s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+  const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:Math.min(.012,d/3),bevelSize:Math.min(.012,r),bevelSegments:3,curveSegments:6});g.translate(0,0,-d/2);g.computeVertexNormals();return g}
+ const C=CAB;
+ // Dashboard: a padded top roll over a painted steel face, swept like the period trucks.
+ {const prof=new THREE.Shape();prof.moveTo(0,0);prof.lineTo(.2,0);prof.quadraticCurveTo(.28,.02,.27,.1);prof.quadraticCurveTo(.25,.17,.12,.18);prof.lineTo(0,.16);prof.lineTo(0,0);
+  const g=new THREE.ExtrudeGeometry(prof,{depth:C.side*2-.06,bevelEnabled:false,curveSegments:8});g.rotateY(Math.PI/2);g.translate(-C.side+.03,0,0);
+  const dash=new THREE.Mesh(g,dashMat);dash.position.set(0,C.dashY-.16,C.dashZ+.02);dash.rotation.x=0;cabin.add(dash);dash.receiveShadow=true;
+  // padded roll on top
+  const roll=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,C.side*2-.08,14),vinyl);
+  roll.rotation.z=Math.PI/2;roll.position.set(0,C.dashY+.02,C.dashZ+.1);cabin.add(roll);
+  // instrument pod in front of the driver
+  const pod=add(slab(.38,.17,.08,.06),dashMat,C.wheel[0],C.dashY-.07,C.dashZ+.235,-.35);
+  // lower dash, glovebox, ashtray, radio grille
+  add(slab(.34,.13,.02,.02),dashMat,.42,C.dashY-.12,C.dashZ+.26,-.25);
+  add(slab(.16,.06,.02,.01),chrome,.05,C.dashY-.1,C.dashZ+.265,-.25);
+  for(let i=0;i<7;i++)add(new THREE.BoxGeometry(.13,.004,.004),black,.05,C.dashY-.122+i*.008,C.dashZ+.276,-.25);
+  add(new THREE.CylinderGeometry(.012,.012,.02,12),chrome,-.05,C.dashY-.13,C.dashZ+.27,Math.PI/2-.25);
+  add(new THREE.CylinderGeometry(.012,.012,.02,12),chrome,.15,C.dashY-.13,C.dashZ+.27,Math.PI/2-.25);
+ }
+ // Gauges: speedometer (mph), fuel and temperature, with lit needles that the physics drives.
+ const gauges={};
+ {const face=tex(512,256,(g,w,h)=>{g.fillStyle='#14130f';g.fillRect(0,0,w,h);
+   const dial=(cx,cy,r,a0,a1,labels,big)=>{g.strokeStyle='#d9d1bd';g.fillStyle='#d9d1bd';g.lineWidth=2;
+    g.beginPath();g.arc(cx,cy,r,a0,a1);g.stroke();
+    labels.forEach((l,i)=>{const a=a0+(a1-a0)*i/(labels.length-1);g.lineWidth=i%2?1.5:3;
+     g.beginPath();g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);g.lineTo(cx+Math.cos(a)*(r-(big?16:10)),cy+Math.sin(a)*(r-(big?16:10)));g.stroke();
+     if(l!=='')g.font=(big?'bold 22px':'bold 16px')+' sans-serif',g.textAlign='center',g.fillText(l,cx+Math.cos(a)*(r-(big?36:24)),cy+Math.sin(a)*(r-(big?36:24))+7)})};
+   dial(256,150,120,Math.PI*1.1,Math.PI*1.9,['0','','20','','40','','60','','80','','100'],true);
+   g.font='bold 15px sans-serif';g.fillText('MPH',256,200);
+   dial(80,150,52,Math.PI*1.15,Math.PI*1.85,['E','','½','','F'],false);dial(432,150,52,Math.PI*1.15,Math.PI*1.85,['C','','','','H'],false);
+   g.font='12px sans-serif';g.fillText('FUEL',80,190);g.fillText('TEMP',432,190);
+   g.fillStyle='#57524a';g.font='11px monospace';g.fillText('0 4 7 1 2 6',256,232)});
+  const pane=add(new THREE.PlaneGeometry(.34,.17),new THREE.MeshBasicMaterial({map:face,toneMapped:false,color:0x9a9488}),C.wheel[0],C.dashY-.07,C.dashZ+.278,-.35);
+  const needle=(x,y,len,parent)=>{const g=new THREE.Group();g.position.set(x,y,.002);parent.add(g);
+   const n=new THREE.Mesh(new THREE.PlaneGeometry(.004,len),new THREE.MeshBasicMaterial({color:0xe8642c,toneMapped:false}));n.position.y=len/2;g.add(n);return g};
+  gauges.speed=needle(0,-.017,.075,pane);gauges.fuel=needle(-.287*.34/1,-.017,.03,pane);gauges.temp=needle(.287*.34/1,-.017,.03,pane);
+  gauges.fuel.position.x=-.117;gauges.temp.position.x=.117;
+  const bezel=add(new THREE.TorusGeometry(.083,.006,8,40,Math.PI*.95),chrome,0,0,.004,0,0,Math.PI*.025,pane);bezel.position.set(0,-.017,.004);
+  gauges.pane=pane
+ }
+ // Floor, firewall, door cards, pillars, roof liner, back wall with rear window.
+ add(new THREE.BoxGeometry(C.side*2,.04,1.45),rubber,0,C.floor,-.43);
+ add(slab(C.side*2-.04,.34,.03,.02),paintIn,0,C.dashY-.34,C.dashZ-.04);
+ for(const s of [-1,1]){
+  const door=add(slab(1.3,C.dashY-C.floor+.02,.05,.04),paintIn,s*(C.side+.02),(C.dashY+C.floor)/2,-.43,0,Math.PI/2);
+  add(slab(.95,.3,.02,.03),vinyl,s*(C.side-.015),C.floor+.46,-.36,0,Math.PI/2);
+  add(new THREE.BoxGeometry(.06,.04,1.35),paintIn,s*(C.side-.01),C.dashY+.02,-.43);       // sill under the window
+  add(new THREE.CylinderGeometry(.01,.012,.07,8),chrome,s*(C.side-.05),C.floor+.6,-.78,Math.PI/2);  // handle
+  add(new THREE.TorusGeometry(.03,.006,6,16),chrome,s*(C.side-.04),C.floor+.5,-.1,0,Math.PI/2);    // window crank
+  // A-pillar from the dash corner up to the roof, raked with the windscreen.
+  const a0=new V(s*(C.side-.04),C.dashY+.04,C.glassZ+.06),a1=new V(s*(C.side-.1),C.roof-.04,C.glassZ+.32);
+  const pil=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,a0.distanceTo(a1),10),paintIn);
+  pil.position.copy(a0).add(a1).multiplyScalar(.5);pil.quaternion.setFromUnitVectors(new V(0,1,0),a1.clone().sub(a0).normalize());cabin.add(pil);
+  // B-pillar at the back corner
+  add(new THREE.BoxGeometry(.08,C.roof-C.dashY,.09),paintIn,s*(C.side-.03),(C.roof+C.dashY)/2,C.back-.03);
+ }
+ add(slab(C.side*2,.05,1.25,.02),liner,0,C.roof,-.36);
+ add(new THREE.BoxGeometry(C.side*2,.07,.06),paintIn,0,C.roof-.05,C.glassZ+.34);                  // header rail
+ // Back wall: painted steel below and around a small rear window.
+ add(new THREE.BoxGeometry(C.side*2,C.dashY-C.floor+.02,.04),paintIn,0,(C.dashY+C.floor)/2,C.back);
+ add(new THREE.BoxGeometry(C.side*2,.1,.04),paintIn,0,C.roof-.06,C.back);
+ for(const s of [-1,1])add(new THREE.BoxGeometry(.34,C.roof-C.dashY,.04),paintIn,s*(C.side-.17),(C.roof+C.dashY)/2,C.back);
+ // Glass: windscreen, door windows (half down on Lucía's side), rear window.
+ {const wsH=Math.hypot(C.roof-C.dashY,.3);const ws=add(new THREE.PlaneGeometry(C.side*2-.12,wsH),glass,0,(C.roof+C.dashY)/2+.01,C.glassZ+.17,-Math.atan2(.3,C.roof-C.dashY)+0);
+  ws.rotation.x=Math.atan2(.3,C.roof-C.dashY)*-1;ws.renderOrder=2;
+  const d=add(new THREE.PlaneGeometry(C.side*2-.12,wsH),dust,0,(C.roof+C.dashY)/2+.012,C.glassZ+.168);d.rotation.x=ws.rotation.x;d.renderOrder=3;
+  add(new THREE.PlaneGeometry(1.0,.5),glass,C.side+.005,C.dashY+.28,-.42,0,Math.PI/2).renderOrder=2;
+  add(new THREE.PlaneGeometry(1.0,.16),glass,-C.side-.005,C.dashY+.09,-.42,0,Math.PI/2).renderOrder=2;
+  add(new THREE.PlaneGeometry(1.0,.34),glass,0,(C.roof+C.dashY)/2,C.back-.025).renderOrder=2}
+ // Bench seat: tuck-and-roll cushion and backrest.
+ {const cush=add(slab(1.5,.14,.5,.06),seatMat,0,C.floor+.4,.0);
+  const back=add(slab(1.5,.62,.13,.06),seatMat,0,C.floor+.78,C.back-.1,-.16)}
+ // Sun visors, rear-view mirror, a dangling air freshener, a cassette on the dash.
+ for(const s of [-1,1])add(slab(.38,.16,.02,.03),vinyl,s*.4,C.roof-.08,C.glassZ+.42,1.35);
+ const mirrorArm=add(new THREE.CylinderGeometry(.008,.008,.08,8),chrome,0,C.roof-.08,C.glassZ+.43);
+ const mirrorBody=add(slab(.25,.075,.035,.03),black,0,C.roof-.135,C.glassZ+.45,0,0,0);
+ // ---------- steering column and wheel ----------
+ const wheelRig=new THREE.Group();cabin.add(wheelRig);wheelRig.position.set(...C.wheel);wheelRig.rotation.x=-C.wheelTilt;
+ const steer=new THREE.Group();wheelRig.add(steer);
+ {const rimMat=new THREE.MeshStandardMaterial({color:0x2a2420,roughness:.42,metalness:.05});
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(C.wheelR,.0145,12,64),rimMat);steer.add(rim);
+  // finger grips moulded in the rim
+  for(let i=0;i<36;i++){const a=i/36*Math.PI*2;if(Math.abs(Math.sin(a))<.45)continue;const b=new THREE.Mesh(new THREE.SphereGeometry(.0105,8,6),rimMat);b.position.set(Math.cos(a)*(C.wheelR-.011),Math.sin(a)*(C.wheelR-.011),.004);steer.add(b)}
+  for(const a of [Math.PI/2+.5,Math.PI/2-.5+Math.PI,Math.PI*1.5+.0]){ // three spokes, the bottom one dropped
+   const sp=new THREE.Mesh(new THREE.BoxGeometry(C.wheelR-.04,.022,.008),chrome);sp.position.set(Math.cos(a)*(C.wheelR/2),Math.sin(a)*(C.wheelR/2),-.012);sp.rotation.z=a;steer.add(sp)}
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.04,24),chrome);hub.rotation.x=Math.PI/2;hub.position.z=-.02;steer.add(hub);
+  const horn=new THREE.Mesh(new THREE.CylinderGeometry(.036,.036,.012,24),black);horn.rotation.x=Math.PI/2;horn.position.z=-.004;steer.add(horn);
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.5,12),dashMat);col.rotation.x=Math.PI/2;col.position.z=-.28;wheelRig.add(col);
+  const shifter=new THREE.Mesh(new THREE.CylinderGeometry(.006,.008,.2,8),chrome);shifter.position.set(.12,.02,-.14);shifter.rotation.z=-1.2;wheelRig.add(shifter);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.016,12,10),black);knob.position.set(.21,-.02,-.14);wheelRig.add(knob)}
+ // ---------- hands on the wheel ----------
+ const hands={L:null,R:null,ready:false};
+ const sleeveMat=new THREE.MeshStandardMaterial({color:0x5a6470,roughness:.9});
+ const arms=[];
+ loader.load('assets/hands.glb',({scene:hs})=>{
+  for(const code of ['L','R']){
+   const arm=hs.getObjectByName('Arm'+code);arm.add(hs.getObjectByName('Hand'+code));
+   const side=code==='L'?-1:1;
+   const grip=new THREE.Group();steer.add(grip);
+   const a=side<0?Math.PI*.83:Math.PI*.17;           // ten and two
+   grip.position.set(Math.cos(a)*C.wheelR,Math.sin(a)*C.wheelR,0);grip.rotation.z=a-Math.PI/2;
+   const holder=new THREE.Group();grip.add(holder);holder.add(arm);
+   // Orientation found by inspection: palm onto the rim, fingers wrapping toward the driver.
+   holder.rotation.set(-1.45,side*.15,side*1.62);holder.position.set(0,-.012,.028);holder.scale.setScalar(1);
+   arm.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:.62,side:THREE.DoubleSide});o.frustumCulled=false;o.castShadow=false}});
+   const digits=['f_index','f_middle','f_ring','f_pinky','thumb'].map(n=>[1,2,3].map(j=>arm.getObjectByName(code+'_'+n+'0'+j)));
+   hands[code]={arm,holder,grip,digits,side};
+   // Sleeve from the wrist toward the shoulder, solved each frame.
+   const fore=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,1,14,1,true),sleeveMat);fore.geometry.translate(0,.5,0);
+   const upper=new THREE.Mesh(new THREE.CylinderGeometry(.05,.058,1,14,1,true),sleeveMat);upper.geometry.translate(0,.5,0);
+   const elbow=new THREE.Mesh(new THREE.SphereGeometry(.052,12,10),sleeveMat);
+   cabin.add(fore,upper,elbow);arms.push({code,side,fore,upper,elbow});
+  }
+  hands.ready=true
+ });
+ function poseFingers(dt){
+  for(const code of ['L','R']){const h=hands[code];if(!h)continue;
+   h.digits.forEach((d,j)=>{const thumb=j===4,k=thumb?.55:1;
+    d[0].rotation.x=-1.15*k;d[1].rotation.x=-1.25*k;d[2].rotation.x=-.8*k;
+    if(thumb){d[0].rotation.z=h.side*.6;d[0].rotation.y=-h.side*.4}})}
+ }
+ // Two-bone arm from a shoulder point in the cabin to the wrist on the rim.
+ const sh=new V(),wr=new V(),el=new V(),tmp=new V(),tmp2=new V();
+ function solveArms(){
+  for(const a of arms){const h=hands[a.code];if(!h)continue;
+   h.arm.getWorldPosition(wr);cabin.worldToLocal(wr);
+   sh.set(CAB.eye[0]+a.side*.2,CAB.eye[1]-.27,CAB.eye[2]+.12);
+   const L1=.3,L2=.29,d=Math.min(sh.distanceTo(wr),L1+L2-.005);
+   const dir=tmp.copy(wr).sub(sh).normalize();
+   const along=(L1*L1-L2*L2+d*d)/(2*d),off=Math.sqrt(Math.max(0,L1*L1-along*along));
+   const pole=tmp2.set(a.side*.9,-1,.25).normalize();pole.sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+   el.copy(sh).addScaledVector(dir,along).addScaledVector(pole,off);
+   const seg=(m,p,q,len)=>{m.position.copy(p);m.scale.set(1,p.distanceTo(q),1);m.quaternion.setFromUnitVectors(new V(0,1,0),tmp.copy(q).sub(p).normalize())};
+   seg(a.upper,sh,el);seg(a.fore,el,wr);a.elbow.position.copy(el)}
+ }
+ // ---------- rear-view mirror: a real reflection at low resolution ----------
+ const mirrorRT=new THREE.WebGLRenderTarget(mobile?192:320,mobile?64:104,{encoding:THREE.sRGBEncoding});
+ const mirrorCam=new THREE.PerspectiveCamera(22,320/104,.3,900);
+ {const m=new THREE.Mesh(new THREE.PlaneGeometry(.235,.065),new THREE.MeshBasicMaterial({map:mirrorRT.texture,toneMapped:false}));
+  m.position.set(0,0,.019);m.scale.x=-1;mirrorBody.add(m);mirrorBody.rotation.y=.13;mirrorBody.rotation.x=.05}
+ // ---------- driver head and camera ----------
+ const head={p:new V(),v:new V(),look:new THREE.Euler(0,0,0,'YXZ')};
+ let view='driver';
+ const interp={pos:[0,0,0],q:[0,0,0,1]},bodyQ=new Q(),bodyP=new V();
+ const focus=new V();
+ function reset(s=world.start){vehicle.place(world,s.x,s.z,s.yaw);head.p.set(0,0,0);head.v.set(0,0,0);for(const w of st.wheels)w.angle=0}
+ function stepSim(input){vehicle.step(input,world)}
+ let mirrorTick=0;
+ function render(alpha,dt,input){
+  vehicle.lerp(alpha,interp.pos,interp.q);
+  bodyP.set(...interp.pos);bodyQ.set(...interp.q);
+  root.position.copy(bodyP);root.quaternion.copy(bodyQ);
+  focus.copy(bodyP);
+  // Wheels: suspension travel, steer and spin from the physics.
+  st.wheels.forEach((w,i)=>{const g=wheelGroups[i];
+   const ext=spec.rest-Math.min(spec.rest,w.comp);
+   g.g.position.set(w.x,spec.mountY-ext,w.z);g.g.rotation.y=w.steer;g.spin.rotation.x=-w.angle});
+  steer.rotation.z=st.steer*4.6;
+  // Gauges.
+  gauges.speed.rotation.z=-(Math.min(100,Math.abs(vehicle.speed)*2.237)/100*Math.PI*.8-Math.PI*.4);
+  gauges.fuel.rotation.z=-(.62*Math.PI*.7-Math.PI*.35);gauges.temp.rotation.z=-(Math.min(1,.35+st.t/400)*Math.PI*.7*.55-Math.PI*.35);
+  poseFingers(dt);
+  // Head: a damped spring in the cabin, pushed by the acceleration the seat feels.
+  // Positive accel[2] means the body accelerates backward (braking): the head goes forward.
+  const k=reduced?0:1,a=st.accel;
+  const target=tmp.set(-a[0]*.006,-(a[1]-9.81)*.004,a[2]*.0085).multiplyScalar(k);
+  target.x=THREE.MathUtils.clamp(target.x,-.07,.07);target.z=THREE.MathUtils.clamp(target.z,-.05,.1);// seat back and belt
+  const stiff=60,damp=11;
+  head.v.addScaledVector(tmp2.copy(target).sub(head.p),stiff*dt).multiplyScalar(Math.max(0,1-damp*dt));
+  head.p.addScaledVector(head.v,dt);
+  // Engine and road through the seat: tiny, tied to rpm and surface, removed with reduced motion.
+  const rumble=reduced?0:(.0006+.0004*st.throttle)*Math.sin(st.t*st.rpm/60*Math.PI*2*.5)+(st.wheels[0].surface!=='asphalt'?.0025:.0004)*Math.sin(st.t*61.7)*Math.min(1,Math.abs(vehicle.speed)/8);
+  if(view==='driver'){
+   cabin.visible=true;
+   const eye=tmp.set(CAB.eye[0]+head.p.x,CAB.eye[1]+head.p.y+rumble,CAB.eye[2]+head.p.z);
+   camera.position.copy(eye).applyQuaternion(bodyQ).add(bodyP);
+   head.look.set(input.lookPitch-.06+(reduced?0:-head.p.z*.6),input.lookYaw,(reduced?0:-head.p.x*.5),'YXZ');
+   camera.quaternion.copy(bodyQ).multiply(new Q().setFromEuler(head.look));
+  }else{
+   // Exterior: a soft chase camera that keeps the horizon level.
+   const yaw=vehicle.yaw+input.lookYaw,dist=8.5,h=2.6;
+   const want=tmp.set(bodyP.x+Math.sin(yaw)*dist,bodyP.y+h,bodyP.z+Math.cos(yaw)*dist);
+   const gy=world.height(want.x,want.z)+1.2;if(want.y<gy)want.y=gy;
+   camera.position.lerp(want,Math.min(1,dt*4));camera.lookAt(bodyP.x,bodyP.y+.9,bodyP.z);
+  }
+  root.updateMatrixWorld(true);
+  if(hands.ready)solveArms();
+  // Mirror every other frame.
+  if(view==='driver'&&(mirrorTick++&1)===0&&window.ROAD){
+   mirrorBody.getWorldPosition(mirrorCam.position);mirrorCam.quaternion.copy(bodyQ).multiply(new Q().setFromEuler(new THREE.Euler(-.03,Math.PI,0)));
+   const r=ROAD.renderer,was=cabin.visible;cabin.visible=false;r.setRenderTarget(mirrorRT);r.render(ROAD.scene,mirrorCam);r.setRenderTarget(null);cabin.visible=was}
+ }
+ function toggleView(){view=view==='driver'?'chase':'driver';cabin.visible=view==='driver';if(view==='chase')camera.position.set(focus.x,focus.y+4,focus.z+10)}
+ return {vehicle,root,cabin,shell,ready,reset,step:stepSim,render,toggleView,get view(){return view},set view(v){view=v},focus,CAB,hands,steer}
+}
+const api={createCar,CAB,MODEL};
+if(typeof module!=='undefined')module.exports=api;else root.RoadCar=api;
+})(typeof window!=='undefined'?window:globalThis);

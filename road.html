@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>The Scarecrow · Carretera (Hito A)</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;font-family:system-ui,sans-serif}
+canvas{display:block}
+#hud{position:fixed;left:12px;bottom:10px;color:#e8e2d4;font:12px/1.4 ui-monospace,monospace;text-shadow:0 1px 2px #000;pointer-events:none;opacity:.8}
+#hud.off{display:none}
+#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(8,8,8,.86);color:#e8e2d4;text-align:center;z-index:5}
+#start h1{font:600 22px/1.2 system-ui;margin:0;letter-spacing:.04em}
+#start p{max-width:520px;font-size:14px;opacity:.85;margin:0 16px}
+#start button{font:600 16px system-ui;padding:12px 28px;border-radius:6px;border:1px solid #b9a77f;background:#2a241b;color:#f1e6cf}
+.touch{position:fixed;bottom:0;user-select:none;-webkit-user-select:none;z-index:3;display:none}
+body.touchmode .touch{display:block}
+#steerPad{left:0;width:42vw;height:46vh}
+#pedals{right:0;width:34vw;height:46vh}
+#lookPad{left:42vw;right:34vw;height:100vh;top:0;bottom:auto;width:auto}
+.pedal{position:absolute;bottom:18px;width:78px;height:118px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(20,20,20,.35);color:#ddd;font:600 12px system-ui;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;box-sizing:border-box}
+#gas{right:18px}#brk{right:108px;height:96px}
+#wheelUi{position:absolute;left:24px;bottom:24px;width:150px;height:150px;border-radius:50%;border:2px solid rgba(255,255,255,.22);background:rgba(20,20,20,.18)}
+#wheelUi i{position:absolute;left:50%;top:6px;width:4px;height:22px;margin-left:-2px;background:rgba(255,255,255,.5);border-radius:2px}
+</style></head><body>
+<div id="start"><h1>THE SCARECROW · CARRETERA</h1>
+<p id="lead">Prueba del Hito A: conducción normal por la carretera del condado. W/S o flechas: acelerar y frenar. A/D: volante. Ratón: mirar. Espacio: freno de mano. R: marcha atrás. C: vista exterior. H: datos.</p>
+<button id="go">Conducir</button></div>
+<div id="hud" class="off"></div>
+<div class="touch" id="steerPad"><div id="wheelUi"><i></i></div></div>
+<div class="touch" id="lookPad"></div>
+<div class="touch" id="pedals"><div class="pedal" id="brk">FRENO</div><div class="pedal" id="gas">GAS</div></div>
+<script src="assets/three.min.js"></script>
+<script src="assets/GLTFLoader.js"></script>
+<script src="driving.js?v=a1"></script>
+<script src="roadworld.js?v=a1"></script>
+<script src="roadcar.js?v=a1"></script>
+<script src="roadaudio.js?v=a1"></script>
+<script src="roadgame.js?v=a1"></script>
+</body></html>
