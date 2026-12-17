@@ -35,3 +35,7 @@ Chromium, escritorio 430 y táctil emulado 433 comprobaciones en tests/checks.js
 ## 49a–49b (Claude)
 
 Brazos con IK de dos huesos (limb() en firstperson.js). Alas plegadas en la espalda: C.wingOut y C.perch en game.js, stowK() para cinemáticas; el cazador no despega hasta desplegarlas. Noche de la granja con NIGHT_AMB, NIGHT_SKY, NIGHT_GROUND y NIGHT_MOON al principio de game.js. Ver HANDOFF.md.
+
+## 49c · La última noche
+
+La campaña sigue docs/SCREENPLAY.md: STORY.journey en story.js (sermon, rescue, twelve, lit, station, bell; archive para lo antiguo). El autobús entra con storyBus y vuelve con roll. Inés vive en companion.js. Ver HANDOFF.md.

@@ -209,7 +209,7 @@ function runChecks(){
   check(farm.update(7.08,false)>.35,'lightning');
   check(farm.update(7.08,true)===0,'reduced motion lightning');
   check(farm.truck.position.z===80,'truck reset');
-  check(CAMPAIGN.map(c=>c.id).join()==='chapel,drain,house,harvest,wings,diner,station,bell,mill'&&!document.getElementById('switchStory'),'single nine-chapter campaign');
+  check(CAMPAIGN.filter(c=>!c.archive).map(c=>c.id).join()==='chapel,drain,twelve,house,station,bell'&&CAMPAIGN.filter(c=>c.archive).map(c=>c.id).join()==='harvest,wings,diner,mill'&&CAMPAIGN.find(c=>c.id==='drain').next==='twelve'&&CAMPAIGN.find(c=>c.id==='twelve').next==='house'&&!document.getElementById('switchStory'),'the last night: six story chapters, four archived');
   const lines=[...STORY.chapters.flat(),...STORY.tapes.map(t=>t.line),...Object.values(STORY.scenes).flat().map(s=>s.line).filter(Boolean)];
   document.querySelector('[data-lang=en]').click();check(lines.every(l=>tr(l)!==l),'story translated');document.querySelector('[data-lang=es]').click();
   const harvest=()=>startChapter(chapterIndex('harvest'),'start');
@@ -378,6 +378,8 @@ function runChecks(){
   const seen=[];
   for(let step=0;step<120&&$('win').classList.contains('hide');step++){
    skipScenes();if(!$('win').classList.contains('hide'))break;
+   // Bus Twelve runs on its own director (bus-menu and bus-touch probes cover it): hand straight back as it ends.
+   if(proto){if(!seen.includes('twelve'))seen.push('twelve');check(storyBus,'the campaign hands chapter three to bus Twelve');protoEnd();skipScenes();check(chap().id==='house'&&!proto&&roll,'bus Twelve hands back to the lit house');continue}
    const c=chap(),g=current();
    if(!seen.includes(c.id)){seen.push(c.id);check(S.running&&Z.id===c.zone&&$('chapter').textContent.includes(chapterLabel()[1]),'chapter '+c.chapter+' '+c.id+' starts in '+c.zone)}
    if(!g){tick();continue}
@@ -395,12 +397,12 @@ function runChecks(){
    tick();check(cut||chap()!==c||goalDone(g),'goal '+c.id+' '+g.id);
    if(g.kind==='exit'&&g.spawn&&chap()===c)check(Math.hypot(P.pos.x-Z.spawns[g.spawn].x,P.pos.z-Z.spawns[g.spawn].z)<.5,'exit '+g.id+' moves to '+g.spawn);
   }
-  check(seen.join()===CAMPAIGN.map(c=>c.id).join(),'every chapter in order: '+seen.join());
+  check(seen.join()===CAMPAIGN.filter(c=>!c.archive).map(c=>c.id).join(),'every chapter in order: '+seen.join());
   console.warn=warn;check(!warned.length,'no goal skipped or zone fallback: '+warned.join(' | '));
   check(P.won&&!$('win').classList.contains('hide')&&$('winTruth').hidden,'campaign reaches the end');
-  if(journey)check(P.bay==='right'&&$('winStory').textContent===tr(STORY.night.together),'the memory brings Nico home');
-  check(stored('chapter',0)===CAMPAIGN.length-1&&!$('chapters').hidden,'furthest chapter saved');
-  $('chapters').onclick();check(chapterMenu.open&&$('chapterList').querySelectorAll('button:not(:disabled)').length===CAMPAIGN.length,'chapter select');chapterMenu.close();
+  if(journey)check($('winStory').textContent.startsWith(tr('Amanecer en la Ruta 9. El doce sigue en la cuneta, vacío.')),'the last night ends at dawn on Route 9');
+  const story=CAMPAIGN.filter(c=>!c.archive).length;check(stored('chapter',0)===story-1&&!$('chapters').hidden,'furthest chapter saved');
+  $('chapters').onclick();check(chapterMenu.open&&$('chapterList').querySelectorAll('button:not(:disabled)').length===(devMode?CAMPAIGN.length+2:story),'chapter select');chapterMenu.close();
   $('win').classList.add('hide');P.tapes=STORY.tapes.map((t,i)=>i);CH=CAMPAIGN.length-1;
   if(journey){
    startChapter(CH);skipScenes();calm();
@@ -426,10 +428,11 @@ function runChecks(){
   check(wingShadow.visible&&!C.g.visible&&C.state==='wait'&&!C.aware,'only the shadow crosses Route 9');
   tick(40);P.pos.z=45;tick();P.pos.z=42;tick(30);
   check(!wingShadow.visible&&C.state==='wait','crossing clears and cannot replay by backtracking');
-  finishUpTo('bar');check(current().id==='bar','search goal starts');
-  const pew=inter.find(o=>o.id==='banca');check(useItem(pew,false)&&P.busy?.o===pew,'held action starts');
-  P.yaw+=Math.PI;tick(3);check(!P.busy&&!P.got.banca,'turning away cancels a held action');
-  check(useItem(pew)&&P.got.banca&&$('obj').textContent.includes('1/3'),'search counts its spots');
+  // The chapel no longer has a clue hunt (THE LAST NIGHT): held actions are checked on the house boards.
+  startChapter(chapterIndex('house'));finishUpTo('board');check(current().id==='board','held goal starts');
+  const plank=inter.find(o=>o.id==='oeste1');check(useItem(plank,false)&&P.busy?.o===plank,'held action starts');
+  P.yaw+=Math.PI;tick(3);check(!P.busy&&!P.got.oeste1,'turning away cancels a held action');
+  check(useItem(plank)&&P.got.oeste1&&$('obj').textContent.includes('1/6'),'held goal counts its spots');
   startChapter(chapterIndex('house'));finishUpTo('board');useItem(inter.find(o=>o.id==='puerta'));check(boards.puerta.visible,'door boarded');
   tick(2);$('retry').onclick();check(boards.puerta.visible&&P.got.puerta&&casaDoor.locked&&boards.puerta.hp===boards.puerta.max,'a board up before the checkpoint stays up and barred');cpRestore(tapeRun.start,'over');check(!boards.puerta.visible&&!P.got.puerta&&!casaDoor.locked&&!boards.puerta.hp,'restart chapter takes the boards down and unbars the door');
   // The crypt gate opens the creature's nav grid and closes again on a new attempt.

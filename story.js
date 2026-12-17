@@ -346,7 +346,41 @@ STORY.aftervoices={
   ]};
  const descent={...drain,goals:drain.goals.map(g=>g.id==='effigies'?{...g,scene:'ledger'}:
   g.id==='jacket'?{...g,say:null}:g)};
- const route=[chapel,descent,{...house,outro:'lastCall'},harvest,wings,diner,station,bell,mill];
+ // THE LAST NIGHT (docs/SCREENPLAY.md): the chapel, the woman under it, Last Light and bus Twelve,
+ // the lit house, the station. The chapel asks for the woman, not for a list of clues.
+ const sermon={...chapel,goals:[
+  chapel.goals.find(g=>g.id==='walkBack'),
+  {id:'drain',kind:'use',label:'Mirar dentro del desagüe',text:'Busca a la mujer junto a la capilla',
+   say:['INÉS (abajo): ¡Apaga eso! Va a ver dónde estoy.','LUCÍA: Nico… hay alguien abajo.','NICO (radio): ¿Abajo dónde? Lu, no te muevas.'],
+   note:'Una mano, allá abajo, tirando de una puerta que no cede.'},
+  ...chapel.goals.filter(g=>g.id==='nico'||g.id==='look')
+ ]};
+ // Below the chapel: the voice leads the way, the door opens from her side, Inés follows.
+ const rescue={...descent,goals:[
+  ...descent.goals.filter(g=>['torch','recorder'].includes(g.id)),
+  {id:'larder',kind:'reach',point:'larder',text:'Sigue la voz por el túnel',
+   say:['INÉS (lejos): ¿Hay alguien? Por favor.','LUCÍA: ¡Aquí! Me caí por el desagüe. ¿Dónde estás?','INÉS (lejos): Al fondo. Hay una puerta. Sigue el agua.']},
+  ...descent.goals.filter(g=>['effigies','jacket'].includes(g.id)),
+  {id:'junction',kind:'reach',point:'junction',text:'Busca la puerta con luz por debajo',
+   say:['INÉS (tras la puerta): Aquí. Se abre de tu lado.']},
+  {id:'gate',kind:'use',hold:1.2,label:'Levantar el pestillo',text:'Abre la puerta para sacar a la mujer',
+   note:'INÉS: Me llamo Inés. Me cuesta caminar.'},
+  {id:'hide',kind:'survive',seconds:45,hide:true,creature:'stalk',text:'Escóndete con Inés hasta que se aleje',
+   say:['INÉS: Ahí viene. Por arriba. Agáchate.']},
+  {id:'shaft',kind:'exit',item:'shaft',text:'Sal con Inés por el pozo de raíces',
+   say:['INÉS: Trabajo en el restaurante del cruce. Hay un teléfono junto a la caja.','NICO (desde arriba): ¡Lu! Veo las raíces. ¡Sube por ahí!']}
+ ]};
+ // Bus Twelve runs through its own director (bus.js); the campaign hands over to it and back.
+ const twelve={id:'twelve',bus:true,title:'SIN CAMINO A CASA',zone:'diner',spawn:'start',creature:'off',goals:[]};
+ // The lit house: Reyes is on the line and counts the faces that made it.
+ const lit={...house,goals:[
+  {id:'phone',kind:'use',text:'Contesta el teléfono de la cocina',label:'Contestar',say:['NICO: Está sonando. Nadie sabe que estamos aquí.']},
+  ...house.goals.filter(g=>g.id==='board'||g.id==='siege').map(g=>g.id==='board'?{...g,say:['NICO: Hay tablas en el pasillo. Ayúdame.']}:
+   {...g,leave:['NICO: Se fue. Lo oí meterse al maíz.','LUCÍA: Reyes dijo la comisaría. Por el arroyo, sin luces.']})
+ ]};
+ const route=[sermon,rescue,twelve,lit,station,bell];
+ // Earlier drafts stay playable from developer mode (the escape lab runs in Las alas). Not part of the story.
+ const archive=[harvest,wings,diner,mill].map(c=>({...c,archive:true}));
  // Standalone episode outside campaign progression. Act IV of docs/CINEMATIC_STORYLINE.md.
  STORY.busDiner={id:'bus',chapter:10,title:'ÚLTIMA LUZ',zone:'diner',spawn:'start',creature:'off',goals:[
   {id:'dispatch',kind:'use',label:'Llamar a la central',text:'Llama a la central desde la caja.'},
@@ -375,7 +409,7 @@ STORY.aftervoices={
    {id:'choose',kind:'use',choices:{horn:'Tocar el claxon',rear:'Salir por la puerta de emergencia'},text:'Decide: el claxon de Ramón o la puerta trasera'},
    {id:'house',kind:'reach',at:[-37,22],r:6,text:'Lleva al grupo a la casa con luz, al suroeste'}
   ]}];
- STORY.journey=route.map((c,i)=>({...c,chapter:i+1,next:route[i+1]?.id||null}));
+ STORY.journey=[...route.map((c,i)=>({...c,chapter:i+1,next:route[i+1]?.id||null})),...archive.map((c,i)=>({...c,chapter:route.length+i+1,next:c.next??null}))];   // the archive keeps its old links (harvest → wings → station)
  Object.assign(STORY.stage,{lostTape:'crypt',ledger:'crypt',lastLight:'diner',coffee:'diner',call:'diner',millArrival:'mill',lastTape:'mill',blackout:'mill',openLeft:'mill',openRight:'mill'});
  const clink={dur:3.45,line:'NICO: Lu… aquí.',caption:'NICO: Lu… aquí.  [Tintineo de taza]'};
  const answer='NICO: Tú, Lu. La noche que se fue mamá.';

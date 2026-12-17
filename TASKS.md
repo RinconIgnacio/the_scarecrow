@@ -1,3 +1,5 @@
+- 17 dic · v49c. La última noche jugable de principio a fin (capilla, conducto con Inés, autobús, casa con Reyes, comisaría, amanecer). Siguiente: comisaría/campana según el guion (radio y elección), caminata con Inés al neón, cuerpos-saco, pasajeros en la casa.
+
 - 17 dic · v49a en curso (Claude, rama claude/ecstatic-lovelace-x8lqlu). Brazos con IK hombro‑codo‑muñeca y alas plegadas que salen de la espalda antes de volar hechos. Iluminación nocturna con más contraste hecha (49b). Siguen: charcos de luz cálida de ventanas y porche, interiores y zonas (capilla, cripta, restaurante), carrera desesperada con antebrazo visible, vídeo comparativo, alas y vuelo del cazador (sin cambiar su aspecto), misterio en el maíz.
 
 - Manos · 48b lista para publicar. bundle.py permite generar fuera de Git la variante con 14 pistas, probada hasta el restaurante. ZIP íntegro y vídeo comparativo de 114 fotogramas. CLAUDE.md detalla reproducción y límites. 430 pruebas de escritorio y 433 táctiles correctas. Revisadas capturas de ambos perfiles, incluidos vuelo, derrota y reinicio. Falta Safari físico, contacto extremo y codos articulados.

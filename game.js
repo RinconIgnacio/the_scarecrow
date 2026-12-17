@@ -1062,7 +1062,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)S.lockOK=true;else if(S.lockOK)pauseGame()});
 function begin(id){away=false;$(id).classList.add('hide');disarmAll();$('hud').hidden=false;initAudio();AC?.resume();if(id==='start'||id==='chapterMenu')sound?.leave();else sound?.game();S.running=true;S.started=true;S.lockOK=false;if(TOUCH)$('tc').classList.add('on');else lock()}
 $('go').onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress($('go')))return;newRun();startChapter(0,'start')};
-$('busEscape').onclick=()=>{if(modelsReady())startProto('start')};
+$('busEscape').onclick=()=>{if(modelsReady()){storyBus=false;startProto('start')}};
 $('resume').onclick=()=>begin('pause');
 $('retry').onclick=()=>lab?startLab('over'):proto?startProto('over'):cpRestore(tapeRun.cp,'over');$('again').onclick=()=>{if(proto)return startProto('win');newRun();startChapter(0,'win')};
 renderer.domElement.addEventListener('click',()=>{
@@ -3197,7 +3197,7 @@ function appear(mode){
  placeFair(true);C.state='roam';C.tgt=roamPick()
 }
 // ---------- campaign runner ----------
-const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX'];
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 let CH=cinematic?0:chapterIndex('harvest'),started=null,goalT=0,survShown='',fullT=0,campaignT=0,skipping=false,chapterOver=false,sayQ=[],sayNow=null,sayGen=0,tapeRun=null,cpWant=false,cpWaitT=0,gateMsgT=0;
 const CP_GRACE=8,CP_AWARE=.025,CP_WAIT_MAX=15,CP_FAR=20,CP_GROUND=1;
 let proto=null,coachDir=null;const chap=()=>proto||CAMPAIGN[CH];
@@ -3223,7 +3223,7 @@ function advance(){
  if(!g)return completeChapter();
  if(g!==started){started=g;goalT=0;const save=g.kind==='survive'&&tapeRun&&cpSafe();onGoal(g);updObj();if(save)cpTake()}   // a survive goal is saved as it starts; safety is judged before onGoal sets the creature on you
 }
-function done(id){if(P.done)P.done[id]=1;advance()}
+function done(id){if(P.done)P.done[id]=1;if(id==='gate'&&chap().id==='drain')ines.follow();if(id==='phone'&&chap().id==='house'&&!proto)speak(rollCall(),2);advance()}
 // A checkpoint: everything no goal can rebuild, by value. Never the creature's position. Pick-ups and hiding places
 // are named by zone and place, so a save outlives a change to the order they are built in.
 const placeId=o=>o.zone+'@'+o.pos.x.toFixed(2)+','+o.pos.z.toFixed(2);
@@ -3583,7 +3583,10 @@ function chooseVoice(end){
  dialog.showModal();
 }
 function finish(){
- P.won=true;weatherAudio();S.running=false;store('chapter',CAMPAIGN.length-1);
+ P.won=true;weatherAudio();S.running=false;store('chapter',Math.max(stored('chapter',0),CAMPAIGN.filter(c=>!c.archive).length-1));
+ // The story ends at the station at dawn; only the archived mill keeps its two doors.
+ if(chap().id!=='mill'){const r=roll,missing=r?[...r.stayed,...r.taken]:[];
+  $('winStory').textContent=tr('Amanecer en la Ruta 9. El doce sigue en la cuneta, vacío.')+(missing.length?'\n'+tr('Sin noticias de')+' · '+missing.join(', '):'');return showWin()}
  const rescued=P.bay==='right',line=rescued?STORY.night.together:STORY.night.passenger;
  const scenes=rescued?['openRight','home']:['openLeft','passenger'];
  if(P.tapes.length===STORY.tapes.length)scenes.push('truth');
@@ -3594,7 +3597,19 @@ function finish(){
 // Play, Play again or a chapter picked from the menu starts a new run.
 function newRun(){campaignT=0;filmed.clear();P.bat=.6;P.bottles=0}
 // A chapter start carries the battery and bottles held now; newRun() sets the defaults first. Tapes carry over.
+// THE LAST NIGHT hands chapter three to bus Twelve's own director and takes the survivors back.
+let storyBus=false,roll=null;
+function rollCall(){
+ const r=roll||{alive:['Nico'],stayed:[],taken:[]},say=(t,n)=>tr(t).replace('{n}',n);
+ const lines=['REYES (teléfono): Ayudante Reyes. La central me dio este número. ¿Quién está con usted?','LUCÍA: Lucía.'];
+ for(const n of r.alive)lines.push('LUCÍA: '+n+'.','REYES (teléfono): '+n+'.');
+ for(const n of r.stayed)lines.push(say('LUCÍA: {n} se quedó en el autobús.',n));
+ for(const n of r.taken)lines.push(say('LUCÍA: A {n} se lo llevó.',n));
+ lines.push('REYES (teléfono): Quédense adentro. Cierren todo. Estoy a cuarenta minutos.');
+ return lines;
+}
 function startChapter(i,screen){
+ if(CAMPAIGN[i]?.bus){if(i>stored('chapter',0))store('chapter',i);storyBus=true;roll=null;return startProto(screen||'start')}
  leaveProto();if(!labStarting){lab=false;chase.setActive(false)}
  const bat=P.bat,bottles=P.bottles;
  CH=i;const c=chap();
@@ -3664,15 +3679,19 @@ function startLab(screen){
 }
 function leaveProto(){if(!proto)return;parked12.visible=false;clearCoachDust();coachDir.end();proto=null;coachIn=0;setNV(P.nv);coach.setActive(false);for(const p of Object.values(coachDir.people))p.fig.visible=false;C.roofWalk=false}
 function protoEnd(){
- const r=coachDir.summary();coachDir.end();P.won=true;S.running=false;
+ const r=coachDir.summary();coachDir.end();
+ if(storyBus){roll=r;storyBus=false;chapterOver=false;const i=chapterIndex('house');if(i>stored('chapter',0))store('chapter',i);return startChapter(i,null)}P.won=true;S.running=false;
  const names=['Lucía',...r.alive],report=[tr('En la casa')+' · '+names.join(', ')];
  if(r.stayed.length)report.push(tr('Se quedó en el autobús')+' · '+r.stayed.join(', '));
  if(r.taken.length)report.push(tr('Desaparecidos')+' · '+r.taken.join(', '));
  const line=names.length===5?'RAMÓN: Cinco con el chofer.':r.stayed.length?'LUCÍA: El claxon sigue sonando.':r.alive.includes('Dani')?'DANI: Le voy a dar los nombres.':'LUCÍA: Falta gente. Mande ayuda.';
  $('winStory').textContent=report.join('\n')+'\n\n'+tr(line);showWin()
 }
+// Inés, below the chapel: behind the plank door until Lucía lifts the latch, then at her heels.
+const ines=createCompanion({figure:story.figure,lambert:c=>new THREE.MeshLambertMaterial({color:c}),THREE});
 function applyChapter(){
  const c=chap();
+ if(c.id==='drain')ines.wait(23.5,-56.3,0);else ines.hide();
  P.done={};P.busy=null;P.bay=null;story.nico.userData.near=false;started=null;chapterOver=false;sayQ=[];sayNow=null;
  callBox.visible=c.id==='chapel';heardBox=false;filmTime=0;
  zones[c.zone].reset?.();enterZone(c.zone);for(const w of wards)w.used=0;
@@ -3708,14 +3727,14 @@ function showDev(){
 function showChapters(){$('chapters').hidden=!(devMode||stored('chapter',0)>0)}
 $('chapters').onclick=()=>{
  const furthest=devMode?CAMPAIGN.length:stored('chapter',0);
- $('chapterList').replaceChildren(...CAMPAIGN.map((c,i)=>{
+ $('chapterList').replaceChildren(...CAMPAIGN.flatMap((c,i)=>c.archive&&!devMode?[]:[c]).map(c=>{const i=CAMPAIGN.indexOf(c);
   const li=document.createElement('li'),b=document.createElement('button'),label=document.createElement('span'),arm=document.createElement('span');
-  b.className='campaignEntry';label.textContent=(devMode?(i+1)+'. ':'')+storyTitle(c);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
+  b.className='campaignEntry';label.textContent=(devMode?(i+1)+'. ':'')+(c.archive?tr('Archivo')+' · ':'')+storyTitle(c);arm.textContent=tr('Pulsa otra vez: borra la partida');arm.hidden=true;b.append(label,arm);b.disabled=i>furthest;
   b.onclick=()=>{if(!modelsReady())return;if(savedRun()&&!secondPress(b))return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');newRun();startChapter(i,'start');
    if(devMode&&$('devSkip').checked)while(cut)endCut()};
   li.append(b);return li}),
   ...(devMode?STORY.prototypes.map(c=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=tr('Autobús 12')+' · '+tr(c.title);
-   b.onclick=()=>{if(!modelsReady())return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');startProto('start')};li.append(b);return li}):[]),
+   b.onclick=()=>{if(!modelsReady())return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');storyBus=false;startProto('start')};li.append(b);return li}):[]),
   ...(devMode?[(()=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=tr('Prueba de huida');
    b.onclick=()=>{if(!modelsReady())return;chapterMenu.close();for(const id of ['pause','over','win'])$(id).classList.add('hide');startLab('start')};li.append(b);return li})()]:[]));
  chapterMenu.showModal();
@@ -3844,6 +3863,7 @@ function world(dt,T){
  if(!cut)for(const h of hazards)h.visible=chap().id==='chapel'&&T%1<.5;
  }else{
   Z.update?.(dt,S.t+(cut?cut.clock:0),camera.position,cinematic&&!cut&&P.nv&&P.zoom&&P.bat>0);
+  if(Z.id==='crypt'&&!proto){if(P.done?.gate&&ines.mode==='wait')ines.follow();ines.update(dt,P.pos,{crouched:P.crouch,hidden:!!P.hidden})}
   // The church bell across the street swings through Chapter 7.
   if(Z.bell&&chap().id==='bell'&&!cut){Z.bell.rotation.z=.55*Math.sin(S.t*2.3);if(Math.floor(S.t/2.73)!==Math.floor((S.t-dt)/2.73))fx('toll',.3)}
  }

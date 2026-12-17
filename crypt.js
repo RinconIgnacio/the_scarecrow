@@ -641,15 +641,26 @@ function buildCrypt(ctx){
  for(const [x,y,z,ry,rz] of [[11.4,1.2,-46,.4,.9],[11,2.3,-46.8,-.3,-.5],[12.3,.4,-45.6,1.2,.2]])box(oldwood,x,y,z,2.4,.18,.2,ry,0,rz);
  block(10,12.6,-47.5,-45);
  place('crypt_skull',12.7,.06,-46.7,2.3).rotation.set(.5,2.3,.35,'YXZ');
- // North: an iron gate, chained and padlocked. Its leaf swings open once the key turns up (use('gate')).
+ // North: a heavy plank door, barred by a latch on the tunnel side (use('gate')).
+ // Somebody keeps a lamp behind it: warm light leaks along the floor under the boards.
  const gate=new THREE.Group();gate.position.set(22.12,0,-54);group.add(gate);
- {const bars=[],links=[],nonIdx=g=>g.index?g.toNonIndexed():g;
-  for(let x=0;x<2.33;x+=.13)bars.push(nonIdx(new THREE.CylinderGeometry(.016,.016,2.75,5,1,true)).translate(x,1.375,0));
-  for(const y of [.25,1.4,2.7])bars.push(nonIdx(new THREE.BoxGeometry(2.5,.05,.04)).translate(1.13,y,0));
-  gate.add(new THREE.Mesh(merge(bars),rusty));
-  for(let i=0;i<9;i++)links.push(nonIdx(new THREE.TorusGeometry(.035,.009,4,8)).applyMatrix4(at(1.13+(i-4)*.05,1.38+Math.abs(i-4)*.025,.03,i%2?pi/2:0)));
-  links.push(nonIdx(new THREE.BoxGeometry(.1,.12,.05)).translate(1.13,1.22,.07));
-  gate.add(gate.lock=new THREE.Mesh(merge(links),iron))}
+ {const planks=[],straps=[],nonIdx=g=>g.index?g.toNonIndexed():g;
+  for(let i=0,x=0;x<2.3;i++,x+=.288)planks.push(nonIdx(new THREE.BoxGeometry(.276,2.62-.03*(i%3),.075)).translate(x+.144,1.31+.06,0));
+  gate.add(new THREE.Mesh(merge(planks),oldwood));
+  for(const y of [.42,1.55,2.4])straps.push(nonIdx(new THREE.BoxGeometry(2.36,.075,.02)).translate(1.17,y,.048));
+  for(const y of [.42,1.55,2.4])for(const x of [.15,.6,1.17,1.74,2.2])straps.push(nonIdx(new THREE.SphereGeometry(.016,5,4)).translate(x,y,.06));
+  gate.add(new THREE.Mesh(merge(straps),iron));
+  const bolt=[nonIdx(new THREE.BoxGeometry(.34,.05,.05)).translate(2.1,1.22,.085),nonIdx(new THREE.BoxGeometry(.04,.13,.04)).translate(2.0,1.29,.085),
+   nonIdx(new THREE.BoxGeometry(.1,.12,.03)).translate(2.3,1.22,.07)];
+  gate.add(gate.lock=new THREE.Mesh(merge(bolt),iron))}
+ // A soft spill: brightest at the gap under the boards, gone half a metre out.
+ const spill=document.createElement('canvas');spill.width=64;spill.height=32;
+ {const g=spill.getContext('2d'),q=g.createLinearGradient(0,0,0,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.35,'rgba(255,255,255,.35)');q.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=q;g.fillRect(0,0,64,32);const e=g.createLinearGradient(0,0,64,0);e.addColorStop(0,'rgba(0,0,0,1)');e.addColorStop(.12,'rgba(0,0,0,0)');e.addColorStop(.88,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(0,0,0,1)');
+  g.globalCompositeOperation='destination-out';g.fillStyle=e;g.fillRect(0,0,64,32)}
+ const leak=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({color:0xd8a16b,map:new THREE.CanvasTexture(spill),transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false}));
+ leak.rotation.x=-pi/2;leak.position.set(23.27,.012,-53.77);group.add(leak);
+ const behind=new THREE.PointLight(0xd8a16b,.55,6,2);behind.position.set(23.25,.9,-56.4);group.add(behind);
  for(const x of [22.05,24.45])box(rusty,x,1.45,-54,.09,2.9,.09);
  const gateCol={x0:22,x1:24.5,z0:-54.12,z1:-53.88};cols.push(gateCol);
  let gateOpen=0,gateT=0;
@@ -740,7 +751,7 @@ function buildCrypt(ctx){
   {kind:'obj',id:'recorder',label:'Recoger la cámara de Tomás',x:-1.12,y:.963,z:-6.74,mesh:recorder},
   {kind:'obj',id:'torch',label:'Recoger la linterna',x:.7,y:.04,z:-.9,mesh:torchMesh()},
   {kind:'obj',id:'bidon',label:'Tomar el bidón',x:23.25,y:0,z:-60.6,mesh:fuelCan()},
-  {kind:'use',id:'gate',label:'Abrir el candado',x:23.25,y:1.25,z:-53.6,mesh:new THREE.Object3D()},
+  {kind:'use',id:'gate',label:'Levantar el pestillo',x:23.25,y:1.25,z:-53.6,mesh:new THREE.Object3D()},
   {kind:'use',id:'muneco1',label:'Revisar las pertenencias',x:18.6,y:1.3,z:-18.6,mesh:new THREE.Object3D()},
   {kind:'use',id:'muneco2',label:'Revisar las pertenencias',x:27.4,y:1.3,z:-27.8,mesh:new THREE.Object3D()},
   {kind:'use',id:'muneco3',label:'Revisar las pertenencias',x:21.1,y:1.3,z:-29.4,mesh:new THREE.Object3D()},
@@ -780,7 +791,7 @@ function buildCrypt(ctx){
   // Returns true when the colliders changed, so the engine rebuilds the nav grid.
   use(id){if(id==='lamp')light(true);if(id==='gate'){gateOpen=1;if(cols.includes(gateCol))cols.splice(cols.indexOf(gateCol),1);return true}},
   // A new attempt at the chapter: gate shut and locked, lamp dark.
-  reset(){light(false);gateOpen=gateT=0;gate.rotation.y=0;gate.lock.visible=true;if(!cols.includes(gateCol))cols.push(gateCol)},
+  reset(){light(false);gateOpen=gateT=0;gate.rotation.y=0;gate.lock.position.x=0;leak.material.opacity=.3;if(!cols.includes(gateCol))cols.push(gateCol)},
   get lit(){return lit},
   update(dt,t,eye,filming=false){
    if(eye){
@@ -795,7 +806,7 @@ function buildCrypt(ctx){
     r.visible=p>=0&&p<1;
     if(r.visible){const radius=.07+.57*p;r.scale.set(radius,radius,1);r.material.opacity=(i===2?.67:.39)*(1-p)}
    }
-   if(gateOpen&&gateT<1){gateT=Math.min(1,gateT+dt*.6);gate.rotation.y=1.75*THREE.MathUtils.smoothstep(gateT,0,1);gate.lock.visible=false}
+   if(gateOpen&&gateT<1){gateT=Math.min(1,gateT+dt*.6);gate.rotation.y=1.75*THREE.MathUtils.smoothstep(gateT,0,1);gate.lock.position.x=-.2*Math.min(1,gateT*4);leak.material.opacity=.3*(1-gateT)}
    for(const s of sacks){
     if(eye)s.pivot.visible=s.pivot.position.distanceToSquared(eye)<17*17;
     s.pivot.rotation.z=s.amp*Math.sin(t*s.f+s.ph);s.pivot.rotation.x=s.amp*.7*Math.sin(t*s.f*.83+s.ph*2);
