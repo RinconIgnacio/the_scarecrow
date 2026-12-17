@@ -10,3 +10,6 @@ sky-day.webp (4096), sky-day-m.webp (2048), sky-day-env.webp (512) <- farm_field
 sky-dusk*.webp <- evening_road_01_puresky, same treatment
 Vehicle body: assets/pickup.glb, "Farm Pickup Truck" by Mint (CC0), see assets/pickup-CC0.txt.
 Hands: assets/hands.glb, CC BY 4.0, see assets/character-credits.txt.
+Vegetation impostors (baked offline in three.js from the 1k glTF models, 8 side views per tree, one front view per plant variant):
+tree-oak.webp/-m <- island_tree_02; tree-ash.webp/-m <- tree_small_02; tree-elm.webp/-m <- island_tree_01 (leaves_alpha applied)
+plants.webp <- grass_medium_01 (dry and green diffuse), grass_medium_02 (dry and green), nettle_plant (dry and green), shrub_02

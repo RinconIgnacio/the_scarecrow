@@ -177,7 +177,7 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
  // Sun visors, rear-view mirror, a dangling air freshener, a cassette on the dash.
  for(const s of [-1,1])add(slab(.34,.13,.018,.025),liner,s*.4,C.roof-.045,C.glassZ+.4,1.47);
  const mirrorArm=add(new THREE.CylinderGeometry(.008,.008,.08,8),chrome,0,C.roof-.08,C.glassZ+.43);
- const mirrorBody=add(slab(.25,.075,.035,.03),black,0,C.roof-.135,C.glassZ+.45,0,0,0);
+ const mirrorBody=add(slab(.25,.075,.035,.03),black,0,C.roof-.135,C.glassZ+.45,0,0,0);mirrorBody.userData.live=true;   // gets its reflection later: keep out of the static batch
  // ---------- steering column and wheel ----------
  const wheelRig=new THREE.Group();cabin.add(wheelRig);wheelRig.position.set(...C.wheel);wheelRig.rotation.x=-C.wheelTilt;
  const steer=new THREE.Group();wheelRig.add(steer);
@@ -192,6 +192,20 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
   const col=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.5,12),dashMat);col.rotation.x=Math.PI/2;col.position.z=-.28;wheelRig.add(col);
   const shifter=new THREE.Mesh(new THREE.CylinderGeometry(.006,.008,.2,8),chrome);shifter.position.set(.12,.02,-.14);shifter.rotation.z=-1.2;wheelRig.add(shifter);
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.016,12,10),black);knob.position.set(.21,-.02,-.14);wheelRig.add(knob)}
+ // ---------- batch the static cabin ----------
+ // Everything added straight to the cabin so far is fixed trim: merge it per material
+ // (about 70 draws down to a dozen). Parts with children (gauges, mirror) stay separate.
+ {const groups=new Map();
+  for(const o of [...cabin.children])if(o.isMesh&&!o.children.length&&!o.userData.live){const k=o.material.uuid;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)}
+  for(const list of groups.values()){if(list.length<2)continue;
+   const parts=list.map(o=>{o.updateMatrix();const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrix);return g});
+   const names=Object.keys(parts[0].attributes).filter(n=>parts.every(g=>g.attributes[n]&&g.attributes[n].itemSize===parts[0].attributes[n].itemSize));
+   const out=new THREE.BufferGeometry();
+   for(const n of names){const k=parts[0].attributes[n].itemSize,len=parts.reduce((a,g)=>a+g.attributes[n].count*k,0),a=new Float32Array(len);let off=0;
+    for(const g of parts){a.set(g.attributes[n].array,off);off+=g.attributes[n].count*k}out.setAttribute(n,new THREE.BufferAttribute(a,k))}
+   const m=new THREE.Mesh(out,list[0].material);m.receiveShadow=true;m.renderOrder=Math.max(...list.map(o=>o.renderOrder));
+   for(const o of list)cabin.remove(o);cabin.add(m)}
+ }
  // ---------- hands on the wheel ----------
  const hands={L:null,R:null,ready:false};
  // Work-jacket sleeves: waxed cotton canvas, a woven texture and bump for the folds.
@@ -282,10 +296,10 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
  }
  // ---------- rear-view mirror: a real reflection at low resolution ----------
  const mirrorRT=new THREE.WebGLRenderTarget(mobile?192:320,mobile?64:104,{encoding:THREE.sRGBEncoding});
- const mirrorCam=new THREE.PerspectiveCamera(22,320/104,.3,900);
+ const mirrorCam=new THREE.PerspectiveCamera(22,320/104,1.05,900);   // near plane beyond the model's solid cab back wall
  {const m=new THREE.Mesh(new THREE.PlaneGeometry(.235,.065),new THREE.MeshBasicMaterial({map:mirrorRT.texture,toneMapped:false}));
   mirrorRT.texture.wrapS=THREE.RepeatWrapping;mirrorRT.texture.repeat.x=-1;mirrorRT.texture.offset.x=1;   // flip in UV, keep the face winding
-  m.position.set(0,0,.019);mirrorBody.add(m);mirrorBody.rotation.y=.13;mirrorBody.rotation.x=.05}
+  m.position.set(0,0,.031);mirrorBody.add(m);mirrorBody.rotation.y=.13;mirrorBody.rotation.x=.05}
  // ---------- driver head and camera ----------
  const head={p:new V(),v:new V(),look:new THREE.Euler(0,0,0,'YXZ')};
  let view='driver';

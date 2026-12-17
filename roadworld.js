@@ -200,7 +200,7 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
  // Road: lateral stations across the crown; roadside: shoulder → ditch → verge.
  const roadD=[-EDGE-.02,-3.3,-2.4,-1.68,-.9,-.11,0,.11,.9,1.68,2.4,3.3,EDGE+.02];
  const sideD=[EDGE-.06,4.2,SHOULDER,5.4,6.2,7.0,7.8,8.6,DITCH_OUT,10.5,12,13.5,VERGE,VERGE+3];
- const CH=120;                                             // metres per chunk for culling
+ const CH=360;                                             // metres per chunk for culling
  const roadMat=splatMaterial([T.asphalt],{scale:[3.6,1,1,1],normal:T.asphaltN,nScale:.45,rough:.88,macro:true,lines:true});
  roadMat.roughnessMap=T.asphaltR;
  const sideMat=splatMaterial([T.shoulder,T.ditch,T.verge,T.meadow],{scale:[2.6,3,3.2,7],normal:T.vergeN,nScale:.5});
@@ -226,7 +226,7 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
      const wVe=smooth(DITCH_OUT-1.6,DITCH_OUT+.3,a)*(1-smooth(VERGE-2,VERGE+3,a)),wMe=smooth(VERGE-2,VERGE+3,a);
      const n=vnoise(x*.15,z*.15);
      splat.set([wSh,wDi*(.6+.8*n),wVe+wDi*.25*(1-n),wMe],o*4);
-     const g=.9+.2*vnoise(x*.05+3,z*.05);col.set([g,g,g*.97],o*3)
+     const g=.86+.2*vnoise(x*.05+3,z*.05),gr=1-wSh;col.set([g*lerp(1,.9,gr),g*lerp(1,.88,gr),g*lerp(.97,.64,gr)],o*3)
     }else{splat.set([1,0,0,0],o*4);const g=.95+.1*vnoise(x*.03,z*.03);col.set([g,g,g],o*3)}
    }
   }
@@ -261,6 +261,11 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
  // ---------- terrain beyond the verge ----------
  const terrainMat=splatMaterial([T.verge,T.meadow,T.field,T.ditch],{scale:[3.2,7,4.5,3],normal:T.vergeN,nScale:.35});
  const groupTerrain=new THREE.Group();scene.add(groupTerrain);
+ function mergeGeos(geos){const names=Object.keys(geos[0].attributes),out=new THREE.BufferGeometry();let nv=0,ni=0;
+  for(const g of geos){nv+=g.attributes.position.count;ni+=g.index.count}
+  for(const n of names){const k=geos[0].attributes[n].itemSize,a=new Float32Array(nv*k);let o=0;for(const g of geos){a.set(g.attributes[n].array,o);o+=g.attributes[n].array.length}out.setAttribute(n,new THREE.BufferAttribute(a,k))}
+  const idx=new Uint32Array(ni);let o=0,base=0;for(const g of geos){const src=g.index.array;for(let i=0;i<src.length;i++)idx[o+i]=src[i]+base;o+=src.length;base+=g.attributes.position.count;g.dispose()}
+  out.setIndex(new THREE.BufferAttribute(idx,1));out.computeBoundingSphere();return out}
  function terrainChunk(cx,cz,size,res){
   const n=Math.round(size/res)+1,pos=new Float32Array(n*n*3),splat=new Float32Array(n*n*4),col=new Float32Array(n*n*3),road=new Float32Array(n*n*2);
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){
@@ -277,7 +282,9 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
    const fade=smooth(VERGE+2,VERGE+12,a);                    // verge grass right next to the fence
    w=[lerp(1,w[0],fade),lerp(.2,w[1],fade),lerp(0,w[2],fade),w[3]];
    splat.set(w,o*4);
-   const g=.86+.24*fbm(x/140+11,z/140,3);col.set([g*1.02,g,g*.93],o*3)
+   // late-summer tint: grass toward olive gold, ploughed earth stays brown
+   const g=.8+.26*fbm(x/140+11,z/140,3),gold=p.kind==='ploughed'?.3:.85+.15*n2;
+   col.set([g*lerp(1,.9,gold),g*lerp(1,.88,gold),g*lerp(.93,.62,gold)],o*3)
   }
   const idx=[];for(let i=0;i<n-1;i++)for(let j=0;j<n-1;j++){const a=i*n+j,b=a+1,c=a+n,d=c+1;idx.push(a,b,c,b,d,c)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
@@ -286,15 +293,18 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
   const m=new THREE.Mesh(geo,terrainMat);m.receiveShadow=true;return m
  }
  // Chunks only where the road passes (within 420 m), finer near the road.
- {const seen=new Set(),C=96;
+ {const seen=new Set(),C=96,blocks=new Map();
   for(let s=0;s<=LEN;s+=24){const c=at(s);
    for(let dx=-5;dx<=5;dx++)for(let dz=-5;dz<=5;dz++){
     const cx=Math.floor(c.x/C)+dx,cz=Math.floor(c.z/C)+dz,k=cx+','+cz;if(seen.has(k))continue;seen.add(k);
     const mx=cx*C+C/2,mz=cz*C+C/2,r=nearest(mx,mz,10),dist=r.dist;
     if(dist>440)continue;
     const res=dist<90?(mobile?4:3):dist<220?8:16;
-    groupTerrain.add(terrainChunk(cx*C,cz*C,C,res))
+    const bk=Math.floor(cx*C/384)+','+Math.floor(cz*C/384);if(!blocks.has(bk))blocks.set(bk,[]);
+    blocks.get(bk).push(terrainChunk(cx*C,cz*C,C,res).geometry)
    }}
+  // One draw per 384 m block instead of one per 96 m chunk (draw calls matter more than vertices on phones).
+  for(const geos of blocks.values()){const m=new THREE.Mesh(mergeGeos(geos),terrainMat);m.receiveShadow=true;groupTerrain.add(m)}
  }
  // Far ground out to the horizon: a coarse ring following the natural terrain.
  {const R=3600,seg=72,ring=[0,520,800,1200,1800,2600,R];
@@ -429,8 +439,12 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
   impostor('tree-ash',{views:true,grid:[8,1,0],frame:[2.324,2.254-2.324,2.254+2.324,.06],off:[.149,.764],light:L}),
   impostor('tree-elm',{views:true,grid:[8,1,0],frame:[2.564,2.493-2.564,2.493+2.564,.05],off:[.033,-.175],light:L})];
  const PLANTS=impostor('plants',{grid:[8,2,0],frame:[.5,0,1,.12],cut:.4,light:L});
+ // Cell weights: dense dry clumps dominate; tall stems, green tufts and nettles are accents.
+ const CW=[.5,.4,1.4,1.3,1.6,1.4,1,.35,.8,.9,.9,.3,.1,.07,0,0],CWS=CW.reduce((a,b)=>a+b);
+ function pickCell(r){let t=r*CWS;for(let i=0;i<CW.length;i++){t-=CW[i];if(t<=0)return i}return 2}
  const PSIZE=[.335,.246,.23,.209,.34,.295,.192,.23,.163,.272,.376,.376,.225,.225,2.245,2.146];  // baked cell size (m)
  const treeList=[[],[],[]];
+ const YARDS=[[620,1,70],[1880,-1,95],[3050,1,60],[4300,-1,80]];   // [s, side, offset] of each farm yard
  function addTree(x,z,kind,scale){const r=nearest(x,z,8);if(r.dist<19.5)return;   // keep clear of the fence line
   treeList[kind].push({x,y:height(x,z),z,s:scale,yaw:hash(x*7|0,z*7|0)*6.283})}
  {let n=0;
@@ -447,6 +461,13 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
    if(hash(n,90)<.55){const dd=(110+hash(n,91)*120);for(let s=p.s0;s<p.s1;s+=7+hash(s|0,n)*8){const [c,lx,lz]=lat(s),d=(dd+(vnoise(s*.02,n)-.5)*20)*side;
     addTree(c.x+lx*d,c.z+lz*d,hash(s|0,n+2)<.6?2:1,1.9+hash(s|0,n+3)*1.1)}}
    n++}
+  // Shade trees around the farm yards (buildings are loaded further down).
+  YARDS.forEach(([s,side,d],i)=>{const c=at(s),lx=-Math.cos(c.h),lz=Math.sin(c.h);
+   for(let k=0;k<8;k++){const a=k/8*6.283+hash(i,k),r=20+hash(k,i)*14;addTree(c.x+lx*d*side+Math.cos(a)*r,c.z+lz*d*side+Math.sin(a)*r,k%3?0:2,2.6+hash(i,k+9)*.9)}});
+  // Woodlots: loose clusters well off the road that break the horizon line.
+  for(let w=0;w<(mobile?9:14);w++){const s=(w+.5)/14*LEN+(hash(w,61)-.5)*200,side=hash(w,62)<.5?-1:1,c=at(Math.max(0,Math.min(LEN,s)));
+   const d=(90+hash(w,63)*300)*side,cx=c.x-Math.cos(c.h)*d,cz=c.z+Math.sin(c.h)*d,R=22+hash(w,64)*30,N=20+(hash(w,65)*40|0);
+   for(let k=0;k<N;k++){const a=hash(w*97+k,66)*6.283,rr=R*Math.sqrt(hash(w*97+k,67));addTree(cx+Math.cos(a)*rr,cz+Math.sin(a)*rr*.7,hash(w,k)<.55?2:1,2.2+hash(k,w)*1.2)}}
   // Occasional trees right behind the fence, never on the inside of curves near the road.
   for(let s=60;s<LEN;s+=40+hash(s|0,9)*120){const side=hash(s|0,4)<.5?-1:1,c=at(s),d=(21+hash(s|0,6)*7)*side;
    addTree(c.x-Math.cos(c.h)*d,c.z+Math.sin(c.h)*d,Math.floor(hash(s|0,7)*3),2+hash(s|0,8)*1.2)}
@@ -478,17 +499,32 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
     const along=(hash(s*31|0,k+side)-.5)*step;const x=c.x+lx*d*side+hx*along,z=c.z+lz*d*side+hz*along;
     const nn=nearest(x,z,4);if(nn.dist<4.7)continue;
     const patch=fbm(x/9,z/9,2);if(patch<.3&&k===0)continue;
-    let cell=Math.floor(hash(x*9|0,z*9|0)*13);if(cell===7||cell===11||cell===13)cell=hash(x|0,z|0)<.5?cell:cell-1;   // fewer green variants
+    const cell=pickCell(hash(x*9|0,z*9|0));
     const tall=k===1?1.25:1;
     plants.push({x,y:height(x,z),z,yaw:0,s:PSIZE[cell]*(1.9+patch*2.2)*tall,cell})}}
   for(let i=0;i<(mobile?6000:22000);i++){const s=hash(i,1)*LEN,side=hash(i,2)<.5?-1:1,c=at(s),d=(17+hash(i,3)**1.6*70)*side,x=c.x-Math.cos(c.h)*d,z=c.z+Math.sin(c.h)*d;
    const p=parcelAt(s,side);if(p.kind==='ploughed')continue;
-   const cell=Math.floor(hash(i,4)*11);plants.push({x,y:height(x,z),z,yaw:0,s:PSIZE[cell]*(2.4+hash(i,5)*2.2),cell})}
+   const cell=pickCell(hash(i,4));plants.push({x,y:height(x,z),z,yaw:0,s:PSIZE[cell]*(2.4+hash(i,5)*2.2),cell})}
  }
  const plantChunks=instanced(PLANTS,plants,120,(it,tint,cell,i)=>{const v=.82+.28*hash(it.x*3|0,it.z*3|0);tint.set([v,v*.97,v*.9],i*3);cell[i]=it.cell});
  plantChunks.forEach(m=>{m.far=mobile?110:170});
  const vegMats=[...TREES,PLANTS];
 
+ // ---------- farmsteads ----------
+ // Existing project models (pump house, windmill, loft tower) grouped into yards set back from the road.
+ const farms=[];
+ {const gl=typeof THREE.GLTFLoader==='function'?new THREE.GLTFLoader():null;
+  const yards=YARDS;
+  if(gl){const load=f=>new Promise(r=>gl.load(f,g=>r(g.scene),undefined,()=>r(null)));
+   Promise.all(['assets/pumphouse.glb','assets/mill.glb','assets/lofttower.glb','assets/blacktruck.glb'].map(load)).then(([pump,mill,loft,truck])=>{
+    yards.forEach(([s,side,d],i)=>{const c=at(s),lx=-Math.cos(c.h),lz=Math.sin(c.h),fx=-Math.sin(c.h),fz=-Math.cos(c.h);
+     const put=(src,dl,df,rot,sc=1)=>{if(!src)return;const o=src.clone();const x=c.x+lx*(d+dl)*side+fx*df,z=c.z+lz*(d+dl)*side+fz*df;
+      o.position.set(x,height(x,z)-.15,z);o.rotation.y=c.h+rot;o.scale.setScalar(sc);
+      o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});scene.add(o);farms.push(o)};
+     put(pump,0,0,side>0?-Math.PI/2:Math.PI/2);put(loft,10,-14,hash(i,1)*6);if(i%2===0)put(mill,-6,26,hash(i,2)*6);
+     if(i===1)put(truck,-14,-9,.35);   // the rival's tow truck, parked in the second yard for now (milestone B drives it)
+    })})}
+ }
  // ---------- per-frame ----------
  const _v=new THREE.Vector3();
  function update(focus,dt=1/60){

@@ -72,6 +72,7 @@ let last=performance.now(),started=false,frames=0,fpsT=0,fps=0,ft=0;
 const stats={frameMs:[],steps:0};
 function frame(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(window.ROAD&&ROAD.paused){requestAnimationFrame(frame);return}   // recorder drives the sim itself
  readInput(dt);
  if(car){
   const r=clock.advance(dt,()=>{car.step(input);stats.steps++});
@@ -94,7 +95,9 @@ document.getElementById('go').onclick=()=>{
 if(qs.has('autostart'))document.getElementById('start').style.display='none';
 // Test hook.
 window.ROAD={THREE,renderer,scene,camera,world,car,audio,input,keys,look,clock,stats,step:(n=1)=>{for(let i=0;i<n;i++)car.step(input)},
- render:()=>renderer.render(scene,camera),get fps(){return fps}};
+ render:()=>renderer.render(scene,camera),get fps(){return fps},paused:false,
+ // Deterministic frame for recordings: advance the fixed-step sim by dt with the given input, then draw.
+ tick(dt,inp){Object.assign(input,inp);const r=clock.advance(dt,()=>car.step(input));car.render(r.alpha,dt,input);world.update(car.focus,dt);renderer.render(scene,camera);return RoadAudio.snapshot(car)}};
 if(car)car.reset();
 requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
 })();
