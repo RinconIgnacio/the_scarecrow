@@ -356,6 +356,7 @@ STORY.aftervoices={
  const phoneShot={from:[.5,1.53,-3.38],to:[.37,1.5,-3.9],look:[.21,1.46,-4.62]};
  const aisleShot={from:[.36,1.57,-3.45],to:[.23,1.52,-3.08],look:[-.6,1.42,-.16]};
  STORY.scenes.dispatch12=[
+  {...phoneShot,dur:2.8,line:'LUCÍA: Sacamos a Inés de debajo de la capilla. Está herida.'},
   {...phoneShot,dur:2.3,line:'CENTRAL: ¿Sigue ahí el doce?',cue:'dispatch12'},
   {...aisleShot,dur:2.5,line:'LUCÍA: ¿El qué?   DANI: Mi autobús.'},
   {...phoneShot,dur:5.5,line:'CENTRAL: El puente está cerrado. Ramón puede llevarlos a la comisaría por el camino viejo. ¿Cuántos son?'},
@@ -368,7 +369,7 @@ STORY.aftervoices={
  ];
  STORY.prototypes=[{id:'bus',chapter:10,title:'SIN CAMINO A CASA',zone:'farm',spawn:{x:16.6,z:-85.3,yaw:0},creature:'off',
   goals:[
-   {id:'field',kind:'event',text:'Usa el zoom o la visión nocturna. Mira al final de los faros.'},
+   {id:'field',kind:'event',text:'La radio de Ramón está junto al volante.'},
    {id:'dani',kind:'use',item:'dani',label:'Detener a Dani',text:'Escucha el techo. Que nadie abra la puerta.'},
    {id:'window',kind:'event',text:'Vigila las ventanas.'},
    {id:'choose',kind:'use',choices:{horn:'Tocar el claxon',rear:'Salir por la puerta de emergencia'},text:'Decide: el claxon de Ramón o la puerta trasera'},

@@ -467,7 +467,7 @@ function creatureSound(duration,hz,volume,rate=1.18){
   const dy=C.y+1.6-camera.position.y;
   const forward=-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz;
   const dot=(forward*Math.cos(P.pitch)+dy*Math.sin(P.pitch))/Math.max(.01,Math.hypot(dx,dy,dz));
-  if(dot>.8&&!blocked(camera.position.x,camera.position.z,C.pos.x,C.pos.z)){
+  if(dot>.8&&(proto&&C.y>=coach.H||!blocked(camera.position.x,camera.position.z,C.pos.x,C.pos.z))){
    const signal=Math.pow(dot,16);
    volume=Math.min(.8,volume*(1+3*signal));
    micLevel=Math.min(1,Math.sqrt(volume*signal*3));
@@ -752,7 +752,7 @@ function updateChapelRoad(dt){
 // creature's routes (which exclude crawl spaces and some doors).
 function guideTo(g){
  trailPoint=null;
- if(proto&&g?.id==='field')return P.zoom||P.nv?'':TOUCH?'2×  /  NV':'[Z]  /  [F]';
+ if(proto&&g?.id==='field')return '';
  if(proto&&g?.choices)return tr('Volante · Ramón se queda / Atrás · Salen juntos');
  if(!g||g.choices||g.kind==='survive'||night&&g.id==='truck'&&!marks[3].done)return '';
  const spots=g.kind==='film'?[marks[0].mesh.position]:goalSpots(g);
@@ -764,7 +764,7 @@ function guideTo(g){
  }
  if(!target)return '';
  const chapel=chap().id==='chapel',parts=[];
- if(proto&&g.id==='dani'&&coachDir.people.dani.panic)trailPoint=target;
+ if(proto&&g.id==='dani'){if(!coachDir.people.dani.panic)return '';trailPoint=target}
  if(proto&&g.id==='house'){
   if(coach.inside(P.pos.x,P.pos.z)){
    target=coach.doorAt.rear;d=Math.hypot(target.x-P.pos.x,target.z-P.pos.z);
@@ -1105,7 +1105,7 @@ function aimOff(o){
 }
 // A use spot offers itself only to its current goal; a later goal's spot stays quiet unless that goal says why not
 // yet (`early`). The siege's board spots and optional look items are never held back.
-const offered=o=>(o.id!=='puerta'||barFrom(P.pos))&&(o.kind!=='use'||!!current()?.siege&&!!boards[o.id]||(g=>!!g&&(g===current()||!!g.early))(goalAt(o.id)));
+const offered=o=>(!proto||o.id!=='dani'||coachDir.people.dani.panic)&&(o.id!=='puerta'||barFrom(P.pos))&&(o.kind!=='use'||!!current()?.siege&&!!boards[o.id]||(g=>!!g&&(g===current()||!!g.early))(goalAt(o.id)));
 function pick(){
  if(P.hidden)return null;
  camera.getWorldDirection(facing);
@@ -2997,7 +2997,7 @@ zones.diner.group.add(parked12);
 props.model('schoolbus',m=>parked12.add(m));
 const amber12=new THREE.PointLight(0xff9b42,1.4,8);
 amber12.position.set(-1.8,2,-2);parked12.add(amber12);
-for(const [id,x,z,label] of [['dispatch',.2,-4.36,'Llamar a la central'],['board12',0,4.86,'Subir al doce']])
+for(const [id,x,z,label] of [['dispatch',.2,-4.15,'Llamar a la central'],['board12',0,4.86,'Subir al doce']])
  item('use',id,label,new THREE.Object3D(),x,1.35,z,{zone:'diner',parent:zones.diner.group,only:['bus']});
 const MARK_TOTAL=night?zones.farm.marks.length:Object.values(zones).reduce((n,z)=>n+z.marks.length,0);
 function syncMarks(){marks.forEach((m,i)=>{
@@ -3443,7 +3443,7 @@ function useGoal(id){
  if(proto&&Z.id==='diner'){
   if(id!==current()?.id)return;
   if(id==='dispatch'){
-   Z.setRinging(false);
+   Z.setRinging(false);sayQ=[];sayNow=null;
    play('dispatch12',()=>{fx('static',.21);story.nico.visible=true;done(id);resumePlay()})
   }else if(id==='board12'){
    for(const p of Object.values(coachDir.people))p.fig.visible=false;
@@ -3576,7 +3576,8 @@ function startProto(screen,boarded=false){
  parked12.visible=!onboard;parked12.position.x=0;
  proto=c;coachDir=coachDir||coachDirector({coach,C,P,fx,speak,msg,soundAt,inView,figure:story.figure,THREE,nico:story.nico,
   lambert:c=>new THREE.MeshLambertMaterial({color:c}),height:(x,z)=>Hollow.height(x,z),collide,now:()=>S.t,
-  looking:(v,cone)=>{const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(cone)},talking:()=>!!sayNow||sayQ.length>0,noise:(p,r)=>predator.noise(p,r),inCorn,animate:animateCreature,done,dust:coachDust});
+  looking:(v,cone)=>{const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(cone)},talking:()=>!!sayNow||sayQ.length>0,shadow:wingShadow,blocked,cover:bAt,die,beat:creatureSound,steady:()=>$('steady').checked||reduced.matches,
+  score:v=>sound?.tension?.(v*Number($('musicVolume').value)/100),inCorn,animate:animateCreature,done,dust:coachDust});
  reset(true);P.bat=.8;applyChapter();coachDir.reset(!onboard);
  if(screen)begin(screen);
  place(spawnPoint(c));resumePlay();card('Autobús 12',c.title);advance();
@@ -3784,11 +3785,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
  if(cut){if(cut.name==='dispatch12')coachDir.tick(dt);tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
  if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);followSteps(dt);if(P.dead)return;if(!Z.farm)reveal();
-  if(proto&&coachDir.owns())coachTick(dt);
-  else{
-   if(proto){coachDir.escapeTick(dt);coachLight(dt)}
-   cUpdate(dt)
-  }
+  if(proto)coachTick(dt);else cUpdate(dt)
   if(P.dead)return;updateThrows(dt);stepGoals(dt);updateGuide(dt);
   if(P.sprint&&P.zoom)cameraMode(true,false);
   if(!P.dead)drainCamera(dt);
@@ -3818,7 +3815,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   crick-=dt;if(crick<0){crick=rnd(3,9);const calm=C.state==='wait'||pd>30;if(calm&&!P.hidden)fx('crickets',Z.farm&&!bAt(P.pos)?.056*ambience:0,{rate:rnd(.94,1.05),length:1.6})}
   // False alarms: now and then a wingbeat or a rustle in the corn from somewhere around you, while it is far away.
   if(!Z.farm)phantom=Math.max(phantom,1);   // false alarms belong to the farm
-  phantom-=dt;if(phantom<0){phantom=rnd(25,60);if(C.state!=='hunt'&&C.state!=='wait'&&pd>35&&!P.hidden){const a=rnd(0,6.28),pan=panAt(new THREE.Vector3(P.pos.x+Math.cos(a)*18,0,P.pos.z+Math.sin(a)*18));if(Math.random()<.5)fx('flap',.16*ambience,{rate:.68,pan});else for(let i=0;i<2;i++)fx('grass'+(Math.random()*3|0),.22*ambience,{rate:.7,delay:i*.42,pan})}}
+  phantom-=dt;if(phantom<0){phantom=rnd(25,60);if(!proto&&C.state!=='hunt'&&C.state!=='wait'&&pd>35&&!P.hidden){const a=rnd(0,6.28),pan=panAt(new THREE.Vector3(P.pos.x+Math.cos(a)*18,0,P.pos.z+Math.sin(a)*18));if(Math.random()<.5)fx('flap',.16*ambience,{rate:.68,pan});else for(let i=0;i<2;i++)fx('grass'+(Math.random()*3|0),.22*ambience,{rate:.7,delay:i*.42,pan})}}
   if(danger>.3&&!P.hidden&&!$('steady').checked){camera.position.x+=rnd(-1,1)*.012*danger;camera.position.y+=rnd(-1,1)*.012*danger}
   put($('stamfill').style,'width',Math.round(P.stam*100)+'%');put($('stam').style,'opacity',P.stam<.99?'1':'0')}
  else if(P.dead){

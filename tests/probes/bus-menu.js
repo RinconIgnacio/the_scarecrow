@@ -9,7 +9,9 @@
   check(!devMode&&!$('busEscape').disabled,'the episode is on the regular title screen');
   $('busEscape').click();
   check(S.running&&chap().id==='bus'&&save()===before,'direct entry preserves the campaign');
-  check(!inter.some(o=>o.kind==='tape')&&itemFor('coachRadio')?.on,'dispatch is available without campaign tapes');
+  check(!inter.some(o=>o.kind==='tape')&&itemFor('dispatch')?.on&&Z.id==='diner','dispatch is available without campaign tapes');
+  useGoal('dispatch');endCut();useGoal('board12');endCut();
+  check(Z.farm&&itemFor('coachRadio')?.on&&!C.g.visible,'board the coach without revealing the hunter');
   die();
   for(let i=0;i<240&&$('over').classList.contains('hide');i++)frame();
   check(!$('over').classList.contains('hide')&&$('overCp').textContent.includes(tr(proto.title)),'episode death names the right restart');
@@ -23,14 +25,14 @@
   buttons[0].click();
   check(chapterMenu.open&&save()===before,'campaign entry still asks before replacing a save');
   buttons[CAMPAIGN.length].click();
-  check(S.running&&!$('hud').hidden&&current()?.id==='field','prototype opens on the first press');
-  check(story.nico.visible&&coachDir.people.nico.alive&&Math.abs(story.nico.position.x-P.pos.x)>.5,'Nico is visible beside the aisle');
+  check(S.running&&!$('hud').hidden&&current()?.id==='dispatch','prototype opens on the first press');
+  check(story.nico.visible&&coachDir.people.nico.alive&&Math.abs(story.nico.position.x-P.pos.x)>.5,'Nico is visible in the diner');
   check(!$('obj').querySelector('.tapes'),'no campaign tape count in the coach');
   pauseGame();
   check($('pauseChapter').textContent.includes(tr(proto.title))&&!$('pauseChapter').textContent.includes('undefined'),'pause names the prototype');
   const restart=document.querySelector('#pause .restart');
   restart.click();restart.click();
-  check(S.running&&proto&&coachDir.state==='settle'&&save()===before,'restart needs no campaign checkpoint');
+  check(S.running&&proto&&coachDir.state==='diner'&&save()===before,'restart needs no campaign checkpoint');
   pauseGame();document.querySelector('#pause .toTitle').click();
   check(!proto&&!coach.root.visible&&!$('continue').hidden,'main menu closes the coach and offers Continue');
   $('continue').click();

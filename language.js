@@ -2,6 +2,10 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  "¡En picado! Agáchate o sal de su trayectoria.":"Incoming dive! Crouch or get out of its path.",
+  "INÉS: Algo tapó los faros.":"INÉS: Something blocked the headlights.",
+  "La radio de Ramón está junto al volante.":"Ramón’s radio is by the wheel.",
+  "LUCÍA: Sacamos a Inés de debajo de la capilla. Está herida.":"LUCÍA: We got Inés out from under the chapel. She’s hurt.",
   "RAMÓN: Inés, cerca de la puerta. Dani, sujétale el café.":"RAMÓN: Inés, sit by the door. Dani, hold her coffee.",
   "CENTRAL: Dígale a Ramón que si vuelve a ver a alguien en la carretera…":"DISPATCH: Tell Ramón if he sees anyone else in the road…",
   "DANI: Cuatro.":"DANI: Four.",
