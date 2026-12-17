@@ -1,3 +1,5 @@
+- Doce · Rama dev/doce-desvio desde c00fbac. Leída la crítica de 23f7ed3. game, story, bus, language e index enlazan el restaurante, llamada y embarque. Se usa schoolbus.glb en el exterior, malla única sin puertas de atrás, y se conserva la cabina funcional. Sintaxis JS comprobada. Pendientes capturas, sigilo, vuelo y pruebas de menú. No integrar en main sin aprobación.
+
 - 16 dic · v46. Integración lista para Pages. Campaña 418 escritorio y 421 táctiles. Tras ajustar el menú, el idioma y la luz se repitieron 22 recorridos, 427 comprobaciones correctas. tests/probes/bus-touch.js cubre cuatro finales de recorrido y la vuelta al correr. Vista previa de la copia autónoma verificada a 844 × 390. El tacto se simuló. Quedan por valorar las escenas propuestas fuera del episodio y probar en un teléfono físico.
 
 - 16 dic · v46a. Publicación autorizada. Pendiente acceso directo desde la portada, pulido del grupo, persecución y pruebas de la integración.

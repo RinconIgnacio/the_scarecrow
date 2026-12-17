@@ -151,12 +151,19 @@ function coachDirector(g){
    if(p===people.ramon){arm.rotation.set(-1.49,0,-side*.15);elbow.rotation.x=-.3}
   }
  }
- function reset(){
+ function reset(diner=false){
   coach.leaving=false;coach.rearOpen=false;
   st='settle';t=0;beat=0;hold=0;noiseT=6;rush=0;returning=false;attention=null;escT=0;overDone=0;dive=null;bust=0;saved=null;lead=null;taken=[];decision=null;watchT=0;roofZ=coach.L/2;windowAt=null;stepT=0;flick=0;quiet=0;
   coach.reset();coach.setActive(true);coach.openFront(false);coach.openRear(false);
   for(const [id,[x,z]] of Object.entries(spots))put(id,x,z);
   C.g.visible=false;C.fly=false;C.y=0;C.state='wait';C.timer=Infinity;
+  if(diner){
+   st='diner';coach.setActive(false);
+   for(const [id,x,z,yaw] of [['nico',-1.37,-.61,.63],['ines',.56,-1.7,-.85],['dani',-.89,.23,2.45],['ramon',.39,4.3,Math.PI]]){
+    const p=people[id];sit(p,false);p.fig.position.set(x,0,z);p.fig.rotation.y=yaw;p.lastX=x;p.lastZ=z
+   }
+   look(-.89,.23,1.5)
+  }
  }
  const owns=()=>st!=='escape'&&st!=='end';
  // Idle life: breathing, small weight shifts and heads that turn to a sound.
@@ -219,7 +226,9 @@ function coachDirector(g){
  function crack(w){if(w.cracked||w.broken)return;w.cracked=true;w.pane.material=coach.M.cracked;fx('glass',.2,{pos:soundAt(tmp.set(w.x,0,w.z),1.7),rate:1.25})}
  function smash(w){w.broken=true;w.pane.visible=false;fx('glass',.6,{pos:soundAt(tmp.set(w.x,0,w.z),1.7),rate:.8});fx('roar',.35,{pos:soundAt(tmp,1.5),rate:.9})}
  function tick(dt){
-  t+=dt;idle(dt);lights(dt);
+  t+=dt;idle(dt);
+  if(st==='diner'){if(t>4)attention=null;return}
+  lights(dt);
   const inside=coach.inside(P.pos.x,P.pos.z);
   if(st==='settle'){
    if(t>1.5&&beat===0){beat=1;speak(['DANI: ¿Estamos todos?', 'RAMÓN: Cinco con el chofer.', 'RAMÓN: Las dos de atrás. Algo las cortó, no fue un clavo.']);look(coach.X,coach.front)}

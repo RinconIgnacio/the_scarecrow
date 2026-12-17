@@ -1493,6 +1493,11 @@ function clearOverpass(){
  C.g.visible=false;C.silhouette(false);C.resetPose();C.g.position.copy(C.pos);C.g.rotation.set(0,C.yaw,0)
 }
 const CUES={
+ dispatch12:{start(){fx('switch',.2);fx('static',.11)}},
+ departure12:{start(){fx('door',.28);fx('rev',.27,{delay:.6})},tick(dt,t){
+  parked12.position.x=-.9*Math.max(0,t-.6)**2;
+  if(t>4.2)once('tyre',()=>fx('slam',.42))
+ }},
  overpass:{start(){standAt(.22,11,Math.PI);C.silhouette(true)},tick(dt,t){overpass(t)}},
  abduction:{start(){
   $('tapePlay').hidden=false;story.tomas.visible=C.g.visible=true;
@@ -2984,6 +2989,16 @@ if(pocket){
  pocket.mesh.position.copy(zones.crypt.stitch);pocket.mesh.rotation.y=-Math.PI/2;
  zones.crypt.marks.push(pocket)
 }
+// Share the county wreck mesh for the exterior. Its single baked shell
+// has no working glass or doors, so boarding cuts to the playable cabin.
+const parked12=new THREE.Group();
+parked12.visible=false;parked12.position.set(0,-.06,8.35);parked12.rotation.y=Math.PI/2;
+zones.diner.group.add(parked12);
+props.model('schoolbus',m=>parked12.add(m));
+const amber12=new THREE.PointLight(0xff9b42,1.4,8);
+amber12.position.set(-1.8,2,-2);parked12.add(amber12);
+for(const [id,x,z,label] of [['dispatch',.2,-4.36,'Llamar a la central'],['board12',0,4.86,'Subir al doce']])
+ item('use',id,label,new THREE.Object3D(),x,1.35,z,{zone:'diner',parent:zones.diner.group,only:['bus']});
 const MARK_TOTAL=night?zones.farm.marks.length:Object.values(zones).reduce((n,z)=>n+z.marks.length,0);
 function syncMarks(){marks.forEach((m,i)=>{
  m.time=0;m.done=filmed.has(Z.id+':'+i);
@@ -3425,6 +3440,17 @@ function resolveGoal(g){
  })
 }
 function useGoal(id){
+ if(proto&&Z.id==='diner'){
+  if(id!==current()?.id)return;
+  if(id==='dispatch'){
+   Z.setRinging(false);
+   play('dispatch12',()=>{fx('static',.21);story.nico.visible=true;done(id);resumePlay()})
+  }else if(id==='board12'){
+   for(const p of Object.values(coachDir.people))p.fig.visible=false;
+   play('detour',()=>startProto(null,true))
+  }
+  return
+ }
  if(proto&&coachDir.use(id))return;
  if(id==='puerta'&&!barFrom(P.pos)){P.busy=null;return msg('Párate adentro, frente a la puerta.',2)}   // never lock yourself out
  const sg=current(),sb=boards[id];
@@ -3529,7 +3555,9 @@ function coachDust(p,y){
  const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:.018,color:0xbfb6a2,transparent:true,opacity:.7,depthWrite:false}));scene.add(pts);dustPool.push({pts,t:0})
 }
 function coachTick(dt){
- coachDir.tick(dt);coachLight(dt);
+ coachDir.tick(dt);
+ if(!Z.farm){amber12.intensity=1.1+.7*Math.sin(S.t*5);return}
+ coachLight(dt);
  const d=itemFor('dani'),f=coachDir.people.dani.fig;if(d){d.pos.set(f.position.x,f.position.y+1.3,f.position.z);d.mesh.position.copy(d.pos)}
  for(let i=dustPool.length-1;i>=0;i--){const q=dustPool[i];q.t+=dt;const a=q.pts.geometry.attributes.position;for(let j=0;j<a.count;j++)a.setY(j,a.getY(j)-dt*(.5+.3*(j%3)));a.needsUpdate=true;q.pts.material.opacity=.7*(1-q.t/1.6);if(q.t>1.6){removeDust(q);dustPool.splice(i,1)}}
 }
@@ -3541,17 +3569,23 @@ function coachLight(dt){
  if(!P.nv)amb.intensity=.63*(1-.72*coachIn);
  for(const id of ['horn','rear','dani'])itemFor(id)?.mesh.traverse(m=>{if(m.name==='pickup')m.visible=false});
 }
-function startProto(screen){
+function startProto(screen,boarded=false){
  clearCoachDust();newRun();tapeRun=null;
- const c=STORY.prototypes[0];
+ const onboard=boarded||screen==='over'||(!screen&&Z.farm);
+ const c=onboard?STORY.prototypes[0]:STORY.busDiner;
+ parked12.visible=!onboard;parked12.position.x=0;
  proto=c;coachDir=coachDir||coachDirector({coach,C,P,fx,speak,msg,soundAt,inView,figure:story.figure,THREE,nico:story.nico,
   lambert:c=>new THREE.MeshLambertMaterial({color:c}),height:(x,z)=>Hollow.height(x,z),collide,now:()=>S.t,
   looking:(v,cone)=>{const dx=v.x-P.pos.x,dz=v.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>Math.cos(cone)},talking:()=>!!sayNow||sayQ.length>0,noise:(p,r)=>predator.noise(p,r),inCorn,animate:animateCreature,done,dust:coachDust});
- reset(true);P.bat=.8;applyChapter();coachDir.reset();
+ reset(true);P.bat=.8;applyChapter();coachDir.reset(!onboard);
  if(screen)begin(screen);
- place(spawnPoint(c));resumePlay();card('Autobús 12','SIN CAMINO A CASA');advance();
+ place(spawnPoint(c));resumePlay();card('Autobús 12',c.title);advance();
+ if(!onboard){
+  Z.setRinging(true);
+  speak(['DANI: Te guardé el café.','INÉS: Dani, ¿cuánto llevo afuera?','DANI: Te lo calenté tres veces.','NICO: Lucía la sacó de debajo de la capilla. Necesita un médico.'])
+ }
 }
-function leaveProto(){if(!proto)return;clearCoachDust();coachDir.end();proto=null;coachIn=0;setNV(P.nv);coach.setActive(false);for(const p of Object.values(coachDir.people))p.fig.visible=false;C.roofWalk=false}
+function leaveProto(){if(!proto)return;parked12.visible=false;clearCoachDust();coachDir.end();proto=null;coachIn=0;setNV(P.nv);coach.setActive(false);for(const p of Object.values(coachDir.people))p.fig.visible=false;C.roofWalk=false}
 function protoEnd(){
  const r=coachDir.summary();coachDir.end();P.won=true;S.running=false;
  const names=['Lucía',...r.alive],report=[tr('En la casa')+' · '+names.join(', ')];
@@ -3747,7 +3781,7 @@ function world(dt,T){
 }
 function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Math.min(real,.05),T=clock.elapsedTime;
  timing.record(real,S.running&&!cut&&!P.dead&&!P.won&&!document.hidden);
- if(cut){tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
+ if(cut){if(cut.name==='dispatch12')coachDir.tick(dt);tickCut(dt);world(dt,T);renderer.render(scene,camera);return}
  if(!S.running||!$('over').classList.contains('hide'))return;
  if(S.running&&!P.dead&&!P.won){S.t+=dt;pUpdate(dt);followSteps(dt);if(P.dead)return;if(!Z.farm)reveal();
   if(proto&&coachDir.owns())coachTick(dt);

@@ -2,6 +2,20 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  "RAMÓN: Inés, cerca de la puerta. Dani, sujétale el café.":"RAMÓN: Inés, sit by the door. Dani, hold her coffee.",
+  "CENTRAL: Dígale a Ramón que si vuelve a ver a alguien en la carretera…":"DISPATCH: Tell Ramón if he sees anyone else in the road…",
+  "DANI: Cuatro.":"DANI: Four.",
+  "CENTRAL: El puente está cerrado. Ramón puede llevarlos a la comisaría por el camino viejo. ¿Cuántos son?":"DISPATCH: The bridge is closed. Ramón can take you to the station on the old road. How many of you?",
+  "LUCÍA: ¿El qué?   DANI: Mi autobús.":"LUCÍA: Is what still here?   DANI: My bus.",
+  "CENTRAL: ¿Sigue ahí el doce?":"DISPATCH: Is Twelve still there?",
+  "NICO: Lucía la sacó de debajo de la capilla. Necesita un médico.":"NICO: Lucía got her out from under the chapel. She needs a doctor.",
+  "DANI: Te lo calenté tres veces.":"DANI: I warmed it up three times.",
+  "INÉS: Dani, ¿cuánto llevo afuera?":"INÉS: Dani, how long was I out there?",
+  "DANI: Te guardé el café.":"DANI: I saved your coffee.",
+  "Sal con Inés por la puerta del restaurante.":"Leave the diner with Inés through the front door.",
+  "Subir al doce":"Board Twelve",
+  "Llama a la central desde la caja.":"Call dispatch from the till.",
+  "Llamar a la central":"Call dispatch",
   'Sigue la ruta a la capilla':'Follow the road to the chapel',
   'Sigue los surcos de las llantas':'Follow the tire tracks',
   'Recoge el reloj junto al costal':'Take the watch by the sack',
