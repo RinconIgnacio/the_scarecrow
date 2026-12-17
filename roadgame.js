@@ -18,7 +18,7 @@ if(TOUCH)document.body.classList.add('touchmode');
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(MOBILE?72:66,innerWidth/innerHeight,.05,5200);
 const world=RoadWorld.createRoadWorld(THREE,{scene,renderer,mobile:MOBILE,sky:qs.get('sky')||'day'});
-renderer.toneMappingExposure=qs.get('sky')==='dusk'?1.05:1.0;
+renderer.toneMappingExposure=+(qs.get('exp')||(qs.get('sky')==='dusk'?.8:.68));
 const car=window.RoadCar?RoadCar.createCar(THREE,{scene,world,camera,mobile:MOBILE,reduced}):null;
 const audio=window.RoadAudio?RoadAudio.createAudio():null;
 // ---------- input ----------

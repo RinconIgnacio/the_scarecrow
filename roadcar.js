@@ -83,21 +83,25 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
   s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
   const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:Math.min(.012,d/3),bevelSize:Math.min(.012,r),bevelSegments:3,curveSegments:6});g.translate(0,0,-d/2);g.computeVertexNormals();return g}
  const C=CAB;
- // Dashboard: a padded top roll over a painted steel face, swept like the period trucks.
- {const prof=new THREE.Shape();prof.moveTo(0,0);prof.lineTo(.2,0);prof.quadraticCurveTo(.28,.02,.27,.1);prof.quadraticCurveTo(.25,.17,.12,.18);prof.lineTo(0,.16);prof.lineTo(0,0);
-  const g=new THREE.ExtrudeGeometry(prof,{depth:C.side*2-.06,bevelEnabled:false,curveSegments:8});g.rotateY(Math.PI/2);g.translate(-C.side+.03,0,0);
-  const dash=new THREE.Mesh(g,dashMat);dash.position.set(0,C.dashY-.16,C.dashZ+.02);dash.rotation.x=0;cabin.add(dash);dash.receiveShadow=true;
-  // padded roll on top
-  const roll=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,C.side*2-.08,14),vinyl);
-  roll.rotation.z=Math.PI/2;roll.position.set(0,C.dashY+.02,C.dashZ+.1);cabin.add(roll);
-  // instrument pod in front of the driver
-  const pod=add(slab(.38,.17,.08,.06),dashMat,C.wheel[0],C.dashY-.07,C.dashZ+.235,-.35);
-  // lower dash, glovebox, ashtray, radio grille
-  add(slab(.34,.13,.02,.02),dashMat,.42,C.dashY-.12,C.dashZ+.26,-.25);
-  add(slab(.16,.06,.02,.01),chrome,.05,C.dashY-.1,C.dashZ+.265,-.25);
-  for(let i=0;i<7;i++)add(new THREE.BoxGeometry(.13,.004,.004),black,.05,C.dashY-.122+i*.008,C.dashZ+.276,-.25);
-  add(new THREE.CylinderGeometry(.012,.012,.02,12),chrome,-.05,C.dashY-.13,C.dashZ+.27,Math.PI/2-.25);
-  add(new THREE.CylinderGeometry(.012,.012,.02,12),chrome,.15,C.dashY-.13,C.dashZ+.27,Math.PI/2-.25);
+ // Dashboard: painted steel swept back under the windscreen, a short lip over the
+ // gauges, no padding (a 1960s half-ton). Its driver-side face sits at z = C.dashZ.
+ const FACE=C.dashZ+.002;
+ {const prof=new THREE.Shape();prof.moveTo(0,0);prof.lineTo(.07,-.02);prof.lineTo(.3,.12);prof.lineTo(.3,.19);prof.lineTo(.05,.2);prof.quadraticCurveTo(-.03,.2,-.02,.16);prof.lineTo(0,0);
+  const g=new THREE.ExtrudeGeometry(prof,{depth:C.side*2-.05,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:2,curveSegments:8});
+  g.rotateY(Math.PI/2);g.translate(-C.side+.025,0,0);
+  const dash=new THREE.Mesh(g,dashMat);dash.position.set(0,C.dashY-.2,C.dashZ);cabin.add(dash);dash.receiveShadow=true;
+  // chrome trim along the lip and a strip across the face
+  add(new THREE.BoxGeometry(C.side*2-.1,.006,.006),chrome,0,C.dashY-.005,FACE+.012);
+  add(new THREE.BoxGeometry(C.side*2-.1,.004,.004),chrome,0,C.dashY-.15,FACE+.004);
+  // glovebox door, radio with push buttons, ashtray, knobs for lights and wipers
+  add(slab(.36,.12,.012,.015),dashMat,.43,C.dashY-.11,FACE+.006);
+  add(new THREE.BoxGeometry(.05,.012,.006),chrome,.43,C.dashY-.07,FACE+.014);
+  add(slab(.2,.065,.014,.01),chrome,.05,C.dashY-.1,FACE+.007);
+  for(let i=0;i<5;i++)add(new THREE.BoxGeometry(.016,.012,.012),black,-.012+i*.03,C.dashY-.122,FACE+.016);
+  add(new THREE.PlaneGeometry(.12,.022),new THREE.MeshBasicMaterial({color:0x2a2218}),.05,C.dashY-.088,FACE+.0145);
+  for(const x of [-.06,.16])add(new THREE.CylinderGeometry(.013,.013,.024,14),chrome,x,C.dashY-.1,FACE+.012,Math.PI/2);
+  for(const x of [-.66,-.16])add(new THREE.CylinderGeometry(.01,.01,.03,12),black,x,C.dashY-.16,FACE+.015,Math.PI/2);
+  add(slab(.1,.03,.01,.008),chrome,.05,C.dashY-.165,FACE+.006);
  }
  // Gauges: speedometer (mph), fuel and temperature, with lit needles that the physics drives.
  const gauges={};
@@ -112,11 +116,12 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
    dial(80,150,52,Math.PI*1.15,Math.PI*1.85,['E','','½','','F'],false);dial(432,150,52,Math.PI*1.15,Math.PI*1.85,['C','','','','H'],false);
    g.font='12px sans-serif';g.fillText('FUEL',80,190);g.fillText('TEMP',432,190);
    g.fillStyle='#57524a';g.font='11px monospace';g.fillText('0 4 7 1 2 6',256,232)});
-  const pane=add(new THREE.PlaneGeometry(.34,.17),new THREE.MeshBasicMaterial({map:face,toneMapped:false,color:0x9a9488}),C.wheel[0],C.dashY-.07,C.dashZ+.278,-.35);
+  const pane=add(new THREE.PlaneGeometry(.30,.15),new THREE.MeshBasicMaterial({map:face,toneMapped:false,color:0x8d877c}),C.wheel[0],C.dashY-.08,FACE+.004,-.08);
+  add(slab(.33,.17,.02,.05),black,C.wheel[0],C.dashY-.08,FACE-.004,-.08);
   const needle=(x,y,len,parent)=>{const g=new THREE.Group();g.position.set(x,y,.002);parent.add(g);
    const n=new THREE.Mesh(new THREE.PlaneGeometry(.004,len),new THREE.MeshBasicMaterial({color:0xe8642c,toneMapped:false}));n.position.y=len/2;g.add(n);return g};
   gauges.speed=needle(0,-.017,.075,pane);gauges.fuel=needle(-.287*.34/1,-.017,.03,pane);gauges.temp=needle(.287*.34/1,-.017,.03,pane);
-  gauges.fuel.position.x=-.117;gauges.temp.position.x=.117;
+  gauges.fuel.position.x=-.103;gauges.temp.position.x=.103;
   const bezel=add(new THREE.TorusGeometry(.083,.006,8,40,Math.PI*.95),chrome,0,0,.004,0,0,Math.PI*.025,pane);bezel.position.set(0,-.017,.004);
   gauges.pane=pane
  }
@@ -179,11 +184,29 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
    const arm=hs.getObjectByName('Arm'+code);arm.add(hs.getObjectByName('Hand'+code));
    const side=code==='L'?-1:1;
    const grip=new THREE.Group();steer.add(grip);
-   const a=side<0?Math.PI*.83:Math.PI*.17;           // ten and two
-   grip.position.set(Math.cos(a)*C.wheelR,Math.sin(a)*C.wheelR,0);grip.rotation.z=a-Math.PI/2;
+   const ang=side<0?Math.PI*.78:Math.PI*.22;           // a little above ten and two
+   grip.position.set(Math.cos(ang)*C.wheelR,Math.sin(ang)*C.wheelR,0);
    const holder=new THREE.Group();grip.add(holder);holder.add(arm);
-   // Orientation found by inspection: palm onto the rim, fingers wrapping toward the driver.
-   holder.rotation.set(-1.45,side*.15,side*1.62);holder.position.set(0,-.012,.028);holder.scale.setScalar(1);
+   // Measure the glove's own axes from its bones: wrist → middle knuckle is the
+   // finger direction; where the fingertip moves when the finger curls is the palm side.
+   arm.updateMatrixWorld(true);
+   const P=n=>{const o=arm.getObjectByName(code+'_'+n);const v=new V();o.getWorldPosition(v);return arm.worldToLocal(v)};
+   const wrist=P('hand'),knuckle=P('f_middle01'),tip0=P('f_middle03');
+   const mids=[1,2,3].map(j=>arm.getObjectByName(code+'_f_middle0'+j));for(const m of mids)m.rotation.x-=.6;arm.updateMatrixWorld(true);
+   const tip1=P('f_middle03');for(const m of mids)m.rotation.x+=.6;arm.updateMatrixWorld(true);
+   const F=knuckle.clone().sub(wrist).normalize(),Pn=tip1.sub(tip0);Pn.sub(F.clone().multiplyScalar(Pn.dot(F))).normalize();
+   const L=new THREE.Matrix4().makeBasis(F,Pn,new V().crossVectors(F,Pn));
+   // Target frame at the grip: rim tangent t, radial r, wheel axis n (toward the driver).
+   const r=new V(Math.cos(ang),Math.sin(ang),0),t=new V(-Math.sin(ang),Math.cos(ang),0),n=new V(0,0,1);
+   // Fingers reach forward through the rim plane and a little outward; the palm faces the rim.
+   const Ft=n.clone().multiplyScalar(-.55).addScaledVector(r,-.25).addScaledVector(t,side*.15).normalize();
+   let Pt=r.clone().multiplyScalar(-1).addScaledVector(n,-.35);Pt.sub(Ft.clone().multiplyScalar(Pt.dot(Ft))).normalize();
+   const Tm=new THREE.Matrix4().makeBasis(Ft,Pt,new V().crossVectors(Ft,Pt));
+   holder.quaternion.setFromRotationMatrix(Tm.multiply(L.clone().transpose()));
+   // Put the palm (between wrist and knuckles, on the palm side) on the rim surface.
+   const palm=wrist.clone().lerp(knuckle,.62).addScaledVector(Pn,.028);
+   holder.position.copy(palm.applyQuaternion(holder.quaternion).multiplyScalar(-1)).addScaledVector(r,.03).addScaledVector(n,.012);
+   hands.frames=hands.frames||{};hands.frames[code]={F,Pn};
    arm.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:.62,side:THREE.DoubleSide});o.frustumCulled=false;o.castShadow=false}});
    const digits=['f_index','f_middle','f_ring','f_pinky','thumb'].map(n=>[1,2,3].map(j=>arm.getObjectByName(code+'_'+n+'0'+j)));
    hands[code]={arm,holder,grip,digits,side};
@@ -197,9 +220,8 @@ function createCar(THREE,{scene,world,camera,mobile=false,reduced=false}){
  });
  function poseFingers(dt){
   for(const code of ['L','R']){const h=hands[code];if(!h)continue;
-   h.digits.forEach((d,j)=>{const thumb=j===4,k=thumb?.55:1;
-    d[0].rotation.x=-1.15*k;d[1].rotation.x=-1.25*k;d[2].rotation.x=-.8*k;
-    if(thumb){d[0].rotation.z=h.side*.6;d[0].rotation.y=-h.side*.4}})}
+   h.digits.forEach((d,j)=>{if(j===4){d[0].rotation.x=-.35;d[1].rotation.x=-.45;d[2].rotation.x=-.35;return}
+    const k=1+j*.05;d[0].rotation.x=-1.0*k;d[1].rotation.x=-1.2*k;d[2].rotation.x=-.75*k})}
  }
  // Two-bone arm from a shoulder point in the cabin to the wrist on the rim.
  const sh=new V(),wr=new V(),el=new V(),tmp=new V(),tmp2=new V();
