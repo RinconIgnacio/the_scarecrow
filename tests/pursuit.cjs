@@ -22,3 +22,27 @@ function run(fps){
 const log=run(120);assert.deepEqual(log,run(30));assert.deepEqual(log,run(60));
 console.log('time (s) / contact / delta-v (m/s) / yaw change (rad/s) / overlap (m) / damage');
 for(const row of log)console.log(...row.map(v=>typeof v==='string'?v:v.toFixed(3)));
+
+// Drive the actual approach from launch and both recovery points.
+function approach(at,letPass,turnRight=true){
+ const chase=P.create(R),sim=R.create(chase),p=sim.state;
+ sim.reset(at);
+ let turn=0,brake=0;
+ for(let frame=0;frame<60*150;frame++){
+  if(!turn&&p.s>R.end-150)turn=p.time;
+  if(letPass&&!brake&&chase.phase==='flank'&&p.s-chase.truck.s<9)brake=p.time;
+  const slow=(brake&&p.time-brake<.8)||p.s>=R.end-39;
+  sim.advance(1/60,{assist:true,steer:+(turnRight&&turn&&p.time-turn<.91),throttle:+!slow,brake:+!!slow});
+  if(p.speed<.1&&turn)break
+ }
+ assert.equal(p.escaped,+turnRight);
+ assert.ok(p.s>R.end-32&&p.s<R.end+37&&p.speed<.1&&p.damage<1);
+ if(turnRight)assert.ok(Math.abs(p.x-R.x(p.s)-17.45)<3.1);
+ return {hits:chase.events.length,damage:p.damage}
+}
+const straight=approach(0,false),defensive=approach(0,true);
+assert.ok(defensive.hits<straight.hits&&defensive.damage<straight.damage);
+approach(320,true);
+approach(R.end-400,false,false);
+approach(R.end-400,false);
+console.log('9B and retries OK. Full throttle vs braking:',straight,defensive);

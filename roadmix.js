@@ -46,6 +46,6 @@ function roadMix(ac){
   if(h.dv>3.5)play('glass',.6,pan);
   if(h.dv>2){duck=ac.currentTime+.62;play('pant',.51)}
  }
- function reset(){dialogue.stop();for(const s of live)s.stop();live.clear();motor=null;duck=0}
+ function reset(){master.gain.cancelScheduledValues(ac.currentTime);dialogue.stop();for(const s of live)s.stop();live.clear();motor=null;duck=0}
  return {play,update,impact,reset,master,say:(id,en)=>dialogue.play(roadLines[id][0],en?'en':'es')}
 }

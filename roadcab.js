@@ -1,3 +1,17 @@
+ // Split the indexed triangles once. All parts retain their atlas, UVs and normals.
+ function splitRoadMesh(m,part){
+  const T=THREE;
+  const geom=m.geometry,idx=geom.index.array,pos=geom.attributes.position,sets=[[]];
+  const a=new T.Vector3(),b=new T.Vector3();
+  for(let i=0;i<idx.length;i+=3){
+   a.set(0,0,0);for(let j=0;j<3;j++)a.add(b.fromBufferAttribute(pos,idx[i+j]));
+   const n=part(a.multiplyScalar(1/3));
+   (sets[n]??=[]).push(idx[i],idx[i+1],idx[i+2])
+  }
+  geom.setIndex(sets[0]);
+  return sets.slice(1).map(indices=>{const g=geom.clone();g.setIndex(indices);return new T.Mesh(g,m.material)})
+ }
+
 function roadCab(scene,camera,renderer,models,land,compact){
  const T=THREE,{PI,abs,sin,cos}=Math;
  const group=parent=>{const a=new T.Group();parent.add(a);return a};
@@ -19,24 +33,12 @@ function roadCab(scene,camera,renderer,models,land,compact){
  mesh(cab,new T.BoxGeometry(1.91,.08,1.94),vinyl,0,-.74,-.05);
  mesh(cab,new T.BoxGeometry(1.89,1.5,.09),vinyl,0,-.35,.68);
  const pickup=exterior.getObjectByName('Mesh');
- // Split the indexed triangles once. All parts retain their atlas, UVs and normals.
- function separate(m,part){
-  const geom=m.geometry,idx=geom.index.array,pos=geom.attributes.position,sets=[[]];
-  const a=new T.Vector3(),b=new T.Vector3();
-  for(let i=0;i<idx.length;i+=3){
-   a.set(0,0,0);for(let j=0;j<3;j++)a.add(b.fromBufferAttribute(pos,idx[i+j]));
-   const n=part(a.multiplyScalar(1/3));
-   (sets[n]??=[]).push(idx[i],idx[i+1],idx[i+2])
-  }
-  geom.setIndex(sets[0]);
-  return sets.slice(1).map(indices=>{const g=geom.clone();g.setIndex(indices);return new T.Mesh(g,m.material)})
- }
- const [steering]=separate(shell,v=>+(v.x>.25&&v.x<.70&&v.y>-.49&&v.y<-.07&&v.z>.33&&v.z<.52));
+ const [steering]=splitRoadMesh(shell,v=>+(v.x>.25&&v.x<.70&&v.y>-.49&&v.y<-.07&&v.z>.33&&v.z<.52));
  const hub=group(cab);hub.position.set(-.478,-.277,-.426);hub.rotation.x=-.385;
  const rim=group(hub);rim.add(steering);
  steering.rotation.set(.385,PI,0,'XYZ');
  steering.position.copy(hub.position).negate().applyAxisAngle(new T.Vector3(1,0,0),.385);
- const tires=separate(pickup,v=>{
+ const tires=splitRoadMesh(pickup,v=>{
   const x=-v.x*2.7,z=-v.z*2.7,y=v.y*2.7+1.256;
   return abs(x)>.65&&Math.hypot(y-.453,z-(z<0?-1.62:1.43))<.448?1+(x>0?1:0)+(z>0?2:0):0
  });

@@ -24,7 +24,7 @@ function intake(scene,camera,land,assets){
   for(const z of [-.245,.245])box(table,timber,side*.63,.43,z,.106,.92,.106);
   box(table,timber,0,.85,side*.193,1.65,.11,.378)
  }
- const radio=group(table,-.13,1.087,0);radio.rotation.y=.18;
+ const radio=group(table,-.13,1.087,0);radio.rotation.y=-.49;
  box(radio,enamel,0,0,0,.57,.369,.197);
  box(radio,grey,0,.004,.103,.525,.316,.014);
  for(let i=0;i<19;i++)box(radio,metal,-.233+i*.014,0,.119,.005,.247,.009);
@@ -37,7 +37,7 @@ function intake(scene,camera,land,assets){
  const light=new T.PointLight(0xff9638,1.13,2.7);light.position.set(0,.43,.36);radio.add(light);
  const crate=assets.crate;
  const bounds=new T.Box3().setFromObject(crate),sz=bounds.getSize(new T.Vector3());
- crate.scale.setScalar(.72/sz.y);crate.position.set(-2.2,floor(-2.2,4)-bounds.min.y*crate.scale.y,4);yard.add(crate);
+ crate.scale.setScalar(.72/sz.y);crate.position.set(-4.95,floor(-4.95,1.55)-bounds.min.y*crate.scale.y,1.55);yard.add(crate);
  // A dry field with a gap around the operator's path.
  const stalks=new T.PlaneGeometry(1,1);stalks.translate(0,.5,0);
  const corn=new T.MeshBasicMaterial({map:assets.maize,side:T.DoubleSide,alphaTest:.44,color:0xb8a47c});
@@ -97,7 +97,7 @@ function intake(scene,camera,land,assets){
    worker.arms[i].rotation.x=-swing*.65-.18-(i?.68:0)*(1-smooth(t,9,13));
    worker.elbows[i].rotation.x=-.32-.8*Math.abs(stride)
   }
-  door.rotation.y=-1.57*smooth(t,39.5,42.5);
+  door.rotation.y=1.57*smooth(t,39.5,42.5);
   beast.visible=t>=16&&t<26||t>=45.8&&t<49;
   if(t<26)hunter(8.18,4.37,t,-1.45);else hunter(4.26,3.29,t,-.81);
   const shot=(origin,focus,drift)=>{

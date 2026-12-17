@@ -10,10 +10,9 @@ function roadActor(parts,operator=false){
  if(!operator)head.add(part('baseball'));
  for(const side of [-1,1]){
   const arm=group(torso,side*.222,.58,0);arm.scale.x=side;
-  const cloth='';
-  arm.add(part(cloth+'sleeve'));
+  arm.add(part('sleeve'));
   const bend=group(arm,.03,-.29,.02),hand=part('hand');
-  bend.add(part(cloth+'forearm'),hand);hand.scale.x=-1;hand.position.set(.025,-.33,.025);
+  bend.add(part('forearm'),hand);hand.scale.x=-1;hand.position.set(.025,-.33,.025);
   const leg=group(root,.1*side,.94,0);leg.add(part(side<0?'legL':'legR'));
   arms.push(arm);elbows.push(bend);legs.push(leg)
  }
@@ -25,6 +24,22 @@ function roadThreat(scene,models,pose,land){
  const T=THREE,rival=new T.Group(),truck=models.blacktruck;
  truck.rotation.y=Math.PI;rival.add(truck);scene.add(rival);
  truck.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material.color.multiplyScalar(.39)}});
+ // The tow body and its tyres share an atlas. Measure in chassis space.
+ const wheelMesh=truck.getObjectByName('Mesh');
+ rival.updateMatrixWorld(true);
+ const frame=wheelMesh.matrixWorld;
+ const wheels=splitRoadMesh(wheelMesh,v=>{
+  v.applyMatrix4(frame);
+  const rear=v.z>0;
+  const radius=Math.hypot(v.y-.43,v.z-(rear?1.42:-1.83));
+  return Math.abs(v.x)>.61&&radius<.432?1+(v.x>0?1:0)+(rear?2:0):0
+ }).map((tire,i)=>{
+  const axle=new T.Group();
+  axle.position.set(i%2?.83:-.83,.43,i<2?-1.83:1.42);
+  frame.decompose(tire.position,tire.quaternion,tire.scale);
+  tire.position.sub(axle.position);tire.castShadow=tire.receiveShadow=true;
+  axle.add(tire);rival.add(axle);return axle
+ });
  const shadow=new T.Mesh(new T.PlaneGeometry(3.9,7.8),land.shadow);
  shadow.rotation.x=-Math.PI/2;scene.add(shadow);
  const bulb=new T.MeshBasicMaterial({color:0xffdf93});
@@ -77,6 +92,8 @@ function roadThreat(scene,models,pose,land){
   rival.visible=shadow.visible=Math.abs(gap)<119;
   rival.position.set(q.x,q.y,-q.s);rival.rotation.set(q.pitch,-q.yaw,q.roll,'YXZ');
   shadow.position.set(q.x,q.y+.049,-q.s);
+  shadow.rotation.set(-Math.PI/2+q.pitch,-q.yaw,0,'YXZ');
+  wheels.forEach((wheel,i)=>wheel.rotation.set(-q.wheel,i<2?-q.steer:0,0,'YXZ'));
   const near=Math.max(0,1-Math.abs(gap)/26);
   const lean=steady?0:p.kick;
   nico.torso.rotation.set(.06+Math.sin(p.time*2.2)*.009+(steady?0:p.knock*2),near*.47,lean*2.4);

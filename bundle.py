@@ -55,6 +55,7 @@ loader = ('<script>window.roadFiles=' + json.dumps(textures) +
 html = html.replace('<script src="driving.js"', loader + '<script src="driving.js"')
 html = re.sub(r'<script src="([^"]+)"></script>', script, html)
 assert '<script src=' not in html and 'href="road.css' not in html
-licenses = '\n'.join(p.read_text(encoding='utf8') for p in sorted((root/'assets').glob('*.txt')))
+license_files = sorted((root / 'assets').glob('*.txt')) + [root / 'assets/road/CREDITS.txt']
+licenses = '\n'.join(p.read_text(encoding='utf8') for p in license_files)
 html = html.replace('</body>', '<script type="text/plain" id="licenses">' + licenses + '</script></body>')
 out.write_text(html, encoding='utf8')

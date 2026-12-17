@@ -9,7 +9,7 @@
  $('steady').checked=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const input={throttle:0,brake:0,steer:0,assist:true};
  const saveKey='the-scarecrow.route9.intake.v1';
- let set,phase='intro',elapsed=0,played=false,walk,recorded=false,scare=0;
+ let set,phase='intro',elapsed=0,walk,recorded=false,scare=0;
  const caption=$('caption'),action=$('action');
  function saved(){
   try{
@@ -22,23 +22,22 @@
   phase=name;elapsed=0;release();$('drive').dataset.phase=name;
   action.hidden=true;caption.textContent='';$('titleCard').hidden=true;
   line='';lineUntil=0;cues.clear();look.yaw=look.pitch=0;
+  set.yard.visible=name!=='road';
   set.worker.root.visible=set.beast.visible=false;
   pose.car.visible=pose.contact.visible=name!=='intro';
-  set.door.rotation.y=name==='intro'?0:-1.57;
-  set.yard.visible=name!=='road';
+  set.door.rotation.y=name==='intro'?0:1.57;
+  $('drive').classList.remove('clean');
   threat.rival.visible=threat.shadow.visible=false;
-  if(name!=='road'){idle.pause();if(gain)gain.gain.value=0}
-  else{played=true;idle.play().catch(()=>{})}
+  if(name!=='road'){idle.pause();if(gain){gain.gain.cancelScheduledValues(ac.currentTime);gain.gain.value=0}}
+  else idle.play().catch(()=>{})
  }
  function startDrive(){
-  mix?.reset();stage('road');set.yard.visible=true;
+  mix?.reset();stage('road');
   set.wind.value=18;set.light.intensity=1.4;
-  try{localStorage.setItem('the-scarecrow.route9.seen','yes')}catch{}
  }
  function beforeRoad(dt){
   elapsed+=dt;
   const at=(s,fn)=>{if(elapsed>=s&&elapsed-dt<s)fn()};
-  if(mix)mix.master.gain.value=$('level').value/100;
   at(.52,()=>{mix?.play('wind',.72,0,1,16);mix?.play('generator',.44,-.3,1,16)});
   at(4,()=>mix?.play('pipe',.43,.4));
   at(9,()=>say('state',elapsed));
@@ -61,14 +60,14 @@
   if(elapsed>=62){startDrive();return}
   renderer.render(scene,camera)
  }
- function park(){
+ function park(resuming=false){
   const p=sim.state;
   p.speed=p.side=p.spin=0;stage('park');mix?.reset();
   land.update(p);pose(p,look,true,0);
   $('speed').textContent='0 km/h';
   action.textContent=t('Salir','Get out')+(mobile?'':'  [E]');action.hidden=false;
   caption.textContent=t('La radio sigue encendida.','The radio is still on.');
-  try{localStorage.setItem(saveKey,JSON.stringify({s:p.s,lane:p.x-Route.x(p.s)}))}catch{}
+  if(!resuming)try{localStorage.setItem(saveKey,JSON.stringify({s:p.s,lane:p.x-Route.x(p.s)}))}catch{}
   renderer.render(scene,camera)
  }
  function exitTruck(){
@@ -84,7 +83,11 @@
   if(status!=='drive'||action.hidden)return;
   if(phase==='park')exitTruck();
   else if(phase==='foot'){
-   if(recorded){pause('end');return}
+   if(recorded){
+    const entry=saved();
+    if(entry)try{localStorage.setItem(saveKey,JSON.stringify({...entry,tape:true}))}catch{}
+    pause('end');return
+   }
    recorded=true;scare=elapsed;mix?.play('cassette',.93);say('tape',elapsed);
    action.hidden=true
   }
@@ -98,7 +101,7 @@
   const pos=set.yard.worldToLocal(new T.Vector3(nx,0,-ns));
   const dx=nx-p.x,ds=ns-p.s;
   const blocked=Math.abs(dx*Math.cos(p.yaw)-ds*Math.sin(p.yaw))<1.46&&Math.abs(ds*Math.cos(p.yaw)+dx*Math.sin(p.yaw))<2.99;
-  if(!blocked&&Math.abs(pos.x)<61&&pos.z>3.12&&pos.z<25&&nx-Route.x(ns)>7&&!(Math.abs(pos.x-2.5)<1.08&&pos.z<4.45)&&!(Math.abs(pos.x+2.2)<.86&&pos.z<4.85)){
+  if(!blocked&&Math.abs(pos.x)<61&&pos.z>3.12&&pos.z<25&&nx-Route.x(ns)>7&&!(Math.abs(pos.x-2.5)<1.08&&pos.z<4.45)){
    w.x=nx;w.s=ns;w.step+=Math.abs(step)*dt*2.73
   }
   if(Math.floor(w.step)!==Math.floor(old))mix?.play('grass'+(Math.floor(w.step)%2),.57);
@@ -121,7 +124,7 @@
   action.textContent=(recorded?t('Guardar la cinta','Keep the tape'):t('Grabar la radio','Record radio'))+(mobile?'':'  [E]');
   $('speed').textContent=recorded?'● REC':(Math.abs(bearing)<.24?'↑':bearing>0?'→':'←')+' '+Math.ceil(distance)+' m';
   caption.textContent=line&&elapsed<lineUntil?roadLines[line][+en]:
-   recorded?t('Dos golpes. Luego uno. Tomás está debajo de la caseta.','Two knocks. Then one. Tomás is under the pump house.'):
+   recorded?t('Dos golpes. Luego uno. La señal de Tomás viene de debajo del suelo.','Two knocks. Then one. Tomás’s signal is coming from below.'):
    t('Busca la luz de la radio','Find the radio light')+(mobile?'':'  ·  W/S  ·  A/D');
   renderer.render(scene,camera)
  }
@@ -136,7 +139,7 @@
    status==='wreck'?t('Frena cuando se ponga a tu lado.','Brake when it pulls alongside.'):
    status==='miss'?t('Gira a la derecha después del letrero 9B. Sigue el camino de tierra.','Turn right after the 9B sign. Stay on the dirt track.'):
 
-   status==='end'?t('Cinta guardada · La señal de Tomás viene de debajo de la caseta. Fin de la prueba.','Tape saved · The signal from Tomás came from under the pump house. End of preview.'):
+   status==='end'?(saved()?.tape?t('Cinta guardada · ','Tape saved · '):'')+t('La señal de Tomás viene de debajo de la caseta.','The signal from Tomás came from under the pump house.'):
    mobile?t('Usa las flechas y los pedales. Arrastra para mirar.','Use the arrows and pedals. Drag to look around.'):
    t('W / S  Acelerar y frenar   ·   A / D  Girar   ·   Arrastra para mirar   ·   C  Cámara   ·   H  Ocultar HUD   ·   Esc  Pausa','W / S  Gas and brake   ·   A / D  Steer   ·   Drag to look   ·   C  View   ·   H  Hide HUD   ·   Esc  Pause');
   $('options').textContent=t('Ajustes','Settings');$('reduce').textContent=t('Reducir movimiento','Reduce motion');
@@ -165,12 +168,14 @@
   ac.resume();idle.volume=0;idle.play().catch(()=>{})
  }
  function sound(p){
-  const kind=Route.surface(p.x-Route.x(p.s)),rough=kind==='asphalt'?.52:kind==='grass'?1.5:2;
+  const kind=p.escaped?'gravel':Route.surface(p.x-Route.x(p.s)),rough=kind==='asphalt'?.52:kind==='grass'?1.5:2;
   mix?.update(p,sim.enemy,$('level').value/100,!view);
   const vol=$('level').value/100;
   idle.volume=vol*(.47+.23*input.throttle);idle.playbackRate=.62+p.rpm/3200;
-  filter.frequency.setTargetAtTime(320+rough*p.speed*21,ac.currentTime,.06);
-  gain.gain.setTargetAtTime(vol*Math.min(.62,rough*p.speed*.008+p.slip*.025),ac.currentTime,.05)
+  const skid=Math.min(1,p.slip*.14);
+  filter.type='bandpass';
+  filter.frequency.setTargetAtTime(320+rough*p.speed*21+skid*1300,ac.currentTime,.06);
+  gain.gain.setTargetAtTime(vol*Math.min(.62,rough*p.speed*.008+skid*.28),ac.currentTime,.05)
  }
  function release(){
   keys.clear();pointers.clear();for(const b of document.querySelectorAll('.down'))b.classList.remove('down')
@@ -193,8 +198,8 @@
    if(phase!=='road')idle.pause()
   }else if(!reset&&from==='ready'&&saved()){
    const entry=saved();sim.reset(entry.s);const p=sim.state;
-   p.x=Route.x(p.s)+entry.lane;p.y=Route.ground(p.s,entry.lane);p.escaped=1;park();exitTruck()
-  }else if(from==='ready'||from==='end'||reset&&!played){
+   p.x=Route.x(p.s)+entry.lane;p.y=Route.ground(p.s,entry.lane);p.escaped=1;park(true);exitTruck()
+  }else if(from==='ready'||from==='end'||reset&&phase==='intro'){
    stage('intro')
   }else startDrive();
   last=performance.now();raf=requestAnimationFrame(frame)
@@ -241,12 +246,14 @@
   input.throttle=pressed('KeyW','ArrowUp');input.brake=pressed('KeyS','ArrowDown');
   input.steer=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft');input.assist=$('help').checked;
   if(phase!=='road'){
+   if(mix)mix.master.gain.value=$('level').value/100;
    if(phase==='intro')beforeRoad(dt);
    if(phase==='foot')onFoot(dt);
    raf=requestAnimationFrame(frame);return
   }
   const p=sim.advance(dt,input);
   if(![...pointers.values()].some(v=>!v.key)){look.yaw*=Math.exp(-dt*5);look.pitch*=Math.exp(-dt*5)}
+  set.yard.visible=p.s>Route.end-270;
   threat.update(p,sim.enemy,$('steady').checked);
   while(hitCount<chase.events.length){
    const h=chase.events[hitCount++];threat.impact(h,p);mix?.impact(h);
@@ -279,13 +286,12 @@
   renderer.outputEncoding=T.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
   resize();window.addEventListener('resize',resize);
   const loader=new T.GLTFLoader(),textures=new T.TextureLoader(),assets={};
-  await Promise.all(['soil','crown','maize','meadow','pickup','farm_pickup_cab','hands','pumphouse','harrow','blacktruck','double-face'].map(async(name,i)=>{
-   const url='assets/'+name+(i<4?'.webp':'.glb');
-   assets[name]=i<4?await textures.loadAsync(url):(await loader.loadAsync(url)).scene
-  }));
-  assets.hunter=(await loader.loadAsync('assets/creeper-mobile.glb')).scene;
-  assets.crate=(await loader.loadAsync('assets/crate.glb')).scene;
-  await Promise.all(['boards','road/asphalt','road/tree-oak-m','road/tree-ash-m'].map(async name=>assets[name]=await textures.loadAsync('assets/'+name+'.webp')));
+  const maps=['soil','crown','maize','meadow','boards','road/asphalt','road/tree-oak-m','road/tree-ash-m'];
+  const models=['pickup','farm_pickup_cab','hands','pumphouse','harrow','blacktruck','double-face','crate','creeper-mobile'];
+  await Promise.all([
+   ...maps.map(async name=>{assets[name]=await textures.loadAsync('assets/'+name+'.webp')}),
+   ...models.map(async name=>{assets[name==='creeper-mobile'?'hunter':name]=(await loader.loadAsync('assets/'+name+'.glb')).scene})
+  ]);
   land=countryside(scene,assets,mobile);pose=roadCab(scene,camera,renderer,assets,land,mobile);
   threat=roadThreat(scene,assets,pose,land,mobile);threat.update(sim.state,sim.enemy,true);
   set=intake(scene,camera,land,assets);set.yard.visible=false;
