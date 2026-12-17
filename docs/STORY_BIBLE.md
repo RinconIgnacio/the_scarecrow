@@ -193,7 +193,7 @@ Primero por el sonido y por sus obras. Después como silueta inmóvil a distanci
 - **La primera lectura:** el jugador puede pensar que es un hombre del pueblo; Nico pregunta si es Abel. La silueta escucha la pregunta por la ventanilla abierta, ladea la cabeza y sube el volumen de la canción.
 - **Por la radio CB:** el camión solo emite dos golpes.
 - **Su intención real:** no es cerrarles el camino al pueblo, sino **llevarlos** por el recorrido que preparó: el campo de Abel, la carretera y la estación donde Tomás desapareció. Los Ibarra no huyen de él: van exactamente adonde él quiere.
-- **El descubrimiento (acto I, §6.1 I-c):** desde la FM 9, a 350 metros y a plena luz (16:00), Lucía y Nico ven a una figura oscura, en la sombra de los álamos, arrojar fardos desde la Siete a un foso de la desmotadora. No le ven la cara, no pueden juzgar su escala y no entienden qué son los fardos. El piloto rojo de la cámara los delata, y empieza la persecución.
+- **El descubrimiento (acto I, §6.1 I-c):** desde la FM 9, a 350 metros y a plena luz (16:00), Lucía y Nico ven a una figura oscura, en la sombra de los álamos, arrojar fardos desde la Siete a un foso de la desmotadora. No le ven la cara, no pueden juzgar su escala y no entienden qué son los fardos. El destello del sol en la cámara los delata: la figura se detiene, gira lentamente hacia ellos y empieza la persecución.
 - **La revelación (acto III, §7 III-c):** escondidos en la desmotadora, la ven de cerca descargar un cuerpo y volver a la cabina. Comprenden lo que vieron desde la carretera y que era ella quien los perseguía. Hasta entonces creen que el conductor es un hombre del pueblo.
 
 ### Celso Velasco · 58 · antagonista humano secundario (revelado en el acto IV)
