@@ -125,7 +125,7 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
 
  // ---------- sky and light ----------
  const SKY={day:{file:'sky-day',sunU:.607,sunEl:54.5,rot:4.27,sun:0xfff1dc,sunI:2.3,hemi:[0xbfd3ea,0x6b5a40,.32],fog:0xb9c4cc,fogD:.00042,exposure:1.0},
-  dusk:{file:'sky-dusk',sunU:.613,sunEl:15.1,rot:2.6,sun:0xffc48a,sunI:2.3,hemi:[0x9fb3d0,0x4d3a2a,.45],fog:0xc7b9a8,fogD:.0006,exposure:1.05}}[sky];
+  dusk:{file:'sky-dusk',sunU:.641,sunEl:5,rot:1.95,sun:0xff9a55,sunI:2.1,hemi:[0x8d90b4,0x3b2b22,.34],fog:0xa99a98,fogD:.00062,exposure:1.0}}[sky];
  const skyTex=loader.load(base+SKY.file+(mobile?'-m':'')+'.webp');skyTex.encoding=THREE.sRGBEncoding;
  const skyMat=new THREE.ShaderMaterial({
   uniforms:{map:{value:skyTex},rot:{value:SKY.rot},crop:{value:.56}},
@@ -369,8 +369,8 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
  const wind={t:0,amp:1};
  const VS=`
   attribute vec3 tint;attribute float cell;
-  uniform vec4 frame; uniform vec2 off; uniform vec3 grid; uniform float time,windAmp;
-  varying vec2 vUv,vUvB;varying float vK;varying vec3 vTint;
+  uniform vec4 frame; uniform vec2 off; uniform vec3 grid; uniform float time,windAmp; uniform vec3 sunH;
+  varying vec2 vUv,vUvB;varying float vK;varying vec3 vTint;varying float vBack;
   #include <fog_pars_vertex>
   void main(){
    vec3 ctr=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;
@@ -393,12 +393,14 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
     vUv=vec2((cx+position.x*.5+.5)/grid.x,1.-(cy+1.-position.y)/grid.y); vUvB=vUv; vK=0.;
    #endif
    vTint=tint;
+   // Seen against the sun the baked front lighting is wrong: fade toward a silhouette.
+   vBack=max(0.,dot(-d,sunH.xz))*sunH.y;
    vec4 mvPosition=viewMatrix*vec4(wp,1.);gl_Position=projectionMatrix*mvPosition;
    #include <fog_vertex>
   }`;
  const FS=`
   uniform sampler2D map;uniform vec3 light;uniform float cut;uniform vec2 texSize;
-  varying vec2 vUv,vUvB;varying float vK;varying vec3 vTint;
+  varying vec2 vUv,vUvB;varying float vK;varying vec3 vTint;varying float vBack;
   #include <packing>
   #include <fog_pars_fragment>
   void main(){
@@ -411,7 +413,7 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
    #ifdef DEPTH
     gl_FragColor=packDepthToRGBA(gl_FragCoord.z);
    #else
-    vec3 col=pow(c.rgb,vec3(2.2))*vTint*light;
+    vec3 col=pow(c.rgb,vec3(2.2))*vTint*light*(1.-.62*vBack);
     gl_FragColor=vec4(col,1.);
     #include <tonemapping_fragment>
     #include <encodings_fragment>
@@ -422,7 +424,7 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
   const t=new THREE.TextureLoader().load(base+file+(mobile&&views?'-m':'')+'.webp');
   t.encoding=THREE.LinearEncoding;t.anisotropy=4;t.flipY=true;
   const u={map:{value:t},frame:{value:new THREE.Vector4(...frame)},off:{value:new THREE.Vector2(...off)},grid:{value:new THREE.Vector3(...grid)},
-   time:{value:0},windAmp:{value:1},light:{value:new THREE.Color(...light)},cut:{value:cut},texSize:{value:new THREE.Vector2(views?(mobile?2048:4096):2048,views?(mobile?256:512):512)}};
+   time:{value:0},windAmp:{value:1},light:{value:new THREE.Color(...light)},cut:{value:cut},sunH:{value:new THREE.Vector3(sunDir.x,0,sunDir.z).normalize().setY(sky==='dusk'?1:.45)},texSize:{value:new THREE.Vector2(views?(mobile?2048:4096):2048,views?(mobile?256:512):512)}};
   const defs=views?{VIEWS:1}:{};
   const mat=new THREE.ShaderMaterial({uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{}]),vertexShader:VS,fragmentShader:FS,defines:defs,fog:true,side:THREE.DoubleSide,extensions:{derivatives:true}});
   Object.assign(mat.uniforms,u);
@@ -502,7 +504,7 @@ function createRoadWorld(THREE,{scene,renderer,mobile=false,sky='day',base='asse
     const cell=pickCell(hash(x*9|0,z*9|0));
     const tall=k===1?1.25:1;
     plants.push({x,y:height(x,z),z,yaw:0,s:PSIZE[cell]*(1.9+patch*2.2)*tall,cell})}}
-  for(let i=0;i<(mobile?6000:22000);i++){const s=hash(i,1)*LEN,side=hash(i,2)<.5?-1:1,c=at(s),d=(17+hash(i,3)**1.6*70)*side,x=c.x-Math.cos(c.h)*d,z=c.z+Math.sin(c.h)*d;
+  for(let i=0;i<(mobile?25000:90000);i++){const s=hash(i,1)*LEN,side=hash(i,2)<.5?-1:1,c=at(s),d=(17+hash(i,3)**2.2*80)*side,x=c.x-Math.cos(c.h)*d,z=c.z+Math.sin(c.h)*d;
    const p=parcelAt(s,side);if(p.kind==='ploughed')continue;
    const cell=pickCell(hash(i,4));plants.push({x,y:height(x,z),z,yaw:0,s:PSIZE[cell]*(2.4+hash(i,5)*2.2),cell})}
  }

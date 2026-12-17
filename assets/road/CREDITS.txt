@@ -7,7 +7,7 @@ verge.webp, verge-n.webp <- leafy_grass
 meadow.webp, meadow-n.webp <- aerial_grass_rock
 field.webp, field-n.webp <- dry_ground_rocks
 sky-day.webp (4096), sky-day-m.webp (2048), sky-day-env.webp (512) <- farm_field_puresky, tonemapped JPG, upper 56 % kept
-sky-dusk*.webp <- evening_road_01_puresky, same treatment
+sky-dusk*.webp <- belfast_sunset_puresky, same treatment
 Vehicle body: assets/pickup.glb, "Farm Pickup Truck" by Mint (CC0), see assets/pickup-CC0.txt.
 Hands: assets/hands.glb, CC BY 4.0, see assets/character-credits.txt.
 Vegetation impostors (baked offline in three.js from the 1k glTF models, 8 side views per tree, one front view per plant variant):
