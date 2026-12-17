@@ -23,6 +23,15 @@ def uri(path):
 
 def script(match):
     code = (root / match[1]).read_text(encoding='utf8')
+    if match[1] == 'assets/voices.js':
+        bank = json.loads(code.split('=', 1)[1].strip().rstrip(';'))
+        dialogue = (root / 'roadmix.js').read_text(encoding='utf8')
+        takes = {k: v for k, v in bank.items() if k in dialogue}
+        for entry in takes.values():
+            for take in entry.values():
+                if take[0].startswith('assets/voices/'):
+                    take[0] = base64.b64encode((root / take[0]).read_bytes()).decode('ascii')
+        code = 'window.tapeVoices=' + json.dumps(takes, ensure_ascii=False) + ';'
     return '<script>' + code.replace('</script>', r'<\/script>') + '</script>'
 
 
@@ -34,9 +43,13 @@ css = (root / 'road.css').read_text(encoding='utf8')
 css = re.sub(r'url\((assets/[^)]+)\)', lambda m: 'url(' + uri(root / m[1]) + ')', css)
 html = html.replace('<link rel="stylesheet" href="road.css">', '<style>' + css + '</style>')
 assets = ('soil.webp', 'crown.webp', 'maize.webp', 'meadow.webp', 'pickup.glb',
-          'farm_pickup_cab.glb', 'hands.glb', 'pumphouse.glb', 'harrow.glb', 'blacktruck.glb')
+          'farm_pickup_cab.glb', 'hands.glb', 'pumphouse.glb', 'harrow.glb', 'blacktruck.glb',
+          'double-face.glb', 'road/asphalt.webp','road/tree-ash-m.webp','road/tree-oak-m.webp')
+assets += tuple('audio/' + name + '.mp3' for name in
+                ('rev','horn','rattle','slam','glass','pant','clatter','generator','wind','static',
+                 'camera','pipe','cassette','door','grass0','grass1','wings','music/hunt'))
 textures = {'assets/' + name: uri(root / 'assets' / name) for name in assets}
-loader = ('<script>const roadFiles=' + json.dumps(textures) +
+loader = ('<script>window.roadFiles=' + json.dumps(textures) +
           ';THREE.DefaultLoadingManager.setURLModifier(url=>roadFiles[url]||url);'
           'window.roadIdle=' + json.dumps(uri(root / 'assets/audio/idle.mp3')) + ';</script>')
 html = html.replace('<script src="driving.js"', loader + '<script src="driving.js"')

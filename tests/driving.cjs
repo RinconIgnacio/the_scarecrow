@@ -12,7 +12,7 @@ assert.deepEqual(drive(30),drive(120));assert.deepEqual(drive(60),drive(120));
 assert.equal(drive(30).speed,0);
 const gas={throttle:1,steer:0,brake:0,assist:true};
 const sim=road.create();let max=0;
-for(let i=0;i<5400&&sim.state.s<road.end;i++){
+for(let i=0;i<8100&&sim.state.s<road.end;i++){
  const p=sim.advance(1/60,gas);
  max=Math.max(max,Math.abs(p.x-road.x(p.s)));
  assert.ok(Object.values(p).every(Number.isFinite))

@@ -144,7 +144,7 @@ function roadCab(scene,camera,renderer,models,land,compact){
    sleeve.quaternion.setFromUnitVectors(up,wrist.sub(elbow).normalize());cuff.quaternion.copy(sleeve.quaternion)
   }
   const motion=steady?0:1;
-  camera.position.set(-.441-motion*.003*p.lateral,-.009+motion*.0011*sin(p.time*41),.134+motion*.003*p.acc);
+  camera.position.set(-.441-motion*(.003*p.lateral-(p.kick||0)),-.009+motion*.0011*sin(p.time*41),.134+motion*(.003*p.acc+(p.knock||0)));
   cab.localToWorld(camera.position);
   camera.rotation.set(-.058+look.pitch,look.yaw,0,'YXZ');camera.quaternion.premultiply(car.quaternion);
   if(p.time<mirrorTime||p.time-mirrorTime>(compact?.125:.067)){
@@ -154,5 +154,5 @@ function roadCab(scene,camera,renderer,models,land,compact){
    renderer.render(scene,rear);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=true;cab.visible=true
   }
  }
- return pose
+ return Object.assign(pose,{body,cab,car,pickup,contact})
 }

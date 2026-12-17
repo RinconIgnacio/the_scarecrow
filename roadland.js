@@ -36,11 +36,13 @@ function countryside(scene,assets,compact){
    #include <encodings_fragment>
   }`
  }));sky.renderOrder=-3;scene.add(sky);
+ const stone=texture("road/asphalt");stone.wrapS=stone.wrapT=T.RepeatWrapping;
  const asphalt=new T.MeshLambertMaterial({map:soil});
  // Continuous UVs in metres, including the shoulder. Weather the paint with the same aggregate as the surface.
  asphalt.onBeforeCompile=shader=>{
   shader.vertexShader='varying vec2 lane;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n lane=uv;');
-  shader.fragmentShader='varying vec2 lane;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+  shader.uniforms.stone={value:stone};
+  shader.fragmentShader='uniform sampler2D stone; varying vec2 lane;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
     float d=abs(lane.x),s=lane.y;
     vec3 grain=texture2D(map,lane*.21).rgb;
     float grit=texture2D(map,lane*1.4).g;
@@ -49,7 +51,7 @@ function countryside(scene,assets,compact){
     road*=1.+.092*sin(4.1*d+.1*sin(s))+.054*sin(.2*s);
     road*=.77+.39*texture2D(map,vec2(d*.77,s*.018)).g;
     float chips=texture2D(map,lane*2.82).r;
-    road*=.7+.55*chips;
+    road*=(.63+.4*chips)*(.36+1.56*texture2D(stone,lane*.256).r);
     float paint=smoothstep(.31,.74,wear)*.82;
     float w=.052+.042*n;
     if(abs(d-3.43)<w*1.36)road=mix(road,vec3(.83,.77,.62),paint);
@@ -58,7 +60,14 @@ function countryside(scene,assets,compact){
     vec3 field=mix(vec3(.215,.172,.064),vec3(.37,.245,.088),.5+.5*sin(.23*s+.15*d));
     field*=.6+1.95*n+.7*grit;
     vec3 base=mix(road,edge,smoothstep(3.69,3.89,d+1.23*n));
-    diffuseColor.rgb*=mix(base,field,smoothstep(4.7,5.6,d+n*1.8));
+    vec3 c=mix(base,field,smoothstep(4.7,5.6,d+n*1.8));
+    float fork=3.55+13.9*clamp((s-${R.end-150}.)/113.,0.,1.);
+    if(lane.x>2.9&&s>${R.end-150}.){
+     float a=abs(lane.x-fork);
+     vec3 dirt=mix(edge*1.4,edge*.67,smoothstep(.35,.80,abs(a-1.)));
+     c=mix(c,dirt,(1.-smoothstep(2.63,3.18,a+n))*smoothstep(2.9,4.,lane.x));
+    }
+    diffuseColor.rgb*=c;
   `);
  };
  const wood=new T.MeshLambertMaterial({color:0x3b2a21}),wire=new T.MeshBasicMaterial({color:0x30261e});
@@ -74,6 +83,9 @@ function countryside(scene,assets,compact){
  const card=(name,tint)=>new T.MeshBasicMaterial({map:texture(name),color:colour(tint),side:T.DoubleSide,alphaTest:.42});
  const grass=card('meadow',0xc0b57e),corn=card('maize',0xcabe85),branch=card('crown',0xacac82);
  const bark=wood.clone();const bole=new T.CylinderGeometry(.29,.5,1,7);bole.translate(0,.5,0);
+ const treeline=['road/tree-ash-m','road/tree-oak-m'].map((key,i)=>{
+  const mat=card(key,0xffedca);mat.map.repeat.x=.125;mat.map.offset.x=i*.5;return mat
+ });
  const board=new T.BoxGeometry(1,1,1);
  const matrix=new T.Object3D(),groups=[],times=[];
  const shadowTex=document.createElement('canvas');shadowTex.width=shadowTex.height=96;
@@ -108,12 +120,18 @@ function countryside(scene,assets,compact){
   const ground=new T.Mesh(geo,asphalt);ground.receiveShadow=true;g.add(ground);
   const batches=new Map();
   function put(shape,mat,d,s,lift,w,h,depth,rot=0,lean=0,shade=1){
+   if(s>R.end-171&&d>4&&d<39&&mat!==wire)return;
    matrix.position.set(R.x(s)+d,R.ground(s,d)+lift,-s);
    matrix.scale.set(w,h,depth);matrix.rotation.set(0,rot,lean,'YXZ');matrix.updateMatrix();
    if(!batches.has(mat))batches.set(mat,{shape,items:[]});
    batches.get(mat).items.push([matrix.matrix.clone(),shade]);
   }
   function tree(d,s,H){
+   if(abs(d)>32){
+    const mat=treeline[rand()<.5?0:1],a=rand()*PI;
+    for(const r of [a,a+PI/2])put(blade,mat,d,s,-.4,H*1.3,H*1.25,1,r,0,.66+rand()*.36);
+    return
+   }
    const lean=(rand()-.5)*.25;
    put(bole,bark,d,s,-.24,H*.059,H*.79,H*.059,0,lean,.4);
    put(flat,shadow,d,s,.05,H*.98,H*.85,1);
@@ -135,13 +153,13 @@ function countryside(scene,assets,compact){
   for(const side of [-1,1]){
    for(let i=0;i<32;i++){
     const s=start+i*4,d=side*9.2;
-    if(s>R.end-70&&side>0)continue;
+    if(s>R.end-184&&side>0)continue;
     put(board,wood,d,s,.56,.128,1.46,.122,rand()*.5,(rand()-.5)*.15);
     for(const h of [.56,1.07])line(d,s,h,d,s+4,h,.043,wire)
    }
    for(let i=0;i<10;i++){
     const s=start+rand()*128;
-    if(s>R.end-80&&side>0)continue;
+    if(s>R.end-184&&side>0)continue;
     tree(side*(12+rand()**2*98),s,6+rand()*10);
    }
    for(let i=0;i<(compact?340:560);i++){
@@ -154,7 +172,7 @@ function countryside(scene,assets,compact){
    }
    for(let i=0;i<(compact?290:540);i++){
     const s=start+rand()*128,d=side*(11+rand()**1.5*34);
-    if(side>0&&s>R.end-82)continue;
+    if(side>0&&s>R.end-184)continue;
     put(blade,corn,d,s,-.11,2+rand()*1.6,1.8+rand()*.81,1,rand()*PI,0,.65+rand()*.56)
    }
    for(let i=0;i<16;i++){
@@ -163,6 +181,7 @@ function countryside(scene,assets,compact){
    }
   }
   for(let s=start;s<start+128;s+=32){
+   if(s>R.end-195)continue;
    put(board,wood,7.85,s,4.54,.215,9.7,.23);put(board,wood,7.85,s,8.72,2.9,.14,.19);
    for(const k of [-1.24,1.24]){
     put(board,wire,7.85+k,s,8.9,.11,.39,.12);
@@ -177,14 +196,14 @@ function countryside(scene,assets,compact){
    m.receiveShadow=mat===wood;m.userData.range=mat===straw?42:mat===grass?104:mat===corn?176:455;g.add(m)
   }
  }
- for(let start=-384;start<2688;start+=128)chunk(start);
+ for(let start=-384;start<R.end+490;start+=128)chunk(start);
  function prop(name,s,d,angle){
   const obj=assets[name].clone();obj.position.set(R.x(s)+d,R.ground(s,d),-s);
   obj.rotation.y=angle;obj.traverse(o=>{if(o.isMesh)o.receiveShadow=o.castShadow=true});scene.add(obj);return obj
  }
- prop('pumphouse',R.end-10,16,-1.14);prop('harrow',R.end-20,13,-.7);
+ const pump=prop('pumphouse',R.end-8,30,-1.14);prop('harrow',R.end-21,33,-.7);
  prop('harrow',51,-14,.79);prop('pumphouse',63,-22,1.16);
- prop('blacktruck',R.end+17,12,-2.8);
+
  // Enamel markers stay outside the drivable shoulder.
  function sign(s,label){
   const face=document.createElement('canvas');face.width=512;face.height=160;
@@ -198,9 +217,9 @@ function countryside(scene,assets,compact){
   const m=new T.Mesh(new T.PlaneGeometry(2.48,.775),new T.MeshLambertMaterial({map:plate,side:T.DoubleSide}));
   m.position.copy(post.position);m.position.y+=1.2;m.position.z+=.12;m.rotation.y=-.14;scene.add(m)
  }
- sign(84,'↑   9   ·   N');sign(1150,'↑   9   ·   N');sign(R.end-175,'P  ·  175 m');sign(R.end-6,'P    →');
- return {shadow,update(p){
-  const day=1-R.clamp((p.s-910)/1180,0,1);
+ sign(84,'↑   9   ·   N');sign(1150,'↑   9   ·   N');sign(R.end-320,'9B  ·  170 m');sign(R.end-154,'9B    →');
+ return {shadow,pump,update(p){
+  const day=1-R.clamp((p.s-1050)/2200,0,1);
   sky.material.uniforms.day.value=day;sky.position.set(p.x,p.y,-p.s);
   hemi.intensity=.48+day*.31;sun.intensity=1.38+.42*day;
   sun.target.position.set(p.x,p.y,-p.s-13);
