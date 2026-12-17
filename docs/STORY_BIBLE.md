@@ -1,7 +1,7 @@
 # THE SCARECROW · LA ÚLTIMA NOCHE
-## Biblia narrativa y base de producción · v9 (17 dic 2026)
+## Biblia narrativa y base de producción · v10 — BORRADOR DE CIERRE (17 dic 2026)
 
-> **Estado:** v9: el foso y la persecución ocurren a plena luz del día (16:00), con campos verdes y la figura como silueta oscura bajo los álamos. El prólogo pasa a la víspera al atardecer, y la historia de los hermanos va de la tarde a la noche. v8: el descubrimiento del acto I es exactamente el pedido por el propietario: en una carretera solitaria, los hermanos ven a lo lejos a la figura arrojar cuerpos a un foso junto a la Siete; la criatura los advierte y empieza la persecución. Se añade la dirección cinematográfica de la escena y de la persecución. v7: el descubrimiento lejano en la desmotadora vuelve al acto I. v6: El Carroñero es primero un depredador hambriento y peligroso, con cinco estados diferenciados y un humor escaso e impredecible. El prólogo es más directo y brutal. La revelación del conductor pasa al acto III. v5: el prólogo se convierte en la muerte jugable de Abel y termina con el vuelo de la criatura sobre los campos. v4: El Carroñero pasa a ser un personaje (inteligente, sádico, con humor perverso y obsesionado con coser cuerpos en composiciones) y conserva solo su identidad visual original, sin la ropa de sus víctimas. En la v3 empezó a conducir la cisterna y a transportar los cuerpos en ella. La v2 incorporó las notas a la v1. Es la fuente única de historia del juego, pensada para producirse en Unreal Engine. El prototipo web solo sirve como banco de pruebas de física, audio y ritmo.
+> **Estado:** v10 propuesta de cierre: Ignacio pide una tragedia en la que muere uno de los protagonistas, El Carroñero se lo lleva y la última escena confirma que se alimenta de él. Se propone Nico como víctima y Lucía como superviviente, pendiente de la revisión del propietario. Se desarrollan los actos III–VI. El prólogo, el foso diurno, la persecución y la revelación del conductor en acto III siguen la v9. No se ha producido ni probado el juego. v9: el foso y la persecución ocurren a plena luz del día (16:00), con campos verdes y la figura como silueta oscura bajo los álamos. El prólogo pasa a la víspera al atardecer, y la historia de los hermanos va de la tarde a la noche. v8: el descubrimiento del acto I es exactamente el pedido por el propietario: en una carretera solitaria, los hermanos ven a lo lejos a la figura arrojar cuerpos a un foso junto a la Siete; la criatura los advierte y empieza la persecución. Se añade la dirección cinematográfica de la escena y de la persecución. v7: el descubrimiento lejano en la desmotadora vuelve al acto I. v6: El Carroñero es primero un depredador hambriento y peligroso, con cinco estados diferenciados y un humor escaso e impredecible. El prólogo es más directo y brutal. La revelación del conductor pasa al acto III. v5: el prólogo se convierte en la muerte jugable de Abel y termina con el vuelo de la criatura sobre los campos. v4: El Carroñero pasa a ser un personaje (inteligente, sádico, con humor perverso y obsesionado con coser cuerpos en composiciones) y conserva solo su identidad visual original, sin la ropa de sus víctimas. En la v3 empezó a conducir la cisterna y a transportar los cuerpos en ella. La v2 incorporó las notas a la v1. Es la fuente única de historia del juego, pensada para producirse en Unreal Engine. El prototipo web solo sirve como banco de pruebas de física, audio y ritmo.
 >
 > **Cambios desde la v1:**
 > - Texas rural en 2003.
@@ -29,7 +29,7 @@
 
 **Tema:** el miedo hace que la gente se abandone; el jugador puede elegir no hacerlo. Cada acto pone a Lucía frente a alguien a quien sería más seguro dejar atrás: un hermano, una desconocida, un culpable, un pueblo entero.
 
-**Pregunta dramática:** ¿Lucía saldrá del condado con Nico o se quedará para saber qué le pasó a Tomás?
+**Pregunta dramática:** ¿podrán Lucía y Nico volver a casa después de descubrir qué ocurrió con Tomás? El cierre propuesto es trágico: el Carroñero se lleva a uno de los protagonistas. Las decisiones alteran la supervivencia de otros y lo que logra conservar quien queda vivo, no garantizan una victoria.
 
 **Los dos antagonistas:**
 1. **El Carroñero, antagonista principal.** Caza, elige, marca, conduce y empuja la trama. Todo lo que ocurre esta noche ocurre porque él ha despertado y ha marcado a la familia Ibarra. Su herramienta es **la Siete**, una cisterna del distrito de aguas que desapareció en 1977 y vuelve a las carreteras cada última noche de cosecha.
@@ -60,9 +60,9 @@ En Harrow cada familia planta espantapájaros al terminar la cosecha. Para los j
 - **Lo que el pueblo no sabe** (verdad del guion): él no necesita que le señalen a nadie. La costumbre le es útil: un pueblo entero que aparta la vista y le deja presas a mano. Acepta la ofrenda cuando le conviene. Otras veces, para recordarles quién elige, deja la ofrenda intacta y se lleva a alguien de dentro del pueblo.
 
 ### 2.1b La Siete
-- **Qué es:** la cisterna número 7 del distrito de aguas de Harrow, un camión de riego de 1978 (diseño original). Tiene un depósito de acero de 8.000 litros con escotilla superior y escalerilla, un parachoques de tubo, faros de trabajo sobre la cabina, un aspersor trasero y el logotipo del distrito medio borrado.
+- **Qué es:** la cisterna número 7 del distrito de aguas de Harrow, un camión de riego de mediados de los años setenta (diseño original). Tiene un depósito de acero de 8.000 litros con escotilla superior y escalerilla, un parachoques de tubo, faros de trabajo sobre la cabina, un aspersor trasero y el logotipo del distrito medio borrado.
 - **Su historia:** en octubre de 1977 desapareció con su conductor, Ruperto Salas, en la FM 9. El condado la dio por robada. Desde entonces, cada última noche de cosecha, alguien la ve por los caminos con los faros apagados.
-- **Por qué le sirve:** en un condado de regadío nadie mira dos veces una cisterna polvorienta. Con el parabrisas cubierto de polvo de sorgo y las luces apagadas, la cabina es una sombra. **Él conduce tal como es**, con su vestimenta, su modelo y sus texturas originales. No se disfraza: su camuflaje es la indiferencia del pueblo y la oscuridad.
+- **Por qué le sirve:** en un condado de regadío nadie mira dos veces una cisterna polvorienta. Con el parabrisas cubierto de polvo de sorgo y el reflejo del cielo durante el día o las luces apagadas de noche, la cabina es una sombra. **Él conduce tal como es**, con su vestimenta, su modelo y sus texturas originales. No se disfraza: su camuflaje es la indiferencia del pueblo y la oscuridad.
 - **El depósito:** va seco y forrado de paja y arpillera. **En él transporta los cuerpos** desde los campos hasta su taller (§3.6). La escotilla se cierra por fuera.
 - **La complicidad:** el pueblo lo sabe a medias. Los viejos llaman al camión "la Siete" y se apartan al arcén cuando la ven, y nadie la denuncia. Celso Velasco y algunos más le despejan el camino.
 
@@ -122,7 +122,7 @@ Son cinco estados claramente distintos y legibles. El jugador debe aprender a re
    - espera a distancia con el motor en marcha;
    - aparta a sus presas de la gente y las lleva hacia los campos.
    - **No quiere estrellar a nadie en el asfalto:** lo destrozado no le sirve.
-   - **Límite:** dentro de la cabina el diésel lo deja medio sordo y no puede usar las alas, así que para matar tiene que salir. El camión se puede dañar, atascar, volcar o robar. Robarlo activa su territorialidad.
+   - **Límite:** dentro de la cabina el diésel lo deja medio sordo y no puede usar las alas, así que para atacar a pie tiene que salir. El camión se puede dañar, atascar, volcar o robar. Robarlo activa su territorialidad.
 8. **Comer.** Tiene hambre de verdad. El taller también es su despensa. Lo que lleva allí, una parte se come y otra parte la trabaja.
 
 ### 3.5 Lo que no puede hacer y por qué (las debilidades)
@@ -190,7 +190,7 @@ Primero por el sonido y por sus obras. Después como silueta inmóvil a distanci
 
 ### El conductor de la Siete · El Carroñero (revelado en el acto III)
 - **Lo que ve el jugador durante la persecución:** luces, motor, polvo y una silueta detrás del cristal sucio, encorvada, demasiado alta para la cabina. La luz del salpicadero no le alcanza la cara.
-- **La primera lectura:** el jugador puede pensar que es un hombre del pueblo; Nico pregunta si es Abel. La silueta escucha la pregunta por la ventanilla abierta, ladea la cabeza y sube el volumen de la canción.
+- **La primera lectura:** el jugador puede pensar que es un hombre del pueblo; Nico pregunta si es Abel. El conductor no reacciona de forma perceptible; el reflejo del cielo oculta su rostro.
 - **Por la radio CB:** el camión solo emite dos golpes.
 - **Su intención real:** no es cerrarles el camino al pueblo, sino **llevarlos** por el recorrido que preparó: el campo de Abel, la carretera y la estación donde Tomás desapareció. Los Ibarra no huyen de él: van exactamente adonde él quiere.
 - **El descubrimiento (acto I, §6.1 I-c):** desde la FM 9, a 350 metros y a plena luz (16:00), Lucía y Nico ven a una figura oscura, en la sombra de los álamos, arrojar fardos desde la Siete a un foso de la desmotadora. No le ven la cara, no pueden juzgar su escala y no entienden qué son los fardos. El destello del sol en la cámara los delata: la figura se detiene, gira lentamente hacia ellos y empieza la persecución.
@@ -213,7 +213,7 @@ Primero por el sonido y por sus obras. Después como silueta inmóvil a distanci
 ### Ayudante Marta Reyes · 45 · ambigua
 - **Quién es:** la única agente de guardia esa noche. Nació en Gilead y sabe más de lo que admite.
 - **Qué hace:** cumple la costumbre "para que nadie más salga herido". En el acto III encierra a los hermanos en la capilla "por su seguridad".
-- **Su giro:** en el acto IV puede cambiar de bando, según lo que el jugador le muestre y cómo la trate.
+- **Su giro:** en el acto IV puede cambiar de bando, al confrontar las consecuencias de su encubrimiento; su decisión se demuestra con acciones y no con un medidor de simpatía.
 
 ### Personajes de fondo
 - **Pilar Velasco, 86:** madre de Celso y la única que recuerda 1931.
@@ -665,85 +665,113 @@ Entre tramos hay respiros de 15–30 s con la carretera vacía, que son los más
 
 ---
 
-## 7. La noche (actos III–VI)
+## 7. La noche (actos III–VI) — propuesta de cierre v10
 
-### III · Lo que hay debajo
-**Por qué:** la seguridad que ofrece el pueblo es una trampa. Lucía encuentra a alguien a quien rescatar a costa de sí misma, y el misterio de Tomás se hace más hondo, no más claro.
-- Reyes los lleva a la capilla de San Isidro, a las afueras, en lugar de al pueblo. Lo hace "porque es piedra y tiene puerta de roble". Los deja dentro y cierra con llave desde fuera.
-  - **Reyes:** «Hasta las seis. Lo siento de verdad.» / "Until six. I really am sorry."
-  - Es la primera traición clara de alguien con uniforme.
-- Desde el campanario, la única ventana a la que se llega, Lucía ve a medio kilómetro la **desmotadora de algodón abandonada** de 1926. Es **la misma desmotadora que vieron desde la carretera**, ahora vista desde el otro lado. El foco amarillo del patio vuelve a estar encendido sobre el foso. Lucía piensa que el hombre del camión está allí. Por la radio de la patrulla, que Reyes olvidó en la sacristía, se oye a una mujer susurrar en el canal de la cuadrilla: «¿Abel? Abel, ¿eres tú? Estoy abajo.» Es Inés.
-- *Por qué van:* Lucía podría quedarse encerrada hasta las seis, que es lo que el pueblo quiere. Va porque alguien está vivo, y porque quiere verle la cara al hombre del camión. Bajan del campanario por la cuerda de la campana, que suena una vez.
-- La desmotadora es **el taller** de la criatura (§3.6). Lucía recorre setenta años de sus obras: la mesa de domingo, el coro y el retablo de la cosecha. Abel está en la prensa, a medio coser, y es la primera vez que el jugador entiende qué hace con los cuerpos. Por último aparecen **las tres sillas** frente a la ventana: una figura con la chaqueta de Tomás y la cara tapada, dos sillas vacías y la foto de los hermanos clavada con una aguja de colchonero.
-  - *Por qué:* es la escena central del misterio de Tomás. Lucía no puede saber si la figura es él, y no se atreve a levantar el saco. El jugador puede intentarlo, pero en ese momento se oye la Siete arrancar en el muelle, maniobrar y dar marcha atrás hasta la puerta de la nave, y hay que esconderse. **La duda es parte de la obra:** él quiere que Lucía no lo sepa.
-- **III-c · El conductor (la revelación).** Escondidos en el altillo de las balas, entre el algodón, Lucía y Nico miran hacia abajo, a la puerta abierta de la nave. Es una escena dirigida, pero el jugador conserva la mirada y puede apartarla.
-  1. La cisterna queda parada con el motor al ralentí y los faros de trabajo apuntando dentro de la nave, contra el polvo de algodón suspendido.
-  2. **La puerta de la cabina se abre.** Lo que baja no es un hombre. Se despliega más alto que la cabina y apoya un pie y luego el otro con un peso que hace crujir la grava del muelle.
-  3. Sube por la escalerilla del depósito sin usar las manos más que para equilibrarse y abre la escotilla. **Saca un cuerpo envuelto en arpillera** y lo deja caer al muelle. Por la gorra que asoma, es el camionero de grano que vio a Abel pedir ayuda y aceleró: haber mirado hacia otro lado no lo protegió. Lo arrastra con una mano, sin esfuerzo, hacia el foso.
-     - Ahora, a diez metros y bajo el foco, Lucía ve lo que desde la carretera no pudo ver: **lo que arrojaba al foso eran cuerpos, y la figura no era un hombre.**
-  4. Vuelve al camión. Antes de subir se detiene, olfatea el aire hacia el altillo y escucha. Los hermanos no respiran. **Sube a la cabina**, cierra la puerta y la luz del salpicadero le dibuja la silueta encorvada contra el techo: **la misma silueta que vieron en la FM 9**.
-  5. La Siete se aleja hacia los campos con los faros apagados.
-  - **Nico** (muy bajo): «Era él. En la desmotadora. En la carretera. Todo el tiempo era él.» / "It was him. At the gin. On the road. It was him the whole time."
-  - **Lucía:** «Nos dejó ir. Sabía dónde íbamos a estar.» / "He let us go. He knew where we'd be."
-  - *Por qué aquí:* lo que vieron sin entender en el acto I (§6.1, I-c) se completa a diez metros. Las dos amenazas de la noche (el camión y la criatura) se vuelven una sola, y la persecución del acto I cambia de sentido en la memoria del jugador. Ahora entienden que no huían de un hombre del pueblo: los estaban **llevando**.
-  - **Inés** está atrapada en el foso de semillas, bajo la nave, con la pierna rota. No está muerta porque él tenía otra presa en el depósito; es reserva, no cebo. Para Lucía no hay diferencia.
-- **Elección I:** sacar a Inés, que tiene la pierna rota, o ir a buscar ayuda y volver.
-  - Sacarla es lento y ruidoso, y la IA lo escucha.
-  - Volver a por ella es más rápido, pero al regresar solo queda su zapato, y su destino se decide en el acto V según lo que haga el jugador.
-- **La segunda cinta de Tomás** aparece en el regazo de la figura de la primera silla y es ambigua a propósito. **Nadie sabe si está montada.** Tomás está en los túneles y está vivo. Dice que el temporero escapó, que él no puede salir del foso y que va a "seguir el canal hasta el elevador". La cinta se corta con dos golpes.
-  - *Lectura del jugador:* quizá Tomás salió; quizá no.
-- **Salida:** por el canal de descarga de la desmotadora, que da al canal de riego. Hay que recorrer en la oscuridad un tramo donde el agua baja y la criatura espera. Arriba, a lo lejos, se oye el diésel de la Siete volviendo por el camino de la desmotadora.
+**Decisión del propietario (17 dic):** la criatura gana. Uno de los dos protagonistas muere trágicamente y El Carroñero se lo lleva; el último plano confirma que se está alimentando de él. No existe un final en el que ambos se salven o se derrote al Carroñero. **Decisión de escritura propuesta, pendiente de Ignacio:** Nico es quien muere, Lucía quien sobrevive. El destino de Tomás se resuelve lo suficiente para entender la invitación, sin convertirlo en protagonista ausente de toda la campaña. Se mantiene la desmotadora como taller/despensa y la capilla como falsa protección (localizaciones de v9; ubicación definitiva pendiente de propietario). No se modifica la apertura ya aprobada. La última noche no es una misión de derrotar al monstruo: es una historia de dos hermanos que intentan volver a casa y solo uno lo consigue.
 
-### IV · El pueblo cierra las puertas
-**Por qué:** la amenaza humana tiene cara, y conocerla duele porque se entiende. El tema se pone a prueba con un culpable.
-- Gilead a medianoche: todas las ventanas cerradas y espantapájaros en cada porche. Nadie abre. Desde dentro, alguien golpea dos veces la puerta: **"vete"**.
-- El Last Light es el único sitio con luz. Detrás está aparcada la camioneta de Celso, con una barrera de obra del condado en la caja, la llave del transformador del pivote de Abel en el contacto y el walkie de la cuadrilla en el asiento. Es la revelación por evidencia, no por diálogo: el que cortó la luz, cerró el puente y contestó con dos golpes a Abel es un hombre.
-- Dentro está **Celso Velasco**, con el antebrazo cosido con cordel de empacar en puntadas perfectas (§4). No se lo cosió él. No huye.
-  - **Celso:** «Abel era mi compadre. Bauticé a su hija, que en paz descanse. Lo elegí yo, porque si no lo elegía yo, lo elegía él. Y él elige niños.» / "Abel was my compadre. I baptized his girl, God rest her. I chose him, because if I didn't choose, it would. And it chooses children."
-  - Lo que Celso cree no es verdad, pero él lo cree.
-- **Pilar Velasco**, la madre de Celso, cuenta 1931: la primera vez, la primera ropa y cómo el pueblo decidió que "uno de fuera" era un precio justo.
-  - **Pilar:** «No lo inventamos para él. Lo inventamos para nosotros. Para poder dormir.» / "We didn't make it up for him. We made it up for us. So we could sleep."
-- Reyes aparece. Según lo que el jugador le muestre (las cintas o el cuaderno de turnos) y cómo la trate, se une a Lucía o se queda en su coche con las luces apagadas.
-- **Elección II:** la criatura llega al Last Light porque la costura de Celso era una cita, y viene a terminar lo que firmó. Hay que decidir si se deja a Celso fuera, aplicándole la costumbre, o se le mete dentro, arriesgando a todos.
-  - No hay juicio en pantalla.
-  - Las consecuencias llegan en los actos V y VI: Celso, vivo y dentro, es quien sabe arrancar el elevador.
+### III · Lo que hay debajo (19:50–22:40; 30–40 min jugables)
+**Emoción:** alivio falso → encierro → descubrimiento → rescate desesperado. **Objetivo humano:** encontrar ayuda y dejar la zona antes de que llegue la criatura. **Game loop:** exploración e interacción física → infiltración en espacio vertical → extracción de una persona.
 
-### V · Los campos
-**Por qué:** la criatura deja de rondar y caza. Nico deja de mirar para actuar.
-- La Siete embiste marcha atrás la puerta trasera del Last Light, y la criatura se lleva la cámara de Tomás del cuello de Nico **con delicadeza, como quien recupera un regalo**. Es la segunda marca sobre la familia, ahora sobre Nico. Poco después, la luz roja de grabación aparece encendida en un espantapájaros en medio de un maizal de varios kilómetros. **La cámara está grabando:** él quiere tener la cara de Nico cuando llegue.
-- Nico va a por ella: la cámara es lo único que le queda de Tomás. Lucía va a por Nico.
-- **Juego abierto:** los campos son un espacio grande con pivotes que se pueden encender (agua en movimiento, ruido y tiempo limitado), caminos de tierra, el canal, molinos y vehículos abandonados de la cosecha, como una cosechadora. La Siete patrulla los caminos con los faros apagados. Hay muchas rutas y ninguna segura.
-- **Robar la Siete:** si la criatura deja la cabina para cazar a pie, Lucía puede llevarse el camión. Es pesado y lento, el depósito vacío retumba y el olor es insoportable, pero no la pueden empujar. **Él lo persigue en estado de territorialidad, que se vuelve agresividad (§3.2):** la persecución del acto I, invertida. Abandonarlo a tiempo es una decisión.
-- **Inés:** si quedó en el túnel, aparece aquí, viva y escondida en una tolva. Rescatarla tiene un precio en tiempo y en ruido.
-- **Nico encuentra la cámara.** Rebobina: la cinta tiene su propia cara, grabada mientras corría por el maizal buscándola, y al final, girado hacia la lente, **el rostro de la criatura, de cerca, ladeado**. **Nico deja la cámara en el suelo** para ayudar a Lucía o a Inés a cruzar el canal. *(Es su arco: lo hace sin que se lo pida el juego; es una escena dirigida dentro del juego abierto.)*
-- A las 3:40, la radio anuncia que el frente frío "ha cruzado Amarillo". Falta poco y nadie sabe cuánto.
+**III-a · La capilla.** La patrulla de Reyes llega a la capilla de San Isidro por el camino del distrito. El pueblo parece al alcance; la puerta de roble y las luces del coche hacen que el jugador se sienta protegido. Reyes dice que debe ir a asegurar la salida de Gilead.
+- **Reyes:** «Aquí no les va a pasar nada. No abran a nadie.» / "Nothing will happen to you here. Don't open the door for anyone."
+- Cierra por fuera. Desde dentro, Lucía oye las llaves, luego los dos golpes de la costumbre y el coche partir. No hay explicación inmediata. Nico prueba el picaporte; la puerta pesa y no cede. Lucía puede recorrer la nave, el coro y la sacristía sin buscar llaves dispersas.
+- La radio que Reyes dejó para recibir instrucciones emite una mujer que pide ayuda en el canal de la cuadrilla. Desde el campanario se ve el mismo patio de la desmotadora del acto I, ahora con un foco de trabajo. La voz tiene miedo, no imita a Tomás; responde a preguntas y dice que Abel no volvió.
+- **Lucía:** «¿Dónde estás?» **Inés:** «Abajo. No puedo subir.» / "Where are you?" "Down below. I can't climb out."
+- Salida por la galería lateral de mantenimiento/campanario: Nico sostiene la cuerda, Lucía baja primero y le indica dónde apoyar. Acción única que enseña cooperación física; ninguna secuencia de encontrar tres cosas. Si hacen ruido, se oye un camión en el camino y cambia el recorrido de infiltración, no una muerte automática.
 
-### VI · Norther
-**Por qué:** el pueblo, el culpable y los hermanos tienen que hacer lo que la costumbre impedía: salir juntos. Y Lucía tiene que saber qué le pasó a Tomás.
-- **El elevador de grano de Gilead** es el edificio más alto del condado y el lugar alto y cerrado donde la criatura pasa el día (§3.5). Lo indicaba la segunda cinta de Tomás.
-- Arriba, en la galería de cintas transportadoras, está **la obra que él quiere terminar al alba**: las tres sillas, trasladadas desde la desmotadora. Allí se revela la verdad sobre Tomás.
-- **El clímax:**
-  - Faltan veinte minutos para el viento. Si conserva la Siete, la criatura lleva a Nico en el depósito hasta el pie del elevador, y Lucía la persigue por la FM 9: el acto I, del revés. Si perdió el camión, se lo lleva volando a ras de maíz, más despacio y herida.
-  - Lucía debe llegar arriba del elevador, sacar a Nico y bajar.
-  - Si Reyes es aliada, enciende las sirenas y los faros de la patrulla y llama casa por casa. Si Celso vive, arranca las cintas y los ventiladores de aireación del silo, y el ruido y el aire forzado ciegan a la criatura en el interior.
-  - Cuantos más aliados se han conservado, más herramientas hay. **Sin aliados, es posible pero brutal.**
-- **El frente frío llega** (4:50–5:20, según el ritmo de la partida): una pared de polvo, el viento de golpe y todos los cultivos del condado moviéndose a la vez. La criatura se retira, sin morir.
+**III-b · El taller.** Entran por el lado de las balas de algodón. La misma arquitectura vista desde la carretera ahora se entiende: patio de descarga, foso, prensa, desmotadora, galería superior y canal. La Siete no está. El jugador encuentra restos y composiciones macabras en las sombras: la mesa, el coro, víctimas de varias décadas y Abel reconocible a distancia por un objeto personal intacto. No se necesita mostrar el acto de cortar ni material gráfico explícito para comprender lo sucedido. El modo de contenido reducido mantiene la evidencia legible.
+- La prensa y la galería exigen desplazamiento físico: agacharse bajo una cinta, mantener una puerta corrediza para Nico, atravesar una estructura inestable. El lugar es un mapa consistente, no un laberinto de salas clonadas.
+- Las tres sillas están frente a una ventana. Una figura lleva la chaqueta de Tomás; las otras están vacías. En una pared está la foto real de los hermanos. **Esto es la prueba de que los estaba esperando.** Sin que el juego confirme quién ocupa esa silla, Lucía se aproxima; Nico oye el diésel y le pide que se esconda. La inspección opcional no desbloquea un coleccionable obligatorio ni revela prematuramente el rostro.
+- **Nico:** «Lu. La foto es nuestra.» / "Lu. That's our picture."
+- Lucía puede decidir si prioriza a Nico, la foto o la ruta de salida; el encuentro posterior no borra su elección, cambia su posición inicial y lo que sabe.
 
-### Destino de Tomás (verdad de guion, reservada para el acto VI; propuesta)
-Tomás salió del foso de la desmotadora la noche de 2002 con el temporero y lo llevó hasta el elevador. Ninguno de los dos vio el alba: la criatura los dejó llegar, porque quería que Tomás creyera que lo había salvado.
-- En la galería superior del elevador, Lucía encuentra su última cinta. Tomás está herido y tranquilo, y habla a la cámara para sus hermanos. Dice que no culpa a Lucía, que se bajó de la camioneta porque quiso grabar esa noche, y que dejó la cámara a la vista "para que alguien termine de grabar".
-- **La cámara del porche no la llevó Tomás: la llevó la criatura**, la semana del aniversario, con una cinta del campo de Abel grabada por él mismo. Era su invitación para completar la obra de los tres hermanos.
-- **La figura de la primera silla no es Tomás.** Es el temporero que Tomás intentó salvar, vestido con la chaqueta de Tomás: el último chiste del Carroñero, que dejó a Lucía toda la noche sin saberlo.
-- **No se muestra el cuerpo.** La certeza es emocional, no forense. *(Ignacio puede decidir mantener una puerta abierta para continuar la historia; la cinta lo admite si se corta antes de su última frase.)*
+**III-c · El conductor (revelación conservada de v9).** Desde el altillo, el jugador controla la mirada. La Siete maniobra en el muelle con sus faros encendidos; el Carroñero baja de la cabina por primera vez al alcance de ambos, más alto que la puerta, y descarga un fardo. Se mueve con fuerza, sin poses para el espectador. Vuelve a la cabina, se sienta y conduce: el mismo vehículo, la misma silueta que vieron en la FM 9. Esta confirmación ocurre **aquí, no en acto I ni II.** Si el jugador mira a otra parte, Nico reacciona y el coche permanece visible al partir; no se obliga a reproducir un plano.
+- **Nico:** «Era él. En la carretera. Era él.» / "It was him. On the road. It was him."
+- **Lucía:** «Y sabía dónde acabábamos.» / "And it knew where we'd end up."
+- El recuerdo de la persecución cambia: los estaba guiando hacia el territorio preparado. Su hambre y la necesidad de descargar explican que no cazara a ambos inmediatamente. El sonido de su motor se aleja por una ruta física.
 
-### Finales
-| Final | Condición | Cierre |
+**III-d · Inés.** La encuentran atrapada en el foso de semillas, con una pierna lastimada. No pertenece a la familia ni es un cebo sobrenatural; buscaba a Abel porque él no volvió a casa. Tiene voluntad, conoce las instalaciones y sabe cuándo el motor de la Siete regresa. Nico puede ayudar a levantarla. Lucía debe escoger una ruta práctica: elevarla por plataforma de mantenimiento con ayuda de Nico, sacar a los tres por el canal de servicio o evacuar primero para buscar un medio de levantarla. El resultado depende de ruido, distancia y decisiones durante la huida, **no de una moralina binaria ni de que el juego diga que la tercera opción es la correcta.**
+- Si sale con ellos, Inés será guía y voz activa en los actos IV–V. Si queda atrás, reaparece viva escondida en el acto V si tuvo una ruta que le permitió salir del foso; si no, habrá evidencia coherente de su desaparición. No se teletransporta ni se garantiza su supervivencia.
+- La segunda cinta de Tomás está junto a la primera silla. Nico ve un fragmento: Tomás y otra persona buscando el elevador un año atrás. La grabación se corta antes del desenlace. Debe poder omitirse la reproducción; el diálogo de Nico explica lo indispensable. El jugador no necesita reunir un número fijo de cintas.
+- La extracción termina cuando cruzan la compuerta del canal, con la criatura siguiendo un sonido o entrando al taller. Lucía y Nico salen a la carretera de servicio hacia Gilead. **Checkpoint III:** estado de Inés, evidencia vista/recogida, heridas y ruta de escape.
+
+### IV · El pueblo cierra las puertas (22:40–00:50; 35–45 min jugables)
+**Emoción:** esperanza → indignación → miedo a los humanos → retorno de la amenaza. **Juego:** conversaciones situadas, rutas, refugios físicos y decisión bajo presión; no una búsqueda de tres llaves ni una lista de barricadas cronometradas.
+
+**IV-a · Gilead.** Calles amplias, luz de porches y comercios antiguos; todas las casas tienen un espantapájaros. Hay evidencia de gente despierta detrás de las cortinas, pero nadie contesta. Si tocan las puertas, los dos golpes humanos significan que se marchen. Una familia deja un vaso de agua en el alféizar y cierra; no todos son caricaturas malvadas. El jugador puede explorar o dirigirse al Last Light, único lugar con luz y personas. Inés, si está presente, conoce una entrada lateral; si no, la puerta de servicio y un letrero indican el mismo local, sin solución arbitraria.
+
+**IV-b · La prueba.** En el coche de Celso se ven la llave identificada del transformador del pivote y las notas del cierre del camino, junto al walkie. En la oficina del diner hay una copia del registro del distrito que desmiente el turno sin incidencias. Nico une la evidencia sin una pantalla de acertijos. Si el jugador no mira el coche, Inés reconoce los materiales de la cuadrilla o Celso admite la verdad; las pruebas opcionales fortalecen lo que se podrá entregar después.
+- Celso aparece herido, con el cordel de la firma bajo su venda. No es quien conduce ni manda al monstruo. Confiesa que abandonó a su amigo por miedo y que ayudó a aislar la carretera.
+- **Lucía:** «Era tu amigo.» **Celso:** «Nunca pensé que me tocaría elegir a alguien que conocía.» / "He was your friend." "I never thought I'd have to choose someone I knew."
+- **Inés (si vive):** «Abel no era un pago. Era una persona.» / "Abel wasn't a payment. He was a person."
+- Pilar confirma que desde 1931 intentan negociar con algo que nunca aceptó sus reglas. Una composición antigua y el registro de nombres del distrito prueban que vecinos también desaparecieron. La criatura aprovecha su complicidad, pero no obedece el ritual. No explicar su origen biológico ni sobrenatural: queda como misterio del mundo.
+
+**IV-c · Reyes.** Llega sola. Reconoce lo que hizo: cerró la capilla porque creyó que detener a los hermanos evitaría que la criatura entrara al pueblo. No debe ser redimida con una barra de simpatía o un diálogo correcto. Puede ver que las supuestas reglas fallaron (Abel, la evidencia, alguien rescatado) y decidir romperlas. Su redención propuesta es una acción: abrir el acceso a Gilead, informar a autoridades externas y usar la patrulla para que otros escapen. Si el jugador no confía en ella, puede mantener distancia, exigir que ayude por radio o aceptar su vehículo; no obliga a perdonar ni borra su culpabilidad.
+- **Reyes:** «Cerré una puerta que debía haber abierto.» / "I locked a door I should have opened."
+- No se resuelve con un discurso sentimental: está dispuesta a actuar. Si no coopera, los protagonistas conservan una salida alternativa por los campos, menos segura.
+
+**IV-d · Last Light.** La Siete se aproxima desde la calle. Primero vibra el cristal y se oye el motor; no se ve al conductor de inmediato. Un golpe daña físicamente la puerta posterior, luces oscilan y se corta la música de la radio. No hay ronda de defender ventanas. Los supervivientes deciden y colaboran: mover equipo pesado para ganar segundos, abrir una salida por almacén o sacar a otros con la patrulla. El Carroñero entra en territorialidad/agresividad y sigue a quien le arrebata su presa u objetos. La Siete tapa una salida pero deja otras que el jugador puede usar.
+- Celso está expuesto junto a la puerta y ha perdido su llave. No es obligatorio salvarlo para lograr un final "bueno": ayudarlo cuesta una ruta y tiempo, pero proporciona conocimiento del elevador. Si el jugador lo deja, no se le llama moralmente malo; consecuencias visibles después. Reyes puede salvarlo por su cuenta si actuó, sin que el juego haga trampa con teletransportes.
+- El Carroñero toma la cámara de Tomás de Nico durante la confusión y desaparece por la zona de carga. **Único acto deliberado de sadismo de este bloque:** toma algo que sabe que los hermanos necesitan. No hay serie de risas ni burlas.
+- **Final de acto:** las salidas al norte están bloqueadas y el pueblo ya no protege a nadie. Parten por una carretera agrícola hacia el elevador; el recuerdo de la cinta de Tomás es su razón para elegirlo, no un marcador mágico. **Checkpoint IV:** supervivientes, decisión de Reyes, Celso y evidencia.
+
+### V · Los campos (00:50–04:25; 35–45 min jugables)
+**Emoción:** peligro abierto, esperanza de recuperar el control y nueva pérdida. **Juego:** combinación de locomoción, sigilo, decisiones de ruta, persecución opcional y coordinación entre personas. Un territorio que se aprende por la geografía, no un conjunto de objetivos en serie.
+- El mapa conecta huellas de ruedas, pivotes con agua, acequias, caminos de servicio, una tolva y vías ferroviarias hacia el elevador. Señales de luz y sonido permiten orientarse. El frente frío se anuncia por radio desde el acto I, pero **no es una cuenta regresiva de muerte automática.** Las secuencias de llegada al amanecer se sincronizan mediante hitos narrativos, de forma que explorar no cause un fracaso invisible.
+- La Siete patrulla físicamente caminos. El Carroñero sale para buscar y atacar a pie o desde el aire cuando tiene una línea de visión/ruido creíble. El agua, polvo y ruido de pivotes cambian percepción y movilidad, sin hacer al jugador invulnerable; no hay un contador de tres usos.
+
+**V-a · La cámara.** Nico ve el piloto rojo en el campo y reconoce su cámara. No se lanza irresponsablemente simplemente porque el guion exige una captura. La necesita para preservar la única evidencia y localizar el camino del elevador; él y Lucía acuerdan seguir juntos. Al alcanzarla, ven que está grabando. Al revisar brevemente la cinta encuentran una toma de su propia huida desde una distancia imposible de atribuir a otra persona; el jugador puede interrumpir. El Carroñero estaba allí. Nico apaga el visor para ayudar a Lucía a cruzar o levantar a Inés, y deja la cámara cuando sostenerla impediría sostener a alguien. Su arco culmina sin discurso: deja de filmar por miedo y actúa.
+- **Nico:** «Luego volvemos. Dame la mano.» / "We'll come back. Give me your hand."
+- Si Inés no está con ellos pero logró escapar, su voz o señales desde la tolva indican una ruta para ayudarla. Es una oportunidad real, no un rescate por coleccionar un objeto.
+
+**V-b · La Siete (opcional real).** El Carroñero puede abandonar su cabina al tener el oído enmascarado por los pivotes o al salir a defender su terreno. Lucía puede robar la Siete para cruzar los caminos cargados, o conservar un vehículo humano. El camión es pesado, tiene poca capacidad en curvas y daños persistentes; a cambio permite abrirse paso por terreno irregular. Si lo roba, el Carroñero se enfurece y la persigue físicamente; el jugador puede abandonarlo y guardar distancia. No aparece en otra ruta por teletransporte ni tiene que conducir dos vehículos a la vez.
+- Conserva una persecución vehicular fuerte de día como pieza principal. Esta inversión nocturna utiliza terreno, peso y visibilidad de manera diferente; no repite obligatoriamente la misma serie de impactos.
+
+**V-c · La última separación.** A las puertas del elevador, el Carroñero corta la ruta hacia la carretera estatal. Lucía y Nico quedan separados cuando la estructura de una pasarela de carga cede después de un ataque; Nico ayuda primero a que Lucía y cualquier herido alcance el tramo firme. Se queda en la plataforma inferior. La criatura lo captura mientras Lucía intenta alcanzarlo. La secuencia tiene espacio jugable y peligro real hasta el punto de no retorno; no se promete un ramal en el que intervenir a tiempo salve a Nico definitivamente. Su decisión nace de lo que aprendió de Tomás, no de un acto torpe o de un temporizador oculto.
+- Si la Siete sigue en manos de la criatura, se lleva a Nico por la ruta de servicio dentro de la cisterna, y Lucía la sigue con el vehículo que pueda conseguir (incluida la patrulla si Reyes está). Si la Siete está perdida o inutilizada, lo lleva por el campo con las alas hasta una abertura del elevador mientras la ruta terrestre queda visible. El cambio es consecuencia de una decisión anterior, no un nuevo acertijo.
+- **Lucía:** «¡Nico! ¡Espérame!» / "Nico! Hold on!"
+- En ese momento el frente se acerca. La sangre fría de Lucía se convierte en urgencia. **Checkpoint V** al llegar al perímetro del elevador, antes de entrar; no obliga a repetir kilómetros de cacería.
+
+### VI · Norther (04:25–amanecer; 20–30 min jugables)
+**Emoción:** esperanza desesperada → revelación de Tomás → intento de rescate → derrota trágica. **Objetivo:** llegar a Nico y salir antes del alba. **Verdad de la historia:** no ganar un combate. El Carroñero consigue lo que quería. El jugador puede salvar a quienes siguen a su lado y entregar evidencia; **no salvar al protagonista secuestrado en esta versión propuesta**. Esta es una tragedia de supervivencia, no un final por fallar un QTE.
+
+**VI-a · El elevador.** El elevador de Gilead tiene fosos, una galería de cintas y escaleras exteriores. Desde abajo se oye a Nico pedir ayuda de verdad, sin reproducciones de voz. La criatura aguarda en su zona alta y cerrada, donde puede alimentarse fuera del viento. Ya no juega: territorialidad, hambre y prisa.
+- Dos recorridos físicamente coherentes convergen en la galería alta: escalera de mantenimiento y plataforma de carga. Celso, si vive, puede abrir o energizar mecanismos desde el cuadro principal; sin él, la ruta de escaleras sigue disponible y exige atravesar zonas más expuestas. Reyes, si cooperó, distrae con la patrulla y pide ayuda externa, no se convierte en heroína invulnerable. Inés, si vive, guía a supervivientes al camino de servicio y cubre salidas. Las contribuciones no son necesarias para un "final correcto"; alteran cómo se alcanza el clímax.
+- Los ventiladores y las cintas industriales producen turbulencia y ruido. El jugador puede utilizarlos para ocultar movimientos, controlar una pasarela o forzar una retirada momentánea. No hay una barra de vida del monstruo, un puzzle de "trae tres fusibles" ni interruptores que lo maten. La amenaza de su peso, su capacidad de trepar y volar y el riesgo de maquinaria son parte de la escena.
+
+**VI-b · Tomás (resolución propuesta; no es un segundo protagonista jugable).** La historia no necesita que la criatura haya reservado meticulosamente tres personas durante años. Tomás es el hermano perdido cuya cámara atrajo a Nico y a Lucía y cuya culpa familiar mantiene la búsqueda. En lo alto encuentran su última cinta: prueba que el año anterior intentó salvar al temporero y llegó hasta el elevador. Se oye que dejó un mensaje voluntario a sus hermanos antes de que algo lo alcanzara.
+- **Tomás (cinta):** «Lu, no fue culpa tuya. Nico, no tienes que venir a buscarme.» / "Lu, it wasn't your fault. Nico, you don't have to come looking for me."
+- La figura de la silla que llevaba su chaqueta era el otro hombre. La identificación se entiende a través de la cinta y una pertenencia inequívoca, no mediante un monólogo de la criatura. El mensaje de Tomás es auténtico: otras voces de la noche fueron montajes, pero esta grabación continúa sin salto y empata con los hechos ya vistos. La cámara del porche la devolvió la criatura; no era una petición de auxilio. Tomás no desencadena una misión de buscar su cuerpo en el final.
+- **El destino definitivo de Tomás queda sin confirmación forense en este borrador:** la historia proporciona cierre emocional y evidencia de que no salió aquella noche, pero no afirma que esté vivo ni abre una misión de secuela. El jugador entiende quién manipuló la búsqueda. Ignacio puede decidir aclarar su muerte en el epílogo sin cambiar la trama principal.
+- El mensaje dura segundos, no suspende el peligro. Puede no reproducirse en ese momento: Lucía reconoce un objeto y la cinta queda en su poder, y el cierre se reproduce al salir si es posible. Rescatar a Nico es la prioridad, no inspeccionar una pista.
+
+**VI-c · El rescate que llega demasiado tarde.** Lucía localiza a Nico vivo, lo libera de la estructura donde quedó atrapado y juntos avanzan hacia la salida de carga. Durante unos segundos la situación parece salvable. Nico no hace un sacrificio deliberado conveniente para el guion: **la criatura los alcanza.** Al cruzar una unión elevada, el Carroñero emerge desde un conducto lateral al que tiene acceso físico, se apoya en la barandilla y bloquea el paso. Nico empuja a Lucía fuera del alcance inicial. El Carroñero lo agarra; la unión dañada cede bajo su peso y corta la línea directa entre ambos. Lucía puede intentar seguirlo por la pasarela hasta que cae una sección y el camino desaparece. Otras rutas son visibles, pero no permiten alcanzarlo a tiempo; la distancia y las condiciones del lugar, no una pared invisible, lo hacen imposible.
+- **Puesta en escena:** conservar la mirada del jugador mientras Nico pide ayuda; no quitar el control mucho antes ni ofrecer una decisión falsa. Breve acto dirigido solo en la separación, con señales y consecuencias físicas claras. El desenlace es el mismo si el jugador llegó ileso o herido: el antagonista es más fuerte y esta vez no lo deja escapar. No presentar la pérdida como un castigo por mala habilidad, por haber dejado a Celso o por no recoger cintas.
+- El Carroñero lo alza. La cámara del jugador queda en Lucía al otro lado de la estructura; la criatura retrocede hacia el interior del elevador y levanta a Nico, que opone resistencia. Se oye su voz alejarse. La criatura se lo lleva. **No hay risa en esta situación. Tiene hambre y ha ganado.**
+- El viento del frente empieza a mover polvo y hojas. Esto debilita su ventaja **fuera**, no le quita a Nico ni le impide alimentarse en un lugar alto, cerrado y protegido. Lucía intenta otra escalera, pero la estructura está dañada y el conducto al que se retiraron no es accesible desde donde está. Cualquier aliado sobreviviente le ayuda a llegar a un punto de salida. Si está sola, encuentra la ruta de servicio y se retira por su propia decisión porque ya no hay forma física de alcanzar al Carroñero. No se necesita un mensaje de victoria.
+
+**VI-d · Epílogo: amanecer.** Exterior frío, luz gris y campos moviéndose por primera vez en toda la historia. Lucía está viva pero ha perdido a Nico. El silencio del coche vacío recuerda la conversación diurna. Mira el asiento del pasajero sin pronunciar un monólogo; si rescató a Inés, ésta le acompaña en silencio. Reyes, si ayudó, contacta a la policía estatal y entrega o conserva las pruebas disponibles. Celso, si vive, queda expuesto ante quienes sobrevivieron; si no, su responsabilidad no desaparece. No afirmamos que toda la costumbre terminó ni que el condado se salvó. La retirada de la criatura por el viento no equivale a una derrota.
+- **Último plano (original, no interactivo):** corte desde la carretera al interior alto y oscuro del elevador, entre polvo y una franja de luz fría que entra por una abertura. El Carroñero está inclinado sobre el cuerpo inerte de Nico; **se lo ve alimentándose**. La distancia y el encuadre muestran la acción inequívocamente sin primeros planos anatómicos explícitos ni recreación de un plano de otra obra. El modo de contenido reducido conserva la silueta y sonido. No se necesita un susto final, un ojo a cámara ni música triunfal. Respira, vuelve a comer, y afuera el viento mueve el cultivo. Corte. **El Carroñero ganó.**
+- Esta escena confirma la muerte de Nico; no es un sueño, una cinta engañosa ni un truco para un final feliz. La criatura sigue existiendo. La tragedia está en el contraste entre la primera conversación en el coche y el último asiento vacío.
+
+### Variaciones del desenlace — una sola tragedia canónica
+No hay un final bueno que obligue a salvar al cómplice. Las decisiones modifican quién llega al alba, a quién logra Lucía ayudar, qué pruebas conserva, quién denuncia la costumbre y cuán difícil es entrar al elevador. Todas respetan la decisión del propietario: un protagonista muere y El Carroñero vence.
+
+| Variante de epílogo | Condición narrativa | Consecuencia visible |
 |---|---|---|
-| **Norther** | Inés y Nico vivos; Celso dentro (elección II) | Amanece con viento. Reyes abre la desmotadora y el condado ve setenta años de obras, y la Siete queda precintada por la policía estatal. Lucía entrega las cintas a la policía estatal. Último plano: el campo de Abel, sin espantapájaros. Fin de la costumbre. |
-| **Costumbre** | Celso fuera | Amanece. A Celso no se le encuentra. En su campo hay un espantapájaros con su camisa, cosido con cordel de empacar, saludando hacia el pueblo. Nadie dice nada, tampoco Lucía. El pueblo ha aprendido a elegir de otra manera. |
-| **Dos golpes** | Nico o Inés perdidos | Lucía, sola al alba en la estación, golpea dos veces el teléfono de servicio. No contesta nadie. Corte. |
+| **Testimonio** | Reyes se implica y llegan pruebas a una autoridad externa. | Lucía puede denunciar la complicidad; algunas víctimas serán identificadas. Nico no regresa. |
+| **Silencio** | Se pierde evidencia o el pueblo vuelve a encubrir. | Lucía sale con lo que pudo conservar; no se confirma si alguien creerá lo ocurrido. Nico no regresa. |
+| **Supervivientes** | Inés, Celso y/o Reyes sobreviven según sus acciones y ayuda del jugador. | Cambian acompañantes y diálogos, no el destino de Nico. Puede combinarse con cualquiera de las dos variantes anteriores. |
 
-El único final completo exige no abandonar a nadie, **incluido el culpable**. Es el tema convertido en sistema.
+La supervivencia de Lucía es la continuación del dolor, no una recompensa moral. **No mostrar estas variantes como medallas verdes o una puntuación de buenas acciones.**
+
+### Continuidad y preparación de producción (Andy)
+- Prólogo: Abel muere y se lo llevan volando al atardecer del jueves; el coche sigue volcado al día siguiente. Acto I: viernes, plena luz a las 16:00, figura en sombra, foso, La Siete, persecución interactiva sin revelación del conductor. Acto II: tensión de tarde a noche y primera visión corporal de los hermanos. Acto III: confirmación del conductor. Acto IV: complicidad humana. Acto V: cacería y abducción de Nico. Acto VI: tragedia al alba del sábado.
+- IDs de escena adicionales: `III_ChapelEscape`, `III_Workshop`, `III_DriverReveal`, `III_InesExtraction`, `IV_ClosedTown`, `IV_LastLightEvidence`, `IV_ReyesChoice`, `IV_DinerEscape`, `V_FieldHunt`, `V_Camera`, `V_TankerOptional`, `V_NicoSeparated`, `VI_ElevatorApproach`, `VI_TomasTape`, `VI_RescueAttempt`, `VI_Loss`, `VI_Epilogue`. Estos IDs son contrato narrativo propuesto, no assets o código Unreal ya creados.
+- Estados a transmitir en checkpoints: ubicación física/damage de la Siete, vehículo de Lucía, estado de Inés/Celso/Reyes, evidencia disponible, cámara recuperada/perdida y compromiso de Reyes. No un "medidor de bondad" ni una variable que permita salvar a Nico por haber completado recados.
+- Reglas de diseño: mostrar rutas posibles, consecuencias coherentes, momentos de calma real y encuentros que no se repiten; los fallos jugables permiten reinicio razonable. En la escena de muerte del protagonista el resultado es canónico y no un objetivo de victoria fallido. No afirmar que la decisión puede salvarlo si no se implementa una rama real.
+- La producción inicial sigue siendo el corte vertical de prólogo (5–7 min más vuelo y título) + acto I (11–15 min). La noche se desarrolla después de validar la apertura. Los rangos de v9 son estimaciones, no metas de rellenar minutos.
+- Control de continuidad: comprobar que la criatura y la Siete nunca están en dos sitios simultáneamente; si está al volante no puede perseguir a pie hasta salir. El tanque transporta cuerpos, por tanto las masas de cisterna llena/vacía de §9 son valores de ingeniería y no afirmación de que lleva 8.000 L de agua toda la noche. El viento y la luz son límites tácticos, no salvaciones mágicas.
 
 ---
 
@@ -776,7 +804,7 @@ El único final completo exige no abandonar a nadie, **incluido el culpable**. E
 | Datos medidos | 0–100 km/h en 9,1 s; 90–0 en 42 m (asfalto) y 56 m (grava) | 0–100 en 14,3 s; punta 143 km/h; 90–0 en 43,3 m | objetivo: punta 95 km/h; cabe justo en los caminos del distrito y rompe los bordes |
 
 - **La Siete sin conductor:** al salir la criatura, el camión mantiene el último acelerador y la última dirección, que se relajan en 1–2 s, y la física decide si sigue, se cala o se va a la cuneta.
-- **Carga variable:** cuando la criatura cae en la caja de la pickup, se aplica como una masa puntual de unos 140 kg sobre la suspensión trasera, con sus propios impulsos de agarre.
+- **Carga variable:** si la criatura cae en la caja de un vehículo en un encuentro que realmente lo incluya (no durante la persecución del acto I), se aplica como una masa puntual de unos 140 kg sobre la suspensión trasera, con sus propios impulsos de agarre.
 - **Daños persistentes** por zona: guardabarros, paragolpes, radiador, neumático y cristales. Un radiador roto limita el tiempo que queda de conducción.
 - **A pie:** puertas, palancas y compuertas con resistencia física y animación por fuerza; empujar, sujetar y forzar responden a esa resistencia.
 
@@ -800,7 +828,7 @@ El único final completo exige no abandonar a nadie, **incluido el culpable**. E
 - **Director de ritmo:** los respiros tienen una causa dentro del mundo: tiene que descargar, comer, mover la Siete o cambiar de territorio. Siempre tiene una trayectoria física y nunca se teletransporta.
 - **La Siete (conducida por El Carroñero; es el mismo agente, que entra y sale de la cabina):** estados `Vigilar` (parado en sombra o a oscuras), `Seguir`, `Bloquear hacia Gilead`, `Empujar hacia los campos`, `Atajar` (cortar el paso por caminos paralelos), `Deslumbrar` (faros de golpe), `Esperar con el motor en marcha`, `Bajar de la cabina` (fuera de la vista de los hermanos durante el acto I) y `Recuperar el camión`.
   - Durante el acto I, la cabina nunca se ilumina ni se ve desde un ángulo que revele al conductor.
-  - **I_PitSighting:** la figura de la desmotadora es la criatura en `Acecho`/trabajo, con una rutina de descarga (subir al depósito, sacar el fardo, arrojarlo al foso; arrastrar otro desde la caja de herramientas). Percibe el destello del sol en el objetivo y el parabrisas, y la pickup detenida, como estímulos a 350 m solo si el jugador graba más de 3 s, o si la pickup se detiene más de 8 s; si el jugador no se detiene, se usa el evento de paso. Entonces pasa a `Territorialidad` y apaga el foco (interacción con el mundo), sube a la cabina fuera del ángulo visible desde la FM 9 y sale con la Siete. La silueta queda ilegible por la distancia y por la sombra de los álamos con exposición adaptada al sol, sin filtros ni LOD especiales.
+  - **I_PitSighting:** la figura de la desmotadora es la criatura en `Acecho`/trabajo, con una rutina de descarga (subir al depósito, sacar el fardo, arrojarlo al foso; arrastrar otro desde la caja de herramientas). Percibe el destello del sol en el objetivo y el parabrisas, y la pickup detenida, como estímulos a 350 m solo si el jugador graba más de 3 s, o si la pickup se detiene más de 8 s; si el jugador no se detiene, se usa el evento de paso. Entonces pasa a `Territorialidad` y sube a la cabina fuera del ángulo visible desde la FM 9 y sale con la Siete. La silueta queda ilegible por la distancia y por la sombra de los álamos con exposición adaptada al sol, sin filtros ni LOD especiales.
   - Dentro de la cabina, su oído se reduce por el motor (§3.4.7).
   - El ritmo lo marcan la posición en la ruta y la dirección del jugador, no un número de golpes.
   - Nunca embiste de frente.
@@ -836,8 +864,7 @@ El único final completo exige no abandonar a nadie, **incluido el culpable**. E
 
 ---
 
-## 10. Decisiones abiertas para Ignacio
-1. ¿Te convence que la revelación de que la criatura conduce llegue al final del acto I (el salto desde la cabina), o prefieres alargar la duda hasta el acto II?
-2. ¿Te convence la verdad sobre Tomás de §7, o prefieres dejar la puerta abierta cortando su última cinta?
-3. ¿Reyes como traidora que puede redimirse, o completamente leal a la costumbre?
-4. El nombre del condado y del pueblo: ¿te convencen Harrow y Gilead, o prefieres otros?
+## 10. Decisiones y aprobación de Ignacio
+- **Cerrado por petición explícita:** muerte de Abel al atardecer y vuelo con su cuerpo; foso diurno, figura oscura, persecución diurna, identidad del conductor oculta en acto I y confirmada en acto III; criatura depredadora con sadismo ocasional y diseño original sin ropa de víctimas; al final uno de los protagonistas muere, la criatura lo lleva y se alimenta de él; el antagonista gana. No restaurar el autobús.
+- **Propuesto en v10:** Nico muere, Lucía sobrevive; Tomás explica la vuelta al condado y la culpa de los hermanos, con cierre emocional pero destino final no verificado; Reyes puede actuar contra la costumbre; Harrow/Gilead y la desmotadora taller/despensa se conservan de v9. El epílogo trágico varía según las decisiones y supervivencia de los secundarios, sin finales felices. Ignacio puede variar cuál de los hermanos muere, qué se confirma de Tomás y la ubicación del taller antes de dar el cierre por aprobado.
+- **Siguiente hito para Andy:** conservar el vertical slice de v9 hasta decisión de Ignacio. Este documento no es código Unreal, capturas o gameplay realizados. Revisar el cierre narrativo antes de implementar actos posteriores. La rama v9 queda intacta.

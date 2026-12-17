@@ -1,3 +1,5 @@
+> **17 dic · v10, propuesta de cierre:** leer [docs/STORY_BIBLE.md](docs/STORY_BIBLE.md). Ignacio pidió final trágico con victoria del Carroñero y muerte de un protagonista; propuesta: Nico. Preservar la apertura v9; Andy desarrolla Unreal. No implementar actos III–VI ni publicar main hasta validación de Ignacio. Esta rama solo contiene la revisión documental.
+
 # AVISO DE PRIORIDAD — 17 dic 2026
 
 Lee primero [docs/ROAD_OPENING_RESET.md](docs/ROAD_OPENING_RESET.md). El propietario rechazó el autobús v51a; el encargo actual es el prólogo rural + conducción y persecución física. Este aviso prevalece sobre todas las instrucciones anteriores del autobús descritas más abajo. Conserva el código antiguo en Git, no amplíes Bus 12 y no publiques main sin aprobación. El estado de esta rama es solo documentación; la implementación no ha comenzado.
