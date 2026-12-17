@@ -42,7 +42,7 @@
   face(x,z);forward(true);
   let count=0;
   until(()=>{
-   if(Math.hypot(x-P.pos.x,z-P.pos.z)<r||P.won)return true;
+   if(Math.hypot(x-P.pos.x,z-P.pos.z)<r||chap().id==='house')return true;
    if(count++%15===14)face(x,z)
   },'walk '+x+','+z,1200);
   forward(false)
@@ -55,7 +55,8 @@
   let seed=initial;
   Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   lines.push('route '+choice+(move?' walking':' still')+(stop?'':' Dani leaves'));
-  if(P.won)$('again').click();else $('busEscape').click();
+  if(S.running){pauseGame();toTitle()}
+  newRun();startChapter(chapterIndex('twelve'),'start');
   walk(.1,-3.3);useSpot('dispatch');
   until(()=>!cut,'dispatch');
   walk(0,3.65);useSpot('board12');until(()=>!cut,'coach');
@@ -94,17 +95,24 @@
    if(P.dead){until(()=>!$('over').classList.contains('hide'),'game over');$('retry').click();check(!P.dead&&coachDir.state==='settle','retry');}
    continue
   }
-  walk(-4,-55);walk(-30,-13);walk(-37,22,1);
-  const r=coachDir.summary();
+  walk(-4,-55);walk(-30,-13);
+  let together=false;
+  const summary=coachDir.summary;
+  coachDir.summary=()=>{
+   const result=summary();
+   together=Object.values(coachDir.people).filter(p=>result.alive.includes(p.name)).every(p=>p.fig.visible&&p.fig.position.distanceTo(P.pos)<10);
+   return result
+  };
+  try{walk(-37,22,1)}finally{coachDir.summary=summary}
+  const r=roll;
   lines.push(JSON.stringify(r));
-  const party=Object.values(coachDir.people).filter(p=>r.alive.includes(p.name));
   const expected=4-Number(move||!stop)-Number(choice==='horn');
-  check(P.won&&r.alive.length===expected,'reach the lit house with the expected passengers');
-  const report=$('winStory').textContent;
-  check(report.includes('Lucía')&&r.alive.every(name=>report.includes(name))&&
-   (expected===4?report.includes(tr('RAMÓN: Cinco con el chofer.')):report.includes(tr(choice==='horn'?'Se quedó en el autobús':'Desaparecidos'))),'roll call reflects this escape');
+  check(!P.won&&chap().id==='house'&&r.alive.length===expected,'reach Chapter IV with the expected passengers');
+  const report=rollCall().join(' ');
+  check(report.includes('Lucía')&&[...r.alive,...r.stayed,...r.taken].every(name=>report.includes(name)),'Reyes hears every name');
+  check(JSON.stringify(savedRun().roll)===JSON.stringify(r),'the survivor list travels with the house checkpoint');
   check(r.stayed.includes('Ramón')===(choice==='horn'),'Ramón stays behind only for the horn');
-  check(party.every(p=>p.fig.visible&&p.fig.position.distanceTo(P.pos)<10),'everyone counted as safe is physically with Lucía');
+  check(together,'everyone counted as safe is physically with Lucía');
  }catch(e){lines.push('FAIL '+e.message+' '+e.stack.split('\n')[1])}
  const pre=document.createElement('pre');pre.textContent=lines.join('\n');document.body.replaceChildren(pre)
 }

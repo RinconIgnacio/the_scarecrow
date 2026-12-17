@@ -379,10 +379,10 @@ STORY.aftervoices={
    {...g,leave:['NICO: Se fue. Lo oí meterse al maíz.','LUCÍA: Reyes dijo la comisaría. Por el arroyo, sin luces.']})
  ]};
  const route=[sermon,rescue,twelve,lit,station,bell];
- // Earlier drafts stay playable from developer mode (the escape lab runs in Las alas). Not part of the story.
+ // Historical chapter data is retained for regression tests only.
  const archive=[harvest,wings,diner,mill].map(c=>({...c,archive:true}));
- // Standalone episode outside campaign progression. Act IV of docs/CINEMATIC_STORYLINE.md.
- STORY.busDiner={id:'bus',chapter:10,title:'ÚLTIMA LUZ',zone:'diner',spawn:'start',creature:'off',goals:[
+ // The diner and the roadside are two stages of Chapter III.
+ STORY.busDiner={id:'bus',chapter:3,title:twelve.title,zone:'diner',spawn:'start',creature:'off',goals:[
   {id:'dispatch',kind:'use',label:'Llamar a la central',text:'Llama a la central desde la caja.'},
   {id:'board12',kind:'use',label:'Subir al doce',text:'Sal con Inés por la puerta del restaurante.'}
  ]};
@@ -401,14 +401,14 @@ STORY.aftervoices={
  STORY.scenes.detour=[
   {from:[-6,1.42,15],to:[-4,1.52,14],look:[0,1.4,8],lookTo:[-6,1.5,8],dur:4.6,cue:'departure12',line:'RAMÓN: Inés, cerca de la puerta. Dani, sujétale el café.'}
  ];
- STORY.prototypes=[{id:'bus',chapter:10,title:'SIN CAMINO A CASA',zone:'farm',spawn:{x:16.6,z:-85.3,yaw:0},creature:'off',
+ STORY.busRoad={id:'bus',chapter:3,title:twelve.title,zone:'farm',spawn:{x:16.6,z:-85.3,yaw:0},creature:'off',
   goals:[
    {id:'field',kind:'event',text:'La radio de Ramón está junto al volante.'},
    {id:'dani',kind:'use',item:'dani',label:'Detener a Dani',text:'Escucha el techo. Que nadie abra la puerta.'},
    {id:'window',kind:'event',text:'Vigila las ventanas.'},
    {id:'choose',kind:'use',choices:{horn:'Tocar el claxon',rear:'Salir por la puerta de emergencia'},text:'Decide: el claxon de Ramón o la puerta trasera'},
    {id:'house',kind:'reach',at:[-37,22],r:6,text:'Lleva al grupo a la casa con luz, al suroeste'}
-  ]}];
+  ]};
  STORY.journey=[...route.map((c,i)=>({...c,chapter:i+1,next:route[i+1]?.id||null})),...archive.map((c,i)=>({...c,chapter:route.length+i+1,next:c.next??null}))];   // the archive keeps its old links (harvest → wings → station)
  Object.assign(STORY.stage,{lostTape:'crypt',ledger:'crypt',lastLight:'diner',coffee:'diner',call:'diner',millArrival:'mill',lastTape:'mill',blackout:'mill',openLeft:'mill',openRight:'mill'});
  const clink={dur:3.45,line:'NICO: Lu… aquí.',caption:'NICO: Lu… aquí.  [Tintineo de taza]'};

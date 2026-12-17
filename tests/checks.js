@@ -379,7 +379,7 @@ function runChecks(){
   for(let step=0;step<120&&$('win').classList.contains('hide');step++){
    skipScenes();if(!$('win').classList.contains('hide'))break;
    // Bus Twelve runs on its own director (bus-menu and bus-touch probes cover it): hand straight back as it ends.
-   if(proto){if(!seen.includes('twelve'))seen.push('twelve');check(storyBus,'the campaign hands chapter three to bus Twelve');protoEnd();skipScenes();check(chap().id==='house'&&!proto&&roll,'bus Twelve hands back to the lit house');continue}
+   if(busStage){if(!seen.includes('twelve'))seen.push('twelve');check(CAMPAIGN[CH].id==='twelve','the campaign hands chapter three to bus Twelve');completeChapter();skipScenes();check(chap().id==='house'&&!busStage&&roll,'bus Twelve hands back to the lit house');continue}
    const c=chap(),g=current();
    if(!seen.includes(c.id)){seen.push(c.id);check(S.running&&Z.id===c.zone&&$('chapter').textContent.includes(chapterLabel()[1]),'chapter '+c.chapter+' '+c.id+' starts in '+c.zone)}
    if(!g){tick();continue}
@@ -402,7 +402,7 @@ function runChecks(){
   check(P.won&&!$('win').classList.contains('hide')&&$('winTruth').hidden,'campaign reaches the end');
   if(journey)check($('winStory').textContent.startsWith(tr('Amanecer en la Ruta 9. El doce sigue en la cuneta, vacío.')),'the last night ends at dawn on Route 9');
   const story=CAMPAIGN.filter(c=>!c.archive).length;check(stored('chapter',0)===story-1&&!$('chapters').hidden,'furthest chapter saved');
-  $('chapters').onclick();check(chapterMenu.open&&$('chapterList').querySelectorAll('button:not(:disabled)').length===(devMode?CAMPAIGN.length+2:story),'chapter select');chapterMenu.close();
+  $('chapters').onclick();check(chapterMenu.open&&$('chapterList').querySelectorAll('button:not(:disabled)').length===story,'chapter select');chapterMenu.close();
   $('win').classList.add('hide');P.tapes=STORY.tapes.map((t,i)=>i);CH=CAMPAIGN.length-1;
   if(journey){
    startChapter(CH);skipScenes();calm();

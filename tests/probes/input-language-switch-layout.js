@@ -2,7 +2,7 @@
 // 1280x720 and at 375x667, in Spanish and in English.
 // Run: tests/probe.sh input-language-switch-layout, which runs the four rows of RUN.tsv: desktop 1280x720,
 //      touch 1280x720, touch 375x667 and touch 667x375.
-// Part A plays Chapter 3, opens Pause > Settings, clicks "English" and resumes, comparing every HUD and
+// Part A plays Chapter 4, opens Pause > Settings, clicks "English" and resumes, comparing every HUD and
 //        pause string before and after.
 // Part B puts every objective, message, prompt and subtitle of every chapter into the real HUD elements,
 //        and opens every screen, in both languages, and measures the boxes: off-screen, clipped, overlapping.
@@ -29,18 +29,18 @@ const finish_=()=>{try{document.querySelector('[data-lang='+lang0+']').click();f
  log(`viewport ${vw}x${vh} TOUCH=${TOUCH} fonts loaded: ${[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family).join(', ')}`);
  setLang('es');
 
- // ================= Part A: switch language in the middle of Chapter 3 =================
+ // ================= Part A: switch language in the middle of Chapter 4 =================
  P.tapes=[];startChapter(chapterIndex('house'),'start');skipScenes();calm();tick(2);
- const phone=inter.find(o=>o.id==='phone'),radio=inter.find(o=>o.id==='radio');
+ const phone=inter.find(o=>o.id==='phone'),board=inter.find(o=>o.id==='oeste1');
  const aim=o=>{for(const r of [1.2,1.8,.7,2.4])for(let k=0;k<8;k++){const a=k*Math.PI/4;P.pos.set(o.pos.x+Math.sin(a)*r,0,o.pos.z+Math.cos(a)*r);collide(P.pos,.35);
    const d=Math.hypot(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.yaw=Math.atan2(P.pos.x-o.pos.x,P.pos.z-o.pos.z);P.pitch=Math.atan2(o.pos.y-1.62,d);tick(2);if(focus===o)return true}return false};
- const aimedPhone=aim(phone);key('KeyE');tick(1);// the phone's note (a later goal's spot offers nothing, play test 2 item 6)
+ const aimedPhone=aim(phone);key('KeyE');tick(1);calm();
  subtitle('NICO: No me quedo solo en la camioneta. Ni loco.',30);
- const aimedRadio=aim(radio);tick(1);   // the radio's goal is current now: its prompt
+ const aimedBoard=aim(board);msg(current().miss,30);tick(1);   // Board up the windows after answering Reyes.
  const live=()=>({objective:txt($('obj')),prompt:txt($('prompt')),message:$('msg').style.opacity>0?txt($('msg')):'',subtitle:$('sub').classList.contains('on')?txt($('sub')):'',
   touchLabels:[...document.querySelectorAll('#tc [aria-label]')].map(e=>e.getAttribute('aria-label')).join(','),dateStamp:dstr.split(' ')[0]});
  const esLive=live();
- log(`A. Spanish HUD (aimed radio=${aimedRadio}, phone=${aimedPhone}): ${JSON.stringify(esLive)}`);
+ log(`A. Spanish HUD (aimed board=${aimedBoard}, phone=${aimedPhone}): ${JSON.stringify(esLive)}`);
  key('Escape');const mapCtx=$('fieldMap').getContext('2d'),ft=CanvasRenderingContext2D.prototype.fillText;let mapText=[];
  mapCtx.fillText=function(t,...r){mapText.push(t);return ft.call(this,t,...r)};
  const pauseText=()=>[...$('pause').querySelectorAll('*')].filter(el=>vis(el)&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim());
@@ -68,11 +68,12 @@ const finish_=()=>{try{document.querySelector('[data-lang='+lang0+']').click();f
  const round=el=>{const r=rect(el),c=getComputedStyle(el);return parseFloat(c.borderTopLeftRadius)>=Math.min(r.r-r.l,r.b-r.t)/2-1||c.borderTopLeftRadius.includes('%')&&parseFloat(c.borderTopLeftRadius)>=50};
  const hitCircle=(A,f)=>{if(!f.round)return hitAny(A,[f.r]);const cx=(f.r.l+f.r.r)/2,cy=(f.r.t+f.r.b)/2,rad=Math.min(f.r.r-f.r.l,f.r.b-f.r.t)/2-1;
   return A.some(a=>Math.hypot(cx-Math.max(a.l,Math.min(cx,a.r)),cy-Math.max(a.t,Math.min(cy,a.b)))<rad)};
- // A2. The same collisions in a state nothing was forced into: she is still aiming at the radio
+ // A2. The same collisions in a state nothing was forced into: she is still aiming at the board
  //     (real prompt from the real aim), then holds sprint (real stamina bar).
  if(TOUCH){tick(1);const btn=[...document.querySelectorAll('#tc .tb'),$('joy')].filter(vis).map(el=>({id:el.id,r:rect(el),round:round(el)}));
   const over=btn.filter(f=>hitCircle(inked($('prompt')),f)).map(f=>f.id+box(f.r));
-  T(focus===radio&&over.length===0,'A2. touch: the prompt for the item she is aiming at is clear of the touch buttons',`aiming at radio=${focus===radio}; "${txt($('prompt'))}" ${box(rect($('prompt')))} is printed over: ${over.join(', ')||'nothing'}`);
+  T(focus===board&&over.length===0,'A2. touch: the prompt for the item she is aiming at is clear of the touch buttons',`aiming at board=${focus===board}; "${txt($('prompt'))}" ${box(rect($('prompt')))} is printed over: ${over.join(', ')||'nothing'}`);
+  place(spawnPoint(chap()));P.yaw=Math.PI; // Run down the hall, away from the window.
   window.dispatchEvent(new KeyboardEvent('keydown',{code:'ShiftLeft'}));key('KeyW');tick(12);
   const bar=rect($('stam')),under=btn.filter(f=>hitCircle([bar],f)).map(f=>f.id+box(f.r));
   T($('stam').style.opacity==='1'&&under.length===0,'A2. touch: the stamina bar is clear of the touch buttons while sprinting',`sprinting=${P.sprint} bar opacity=${$('stam').style.opacity} ${box(bar)} lies across: ${under.join(', ')||'nothing'}`);
@@ -93,7 +94,9 @@ const finish_=()=>{try{document.querySelector('[data-lang='+lang0+']').click();f
   setLang(L);
   // ---- in-game HUD, every chapter ----
   for(let i=0;i<CAMPAIGN.length;i++){
-   const c=CAMPAIGN[i];P.tapes=[];startChapter(i,'start');skipScenes();calm();tick(2);
+   if(CAMPAIGN[i].archive)continue;
+   P.tapes=[];startChapter(i,'start');skipScenes();calm();tick(2);
+   const c=chap();
    const tag=`ch${c.chapter}`,worst={};
    const put=(id,label)=>{const el=$(id);if(!vis(el))return;counts[L]++;const r=rect(el);if(off(r))issues[L].push(`${tag} #${id} off-screen ${box(r)}: "${label.slice(0,60)}"`);
     if(el.scrollWidth>el.clientWidth+1&&getComputedStyle(el).overflowX!=='visible')issues[L].push(`${tag} #${id} clipped: "${label.slice(0,60)}"`);
@@ -126,7 +129,7 @@ const finish_=()=>{try{document.querySelector('[data-lang='+lang0+']').click();f
   // ---- the other screens ----
   startChapter(chapterIndex('house'),'start');skipScenes();calm();tick(2);
   C.pos.set(P.pos.x,0,P.pos.z+1);die();for(let n=0;$('over').classList.contains('hide')&&n<400;n++)tick(1);screen(L,'game over',$('over'),$('over'));
-  $('retry').click();calm();P.tapes=STORY.tapes.map((t,k)=>k);CH=CAMPAIGN.length-1;finish();skipScenes();screen(L,'win',$('win'),$('win'));$('win').classList.add('hide');
+  $('retry').click();calm();P.tapes=STORY.tapes.map((t,k)=>k);CH=chapterIndex('bell');finish();skipScenes();screen(L,'win',$('win'),$('win'));$('win').classList.add('hide');
   // title and its dialogs (the title was hidden when play began; show it the way a fresh load does)
   $('start').classList.remove('hide');$('hud').hidden=true;$('tc').classList.remove('on');store('chapter',6);showChapters();
   screen(L,'title',$('start'),null);

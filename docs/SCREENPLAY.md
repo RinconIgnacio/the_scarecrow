@@ -1,7 +1,8 @@
 # Cinco con el chofer / Five, Counting the Driver
 
-**Story draft for review · 16 December 2026**
-Companion to [The Last Night, section 4](CINEMATIC_STORYLINE.md#4-proposed-replacement-campaign--the-scarecrow-the-last-night). The [current campaign](../CAMPAIGN.md) keeps its nine chapters. The bus escape to the lit house is playable from the title screen. The episode adapts the diner call and departure. The rescue itself, the full farmhouse scene and the station ending remain proposals for the larger story. Spanish dialogue comes first, with English subtitles alongside.
+**Bilingual screenplay draft · 16 December 2026**
+
+[The Last Night / La última noche](../CAMPAIGN.md) is the playable six-chapter campaign. This draft expands on [the story outline](CINEMATIC_STORYLINE.md#4-proposed-replacement-campaign--the-scarecrow-the-last-night). The rescue, diner, bus and phone roll call are part of the game. The dialogue and staging below include alternatives for review. The proposed rescue choices at the station are still on paper. Spanish comes first, with English subtitles alongside.
 
 ## Before dark · Route 9
 
@@ -92,9 +93,9 @@ Let the player walk to the open door under the canopy. Inés takes the aisle sea
 
 **Cut on motion.** The coffee trembles in its cup. The road hum stops. Coffee runs down the seat in front. Cut straight into the playable aisle on Ramón's line about the two rear tyres. No second breakdown scene.
 
-## No Way Home · Standalone episode
+## No Way Home · Chapter III
 
-Choose **El autobús** or **Bus escape** from the title screen. [The director](../bus.js) controls the passengers and the attack. [The episode goals](../story.js) begin at Last Light after the rescue. The conversation establishes where Inés was found. Boarding at the diner door cuts to the detour. The glass, roof and side doors belong to the playable interior. The intact view from outside the diner and the playable front use the county bus model.
+Chapter III opens at Last Light after the rescue. [The chapter goals](../story.js) lead from the counter to the coach. [The director](../bus.js) controls the passengers and the attack. The conversation establishes where Inés was found. Boarding at the diner door cuts to the detour. The glass, roof and side doors belong to the playable interior. The intact view from outside the diner and the playable front use the county bus model.
 
 | Beat | Player action and consequence |
 |---|---|
@@ -113,9 +114,9 @@ Choose **El autobús** or **Bus escape** from the title screen. [The director](.
 | Ramón takes the rear exit | Voy con ustedes. No me dejen atrás. | I'm coming with you. Don't leave me behind. |
 | Ramón at the horn | Váyanse por atrás. Yo lo entretengo. | Go out the back. I'll keep it busy. |
 
-## The lit house · Proposed continuation
+## The lit house · Chapter IV
 
-**INT. FARMHOUSE — KITCHEN.** The playable episode ends with a roll call on its results screen. In a continuous cut, replace that screen with the following scene. The receiver is already off the hook. Deputy Reyes is talking to somebody at the other end. Lucía picks it up.
+**INT. FARMHOUSE — KITCHEN.** In the game, the player reaches the house and answers the kitchen phone. The call reflects who made it across the field. In this proposed staging, the receiver is already off the hook. Deputy Reyes is talking to somebody at the other end. Lucía picks it up.
 
 | Voice | Español | English |
 |---|---|---|
@@ -136,10 +137,10 @@ Let the speaker point to each face at the kitchen table. Use the actual results 
 
 Play every applicable loss line once. If no one followed Lucía home, she says only her own name before reporting the missing. Let Reyes repeat each name back. When he reaches the last one, a floorboard creaks above the table. Everybody looks up. A second creak comes from the other end of the kitchen ceiling. Same pace as the roof of the bus.
 
-**Next objective** · *Sal por el porche y llega a la radio de la comisaría.* / *Leave by the porch and reach the station radio.*
+**Proposed transition after the siege** · *Sal por el porche y llega a la radio de la comisaría.* / *Leave by the porch and reach the station radio.*
 Reyes can hear the kitchen but the county rescue crew only has radio. He gives the group a route along the creek. The player can see the station aerial across the field from the porch.
 
-## Last transmission · Two possible cuts
+## Last transmission · Proposed alternate endings
 
 **INT. STATION — BEFORE DAWN.** A rescue vehicle answers. If anybody is missing, the player can transmit the group's position immediately or spend the pickup window checking one last known location. Use the bus for Ramón if he stayed. Otherwise use the last point of separation. Show the cost before the player commits. With everybody safe, go straight to the pickup.
 

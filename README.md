@@ -2,13 +2,13 @@
 
 A first-person horror game that runs in the browser, built with **Three.js** and plain JavaScript with local assets and an optional standalone HTML build.
 
-## The Last Harvest
+## The Last Night / La última noche
 
 A year after Tomás vanished on Route 9, Lucía and Nico drive past the farm with Lucía’s camera. A truck overtakes them. On the recording, the driver’s seat is empty.
 
-Press **Play** to follow a single story through the chapel, the drain, the farmhouse, the harvest, the cornfield, Last Light Diner, the station, the bell and the mill. **Chapters** unlocks as you play. This campaign uses its own saves.
+Press **Play** to begin [one six-chapter story](CAMPAIGN.md). Follow a voice below the chapel, help Inés reach Last Light and board Bus 12 with the others. Who makes it to the farmhouse depends on what you do. The night ends at the station as the bell rings.
 
-Choose **El autobús** (English **Bus escape**) for a standalone night on Bus 12. Meet Inés and Dani at Last Light, call dispatch at the back and board at the front door. Once stranded, use zoom or night vision to watch the road. Listen at the dashboard radio, watch who gets up when footsteps cross the roof, and decide who leaves through the rear door. This episode has its own retry and results screen. It leaves campaign progress intact.
+**Chapters** unlocks as you progress. Chapter III, **No Way Home**, takes you from the diner to the stranded bus. **Continue** resumes at a safe point in the diner or aboard the coach. Your choices on the bus carry through to dawn.
 
 After your first checkpoint, **Continue** shows the saved chapter. **New game** asks for a second press before replacing that save. If the scene cannot load, **Retry** reloads the page and keeps the checkpoint.
 
@@ -16,7 +16,7 @@ After your first checkpoint, **Continue** shows the saved chapter. **New game** 
 
 On the web, the game loads a hunter model sized for your device before enabling Play. A stalled model request gets one automatic retry after 15 seconds without progress. The opening lines ship with the page. The game then fetches short clips in the selected language as you play, with captions available even if audio fails. For a fully offline session, use the standalone build.
 
-The language switch also selects spoken dialogue. Both the browser and standalone game include the same 228 lines in English and Spanish. The six voices were generated with [Fish Audio](https://fish.audio/) and mixed for the game. The two language tracks use separately timed pauses and recorded gasps, breaths and screams. The diner and mill repeat the same take of Nico alongside the cup strike. Playback needs no API key.
+The language switch also selects spoken dialogue. Both the browser and standalone game include the same 228 lines in English and Spanish. The six voices were generated with [Fish Audio](https://fish.audio/) and mixed for the game. The two language tracks use separately timed pauses and recorded gasps, breaths and screams. Playback needs no API key.
 
 With headphones, listen for where a thrown bottle breaks. The hunter’s boots and wings follow its position, even when it moves behind you. Lucía’s own steps grow heavier on hard ground. The buzz of the station lights drops out when the power fails, and the wind outside gives way to dripping water and echoes in the crypt.
 
@@ -26,25 +26,19 @@ Walk with WASD or the left stick. The gold diamond points to the next turn. Paus
 
 The red call box and the figure on the road are optional. Press E or tap the hand to answer the knocks. Zoom with Z or the magnifier and keep the figure centered for a battery boost. You can keep walking if you miss either one.
 
-At the chapel, follow the tire tracks behind the building and into the corn. Take the watch and return to the yard. Inside, hold E or the hand button to inspect each clue. The drawings explain what to listen for at the drain.
+At the chapel, listen for the woman below the drain. Look inside, find Nico's flashing light and return with him.
 
-## The creek trail
+## Chapters II and III · From the drain to Bus 12
 
-Follow Route 9 to the farmhouse. Head west around the house to the lantern on the timber bridge. The trail forks on the far bank. The short path goes through the pump shed. The longer one climbs through the trees toward the cemetery. The planks and the water carry the sound of footsteps farther than the grass. Crouch to cross quietly.
+Look for the red light by the valve to recover Tomás's camcorder. Watch his last recording or press Space, Enter or **Skip** to return to the tunnel. Follow the voice through the larder. Light under a wooden door marks the latch. Free Inés, stay low with her and leave through the roots.
 
-Inside the house, follow the passage behind the photographs. In the barn, the stalls give you a second path around the central aisle. The farm map shows the trails from the start. In the tunnels and the station, the map fills in as you walk.
-
-The pump shed and tractor are original Blender models. `tools/hollow_props.py` rebuilds the two GLBs and can save an editable scene. `route9.js` controls the road, `hollow.js` defines the western terrain and field cuts, and `rooms.js` builds the interior passages.
+At Last Light, call dispatch from the counter and board at the front door. Once the coach stops, watch for dust falling from the ceiling. Move close to Dani and interact when he gets up. After the glass breaks, decide whether to sound the horn or leave together. The lit house is southwest across the corn.
 
 ## Listening to the evidence
 
-Aim with the mouse or drag during the drive. Press **Z** or tap **2×** to zoom on the road or at the chapel. During the drive, hold each subject in the frame until the red line fills. Each optional shot adds 20% battery and a Chapter I log entry. You can skip both and still collect every tape. If the game has captured the mouse during the drive, click anywhere in the scene to toggle zoom. In the crypt, use night vision and zoom together on the repaired jacket pocket before picking up the jacket. Lower the camera with **Q** or **CAM** to recover enough charge to use night vision again.
+Aim with the mouse or drag during the drive. Press **Z** or tap **2×** to zoom. Hold each subject in the frame until the red line fills for a battery boost and a Chapter I log entry. If the game has captured the mouse during the drive, click anywhere in the scene to toggle zoom.
 
-At Last Light, go to Nico’s table, then answer the payphone. Pay attention to the sound behind the voice. At the mill, the two doors play their answers again when you approach them. Read the captions if you’re playing silently. Hold the interaction control to commit to one door.
-
-The campaign uses the existing farm and actor animations, plus the five clothed adults in `assets/crypt-cast.glb`, the Last Light furnishings and the mill machinery. The Blender export scripts are `tools/crypt_cast.py`, `tools/diner.py` and `tools/mill.py`. The accompanying credit files list the sources.
-
-Tomás hid **five tapes**. Check the tunnels and farm as you explore. The Harvest gives you another chance to collect missing recordings. Each one plays a subtitled recording and adds to the log in the pause menu. Escape with all five for an extra recording after the epilogue. Press Space or Enter, or tap **Skip**, to skip any cutscene.
+In the crypt, use night vision and zoom together on the repaired pocket before picking up the jacket. Lower the camera with **Q** or **CAM** to recover enough charge for night vision. Optional tapes add subtitled recordings to your pause log.
 
 ## Features
 - **Storm on Route 9** lights up the wind pump and glints off rainwater in the tire tracks. Listen for the thunder just after the flash. Reduced motion turns off lightning and walking sway.
@@ -53,10 +47,9 @@ Tomás hid **five tapes**. Check the tunnels and farm as you explore. The Harves
 - **Creature AI** with a state machine — `roam` → `search` → `hunt`, plus scripted `flyby` events
 - **Stealth system**: crouching in the corn makes you almost invisible; sprinting makes noise
 - **Found-footage HUD**: REC indicator, timestamp, battery meter, night-vision filter, film grain and vignette
-- **Rooftop patrols.** In The Harvest and The Wings, watch the farmhouse, barn and chapel. A heavy landing followed by silence means the hunter is watching from the ridge. Stay under cover and move quietly. If it dives, step sideways after the warning.
-- **Footsteps overhead.** Listen for a boot followed by a creaking plank. Dust falls from the ceiling below the step. In The House, follow the sound to brace a window before the boards give way. Later, running under the hunter makes a break-in more likely. When the pane rattles, get out of sight or hide before the hunter lands inside.
+- **Footsteps overhead.** Listen for boots on the bus roof and watch for falling dust. In the farmhouse, follow the sound to brace a window before the boards give way.
 - **Omens.** Your camera light stutters when it is close. Crows burst off the roofs as it passes. Sometimes a wingbeat or a rustle in the corn is nothing at all.
-- **Aerial pursuit.** It stays a mystery at first: at the chapel it is only a black shape, and when The Harvest opens on the farm you never see it. Once you set off from the truck toward the house, heavy wingbeats swell out of the dark behind you and the shadow of spread wings sweeps the ground under your feet. On the farm it can dive at you: break sight during the climb or dodge sideways after the warning. Once the dive starts, its path is fixed. When the bell rings you see only its shadow unfold on the grass and a dark blur as it takes off.
+- **Aerial pursuit.** In the fields, the hunter can hear a sprint or spot you in the open. Take cover in the ditch, crouch in the corn or step off the line of a dive after the warning.
 - **Fear and memory.** A red pulse means you leave a short, imprecise scent trail outdoors. Crouch, stay still or hide to calm down. The creature searches around the last sighting, checks the nearest wardrobe and any hiding place you used before. It catches you if it saw you get in, or, after a moment's look, if it already looked inside that wardrobe or you hid there twice.
 - **Empty bottles** lie around the farm. Carry up to three and press G (or tap G) to throw one. Breaking glass draws the creature away unless it is watching you. After two distractions it can trace a throw back to its starting point if it saw or heard the launch.
 - **Survival resources** include stamina and a battery shared by night vision and the directional microphone.
@@ -102,19 +95,13 @@ The creature has a separate flight sound. Its whistle is rare, fades with distan
 ## Run it
 Run `python -m http.server 3000` in this folder and open http://localhost:3000/. For offline play, run `python bundle.py` and open `The-Scarecrow.html`. See [HANDOFF.md](HANDOFF.md) for PC setup and deployment.
 
-GitHub Pages serves `main`. All links, including the former night and opening links, lead to the nine chapters of The Last Harvest. Legacy save data stays separate.
+GitHub Pages serves `main`. All links lead to The Last Night.
 
 ## Playtesting
 
-From the repository root, `python tests/playtest.py` generates a separate `playtest.html`. Open it in a desktop browser and reload with touch emulation enabled to exercise both input paths. The checks use scripted positions and time steps with drawing disabled. They include safe landings beside all three roofs, lightning with reduced motion, and a full campaign run: every chapter from the prologue to the epilogue, each goal finished at its real item, rewind and chapter select. Verify the actual artwork, frame rate and sound separately in the game.
+Run `tests/probe.sh tests/checks.js both` for the campaign checks. Run `tests/probe.sh bus-menu both` to check the chapter handoff and `tests/probe.sh bus-touch both` to drive the diner, bus and field escape with scripted desktop and touch controls. Verify the rendered game and the sound separately.
 
-`python tests/playtest.py pacing.html pacing.js` builds a page that prints each chapter's pacing lower bound instead.
-
-The four zones outside the farm live in `crypt.js`, `diner.js`, `station.js` and `mill.js`. See [ZONES.md](ZONES.md) for the scene contract.
-
-With the game served locally on port 3000, run `python tests/launch.py` to load the actual character assets, start the game and open the pause map with both input modes. Pass the Pages URL as the first argument to test a deployment. Requires Playwright and Chromium. The repository's agents run the same smoke test in ego lite instead (load the build under a subpath, wait for the three models, start, open the pause map).
-
-`tests/probe.sh tests/route.js both` plays seeded runs of The Harvest in ego lite with the real keyboard and touch handlers: a scripted player opens doors, collects the parts and the padlock key, crouches through the hide-out, returns to the truck and hides in the nearest wardrobe when the creature hunts nearby. It fails only if a run gets stuck or the page throws. `python tests/route.py` runs the same script in Playwright Chromium.
+The crypt, diner and station use `crypt.js`, `diner.js` and `station.js`. The passenger and hunter sequences in Chapter III live in `bus.js`. See [ZONES.md](ZONES.md) for the scene contract. The Blender scripts in `tools/` include `crypt_cast.py`, `diner.py` and `hollow_props.py`. Asset credits are in `assets/`.
 
 To measure performance on your device, play for ten seconds and open **Pause → Settings → Display**. The game shows the average FPS and render resolution for the latest active play interval. This information stays in memory and clears when you change graphics settings or restart.
 

@@ -1,3 +1,5 @@
+- 17 dic · v50. La última noche es la única historia jugable. Pruebas de apertura y cambio de idioma adaptadas a la llamada a Reyes y al viaje a la comisaría. Ajustados los subtítulos de la capilla en vertical. Campaña 368/371 en escritorio y táctil simulado. 625 comprobaciones adicionales en 33 ejecuciones correctas. Pendiente Safari en teléfono físico.
+
 - 17 dic · v49c. La última noche jugable de principio a fin (capilla, conducto con Inés, autobús, casa con Reyes, comisaría, amanecer). Siguiente: comisaría/campana según el guion (radio y elección), caminata con Inés al neón, cuerpos-saco, pasajeros en la casa.
 
 - 17 dic · v49a en curso (Claude, rama claude/ecstatic-lovelace-x8lqlu). Brazos con IK hombro‑codo‑muñeca y alas plegadas que salen de la espalda antes de volar hechos. Iluminación nocturna con más contraste hecha (49b). Siguen: charcos de luz cálida de ventanas y porche, interiores y zonas (capilla, cripta, restaurante), carrera desesperada con antebrazo visible, vídeo comparativo, alas y vuelo del cazador (sin cambiar su aspecto), misterio en el maíz.

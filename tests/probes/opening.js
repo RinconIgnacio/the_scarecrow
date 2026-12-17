@@ -2,7 +2,7 @@
  const lines=[],check=(ok,text)=>lines.push((ok?'PASS ':'FAIL ')+text);
  try{
   check(!$('switchStory')&&!opening&&!night,'The preview link opens the full campaign');
-  check(CAMPAIGN.slice(0,3).map(c=>c.id).join(',')==='chapel,drain,house','Drive, descent, farmhouse');
+  check(CAMPAIGN.filter(c=>!c.archive).map(c=>c.id).join(',')==='chapel,drain,twelve,house,station,bell','The Last Night chapter order');
   check(savePrefix==='the-scarecrow.harvest.','The preview link uses the campaign checkpoint');
   check(typeof farm.sunset==='function','Warm light available');
   check(!!zones.crypt.stitch,'The thread on the jacket has a filming position');
@@ -47,14 +47,15 @@
    cpTake();cpRestore(savedRun().cp);
    check(filmed.size===1&&current()?.id==='jacket','Resume retains the jacket clue');
    completeChapter();
-   check(chap().id==='house'&&S.running&&Z.farm,'Upstairs leads into the siege');
+   check(Z.id==='diner'&&savedRun()?.ch==='twelve','The shaft leads to Last Light');
+   useGoal('dispatch');endCut();useGoal('board12');endCut();
+   check(Z.farm&&coachDir.state==='settle','The passengers board Bus 12');
+   completeChapter();while(cut)endCut();
+   check(chap().id==='house'&&S.running&&Z.farm&&current()?.id==='phone','The survivors reach the kitchen phone');
    completeChapter();
-   check(cut?.name==='lastCall','The farmhouse has its own ending');
-   nextShot();tickCut(2.5);
-   check(story.double.visible,'The voice appears at the window');
+   check(cut?.name==='cruiser','Reyes takes the group to the station');
    while(cut)endCut();
-   check(!story.double.visible,'No double remains after the cut');
-   check(!P.won&&savedRun()?.ch==='harvest'&&$('win').classList.contains('hide'),'Legacy link continues past the farmhouse');
+   check(!P.won&&savedRun()?.ch==='station'&&$('win').classList.contains('hide'),'Resume at the station after the farmhouse');
    toTitle();$('go').click();$('go').click();
    check(!P.won&&cut?.name==='prologue','New game returns to the road');
    while(cut)endCut();

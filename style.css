@@ -47,7 +47,6 @@ button svg{width:.92em;height:.92em}
 #continue:not([hidden])+#go .rewindIcon{display:block}
 #continue:not([hidden])+#go:enabled:not(:hover,:focus-visible){color:var(--ink)}
 #go span:nth-of-type(2){text-shadow:0 1px 4px #000,0 1px 8px #000;max-width:min(65vw,18em);letter-spacing:.055em;text-align:left;font-size:.85em;line-height:1.25;color:#ffddbc}
-#busEscape svg{color:#fac9a7}
 #winStory{white-space:pre-line}
 #win .card{margin-block:auto}
 @media (orientation:landscape) and (max-height:500px){
@@ -395,6 +394,8 @@ html.touch .top.right #musicToggle{min-height:44px;min-width:44px}
 /* Phones (T5): the touch controls own the bottom of a portrait screen and both sides of a landscape one.
    Portrait stacks the HUD lines upward from just above the controls; landscape keeps them in the middle column. */
 @media (orientation:portrait) and (max-width:540px){
+ html.touch #obj.chapel{max-width:76vw}
+ html.touch body:not(.cine):has(#obj.chapel) #sub{top:calc(178px + env(safe-area-inset-top))}
  html.touch #sub{padding:.1em .6em;top:calc(150px + env(safe-area-inset-top));bottom:auto;width:90vw;font-size:15px}
  /* The chapter card sits between the subtitle (from 150 px, up to three lines) and the message above the controls; it
     never wraps, so its wide-spaced first frames stay one line. */
