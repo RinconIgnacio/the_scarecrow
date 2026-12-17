@@ -2,6 +2,7 @@
 // use the same dictionary. Menu strings live alongside their HTML labels.
 const language=(()=>{
  const english={
+  "INÉS: Si vuelve, bajo el techo de la luz amarilla.":"INÉS: If it comes back, get under the roof with the yellow light.",
   "¡En picado! Agáchate o sal de su trayectoria.":"Incoming dive! Crouch or get out of its path.",
   "INÉS: Algo tapó los faros.":"INÉS: Something blocked the headlights.",
   "La radio de Ramón está junto al volante.":"Ramón’s radio is by the wheel.",

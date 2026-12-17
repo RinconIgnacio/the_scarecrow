@@ -97,7 +97,7 @@ const pumpHouse={name:'pump',cx:-73,cz:8,w:8,d:6,height:9,dIn:new THREE.Vector3(
 const inPump=(x,z)=>Math.abs(x-pumpHouse.cx)<4&&Math.abs(z-pumpHouse.cz)<3;
 const bAt=p=>!Z.farm?null:proto&&coach.inside(p.x,p.z)?coachBld:insideBus(p.x,p.z)?schoolBus:inPump(p.x,p.z)?pumpHouse:blds.find(b=>Math.abs(p.x-b.cx)<b.w/2&&Math.abs(p.z-b.cz)<b.d/2)||null;
 // The lowest thing over (x,z) on the farm: a front door lintel (2.6 m), else a building's ceiling; Infinity outside.
-function farmCeiling(x,z){if(proto&&coach.inside(x,z))return 2.55;if(insideBus(x,z))return 2.55;if(inPump(x,z))return 3.1;for(const b of blds){const dx=Math.abs(x-b.cx),dz=z-b.cz;
+function farmCeiling(x,z){if(proto&&coach.inside(x,z))return 2.55;if(proto&&coach.sheltered({x,z}))return 2.56;if(insideBus(x,z))return 2.55;if(inPump(x,z))return 3.1;for(const b of blds){const dx=Math.abs(x-b.cx),dz=z-b.cz;
  if(dx<1.2&&Math.abs(dz-b.d/2)<.25)return 2.6;if(dx<b.w/2+.15&&Math.abs(dz)<b.d/2+.15)return b.h}return Infinity}
 building('casa',-32,30,14,12,3.2,M.white,3.5);
 building('granero',36,-12,18,14,5,M.rust,6);

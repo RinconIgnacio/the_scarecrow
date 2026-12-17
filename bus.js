@@ -147,9 +147,35 @@ function buildCoach(g){
  const frontGap=c(W/2-.05,W/2+.05,-L/2+.6,-L/2+1.6),rearGap=c(-W/2-.05,-W/2+.05,L/2-1.6,L/2-.7);
  const banks=sides.map(s=>c(s>0?W/2-.95:-W/2+.05,s>0?W/2-.05:-W/2+.95,start-.25,start+(rows-1)*pitch+.4,{low:1,top:1.35}));
  const away={x0:1e9,x1:1e9,z0:1e9,z1:1e9};
+ // Temporary detour. A roof by the west ditch gives the long way round
+ // a real blind spot. The exposed bend is quicker but carries running steps.
+ const refuge={x:6.8,z:-68.5};
+ const rust=phong(0x673e26),tin=phong(0x454844);
+ const Xr=refuge.x-X,Zr=refuge.z-Z0;
+ const ground=height(refuge.x,refuge.z)-y0;
+ for(const i of sides)for(const j of sides){
+  const x=Xr+2*i,z=Zr+1.5*j;
+  box(.12,2.64,.12,rust,x,ground+1.29,z);
+  shell.push(c(x-.06,x+.06,z-.06,z+.06))
+ }
+ box(4.65,.16,3.64,tin,Xr,ground+2.65,Zr);
+ box(4.08,.22,.1,rust,Xr,ground+2.44,Zr-1.5);
+ for(const x of [-1.94,1.94])box(.09,.22,3.35,rust,Xr+x,ground+2.44,Zr);
+ box(.36,.13,.15,M.amber,Xr,ground+2.37,Zr-1.55);
+ const nightLamp=new THREE.PointLight(0xffac58,.93,6,1.7);
+ nightLamp.position.set(Xr,ground+2.16,Zr-1.62);root.add(nightLamp);
+ const stripe=new THREE.MeshBasicMaterial({color:0xd5ac63});
+ for(const [x,z] of [[-2,-14],[-.5,18]]){
+  const h=height(X+x,Z0+z)-y0;
+  box(3.15,.37,.12,rust,x,h+1,z);
+  for(const side of sides)box(.13,1.4,.2,tin,x+side*1.32,h+.7,z);
+  for(let i=-3;i<=3;i++)box(.19,.39,.14,stripe,x+i*.4,h+1,z).rotation.z=-.55;
+  shell.push(c(x-1.58,x+1.58,z-.11,z+.11,{low:1,top:1.24}))
+ }
  const all=[...shell,frontGap,rearGap,...banks],saved=all.map(e=>({...e}));
  const setGap=(e,open)=>{const i=all.indexOf(e);Object.assign(e,open?away:saved[i])};
- return {smear,talons,root,X,Z0,L,W,H,front,rear,windows,door,leaf,hatch,cabin,strips,beam,blink,hazards,heads,tails,radio,led,M,
+ return {sheltered:p=>Math.abs(p.x-refuge.x)<2.23&&Math.abs(p.z-refuge.z)<1.74,
+  smear,talons,root,X,Z0,L,W,H,front,rear,windows,door,leaf,hatch,cabin,strips,beam,blink,hazards,heads,tails,radio,led,M,
   inside:(x,z)=>Math.abs(x-X)<W/2-.04&&Math.abs(z-Z0)<L/2-.04,
   doorAt:{front:new THREE.Vector3(X+W/2+1,0,front+1.1),rear:new THREE.Vector3(X-W/2-1,0,rear-1.15)},
   setActive(on){root.visible=on;for(const e of all){const i=all.indexOf(e);Object.assign(e,on?saved[i]:away)}},
@@ -204,7 +230,7 @@ function coachDirector(g){
   st='settle';t=beat=stepT=flick=quiet=0;taken=[];decision=windowAt=attention=null;
   roofZ=coach.L/2-.55;side=Math.random()<.5?-1:1;
   departure=patrol=warning=relief=heard=seen=flap=0;lock=null;
-  coach.smear.visible=coach.talons.visible=false;
+  coach.beam.intensity=2.2;coach.smear.visible=coach.talons.visible=false;
   g.shadow.hide();g.score(0);
   coach.reset();coach.setActive(true);coach.openFront(false);coach.openRear(false);
   for(const [id,[x,z]] of Object.entries(spots))put(id,x,z);
@@ -337,10 +363,13 @@ function coachDirector(g){
    }
    if(beat===2){
     const k=smooth(t,0,5);
+    // Sweep the edge of the headlight cone. NV reveals the shadow on the road.
+    coach.beam.intensity=2.2-1.96*Math.sin(k*Math.PI);
+    g.shadow.show(coach.X+side*(10-9*k),coach.front-14+5*k,1.57*side,t*4,.88,.11,.85);
     trace(coach.X+side*(24-21*k),8-3*k,coach.front-15+6*k,dt);
     if(t<dt*1.1||Math.floor(t)!==Math.floor(t-dt))g.beat(.4,260,.12,.7);
     if(k===1||t>1.1&&P.zoom&&P.bat&&g.looking(C.pos,.31)){
-     departure=C.pos.clone();departure.y=C.y;beat=3;st='pass';t=0;quiet=1;g.done('field')
+     coach.beam.intensity=2.2;departure=C.pos.clone();departure.y=C.y;beat=3;st='pass';t=0;quiet=1;g.done('field')
     }
    }
    return
@@ -349,7 +378,8 @@ function coachDirector(g){
    const u=Math.min(1,t/3.3),k=smooth(u,0,1);
    trace(departure.x+(coach.X-departure.x)*k,coach.H+(departure.y-coach.H)*(1-k)+3*Math.sin(Math.PI*k),
     departure.z+(coach.Z0+roofZ-departure.z)*k,dt);
-   g.shadow.show(C.pos.x,C.pos.z,C.yaw+Math.PI,C.phase,.95,.14,.9);
+   const approach=1-smooth(t,0,1.3);
+   g.shadow.show(C.pos.x+approach*(coach.X+side-C.pos.x),C.pos.z,C.yaw+Math.PI,C.phase,.95,.14,.9);
    coach.smear.visible=Math.abs(C.pos.z-coach.Z0)<5.3;
    coach.smear.position.set(side*(coach.W/2-.028),1.74,C.pos.z-coach.Z0);
    if(t>=1.65&&t-dt<1.65){g.beat(.44,260,.76,.56);look(C.pos.x,C.pos.z,5);flick=.65}
@@ -466,7 +496,7 @@ function coachDirector(g){
    return
   }
   relief=Math.max(0,relief-dt);
-  const safe=inside||P.hidden||g.cover(P.pos);
+  const safe=inside||P.hidden||coach.sheltered(P.pos)||g.cover(P.pos);
   const open=!safe&&!g.blocked(C.pos.x,C.pos.z,P.pos.x,P.pos.z);
   const facing=(Math.sin(C.yaw)*(P.pos.x-C.pos.x)+Math.cos(C.yaw)*(P.pos.z-C.pos.z))/Math.max(.01,dist);
   const visible=open&&!P.crouch&&dist<27&&facing>.22&&(!g.inCorn(P.pos)||dist<13);
@@ -482,13 +512,14 @@ function coachDirector(g){
    // Commit to the last observation. Cannot turn onto a dodging player.
    warning=Math.max(0,warning-dt);
    const range=C.pos.distanceTo(lock);
-   const speed=warning?Math.min(6,Math.max(0,range-13)):11;
-   const obstructed=g.blocked(C.pos.x,C.pos.z,lock.x,lock.z);
+   // Leave enough approach distance for a real descent even at close range.
+   const speed=warning?Math.min(6,Math.max(0,range-13)):Math.min(11,range*8/Math.max(1,C.y));
+   const obstructed=coach.sheltered(C.pos)||g.blocked(C.pos.x,C.pos.z,lock.x,lock.z);
    flyTo(lock,warning||obstructed?8:clamp(range*.55,.2,8),speed,dt);
    if(!warning&&!obstructed&&range<2.3&&C.y<1.6&&open&&dist<1.95&&!P.crouch){
     g.score(0);g.shadow.hide();g.die();return
    }
-   if(!warning&&(range<1||C.y<1.1||C.pos.distanceTo(lock)>range+.01)){
+   if(!warning&&(range<1&&C.y<1.6||C.y<1.1||C.pos.distanceTo(lock)>range+.01)){
     lock=null;relief=5;heard=seen=0;C.state='search';g.score(.14);
     msg('Camina. Si corres, te oye.',3)
    }
@@ -511,7 +542,7 @@ function coachDirector(g){
    speak(['LUCÍA: Dani. Mírame. Afuera es donde quiere que estés.','DANI: … Está bien. Está bien.']);return true
   }
   if(st==='choose'&&(id==='horn'||id==='rear')){
-   decision=id;st='launch';t=0;attention=null;
+   decision=id;st='launch';t=0;attention=null;msg('',0);
    // The roof hides the initial running pose from inside the aisle.
    departure=C.pos.clone();C.state='search';C.y=2.84;
    C.g.position.set(C.pos.x,C.y,C.pos.z);C.g.rotation.y=id==='horn'?Math.PI:0;
@@ -523,6 +554,7 @@ function coachDirector(g){
     fx('horn',.6,{pos:soundAt(coach.doorAt.front,1)});msg('Ramón se queda. Sal por atrás.',10);
     speak('RAMÓN: Váyanse por atrás. Yo lo entretengo.',2)
    }else speak('RAMÓN: Voy con ustedes. No me dejen atrás.',2);
+   speak('INÉS: Si vuelve, bajo el techo de la luz amarilla.');
    return true
   }
   if(id==='radio'){

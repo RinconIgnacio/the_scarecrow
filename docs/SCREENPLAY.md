@@ -1,7 +1,7 @@
 # Cinco con el chofer / Five, Counting the Driver
 
 **Story draft for review · 16 December 2026**
-Companion to [The Last Night, section 4](CINEMATIC_STORYLINE.md#4-proposed-replacement-campaign--the-scarecrow-the-last-night). The [current campaign](../CAMPAIGN.md) keeps its nine chapters. The bus escape to the lit house is playable from the title screen. The diner, farmhouse and station scenes below are proposed changes to the larger story. Spanish dialogue comes first, with English subtitles alongside.
+Companion to [The Last Night, section 4](CINEMATIC_STORYLINE.md#4-proposed-replacement-campaign--the-scarecrow-the-last-night). The [current campaign](../CAMPAIGN.md) keeps its nine chapters. The bus escape to the lit house is playable from the title screen. The episode adapts the diner call and departure. The rescue itself, the full farmhouse scene and the station ending remain proposals for the larger story. Spanish dialogue comes first, with English subtitles alongside.
 
 ## Before dark · Route 9
 
@@ -94,16 +94,16 @@ Let the player walk to the open door under the canopy. Inés takes the aisle sea
 
 ## No Way Home · Standalone episode
 
-Choose **El autobús** or **Bus escape** from the title screen. [The director](../bus.js) controls the passengers and the attack. [The episode goals](../story.js) start at the stranded bus. These beats describe the playable section. The last column distinguishes current prompts from proposed staging.
+Choose **El autobús** or **Bus escape** from the title screen. [The director](../bus.js) controls the passengers and the attack. [The episode goals](../story.js) begin at Last Light after the rescue. The conversation establishes where Inés was found. Boarding at the diner door cuts to the detour. The glass, roof and side doors belong to the playable interior. The intact view from outside the diner and the playable front use the county bus model.
 
-| Beat | Player action and consequence | Cue, ES / EN |
-|---|---|---|
-| Headlights | Use zoom or night vision on the road ahead. Watch the figure turn into the corn or look away after spotting it. | Proposed gesture for Inés as she speaks about the road ahead. Point past the glass. |
-| Roof | Dust falls in a line from the rear towards the driver. Dani gets up. Approach him and interact before he reaches the front door. If he runs outside, he is taken. The story continues. | *[Pasos en el techo hacia el frente]* / *[Footsteps overhead, moving forward]*. When he stands, *Acércate a Dani y detenlo.* / *Get close and stop Dani.* |
-| Window | The pane cracks, then gives way. Let the voices fall silent for the impact. Wait for the choice to open. | *[Cruje el vidrio a la derecha]* / *[Glass cracking on the right]*. The direction changes with the player's view. |
-| Rear door | Leave now. Everyone still aboard can follow, including Ramón. The hunter searches near the exit. | Proposed label · *Salir juntos por atrás* / *Leave together through the back*. |
-| Horn | Go to the wheel and choose the horn. Ramón draws the hunter forward and stays aboard. Turn back and leave by the rear door. | *Ramón se queda. Sal por atrás.* / *Ramón stays. Get out through the back.* |
-| Corn | Follow the light southwest. Keep low to reduce the group's noise. If the hunter swoops overhead, crouch and hold still. Moving upright during the pass can cost the last person in line. Other encounters can separate people too. | *Agáchate y no te muevas.* / *Crouch and hold still.* This warning also appears if Nico is gone. Sprinting while the hunter is still circling brings it back to the sound. |
+| Beat | Player action and consequence |
+|---|---|
+| Headlights | Zoom towards the sound to pick it up sooner. The shadow crosses even if the player has no battery. |
+| Roof | Dust falls from back to front. Move close to Dani and interact to keep him from running out. |
+| Window | Gouges descend from the rail. The pane gives way and the group ducks. |
+| Rear door | Leave together. Ramón follows. The roof run ends over the back exit. |
+| Horn | Leave Ramón at the wheel. The horn draws the first flight towards the windshield. |
+| Fields | Head southwest. Use the amber shelter by the ditch or stay low through the fields. A dive targets the last sighting or sound. Move off the line or crouch before impact. |
 
 **Keep these existing exchanges.** Let the player interrupt the argument by acting.
 
