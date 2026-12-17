@@ -20,7 +20,10 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('game').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x19292e);scene.fog=new THREE.FogExp2(0x19292e,.032);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.045,320);camera.rotation.order='YXZ';
-const amb=new THREE.HemisphereLight(0x92b9d0,0x634a37,.63);
+// Night key and fill. Little fill and a strong low moon give the corn, boards and faces a lit side and a dark one
+// (the storm-blue ambient of the art brief); warm practical lamps carry the rest.
+const NIGHT_AMB=.44,NIGHT_SKY=0x7d9cbc,NIGHT_GROUND=0x2b2520,NIGHT_MOON=1.1;
+const amb=new THREE.HemisphereLight(NIGHT_SKY,NIGHT_GROUND,NIGHT_AMB);
 const moon=new THREE.DirectionalLight(0xa2d7f0,.83);
 moon.shadow.bias=-.00032;moon.shadow.normalBias=.027;
 moon.castShadow=true;moon.shadow.mapSize.set(LOWGFX?768:1536,LOWGFX?768:1536);Object.assign(moon.shadow.camera,{left:-27,right:27,top:27,bottom:-27,near:1,far:160});
@@ -668,7 +671,7 @@ function reset(first){
  for(const o of inter){o.on=true;o.mesh.visible=true}S.t=0;S.deadT=0;
  Object.assign(C,{pos:new THREE.Vector3(-90,0,20),y:30,state:'wait',timer:PASS_DELAY,aware:0,lost:0,search:0,stuck:0,fly:false,approach:null,sawHide:false,wait:0,flyT:rnd(30,50),from:null,to:null,tgt:new THREE.Vector3(),last:new THREE.Vector3(),check:null,grace:0,hold:0,breakOff:false,entry:null,lures:0,gap:0,closing:0,awayT:0,phase:0,twitch:0,stepAcc:0,stride:0,alert:0,lift:0,tilt:0,bank:0,dive:0,unseen:false,pv:new THREE.Vector3(),pp:new THREE.Vector3()});
  cab.visible=false;moon.color.setHex(0xa2d7f0);C.g.visible=false;wingShadow.hide();cut=null;cineOffset=0;document.body.classList.remove('cine');$('sub').classList.remove('on');subT=0;moveTruck(farm.truck.position.z-80);for(const h of tail)h.visible=false;recLight.visible=tape.visible=false;$('slit').style.display='none';$('flash').style.opacity=0;setNV(false);updObj();for(const b of ['tbF','tbC','tbRun'])$(b).classList.remove('act')}
-function setNV(on){on=on&&!P.broken;$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;Z.nightVision?.(P.nv);renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:.63;amb.color.set(P.nv?0x95aebc:a?a.color:0x92b9d0);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
+function setNV(on){on=on&&!P.broken;$('tbF').classList.toggle('act',!!on);P.nv=on&&P.bat>0;Z.nightVision?.(P.nv);renderer.domElement.classList.toggle('nv',P.nv);const a=Z.ambient,f=Z.fog;amb.intensity=P.nv?(a?1.1:1.55):a?a.intensity:NIGHT_AMB;amb.color.set(P.nv?0x95aebc:a?a.color:NIGHT_SKY);amb.groundColor.setHex(P.nv||a?0x634a37:NIGHT_GROUND);scene.fog.density=f?f.density*(P.nv?.69:1):P.nv?.022:.032;
 $('nvtag').textContent=P.nv?'NV ON':'NV OFF';$('noise').style.opacity=P.nv?.14:.043}
 function timecode(seconds){
  return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,Math.floor(seconds)%60].map(n=>String(n).padStart(2,'0')).join(':')
@@ -3623,7 +3626,7 @@ function coachTick(dt){
 let coachIn=0;
 function coachLight(dt){
  coachIn+=((coach.inside(P.pos.x,P.pos.z)?1:0)-coachIn)*Math.min(1,dt*3);
- if(!P.nv)amb.intensity=.63*(1-.72*coachIn);
+ if(!P.nv)amb.intensity=NIGHT_AMB*(1-.72*coachIn);
  for(const id of ['horn','rear','dani'])itemFor(id)?.mesh.traverse(m=>{if(m.name==='pickup')m.visible=false});
 }
 function startProto(screen,boarded=false){
@@ -3775,7 +3778,7 @@ function torchNear(){
   if(n>=0&&n<t&&n<=Math.min(Math.max(a,b),Math.max(u,v)))t=n}
  return t}
 // Storm, lights and props keep moving during cutscenes too.
-const dayMist=new THREE.Color(.38,.34,.30),daySky=new THREE.Color(0xffedcc),daySun=new THREE.Color(0xffdc99);
+const dayMist=new THREE.Color(.38,.34,.30),daySky=new THREE.Color(0xffedcc),daySun=new THREE.Color(0xffdc99),dayBounce=new THREE.Color(0x634a37);let duskWas=0;
 function world(dt,T){
  story.blink?.(S.t+(cut?cut.clock:0));
  if(C.g.visible)C.detail(camera.position,cut||P.dead||P.zoom?0:TOUCH?16:26);
@@ -3796,7 +3799,7 @@ function world(dt,T){
  crows.update(dt,cut||P.dead||P.won?null:P,S.t,omen);
  const steady=$('steady').checked||reduced.matches;
  const flash=farm.update(S.t+cineOffset+(cut?cut.clock:0),steady);
- moon.intensity=.79+flash*1.65;
+ moon.intensity=NIGHT_MOON+flash*1.65;
  farm.dawn.value=+dawn;
  if(dawn){scene.fog.color.setRGB(.36,.33,.32);moon.intensity=1.25}
  else scene.fog.color.setRGB(.125+flash*.11,.18+flash*.11,.21+flash*.11);
@@ -3806,9 +3809,12 @@ function world(dt,T){
  if(dusk){
   farm.dawn.value=dusk;
   scene.fog.color.lerp(dayMist,dusk);scene.fog.density=.032-.014*dusk;
-  amb.color.setHex(0x92b9d0).lerp(daySky,dusk);amb.intensity=.63+.92*dusk;
-  moon.color.setHex(0xa2d7f0).lerp(daySun,dusk);moon.intensity+=1.28*dusk
+  amb.color.setHex(NIGHT_SKY).lerp(daySky,dusk);amb.groundColor.setHex(NIGHT_GROUND).lerp(dayBounce,dusk);amb.intensity=NIGHT_AMB+1.15*dusk;
+  moon.color.setHex(0xa2d7f0).lerp(daySun,dusk);moon.intensity+=.97*dusk
  }
+ // When the golden opening hands back the night, hand back the night's key and fill too.
+ else if(duskWas){amb.color.setHex(NIGHT_SKY);amb.groundColor.setHex(NIGHT_GROUND);moon.color.setHex(0xa2d7f0);if(!P.nv)amb.intensity=Z.ambient?.intensity??NIGHT_AMB}
+ duskWas=dusk;
  updateHollow(S.t,S.running&&!cut&&!P.dead&&!P.won,steady,fieldSound,story.watcher);
  echoes.lights(S.t,steady);
  updatePlaces(S.t,camera.position,steady,S.running&&!cut&&!P.dead&&!P.won,echoes.monitor);
@@ -3826,7 +3832,7 @@ function world(dt,T){
    for(const piece of trim)piece.visible=detail;
   }
  }
- moon.position.set(camera.position.x+13,26,camera.position.z-69);moon.target.position.set(camera.position.x,0,camera.position.z);
+ moon.position.set(camera.position.x+13,38,camera.position.z-69);moon.target.position.set(camera.position.x,0,camera.position.z);
  if(cinematic){
   const light=cut?.name==='prologue'?1-.46*THREE.MathUtils.smoothstep(cut.clock,6,cut.duration):
    cut?.name==='chapelSighting'?.54*(1-THREE.MathUtils.smoothstep(cut.clock,0,10)):0;
@@ -3943,7 +3949,7 @@ function frame(){requestAnimationFrame(frame);const real=clock.getDelta(),dt=Mat
   camera.updateMatrixWorld();
   hands.update(dt,$('steady').checked||reduced.matches);
   // The camcorder in her hands takes the light around her: the zone's ambient, darker under a roof, brighter in the torch or near a lit lamp.
-  hands.light(amb.intensity/.63*(Z.ceilingAt?.(P.pos.x,P.pos.z)<9?.55:1)+(torchBeam.intensity?.35:0)+(Z.lights?.some(l=>l.intensity>0&&l.position.distanceToSquared(camera.position)<l.distance*l.distance*.25)?.5:0));
+  hands.light(amb.intensity/NIGHT_AMB*(Z.ceilingAt?.(P.pos.x,P.pos.z)<9?.55:1)+(torchBeam.intensity?.35:0)+(Z.lights?.some(l=>l.intensity>0&&l.position.distanceToSquared(camera.position)<l.distance*l.distance*.25)?.5:0));
  }
  if(P.dead&&S.deadT>=1.85){
   renderer.render(capture.stage,capture.lens);

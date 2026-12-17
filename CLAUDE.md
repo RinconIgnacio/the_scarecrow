@@ -31,3 +31,7 @@ El empaquetador valida el formato de las manos y rechaza una salida privada dent
 ## Último control · 48b
 
 Chromium, escritorio 430 y táctil emulado 433 comprobaciones en tests/checks.js, incluidas doce nuevas de palancas. En la pasada inicial de 48b, bus-menu 17 y bus-touch 64 por perfil. Inspección visual por capturas controladas de portada, restaurante, autobús, sigilo, vuelo, derrota, reinicio, puertas y cámara. Para aislar las manos se activaron poses de escondite por código. Paquete privado verificado hasta la llamada del restaurante con 14 pistas cargadas. Ver HANDOFF.md para actualizaciones posteriores.
+
+## 49a–49b (Claude)
+
+Brazos con IK de dos huesos (limb() en firstperson.js). Alas plegadas en la espalda: C.wingOut y C.perch en game.js, stowK() para cinemáticas; el cazador no despega hasta desplegarlas. Noche de la granja con NIGHT_AMB, NIGHT_SKY, NIGHT_GROUND y NIGHT_MOON al principio de game.js. Ver HANDOFF.md.
