@@ -1,3 +1,7 @@
+# AVISO DE PRIORIDAD — 17 dic 2026
+
+Lee primero [docs/ROAD_OPENING_RESET.md](docs/ROAD_OPENING_RESET.md). El propietario rechazó el autobús v51a; el encargo actual es el prólogo rural + conducción y persecución física. Este aviso prevalece sobre todas las instrucciones anteriores del autobús descritas más abajo. Conserva el código antiguo en Git, no amplíes Bus 12 y no publiques main sin aprobación. El estado de esta rama es solo documentación; la implementación no ha comenzado.
+
 # The Scarecrow · Continuidad de primera persona
 
 Lee AGENTS.md, HANDOFF.md y TASKS.md. Base ea17f75, rama dev/manos48. Conserva el laboratorio de huida, el autobús y los resortes de cabeza de game.js. Comprueba el remoto antes de editar. No fuerces pushes.
