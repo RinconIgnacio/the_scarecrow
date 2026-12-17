@@ -1,297 +1,44 @@
-<!DOCTYPE html>
-<html lang="es" data-journey><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="icon" href="data:,"><title>The Scarecrow</title>
-<style>
-/* VOICE: grabación encontrada, pavor rural, silencio y respiración
-   IDEA: la cinta de una videocámara barata encontrada en una cuneta
-   PICTURE: el propio juego 3D a pantalla completa, con la carcasa del visor
-   COLOUR and TYPE: negro noche, verde fósforo de visión nocturna, rojo REC; VT323 + Special Elite
-   LAYOUT: lienzo completo, HUD en las esquinas como un visor, pantallas centradas */
-:root{color-scheme:dark;--rec:#ff3030;--nv:#9dff8a;--ink:#e8e4d8}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;font:17px/1.5 "Special Elite",Georgia,serif}
-#game canvas{display:block;width:100vw;height:100vh}
-#game canvas.nv{filter:grayscale(1) sepia(.96) hue-rotate(88deg) saturate(1.65) brightness(1.31) contrast(1.1)}
-.hud{position:fixed;inset:0;pointer-events:none;font-family:VT323,monospace;color:#f4f4f4;text-shadow:0 0 4px #000}
-#noise{position:fixed;inset:0;width:100%;height:100%;opacity:.09;mix-blend-mode:screen;image-rendering:pixelated;pointer-events:none}
-#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
-.br{position:absolute;width:56px;height:56px;border:3px solid rgba(255,255,255,.75)}
-.tl{top:22px;left:22px;border-right:0;border-bottom:0}.tr{top:22px;right:22px;border-left:0;border-bottom:0}
-.bl{bottom:22px;left:22px;border-right:0;border-top:0}.brr{bottom:22px;right:22px;border-left:0;border-top:0}
-#rec{position:absolute;top:34px;left:46px;font-size:30px}#rec b{color:var(--rec)}
-#ts{position:absolute;bottom:36px;left:46px;font-size:24px;line-height:1.05}
-#bat{position:absolute;top:34px;right:46px;font-size:24px;text-align:right}
-#batbar{display:inline-block;width:64px;height:20px;border:2px solid #fff;vertical-align:-3px;padding:2px;margin-left:6px}
-#batbar i{display:block;height:100%;background:#fff}
-#nvtag{font-size:22px}
-#obj{position:absolute;top:84px;right:46px;font-size:22px;text-align:right;line-height:1.15}
-#obj .ok{color:#7a7a7a;text-decoration:line-through}
-#stam{position:absolute;bottom:40px;left:50%;width:180px;height:5px;margin-left:-90px;background:rgba(255,255,255,.15)}
-#stam i{display:block;height:100%;background:#fff;width:100%}
-#prompt{position:absolute;bottom:90px;width:100%;text-align:center;font-size:28px}
-#msg{position:absolute;top:30%;width:100%;text-align:center;font-family:"Special Elite",serif;font-size:24px;padding:0 10vw;opacity:0;transition:opacity .6s}
-#cross{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:rgba(255,255,255,.55);border-radius:50%}
-#slit{position:fixed;inset:0;display:none;pointer-events:none;background:linear-gradient(#000 0 41%,transparent 41% 59%,#000 59%)}
-#flash{position:fixed;inset:0;background:#8a0000;opacity:0;pointer-events:none;mix-blend-mode:multiply}
-.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.35),rgba(0,0,0,.92));overflow:auto}
-.card{max-width:640px;width:100%}
-h1{font-size:clamp(44px,9vw,84px);line-height:1;margin:0 0 6px;letter-spacing:.02em;text-shadow:0 0 18px rgba(255,60,30,.35)}
-.sub{font-family:VT323,monospace;font-size:24px;color:var(--rec);margin:0 0 22px}
-.card p{margin:0 0 18px;max-width:60ch}
-.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 22px;font-family:VT323,monospace;font-size:21px;margin:0 0 26px;color:#cfc9b8}
-.keys b{color:#fff;display:inline-block;min-width:78px}
-button{font:inherit;font-family:VT323,monospace;font-size:28px;background:var(--rec);color:#fff;border:0;padding:10px 34px;min-height:48px;cursor:pointer;letter-spacing:.05em}
-button:hover{background:#ff5a4a}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.small{font-size:14px;color:#8d877a;margin-top:18px}
-.hide{display:none!important}
-@media(max-width:600px){.br{width:34px;height:34px}#obj{font-size:18px}#rec{font-size:24px}}
-@media(prefers-reduced-motion:reduce){#msg{transition:none}}
-html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-html.touch,html.touch body{touch-action:none;position:fixed;inset:0;width:100%;height:100%}
-html.touch .scr{touch-action:pan-y}
-canvas,img{-webkit-user-drag:none;user-drag:none}
-#tc{position:fixed;inset:0;display:none;pointer-events:none;font-family:VT323,monospace}
-html.touch #tc.on{display:block}
-#joy{position:absolute;left:calc(28px + env(safe-area-inset-left));bottom:calc(28px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);pointer-events:auto}
-#knob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35)}
-.tb{position:absolute;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;pointer-events:auto;padding:0;min-height:0;letter-spacing:0}
-.tb.act{background:rgba(255,48,48,.55)}
-#tbE{right:calc(24px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));width:74px;height:74px;font-size:30px}
-#tbRun{right:calc(108px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom))}
-#tbC{right:calc(24px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}
-#tbF{right:calc(108px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom))}
-#tbJump{right:calc(113px + env(safe-area-inset-right));bottom:calc(184px + env(safe-area-inset-bottom));width:52px;height:52px}
-#tbG{right:calc(30px + env(safe-area-inset-right));bottom:calc(184px + env(safe-area-inset-bottom));width:52px;height:52px;font-size:19px}
-#tbP{left:50%;top:calc(14px + env(safe-area-inset-top));margin-left:-22px;width:44px;height:44px;font-size:18px}
-.tb svg.ic{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.tb svg.ic .f{fill:currentColor;stroke:none}.tb svg.ic .g{stroke-width:1.3;opacity:.55}.tb svg.ic .k{fill:#0b1416;stroke:#0b1416;stroke-width:.6}
-html.touch #prompt{bottom:auto;top:62%}
-html.touch #ts{bottom:auto;top:calc(72px + env(safe-area-inset-top));font-size:18px}
-html.touch #msg{top:46%;font-size:20px}
-html.touch #obj{font-size:18px}
-html.touch #stam{bottom:auto;top:66%}
-html.touch #cross{display:none}
-</style><link rel="stylesheet" href="style.css?v=50a"></head><body>
-<div id="game"></div>
-<canvas id="noise" width="160" height="90"></canvas><div id="vig"></div><div id="slit"></div><div id="flash"></div>
-<div class="hud" id="hud" hidden>
- <div class="br tl"></div><div class="br tr"></div><div class="br bl"></div><div class="br brr"></div>
- <div id="broken" data-en="CAMERA DAMAGED">CÁMARA ROTA</div>
- <div id="rec"><b id="dot">●</b> REC <time id="counter">00:00:00</time></div>
- <div id="bat"><span id="nvtag">NV OFF</span> <span id="charge"></span> <span id="batbar"><i id="batfill"></i></span></div>
- <div id="obj"></div><i id="trail" aria-hidden="true" hidden></i>
- <div id="omen" hidden><span id="omenHint"></span><i id="omenBar"></i></div>
- <div id="footsteps" hidden><span id="stepLabel"></span><i><b id="stepFill"></b></i></div>
- <div id="pulse" hidden><svg viewBox="0 0 48 16" aria-hidden="true"><path d="M0 9h12l3-3 4 8 5-13 4 11 3-5 4 2h13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-en="PULSE">PULSO</span></div>
- <div id="ts"></div><div id="cross"></div><div id="stam"><i id="stamfill"></i></div>
- <div id="finder"></div><div id="mic" hidden>MIC <i></i></div>
- <div id="prompt"></div><div id="msg" role="status"></div>
-</div>
-<div id="paused" aria-hidden="true">❚❚ <span data-en="PAUSE">PAUSA</span></div><div id="sub" aria-live="polite"></div><div id="chapter" aria-hidden="true"></div>
-<div id="tapePlay" hidden><div>▶ <span data-en="PLAY · SP">REPR. · SP</span> &nbsp; <time></time></div><div data-en="T. IBARRA · LAST RECORDING">T. IBARRA · ÚLTIMA GRABACIÓN</div></div>
-<div id="roadShot" hidden><span id="roadHint"></span><div id="roadFrame"><i id="roadProgress"></i></div></div>
-<button id="roadLens" type="button" hidden aria-pressed="false"><kbd>Z</kbd> <span data-en="Zoom">Acercar</span> 2×</button>
-<button id="skip" type="button"><kbd data-en="Space">Espacio</kbd> <span data-en="Skip">Saltar</span> ▸</button>
-<div id="tc"><div id="joy"><div id="knob"></div></div>
- <button class="tb" id="tbE" aria-label="Usar">E</button><button class="tb" id="tbRun" aria-label="Correr">RUN</button>
- <button class="tb" id="tbC" aria-label="Agacharse">C</button><button class="tb" id="tbF" aria-label="Visión nocturna">NV</button>
- <button class="tb" id="tbJump" aria-label="Saltar">↑</button><button class="tb" id="tbP" aria-label="Pausa">II</button><button class="tb" id="tbG" aria-label="Lanzar">G</button></div>
-<div id="start">
- <video hidden id="coverVideo" aria-hidden="true" muted playsinline loop preload="none" poster="assets/cover.webp?v=20a" src="assets/cover.mp4?v=20a"></video>
- <canvas hidden id="title-cover-motion" aria-hidden="true"></canvas>
- <div class="br tl"></div><div class="br tr"></div><div class="br bl"></div><div class="br brr"></div>
- <div class="readout top left"><span class="record">REC</span>
-  <button type="button" id="coverToggle" aria-label="Animar portada" aria-pressed="false">
-   <span class="playCover" data-en="Animate cover">Animar portada</span>
-   <span class="pauseCover" aria-hidden="true">00:00:00</span>
-  </button>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Scarecrow · Route 9</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="road.css">
+</head>
+<body>
+<main id="screen">
+<canvas id="world"></canvas>
+<section id="cover">
+ <div class="frame">
+  <div class="top"><span class="rec">REC</span> 17:42:06 <button id="lang">EN</button></div>
+  <div class="menu">
+   <h1><small>THE</small>SCARECROW</h1>
+   <div class="chapter" id="chapter">RUTA 9</div>
+   <button id="play" disabled>Cargando…</button>
+   <p id="instructions"></p>
+   <details><summary id="options">Ajustes</summary>
+    <label><input type="checkbox" id="help" checked><span id="assistance"></span></label>
+    <label><input type="checkbox" id="steady"><span id="reduce"></span></label>
+    <label><span id="sensitivity"></span><input type="range" min="30" max="180" value="100" id="sense"></label>
+    <label><span id="volume"></span><input id="level" type="range" value="47"></label>
+    <button id="restart" hidden></button>
+   </details>
+  </div>
+  <span id="tape">SP</span>
  </div>
- <div class="readout top right"><button id="musicToggle" title="Música / Music" aria-label="Música / Music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L13 4V20L7 15H3Z"/><path class="loud" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="quiet" d="M16 9L22 15M16 15L22 9"/></svg></button><span class="locale quick"><button data-lang="es" lang="es" aria-label="Español">ES</button><span>/</span><button data-lang="en" lang="en" aria-label="English">EN</button></span><span class="speed">SP</span> <span class="battery"></span></div>
- <main>
-  <h1><span>THE</span> <strong>SCARECROW</strong></h1><small id="devBadge" hidden data-en="Developer mode · every chapter open">Modo desarrollador · todos los capítulos abiertos</small>
-  <div id="harvestLabel" hidden data-en="THE LAST NIGHT">LA ÚLTIMA NOCHE</div>
-  <div id="previewLabel" hidden data-en="ROUTE 9  /  OPENING PREVIEW">RUTA 9  /  AVANCE</div>
-  <nav>
-   <button id="continue" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 2L21 12 4 22Z"/></svg><span data-en="Continue">Continuar</span><small id="continueAt"></small></button>
-   <button id="go" disabled aria-busy="true" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="playIcon" fill="currentColor" stroke="none" d="M4 2L21 12 4 22Z"/><path class="rewindIcon" fill="currentColor" stroke="none" d="M2 4h2v16H2zM14 4v7l9-7v16l-9-7v7L4 12z"/></svg><span data-en="Loading…">Cargando…</span><span hidden data-en="Press again: your saved run is erased">Pulsa otra vez: borra la partida</span><small id="modelError" hidden data-en="Couldn’t load the scene.">No se pudo cargar la escena.</small></button>
-   <button id="chapters" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-en="Chapters">Capítulos</span></button>
-   <button id="how"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M4 9h2m2 0h2m2 0h2m2 0h3M4 12h2m2 0h2m2 0h2m2 0h3M7 15h10"/></svg><span data-en="Controls">Controles</span></button>
-   <button id="options"><svg viewBox="0 0 24 24"><path d="M2 6h5m4 0h11M2 12h12m4 0h4M2 18h3m4 0h13"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg><span data-en="Settings">Ajustes</span></button>
-  </nav>
- </main>
- <div class="readout bottom left"><svg viewBox="0 0 28 20"><rect x="1" y="2" width="26" height="16" rx="2"/><circle cx="8" cy="10" r="3"/><circle cx="20" cy="10" r="3"/><path d="M8 13h12"/></svg><span data-en="TAPE 07">CINTA 07</span> <i></i> <span data-en="ROUTE 9">RUTA 9</span> <i></i> 23:47</div>
- <div class="readout bottom right" id="note"><svg viewBox="0 0 24 24"><path d="M3 16v-5a9 9 0 0 1 18 0v5"/><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="16" y="12" width="5" height="9" rx="1"/></svg><span data-en="Headphones recommended">Se recomienda usar audífonos</span></div>
+</section>
+<div id="drive" hidden>
+ <button id="pause" aria-label="Pause">Ⅱ</button>
+ <button id="view" aria-label="Camera">◉</button>
+ <div id="speed"></div>
+ <div id="touch"><button data-key="KeyA">‹</button><button data-key="KeyD">›</button><button data-key="KeyS" id="brake">FRENO</button><button data-key="KeyW" id="gas">GAS</button></div>
+ <div id="caption" role="status"></div>
 </div>
-<dialog id="chapterMenu"><h2><span data-en="Chapters">Capítulos</span></h2><label id="devIntro" hidden><input type="checkbox" id="devSkip"> <span data-en="Skip the opening scene">Saltar la escena inicial</span></label><ol id="chapterList"></ol><form method="dialog"><button data-en="← Back">← Volver</button></form></dialog>
-<dialog id="panel">
- <section id="controls">
-  <h2 id="controlsTitle"><span data-en="Controls">Controles</span></h2>
-  <p id="campaignHelp"><span data-en="A year ago your older brother Tomás vanished on Route 9, filming with this same camera. Tonight you and Nico drive past the Ibarra farm again. Follow the objective on screen. The pause screen holds the map and any of Tomás’s tapes you find.">Hace un año, tu hermano mayor Tomás desapareció en la Ruta 9 grabando con esta misma cámara. Esta noche, Nico y tú vuelven a pasar por la granja Ibarra. Sigue el objetivo en pantalla. En la pausa están el mapa y las cintas de Tomás que encuentres.</span></p>
-  <p class="mobile"><span data-en="Move with the joystick and swipe to look. Use RUN to sprint, C to crouch and E to interact. CAM raises or lowers the camera, NV toggles night vision and 2× zooms in. Tap ↑ to jump, G to throw a bottle and Ⅱ for the map.">Usa el joystick para moverte y desliza para mirar. Pulsa RUN para correr, C para agacharte y E para interactuar. CAM sube o baja la cámara, NV activa la visión nocturna y 2× activa el zoom. Pulsa ↑ para saltar, G para lanzar una botella y Ⅱ para ver el mapa.</span></p>
-  <div class="keys">
-   <span><b>WASD</b><span data-en="Move">Moverse</span></span>
-   <span><b><span data-en="Mouse">Ratón</span></b><span data-en="Look">Mirar</span></span>
-   <span><b>Shift</b><span data-en="Sprint">Correr</span></span>
-   <span><b>␣</b><span data-en="Jump">Saltar</span></span>
-   <span><b>C</b><span data-en="Crouch">Agacharse</span></span>
-   <span><b>Q</b><span data-en="Raise / lower camera">Subir / bajar cámara</span></span>
-   <span><b>Z</b>Zoom</span>
-   <span><b>F</b><span data-en="Night vision">Visión nocturna</span></span>
-   <span><b>E</b><span data-en="Use / doors / hide">Usar / puertas / esconderse</span></span>
-   <span><b>G</b><span data-en="Throw a bottle">Lanzar botella</span></span>
-   <span><b>Esc</b><span data-en="Pause and map">Pausa y mapa</span></span>
-  </div>
-  <p><span data-en="Dodge sideways when it dives. Crouch in corn or hide in a wardrobe to slow your pulse. Fear leaves a brief scent outdoors. Running and doors make noise. If something matches your steps, stop or crouch until it goes quiet. Zoom in to listen for footsteps and wingbeats ahead. The mic uses battery power. Record the markings with zoom and night vision to restore battery power.">Esquiva el picado hacia un lado. Agáchate en el maíz o entra en un armario para bajar el pulso. El miedo deja un rastro breve al aire libre. Correr y abrir puertas hace ruido. Si algo imita tus pasos, detente o agáchate hasta que se calle. Usa el zoom para oír pasos y aleteos al frente. El micrófono consume batería. Graba las marcas con zoom y visión nocturna para recuperar batería.</span></p>
- </section>
- <section id="settings">
-  <header><h2 id="settingsTitle" data-en="Settings"><span data-en="Settings">Ajustes</span></h2><span class="tape">● &nbsp; REC &nbsp; / &nbsp; 07</span></header>
-  <div class="tabs">
-   <button data-page="general" aria-pressed="true" data-en="General">General</button>
-   <button data-page="video" aria-pressed="false" data-en="Display">Imagen</button>
-   <button data-page="camera" aria-pressed="false" data-en="Camera">Cámara</button>
-  </div>
-  <div class="sheet" id="general">
-   <div class="language"><span data-en="Language">Idioma</span><span class="locale"><button data-lang="es" lang="es">Español</button><button data-lang="en" lang="en">English</button></span></div>
-<label><span data-en="Master volume">Volumen general</span><input id="volume" type="range" min="0" max="100" step="1" value="80"><output for="volume"></output></label>
-<label><span data-en="Menu and cinematic music">Música del menú y cinemáticas</span><input id="musicVolume" type="range" min="0" max="100" step="1" value="40"><output for="musicVolume"></output></label>
-   <p>Low Pressure Swells — Low Bass Continuation · <span data-en="Created with Suno">Creada con Suno</span></p>
-<label><span data-en="Show objectives">Mostrar objetivos</span><input id="showObjectives" type="checkbox" checked></label>
-<label><span data-en="Crosshair">Punto de mira</span><input id="reticle" type="checkbox" checked></label>
-
-  </div>
-  <div class="sheet" id="video" hidden>
-<label><span data-en="Brightness">Brillo</span><input id="brightness" type="range" min="65" max="175" step="1" value="100"><output for="brightness"></output></label>
-<label><span data-en="Render scale">Resolución interna</span><input id="resolution" type="range" min="50" max="100" step="5" value="100"><output for="resolution"></output></label>
-<label><span data-en="Film grain">Grano de película</span><input id="grain" type="checkbox" checked></label>
-<label><span data-en="Dynamic shadows">Sombras dinámicas</span><input id="shadows" type="checkbox" checked></label>
-
-   <div id="performanceSample" hidden>
-    <span><span data-en="Gameplay average">Media en juego</span> · <span id="performanceDuration"></span></span>
-    <span id="performanceRate"></span>
-   </div>
-   <p data-en="Lower the render scale or turn off shadows for smoother gameplay.">Para mejorar la fluidez, baja la resolución interna o desactiva las sombras.</p>
-  </div>
-  <div class="sheet" id="camera" hidden>
-<label><span data-en="Look sensitivity">Sensibilidad</span><input id="sensitivity" type="range" min="10" max="200" step="1" value="100"><output for="sensitivity"></output></label>
-<label><span data-en="Field of view">Campo de visión</span><input id="fov" type="range" min="55" max="90" step="1" value="70"><output for="fov"></output></label>
-<label><span data-en="Invert vertical look">Invertir eje Y</span><input id="invert" type="checkbox" ></label>
-<label><span data-en="Reduce camera motion">Reducir movimiento</span><input id="steady" type="checkbox" ></label>
-
-   <p data-en="Reduced motion removes head bob, chase shake and sprint zoom.">Reduce el movimiento al caminar, las sacudidas y el cambio de zoom al correr.</p>
-  </div>
- </section>
- <form method="dialog"><button data-en="← Back">← Volver</button><button type="button" id="defaults" data-en="Reset this tab">Restablecer pestaña</button></form>
-</dialog>
-<div class="scr hide" id="pause">
- <div class="pauseLayout">
-  <section>
-   <div class="pausedStamp"><span data-en="Ⅱ TAPE 07">Ⅱ CINTA 07</span><time id="pauseTime"></time></div>
-   <h1 data-en="Paused">Pausa</h1>
-   <div id="pauseChapter"></div>
-   <div id="pauseObj"></div>
-   <nav>
-    <button id="resume"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 2L21 12 4 22Z"/></svg><span data-en="Resume">Continuar</span></button>
-    <button class="restart"><span data-en="Restart chapter">Reiniciar capítulo</span><span hidden data-en="Press again to restart">Pulsa otra vez para reiniciar</span></button>
-    <button class="pickChapter"><span data-en="Chapters">Capítulos</span></button>
-    <button id="pauseHow"><span data-en="Controls">Controles</span></button>
-    <button id="pauseOptions"><span data-en="Settings">Ajustes</span></button>
-    <button class="toTitle"><span data-en="Main menu">Menú principal</span></button>
-   </nav>
-  </section>
-  <section class="notebook">
-   <div class="pages">
-    <button id="mapTab" aria-pressed="true" aria-controls="mapPage" data-en="Map">Mapa</button>
-    <button id="logTab" aria-pressed="false" aria-controls="logPage"><span data-en="Tomás’s tapes">Cintas de Tomás</span> <span id="tapeCount"></span></button>
-   </div>
-   <div id="mapPage">
-    <canvas id="fieldMap" width="1230" height="1062" role="img"></canvas>
-    <div class="legend"><span data-en="You">Tu posición</span><span id="legendGoal"></span><span id="legendFound" data-en="Found">Encontrado</span></div>
-   </div>
-   <div id="logPage" hidden>
-    <p id="emptyTapes"></p>
-    <div id="logWrap" hidden><ol id="log"></ol></div>
-   </div>
-  </section>
- </div>
-</div>
-<div class="scr hide" id="over"><div class="card"><h1><span data-en="END OF TAPE">FIN DE LA CINTA</span></h1><p class="sub" id="overT"><span data-en="● SIGNAL LOST">● SEÑAL PERDIDA</span></p><p class="sub" id="overCp"></p><p id="overLine"></p><button id="retry"><span data-en="REWIND">REBOBINAR</span></button><button class="restart"><span data-en="Restart chapter">Reiniciar capítulo</span><span hidden data-en="Press again to restart">Pulsa otra vez para reiniciar</span></button><button class="pickChapter"><span data-en="Chapters">Capítulos</span></button><button class="toTitle"><span data-en="Main menu">Menú principal</span></button></div></div>
-<dialog id="voiceChoice" aria-labelledby="question">
- <form method="dialog">
-  <p class="timecode" data-en="CH 09 · LIVE">CANAL 09 · EN DIRECTO</p>
-  <h2 id="question" data-en="Two voices">Dos voces</h2>
-  <p data-en="Nico is beside me. The boy on the radio is tapping the code we made up as kids.">Nico está a mi lado. El chico de la radio golpea en clave. La inventamos de niños.</p>
-  <button value="below" data-en="Follow the signal underground">Seguir la señal bajo tierra</button>
-  <button value="passenger" data-en="Drive away with Nico">Arrancar con Nico</button>
- </form>
-</dialog>
-<div class="scr hide" id="win"><div class="card"><h1><span data-en="END OF THE RECORDING">FIN DE LA GRABACIÓN</span></h1><p class="sub" id="winT"></p><p id="winStory"><span data-en="Lucía left the station alone. At dawn, the post in the corn is no longer empty.">Lucía salió sola de la comisaría. Al amanecer, el poste del maizal ya no está vacío.</span></p><p id="winTruth" hidden><span data-en="You found all five of Tomás’s tapes. He never left the farm. Somewhere in the corn, his camera is still recording.">Encontraste las cinco cintas de Tomás. Él nunca se fue de la granja. En algún lugar del maíz, su cámara sigue grabando.</span></p><button id="again"><span data-en="PLAY AGAIN">JUGAR DE NUEVO</span></button><button class="pickChapter"><span data-en="Chapters">Capítulos</span></button><button class="toTitle"><span data-en="Main menu">Menú principal</span></button></div></div>
-<script>
-// Keep the menu recoverable even when a script download never finishes.
-function offerRetry(){
- const go=document.getElementById('go');
- if(go.onclick)return;
- const reload=()=>location.reload();
- go.onclick=reload;
- go.disabled=false;
- go.setAttribute('aria-busy','false');
- document.getElementById('modelError').hidden=false;
- const retry=()=>{
-  if(go.onclick===reload)go.querySelector('span').textContent=document.documentElement.lang==='en'?'Retry':'Reintentar'
- };
- document.addEventListener('localechange',retry);
- retry();go.focus({preventScroll:true});
-}
-const startupTimer=setTimeout(offerRetry,20000);
-</script>
-<!-- Bump ?v= on every release so returning browsers never mix cached and new files. -->
-<script src="cover.js?v=36a"></script>
-<script src="title.js?v=36a"></script>
+</main>
 <script src="assets/three.min.js"></script>
 <script src="assets/GLTFLoader.js"></script>
-<script src="creature.js?v=49a"></script>
-<script src="route9.js?v=36a"></script>
-<script src="places.js?v=36a"></script>
-<script src="mimic.js?v=36a"></script>
-<script src="face.js?v=39a"></script>
-<script src="cellar.js?v=36a"></script>
-<script src="echoes.js?v=45a"></script>
-<script src="hollow.js?v=37a"></script>
-<script src="rooms.js?v=36a"></script>
-<script src="weather.js?v=37a"></script>
-<script src="valley.js?v=37a"></script>
-<script src="silo.js?v=37a"></script>
-<script src="orchard.js?v=36a"></script>
-<script src="memorial.js?v=36a"></script>
-<script src="farm.js?v=37a"></script>
-<script src="grass.js?v=36a"></script>
-<script src="props.js?v=36a"></script>
-<script src="story.js?v=50a"></script>
-<script src="language.js?v=51a"></script>
-<script src="audio.js?v=38a"></script>
-<script src="assets/voices.js?v=38a"></script>
-<script src="crows.js?v=36a"></script>
-<script src="doors.js?v=48b"></script>
-<script src="firstperson.js?v=49a"></script>
-<script src="capture.js?v=36a"></script>
-<script src="fieldmap.js?v=36a"></script>
-<script src="storyprops.js?v=46a"></script>
-<script src="companion.js?v=49c"></script>
-<script src="bus.js?v=51a"></script>
-<script src="placeholder.js?v=36a"></script>
-<script src="crypt.js?v=49c"></script>
-<script src="station.js?v=37a"></script>
-<script src="diner.js?v=36a"></script>
-<script src="mill.js?v=36a"></script>
-<script src="icons.js?v=39a"></script>
-<script src="wingshadow.js?v=36a"></script>
-<script src="predator.js?v=42a"></script>
-<script src="game.js?v=50a"></script>
-<script>
-clearTimeout(startupTimer);
-if(!document.getElementById('go').onclick){
- for(const b of document.querySelectorAll('#start nav button,#musicToggle'))b.disabled=!b.onclick;
- offerRetry()
-}
-</script>
-
+<script src="driving.js"></script>
+<script src="roadland.js"></script>
+<script src="roadcab.js"></script>
+<script src="road.js"></script>
 </body></html>
