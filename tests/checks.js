@@ -101,8 +101,10 @@ function runChecks(){
    }
    button('E');tick(10);
    check(d.open&&d.t>0&&d.t<1&&d.leaves[0].pivot.rotation.y!==0,'opening '+b.name);
+   check(doors.handle(d).y<d.pos.y && d.leaves[1].grips[1].rotation.z>0,'lever depresses at grasp');
    tick(20);
    check(d.t===1&&!doors.blocks(d.x,d.z+1,d.x,d.z-1),'open passage');
+   check(d.leaves.every(l=>l.grips.every(g=>g.rotation.z===0)),'door lever returns to neutral');
    keys.KeyW=true;tick(d.low?56:16);keys.KeyW=false;
    check(P.pos.z<d.z-.6,'cross threshold');
    P.yaw=Math.PI;tick(3);check(focus===d&&d.label==='Cerrar puerta','inside handle');

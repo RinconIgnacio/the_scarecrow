@@ -15,6 +15,7 @@ function buildDoors({scene,farm,blds,P,C,fx,soundAt}){
     const pivot=new THREE.Group();scene.add(pivot);pivot.position.set(x-s*w,.024,z);
     const beam=(material,u,v,depth,width,height,size)=>farm.cube(pivot,material,u*s,v,depth,width,height,size);
     beam(panel,.5*w,.5*h,0,w-.014,h,.082);
+    const grips=[];
     for(const side of [-1,1]){
      for(const edge of [.06,w-.06])beam(farm.wood,edge,h/2,.049*side,.092,h,.033);
      for(const y of [.12,h-.12])beam(farm.wood,w/2,y,.054*side,w,.104,.037);
@@ -30,9 +31,12 @@ function buildDoors({scene,farm,blds,P,C,fx,soundAt}){
      const handle=w-.15;
      beam(iron,handle,h*.44,.077*side,.091,.238,.037);
      farm.rod(pivot,brass,[s*handle,h*.44,.076*side],[s*handle,h*.44,.165*side],.032,.026);
-     farm.rod(pivot,brass,[s*handle,h*.44,.165*side],[s*(handle-.142),h*.44,.165*side],.026,.019);
+     const lever=new THREE.Group();
+     lever.position.set(s*handle,h*.44,.165*side);
+     pivot.add(lever);grips.push(lever);
+     farm.rod(lever,brass,[0,0,0],[-s*.142,0,0],.026,.019);
     }
-    d.leaves.push({s,pivot,trim:pivot.children.slice(1)});
+    d.leaves.push({s,pivot,grips,trim:pivot.children.slice(1)});
    }
    entries.push(d);
   }
@@ -41,6 +45,8 @@ function buildDoors({scene,farm,blds,P,C,fx,soundAt}){
   const turn=1.54*d.sign*smooth(d.t,.16,.95);
   for(const l of d.leaves){
    l.pivot.rotation.y=l.s*turn;
+   const u=d.open?d.t:1-d.t;
+   for(const lever of l.grips)lever.rotation.z=l.s*.46*smooth(u,.145,.29)*(1-smooth(u,.39,.59));
    l.dx=l.s*Math.cos(turn);l.dz=-Math.sin(turn);
   }
  }
@@ -123,9 +129,9 @@ function buildDoors({scene,farm,blds,P,C,fx,soundAt}){
   }
   return null;
  }
- function handle(d){
-  const l=d.leaves[P.pos.z<d.z?0:1];
-  return new THREE.Vector3(l.pivot.position.x+(d.w-.2)*l.dx,d.pos.y,d.z+(d.w-.2)*l.dz);
+ function handle(d,side=P.pos.z<d.z?0:1){
+  const l=d.leaves[side];
+  return l.grips[side].localToWorld(new THREE.Vector3(-.075*l.s,0,0));
  }
  reset();
  return {entries,reset,handle,focus,blocks,collide,update,toggle};

@@ -103,6 +103,7 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
  label.position.set(0,.028,.0115);cassette.add(label);
  let action=null,run=0,raise=1,air=0,crawl=0,brace=0,impact=1,tired=false;
  function reset(){
+  Object.assign(sway,{yaw:P.yaw,pitch:P.pitch,y:0,p:0,vy:0,vp:0});
   run=air=crawl=brace=0;raise=impact=1;action=null;tired=false;
   stage.visible=cell.visible=spent.visible=cassette.visible=false
  }
@@ -111,7 +112,7 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   action={kind,raised:P.raised,t:0,duration:kind==='battery'?1.52:1.18}
  }
  function hide(entering){action={ward:true,entering,t:0,duration:.92}}
- function touch(door){action={door,t:0,opening:door.open,duration:Math.abs(1/door.speed)}}
+ function touch(door){action={door,t:0,side:P.pos.z<door.z?0:1,opening:door.open,duration:Math.abs(1/door.speed)}}
  function sample(name,t){
   const clip=tracks?.[name];if(!clip)return null;
   const f=clamp(t,0,1)*(clip.length-1),i=Math.floor(f);
@@ -191,7 +192,7 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   if(action?.kind&&(action.raised!==P.raised||P.hidden||P.busy||P.zoom||P.sprint||P.airTime))action=null;
   cell.visible=spent.visible=cassette.visible=false;
   if(P.dead||P.won){stage.visible=false;return}
-  const a=action?.t||0,reach=action?.door?smooth(a,0,.26)*(1-smooth(a,.63,1)):0;
+  const a=action?.t||0,reach=action?.door?smooth(a,0,.17)*(1-smooth(a,.62,.98)):0;
   const phase=P.bob/(2*PI)%1;
   const step=sample(P.sprint?'run':'walk',phase);
   const transfer=sample(action?.opening?'open':'close',a);
@@ -213,7 +214,8 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
   const visible=action?.ward||!P.hidden&&(run>.04||air>.04||!!action||moving||!P.raised||brace>.025||crawl>.025||catchWeight>.025);
   stage.visible=visible;
   if(!still&&!P.hidden&&!action?.ward){
-   const lean=step?step[0]*.002:sin(P.bob)*.018;
+   const lean=clamp((step?step[0]*.002:0)+sin(P.bob-.32)*.021,-.035,.035);
+   camera.rotation.z+=.009*sin(P.bob-.22)*Math.min(1,P.sway/.03)*(1-run)*(P.zoom?.1:1);
    camera.rotation.z+=lean*run+(transfer?transfer[0]*.001:-.034)*reach+.021*catchWeight*sin(impact*7);
    camera.rotation.x+=run*(step?step[1]*.002:.012*cos(P.bob*2))-.046*P.land-.056*reach;
   }
@@ -224,7 +226,7 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
    for(let n=Math.max(1,Math.ceil(dt*120)),h=dt/n,i=0;i<n;i++){
     sway.vy+=(-90*(sway.y-ty)-13*sway.vy)*h;sway.y+=sway.vy*h;sway.vp+=(-90*(sway.p-tp)-13*sway.vp)*h;sway.p+=sway.vp*h}
    if(still)sway.y=sway.p=sway.vy=sway.vp=0;
-   lens.rotation.set(sway.p,sway.y,0)}
+   lens.rotation.set(sway.p*(1-reach),sway.y*(1-reach),0)}
   if(!visible)return;
   lens.aspect=camera.aspect;lens.updateProjectionMatrix();
   const width=Math.min(1,lens.aspect*.9);
@@ -238,7 +240,7 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
     const open=smooth(phase,.13,.42)*(1-smooth(phase,.51,.85));
     const retract=action.entering?open:1-open;
     h.palm.visible=h.sleeve.visible=true;
-    arm(h,s*width*(.085+.191*retract),-.365+grasp*(.29-.037*retract),-.295-.17*grasp+.117*open,
+    arm(h,s*width*(.084+.196*retract+.025*sin(PI*phase)),-.42+grasp*(.342-.037*retract+s*.056),-.295-.17*grasp+.117*open,
      .78+.31*open,-s*(.21+.65*open),.17+.46*grasp-.26*open,.49*grasp,dt,locker,.8*grasp);
    }
    return;
@@ -254,17 +256,21 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
    const active=hold||push||brace>=.025||crawl>.025||catchWeight>.025||(air>.038||run>.038)&&(!P.raised||s<0);
    h.sleeve.visible=h.palm.visible=!!active;
    if(!active)continue;
-   const forward=step?clamp((24-step[idx+2])/44,0,1):.5+.5*beat;
-   let x=(step?step[idx]*.005+s*.04:s*.19)*width;
-   let y=-.4+run*(.085+.169*forward),z=-.225-.166*forward;
+   // The wrist follows an ellipse. It crosses inward before the elbow
+   // reaches its highest point and opens on the recovery stroke.
    const lag=sin(P.bob-.54)*s;
-   y+=run*.019*lag;z-=run*.029*lag;x+=run*.027*sin(P.bob+.35);
-   let pitch=.52+.24*forward+.12*lag,twist=-s*(1.13+.17*lag),curl=.63+.094*lag;
-   if(air>0){
-    x=lerp(x,width*(jump?jump[idx]*.005:s*.211),air);
-    y=lerp(y,jump?-.068+jump[idx+1]*.0038:-.152,air);
-    z=lerp(z,jump?-.35+jump[idx+2]*.002:-.36,air);
-    curl-=.76*air;pitch-=.39*air;twist*=1-.67*air;
+   const forward=step?clamp((43-step[idx+2])/58,0,1):.5+.5*beat;
+   const lift=step?clamp((step[idx+1]+55)/30,0,1):.5+.5*lag;
+   const drive=forward*.68+lift*.32;
+   let x=width*(s*(.273-.132*drive)+(step?(step[idx]-s*28)*.004:0));
+   let y=-.43+run*(.063+.258*drive+.032*lag),z=-.202-.205*forward;
+   let pitch=.32+.44*forward+.18*lag,twist=-s*(.89+.39*drive),curl=.38+.42*drive;
+   if(air>.001){
+    const apex=sin(PI*clamp(P.airTime/.62,0,1));
+    x=lerp(x,width*(jump?jump[idx]*.005:s*(.15+.095*apex)),air);
+    y=lerp(y,jump?-.04+jump[idx+1]*.0034:-.226+.135*apex+s*.04,air);
+    z=lerp(z,jump?-.4+jump[idx+2]*.002:-.32-.11*apex,air);
+    curl=lerp(curl,.07,air);pitch-=.43*air;twist*=1-.72*air;
    }
    if(crawl>.025){
     // Each palm plants on the downstroke and trails back as the body passes it.
@@ -288,31 +294,34 @@ function firstPerson({farm,renderer,camera,P,doors,canvasTex,tracks}){
     twist=lerp(twist,-s*.19,brace);curl=lerp(curl,.065,brace);
    }
    if(push){
-    const point=doors.handle(action.door).project(camera);
-    const dist=.48+(transfer?clamp(-transfer[5]*.002,-.06,.08):0);
+    camera.updateMatrixWorld();
+    const point=doors.handle(action.door,action.side).project(camera);
+    // Release rather than pin the wrist to a screen edge if the player turns.
+    const gripWeight=point.z>1?0:reach*(1-smooth(Math.max(Math.abs(point.x),Math.abs(point.y)),1,1.12));
+    const dist=.41+.12*smooth(a,.22,.67)+(transfer?clamp(-transfer[5]*.001,-.04,.04):0);
     const offset=dist*Math.tan(lens.fov*PI/360);
-    const px=clamp(point.x,-.75,.75)*offset*lens.aspect;
-    x=lerp(x,px-.009+(transfer?transfer[3]*.002*(1-reach):0),reach);
-    y=lerp(y,clamp(point.y,-.68,.74)*offset-.069,reach);
-    z=lerp(z,-dist,reach);
-    const clasp=smooth(a,.17,.35)*(1-smooth(a,.54,.76));
-    pitch=lerp(pitch,.78+.14*clasp,reach);
-    twist=lerp(twist,-.06+(action.opening?-1:1)*.2*clasp,reach);
-    x-=.009*sin(a*PI*2)*reach;y+=.009*sin(a*PI*2-.37)*reach;
-    curl=lerp(curl,transfer?clamp((17-transfer[7])*.06,.08,.38)+.26*clasp:.073+.45*clasp,reach);
+    const clasp=smooth(a,.11,.24)*(1-smooth(a,.55,.72));
+    const turn=smooth(a,.145,.29)*(1-smooth(a,.39,.59));
+    x=lerp(x,clamp(point.x,-1,1)*offset*lens.aspect-.012,gripWeight);
+    y=lerp(y,clamp(point.y,-1,1)*offset-.064+.017*clasp,gripWeight);
+    z=lerp(z,-dist,gripWeight);
+    pitch=lerp(pitch,.83+.28*clasp,gripWeight);
+    twist=lerp(twist,.12+(action.side?1:-1)*.44*turn,gripWeight);
+    curl=lerp(curl,.08+.72*clasp,gripWeight);
    }
    if(hold){
     const progress=pickup?clamp((pickup[9]+79)/68,0,1):smooth(raise,0,1);
     x=width*(pickup ? .006*pickup[8] : .223-.078*progress);
-    y=-.274+.245*progress+.018*run*beat+.008*sin(P.bob*.5);
+    x+=width*(.032*sin(progress*PI)+.033*run*lag);
+    y=-.274+.245*progress+.044*run*beat+.008*sin(P.bob*.5);
     z=-.4+.153*progress;
     pitch=.65+.2*progress;twist=-1.27+.14*progress;curl=.78;
     cam.position.set(x-.082,y+.074,z-.064);
-    cam.rotation.set(.14+.12*progress,-.32*(1-progress),-.14+.156*progress);
+    cam.rotation.set(.14+.12*progress+.13*run*lag,-.32*(1-progress),-.14+.156*progress);
    }
    const clip=push?transfer:hold?pickup:air>.05?jump:step;
-   const weight=push?reach*.46:hold?.48:air>.05?air:free&&!P.crouch?run:0;
-   arm(h,x,y,z,pitch,twist,curl,push?reach:0,dt,clip,weight);
+   const weight=push?reach*.32:hold?.48:air>.05?air:free&&!P.crouch?run:0;
+   arm(h,x,y,z,pitch,twist,curl,push?reach*.15:0,dt,clip,weight);
   }
   cam.visible=raise<1&&brace<.025;
  }

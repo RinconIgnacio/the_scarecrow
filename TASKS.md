@@ -1,3 +1,5 @@
+- Manos · 48b. doors.js, firstperson.js e index. Las palancas giran y la mano sigue el punto real de cada hoja. Revisadas apertura, cierre y poses de escondite en PC. 418 y 421 pruebas previas correctas, menú 17 y autobús 64 por perfil. Ajustados después alcance y cierre del índice. tests/checks.js añade comprobaciones de palanca aún en ejecución. Falta vídeo final, revisión táctil y empaquetado privado.
+
 - Manos · 48a. CLAUDE.md, tools/hand_motion.py y firstperson.js. Se conservaron cambios de ea17f75. Conversión privada de 14 pistas correcta y sintaxis JS válida. Falta revisar agarre y carrera, capturas y pruebas de juego.
 
 - 17 dic · v47d. Laboratorio de huida en modo desarrollador: vallas saltables, estantería y pacas que tirar, caza más rápida que el sprint. Falta que el propietario lo pruebe y lo apruebe antes de llevarlo a la campaña.
