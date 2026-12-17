@@ -1,4 +1,0 @@
-The abandoned bus (schoolbus.glb) and timber lookout (lofttower.glb), including
-their weathered paint, wood and metal textures, were made for The Scarecrow in
-Blender. Original geometry and procedural textures, released under CC0 1.0.
-Source in tools/double_props.py and tools/hollow_props.py.

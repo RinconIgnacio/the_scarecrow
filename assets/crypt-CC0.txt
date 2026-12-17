@@ -1,9 +1,0 @@
-Crypt assets (Chapter 2, crypt.js). All CC0 1.0 (public domain); licence read on each source page.
-file | title | author | source
-crypt_skull.glb | Anatomical Human Skull | Mint (AI-generated with Mint Modeler) | https://mint.gg/free-3d-models/anatomical-human-skull
-crypt_wall_brick.webp + crypt_wall_brick_n.webp | Dark Brick Wall | Dario Barresi, Dimitrios Savva | https://polyhaven.com/a/dark_brick_wall
-crypt_wall_stone.webp + crypt_wall_stone_n.webp | Old Stone Wall | Charlotte Baglioni | https://polyhaven.com/a/old_stone_wall
-crypt_wall_block.webp + crypt_wall_block_n.webp | Rough Block Wall | Rob Tuytel | https://polyhaven.com/a/rough_block_wall
-crypt_floor_wet_flagstone.webp + crypt_floor_wet_flagstone_n.webp | Monastery Stone Floor | Amal Kumar | https://polyhaven.com/a/monastery_stone_floor
-burlap_hessian.webp + burlap_hessian_n.webp | Hessian 230 | colormass, Rico Cilliers | https://polyhaven.com/a/hessian_230
-Files sit in assets/ under the same names. Mint models are AI-generated and published by Mint as CC0 with no human author named.

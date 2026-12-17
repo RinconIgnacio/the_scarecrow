@@ -1,2 +1,0 @@
-pickup.glb is "Farm Pickup Truck" from Mint (https://mint.gg/free-3d-models/farm-pickup-truck),
-released under CC0 1.0 Universal. Repacked with 1024 px textures.
