@@ -1,0 +1,15 @@
+The old man before the television · where everything called v-don* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+models/v-don.glb
+  body, hands and feet to start from, morph targets, skin weights | MakeHuman base mesh hm08 and its targets as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+  how flesh lies on an old skull: hollows of cheek, temple and eye, measured and laid over his own proportions | life mask of Abraham Lincoln, 1865, NPG.71.26 | Clark Mills; scan by the Smithsonian Institution | CC0 1.0 | https://sketchfab.com/3d-models/abraham-lincoln-mills-life-mask-a888a9926abb4691a0b91d4eee24b61e
+  his slippers | the pair of models/v-sets.glb, made for this game, see sets-CC0.txt
+tex/v-don.webp, tex/v-don_n.webp
+  part of the colour of his skin | old_caucasian_male, MakeHuman system assets | MakeHuman Community | CC0 1.0 | https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+  part of the colour of his skin | jartur69_old_slavic_male_with_genitals_and_beard, pack skins02 | jartur69 | CC0 1.0 | https://static.makehumancommunity.org/assets/assetpacks/skins02.html
+tex/v-don-cloth.webp, tex/v-don-cloth_n.webp
+  the plaid of the blanket | tile 3 of tex/v-sets.webp, from Curly Teddy Checkered | colormass, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/curly_teddy_checkered
+tex/v-don-hair.webp | made for this game in code (art/don)
+
+Wrinkles, veins, spots, eyes, hair, cardigan, pyjama, blanket, ring and all other paint on them: made for this game in code (art/don). His face is nobody's: no man, living or dead, is meant.

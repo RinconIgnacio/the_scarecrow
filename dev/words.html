@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>words</title>
+<base href="../">
+<link rel="stylesheet" href="style.css">
+<style>
+#back { position: fixed; inset: 0; background: #000 center / cover; }
+#bench { position: fixed; z-index: 9; left: 50%; top: 0; translate: -50% 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; width: 70vw; opacity: .12; } #bench:hover { opacity: 1; } #bench button { font: 13px sans-serif; background: #333; color: #fff; padding: 5px 8px; }
+</style>
+</head>
+<body>
+<div id="back"></div><div id="glass"></div><div id="bench"></div>
+<script type="module">
+import { ui } from './src/ui.js';
+import { LINES, GOALS, DO, HINTS } from './src/lines.js';
+const q = new URLSearchParams(location.search), $ = id => document.getElementById(id); let held = false, breath = 1, bar = false, ring = null, k = 0;
+const state = window.state = {
+  play() { ui.menu(null); ui.goal('lever'); ui.rule(true); ui.still({ show: true, held, breath, hang: bar }); },
+  back(name) { $('back').style.backgroundImage = { dark: 'url(art/out/see-back.jpg)', black: 'none', white: 'linear-gradient(#fff,#e8eef5)', bodies: 'url(dev/shots/crows-row.jpg)', him: 'url(dev/shots/him-glass.jpg)' }[name]; $('back').style.filter = name === 'dark' ? 'brightness(.35)' : ''; },
+  hold(on, b = 1, h = false) { held = on; breath = b; bar = h; ui.still({ show: true, held, breath, hang: bar }); },
+  ring(id, v) { ring = id; k = v; ui.use(id, v); },
+};
+ui.start({ onplay: state.play, onresume: state.play, onagain: state.play }); ui.load(1); ui.menu('ready');
+for (const k in LINES) for (const s of LINES[k].slice(0, 2)) console.assert(s.length < 45, 'too long', k); for (const k in GOALS) console.assert(DO[k] && GOALS[k].every(s => s.split(' ').length <= 5), 'goal', k);
+const next = o => { let i = 0; const ids = Object.keys(o); return () => ids[i++ % ids.length]; }, line = next(LINES), goal = next(GOALS), hint = next(HINTS), thing = next(DO); let n = 0;
+const bench = { play: state.play, load: () => { ui.menu('load'); ui.load(.43); }, ready: () => ui.menu('ready'), pause: () => ui.menu('pause'), end: () => ui.menu('end', { seconds: 512, deaths: n++ % 6 }), goal: () => ui.goal(goal()), rule: () => { ui.rule(false); ui.rule(true); }, hint: () => ui.hint(hint()), say: () => ui.say(line()), use: () => { ring = ring ? null : thing(); k = 0; ui.use(ring, 0); }, bar: () => { bar = !bar; }, mark: () => ui.mark(innerWidth * .6, innerHeight * .45, '', 14), dark: () => state.back('dark'), black: () => state.back('black'), white: () => state.back('white'), bodies: () => state.back('bodies') };
+for (const id in bench) $('bench').append(Object.assign(document.createElement('button'), { textContent: id, onclick: bench[id] }));
+if (q.has('clean')) $('bench').hidden = true; state.back(q.get('back') ?? 'dark'); window.ui = ui;
+addEventListener('keydown', e => { if (e.code === 'Space') held = true; if (e.code === 'KeyE') ui.press.use = true; }); addEventListener('keyup', e => { if (e.code === 'Space') held = false; if (e.code === 'KeyE') ui.press.use = false; });
+let was = 0; if (!q.has('clean')) (function tick(now) { const dt = Math.min(.05, (now - was) / 1000 || 0); was = now; const on = held || ui.press.still; breath = Math.max(0, Math.min(1, breath + (on ? -dt / 9 : dt / 3))); if (!$('play').hidden) { ui.still({ show: true, held: on, breath, hang: bar }); if (ring) { k = Math.max(0, Math.min(1, k + (ui.press.use ? dt : -dt) * .8)); ui.use(ring, k); } ui.update(dt); } requestAnimationFrame(tick); })(0);
+</script>
+</body>
+</html>

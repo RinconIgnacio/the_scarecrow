@@ -1,0 +1,9 @@
+The bed in her flat and everything in it · where everything called b-bunk* and b-wool* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+models/b-bunk.glb (foot, shirt)
+  shape of her left foot and of her chest under the T-shirt | MakeHuman base mesh hm08 as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+tex/b-bunk-foot.webp
+  light and dark of the skin, mask of the toenails | MakeHuman system assets | MakeHuman Community | CC0 1.0 | https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+
+models/b-bunk.glb (pillow), tex/b-wool_r.webp, tex/b-bunk_n.webp, tex/b-bunk-foot_n.webp, the bedstead, the slipper and the dust are our own (art/bunk, src/bunk.js).

@@ -1,0 +1,15 @@
+The square of the village fair · where everything called j-plaza* comes from
+All of it was made for this game, on 2026-12-24 and 2026-12-25, by its own scripts: tools/build-plaza.sh runs them. Nothing was downloaded. The square is free for anyone, CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+MODELS
+j-plaza.glb: the fronts and the chapel, the steps with the painted cloth, the mast and the photographer's lamp, the four scarecrows and the prize, the three stalls, and what stands along the walls: a cart of maize, benches, jars, barrels, a ladder, paper flowers. Built out of numbers in Blender (art/plaza/shop3.py, fronts.py, steps.py, row.py, stalls.py, dress.py). The clothes of the four and the painted cloth were let fall by Blender's own cloth simulation (art/plaza/sew.py, steps.py)
+
+TEXTURES
+j-plaza-wall_r: lime wash, cracks, what fell off and the mud bricks under it (three drawings in one picture), art/plaza/paint.py
+j-plaza-feet_n: a night of dancing in dust, art/plaza/paint.py
+j-plaza-flags_r: eight cut papers, art/plaza/paint.py
+j-plaza-canvas: a field of maize under the moon, brushed stroke by stroke, art/plaza/field.py
+j-plaza: faces, masks, numbers, signs and patterns, art/plaza/atlas.py
+
+FROM THE REST OF THE GAME
+The dry earth (s-dirt) is the petrol station's: see station-CC0.txt. The boards and trunks (k-gate) are the gate's: see gate-CC0.txt. The weave of all cloth (v-cloth_n) is the taxi's: see cab-CC0.txt.

@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><title>crows</title><style>body{margin:0;background:#000;color:#888;font:14px system-ui}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+<base href="../"><canvas id="c"></canvas><p id="t">loading</p>
+<script type="module">
+import * as T from 'three';
+import { loadAll } from '/src/load.js';
+import { Crows } from '/src/crows.js';
+import { RAIL as RAIL_ } from '/src/layout.js';
+const W = 1440, H = 810, r = new T.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(W, H); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+const t0 = performance.now(), assets = await loadAll([Crows.needs]); window.loaded = performance.now() - t0;
+const s = new T.Scene(); s.background = new T.Color(0x05070a); s.fog = new T.FogExp2(0x05070a, .045);
+const box = (x0, z0, x1, z1, y, c) => { const m = new T.Mesh(new T.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: c, roughness: .8 })); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = true; s.add(m); };
+box(-12, -14, 12, 16, 0, 0x3b332c); box(-14, 21, 14, 56, 0, 0x26282a);
+for (const [x, z, w, y] of [[0, -14, 24, 0], [0, 16, 24, Math.PI], [-12, 1, 30, Math.PI / 2], [12, 1, 30, -Math.PI / 2]]) { const m = new T.Mesh(new T.PlaneGeometry(w, 7), new T.MeshStandardMaterial({ color: 0x4a3f38, roughness: .95 })); m.position.set(x, 3.5, z); m.rotation.y = y; m.receiveShadow = true; s.add(m); }
+const amb = new T.HemisphereLight(0x6d86a8, 0x2a231c, 1.6), torch = new T.SpotLight(0xffe2bd, 90, 30, .52, .6, 1.7), moon = new T.DirectionalLight(0x9db8dc, 0); torch.castShadow = true; torch.shadow.mapSize.set(1024, 1024); torch.shadow.bias = -.0004; torch.shadow.normalBias = .02; torch.shadow.camera.near = .2; s.add(amb, torch, torch.target, moon); moon.position.set(6, 12, 5);
+const cam = new T.PerspectiveCamera(68, W / H, .05, 90); s.add(cam);
+const crows = window.crows = new Crows(s, assets); Object.assign(window, { T, cam, scene: s, r, torch, amb, moon });
+const look = (e, a, fov = 68, light = 90) => { if (light) light = 10 * Math.hypot(e[0] - a[0], e[1] - a[1], e[2] - a[2]) ** 1.7; cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(...e); cam.lookAt(...a); torch.position.set(e[0] + .18, e[1] - .28, e[2]); torch.position.addScaledVector(cam.getWorldDirection(new T.Vector3()), .15); torch.target.position.set(...a); torch.intensity = light; };
+// Hook 53..57 hang in the row at z = 11 and face south. Everything is seen from there.
+const X = i => crows.list[i].x;
+const VIEW = {
+  one: () => look([X(55) + .2, 1.62, 12.05], [X(55), 1.72, 11], 68, 20), face: () => look([X(55) + .1, 1.7, 11.72], [X(55), 1.92, 11], 50, 12), three: () => look([X(55) + .9, 1.62, 14], [X(55) - .2, 1.6, 11], 68, 60), ten: () => look([-9.6, 1.62, 15], [1, 1.5, 6], 68, 160),
+  row: () => look([X(57) + 1.9, 1.62, 11.4], [X(52), 1.55, 11.1], 68, 60), back: () => look([X(55) + .5, 1.62, 9.4], [X(55), 1.5, 11], 68, 40), under: () => look([X(55) + .5, .9, 12.2], [X(55), .35, 11], 60, 25), up: () => look([X(56), 1.4, 12.6], [X(56) - .5, 2.8, 11], 68, 30), rail: () => look([4, 2.2, 13], [9.8, 3.8, 11], 60, 90),
+  free: () => { const f = crows.list.filter(l => l.kind === 'free' && l.floor && l.z > 10.9)[1]; look([f.x + 1.2, 1.62, 13], [f.x, 1.6, 11], 68, 40); }, top: () => { look([0, 24, 3], [0, 0, 1], 62, 0); amb.intensity = 6; moon.intensity = 2; s.fog.density = 0; }, hall: () => { look([0, 6.4, 15.6], [0, 1, 0], 78, 0); amb.intensity = 4; moon.intensity = 2; s.fog.density = .01; },
+  stand: () => look([5.9, 1.62, 13], [5.35, 1.3, 14.9], 68, 40), yard: () => look([-4.3, 1.62, 27.3], [-6.2, 1.55, 26], 60, 40), yard3: () => look([-2.6, 1.62, 29], [-6.4, 1.6, 30.8], 60, 70), empty: () => look([1.6, 1.62, 33.2], [4.5, 1.5, 31.5], 60, 60), all: () => look([0, 1.62, 45], [0, 1.6, 30], 60, 300), head: () => look([-5.55, 1.75, 26.15], [-6.2, 1.93, 26], 50, 10),
+};
+window.view = k => { amb.intensity = 1.6; moon.intensity = 0; s.fog.density = .045; VIEW[k](); };
+window.go = (sec, dt = 1 / 60) => { for (let n = Math.round(sec / dt); n-- > 0;) crows.update(dt, cam); if (!sec) crows.update(0, cam); r.render(s, cam); const i = r.info.render; return { calls: i.calls, tris: i.triangles }; };
+window.fast = (n = 600) => { crows.gust(1); const a = performance.now(); for (let i = 0; i < n; i++) crows.update(1 / 60, cam); crows.gust(0); return (performance.now() - a) / n; };
+// A shove, five pictures over two seconds, side by side.
+window.strip = (n = 55, vx = .5, vz = 1.5) => {
+  const c = Object.assign(document.createElement('canvas'), { width: 1900, height: 405 }), x = c.getContext('2d'), src = document.getElementById('c'); view('three'); cam.position.set(crows.list[n].x + 2.1, 1.62, 13.6); cam.lookAt(crows.list[n].x, 1.55, crows.list[n].z); torch.intensity *= 1.4;
+  for (let i = 0; i < 5; i++) { if (i === 1) crows.push(n, vx, vz); if (i) for (let k = 0; k < 30; k++) crows.update(1 / 60, cam); go(0); x.drawImage(src, src.width / 2 - 253, 135, 507, 540, i * 380, 0, 378, 405); }
+  return c.toDataURL('image/jpeg', .9);
+};
+// What must be true of them, in numbers. Everything returned with ok: false is a fault.
+window.check = () => {
+  const out = {}, T0 = (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) crows.update(dt, cam); }, most = () => Math.max(...crows.list.map(l => l.swing)), calm = () => { let t = 0; while (t < 120 && (most() > 0 || crows.vx.some(v => v) || crows.vz.some(v => v) || crows.t.some(v => Math.abs(v) > .02))) { T0(60); t++; } return t; };
+  view('three'); T0(300); out.stillAtStart = { ok: most() === 0, swing: most() };
+  crows.push(55, .2, 1.3); let peak = 0; for (let i = 0; i < 90; i++) { T0(1); peak = Math.max(peak, crows.list[55].swing); } out.shove = { ok: peak > .15 && peak < .6, degrees: Math.atan(peak) * 57.3, neighbour: Math.max(crows.list[54].swing, crows.list[56].swing) }; const t1 = calm(); out.shoveDies = { ok: t1 > 5 && t1 < 60, seconds: t1 };
+  peak = 0; for (let i = 0; i < 180; i++) { crows.run(.55 * Math.min(1, i / 60) / 60); T0(1); peak = Math.max(peak, most()); } let after = 0; for (let i = 0; i < 200; i++) { T0(1); after = Math.max(after, most()); } out.rail = { ok: peak > .02 && after > .02 && peak < .5, start: Math.atan(peak) * 57.3, stop: Math.atan(after) * 57.3, back: calm() }; crows.run(RAIL_ - crows.offset); T0(60); calm();
+  const l = crows.list[55]; let hit = -1, z = 12.6, top = 0; for (let i = 0; i < 150; i++) { const v = 1.4; z -= v / 60; const h = crows.brush(l.x + .25, z, .28, 0, -v); if (h >= 0) hit = h; T0(1); top = Math.max(top, crows.list[55].swing); } out.walkThrough = { ok: hit === 55 && top > .08, hit, degrees: Math.atan(top) * 57.3, twist: crows.t[55] * 57.3 }; calm();
+  crows.push(55, 1.8, 0); let next = 0; for (let i = 0; i < 180; i++) { T0(1); next = Math.max(next, crows.list[54].swing, crows.list[56].swing); } out.bump = { ok: next > .02, degrees: Math.atan(next) * 57.3, back: calm() };
+  crows.push(55, 0, 1.3); T0(20); for (let i = 0; i < 90; i++) { crows.settle(55, 1); T0(1); } out.settle = { ok: crows.list[55].swing < .02, swing: crows.list[55].swing }; calm();
+  crows.gust(1); let g = 0; for (let i = 0; i < 600; i++) { T0(1); g = Math.max(g, most()); } out.gust = { ok: g > .15 && g < .7, degrees: Math.atan(g) * 57.3 }; crows.gust(0); out.gustDies = calm();
+  const f = crows.free(5.4, 14.2, 1.2), k = crows.list.find(l => l.kind === 'free' && l.floor); out.free = { ok: f?.stand === true && crows.free(k.x, k.z + .5, 1)?.n === k.i && crows.free(0, 40, 2) === null, f }; crows.body(k.i, true); const no = crows.free(k.x, k.z, .5); crows.body(k.i, false); out.body = { ok: no === null && crows.free(k.x, k.z, .5)?.n === k.i };
+  view('three'); const a0 = crows.a[55]; crows.turn(55, 0); T0(120); const seen = crows.a[55] - a0; view('back'); cam.lookAt(0, 1, -8); T0(240); out.turn = { ok: seen === 0 && crows.a[55] !== a0, movedWhileSeen: seen, movedUnseen: crows.a[55] - a0 }; crows.turn(55, null); T0(300); view('three');
+  out.nan = { ok: ![...crows.bx, ...crows.bz, ...crows.t, ...crows.hx].some(Number.isNaN) }; out.ms = fast(); calm(); return out;
+};
+view(location.hash.slice(1) || 'three'); go(0); document.getElementById('t').textContent = ''; window.ready = true;
+if (location.hash) { let a = performance.now(); (function f(t) { const d = Math.min(.05, (t - a) / 1000 || 0); a = t; go(d, Math.max(d, .001)); requestAnimationFrame(f); })(a); }
+</script>

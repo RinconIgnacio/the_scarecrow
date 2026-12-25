@@ -1,0 +1,194 @@
+Hold Still · where every sound in assets/snd comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Cut, tuned, layered and levelled by tools/build-sounds.mjs. (synth) = the rest of it is made there in code.
+
+HIM
+claw: FootstepsOnWoodenStairs, Sclolex, https://freesound.org/people/Sclolex/sounds/210573/ · Hitting two wooden canes together, black_trillium, https://freesound.org/people/black_trillium/sounds/869018/ · Wood Creak Single V10, Rudmer_Rotteveel, https://freesound.org/people/Rudmer_Rotteveel/sounds/506665/ · Slow wooden creaks x5, peridactyloptrix, https://freesound.org/people/peridactyloptrix/sounds/218163/ · Creaking Floorboards 12, qubodup, https://freesound.org/people/qubodup/sounds/802594/ (synth)
+rasp, sniff, hiss, hisbreath: Nox_Sound, https://freesound.org/s/554906/ (synth)
+growl, shriek: JSilverSound, https://freesound.org/s/620563/ · 2create, https://freesound.org/s/670510/ · High Metal Screech, Robo9418, https://freesound.org/people/Robo9418/sounds/840322/ (synth)
+wing, wingopen: Huge wing flaps for bird, dragon, dinosaur, 2create, https://freesound.org/people/2create/sounds/670509/ · Large Wings Flapping - Foley, tothrec2, https://freesound.org/people/tothrec2/sounds/596541/ · dragon flap, vishwajai, https://opengameart.org/content/dragon-flap-0 · fabric_tear_short_dry, perspektywa_tn, https://freesound.org/people/perspektywa_tn/sounds/844087/ · hamp rope creaks, 6polnic, https://freesound.org/people/6polnic/sounds/231438/
+knuckle: Knuckle Cracking, suspensiondigital, https://freesound.org/people/suspensiondigital/sounds/389709/ · WOODCrck_Snap-Small-Dry-Twigs-High-Pitch2, Dakenber, https://freesound.org/people/Dakenber/sounds/845992/ · 6polnic 231438
+tap, scrape: black_trillium 869018 · Robo9418 840322 (synth)
+coat: TELV 152 Burlap Bag Rustles, mf_gloom, https://freesound.org/people/mf_gloom/sounds/517849/ · R18-34-Drag Body Across Floor, craigsmith, https://freesound.org/people/craigsmith/sounds/481862/
+
+THE HANGING ONES
+rope: 6polnic 231438 · mf_gloom 517849 (synth)    bump: Sclolex 210573 · mf_gloom 517849 · 6polnic 231438 (synth)    rustle: mf_gloom 517849
+
+HER
+step: Boots and Gear on Old Wooden Stairs, loganzsound, https://freesound.org/people/loganzsound/sounds/878284/
+grit: worthahep88, https://freesound.org/s/319208/ · loganzsound 878284 (synth)
+cloth: fabric rubbing / pulling, dynamique, https://freesound.org/people/dynamique/sounds/554561/
+inhale, exhale, breath: Male Breathing Slow, Kodack, https://freesound.org/people/Kodack/sounds/271045/ · dynamique 554561
+mangasp: Male Gasp 1, jawbutch, https://freesound.org/people/jawbutch/sounds/344407/ · male_gasp, slamaxu, https://freesound.org/people/slamaxu/sounds/509880/
+manbreath: Male Breathing Slow, Kodack, https://freesound.org/people/Kodack/sounds/271045/
+gasp: female_gasp, slamaxu, https://freesound.org/people/slamaxu/sounds/509883/ · mmasonghi, https://freesound.org/s/419095/
+heart: Sclolex 210573 (synth)
+
+THE HOUSE
+creak: qubodup 802594 and https://freesound.org/people/qubodup/sounds/802574/ · peridactyloptrix 218163 · Rudmer_Rotteveel 506665
+thunder: 180806 Thunder, distant rolling boomy, TRP, https://freesound.org/people/TRP/sounds/572443/ (synth)
+pane, smash: Window hit without breaking, Soundkrampf, https://freesound.org/people/Soundkrampf/sounds/376607/ · Hard Glass Impact, deleted_user_3656686, https://freesound.org/s/418194/ · Breaking Glass 3, Bricklover, https://freesound.org/people/Bricklover/sounds/560768/ · break-window, Kneeling, https://freesound.org/people/Kneeling/sounds/448004/ · Window break, 5plus5equalspatata, https://freesound.org/s/648134/ · Glass_Shards_Impact_05, BlondPanda, https://freesound.org/people/BlondPanda/sounds/778608/ · Glass Break, unfa, https://freesound.org/people/unfa/sounds/221528/ (synth)
+doorjam, latch, gate, box: door latch metal open close rattly, kyles, https://freesound.org/people/kyles/sounds/450156/ · Door sliding along a metal track, wlabarron, https://freesound.org/people/wlabarron/sounds/509114/ · peridactyloptrix 218163 · Sclolex 210573 · mickyman5000, https://freesound.org/s/340539/ · slam: made for this project, no recording
+hinge: door wood creak open slow, kyles, https://freesound.org/people/kyles/sounds/637484/
+lever: Kill Switch (Large Breaker Switch), EchoCinematics, https://freesound.org/people/EchoCinematics/sounds/131599/ · kyles 451933 · Hitting a Pipe with a Hammer, brittmosel, https://freesound.org/people/brittmosel/sounds/530216/
+button, poweron, poweroff: switch big breaker metal click on, off, kyles, https://freesound.org/people/kyles/sounds/451933/ · Faulty Fluorescent Light Starter & Hum, EverydaySounds, https://freesound.org/people/EverydaySounds/sounds/125064/ (synth)
+tick: brittmosel 530216
+shutter, shutterup: brittmosel 530216 · metal shop hoist chains thick rattle, kyles, https://freesound.org/people/kyles/sounds/453383/ · wood door old open close slow creak, kyles, https://freesound.org/people/kyles/sounds/455852/ · kyles, https://freesound.org/s/637480/ · wlabarron 509114 · Clattering of metal parts in an echoing space, fthgurdy, https://freesound.org/people/fthgurdy/sounds/342110/
+metal: Metal pipe on concrete, deleted_user_2104797, https://freesound.org/people/deleted_user_2104797/sounds/164572/
+sew: Sewing Pin Through Fabric, WavJunction.com, https://freesound.org/people/WavJunction.com/sounds/456772/ · mf_gloom 517849 (synth)
+sting: A squeak from HELL, Beetlemuse, https://freesound.org/people/Beetlemuse/sounds/532450/ · fthgurdy 342110 (synth)
+drop: synth only
+
+BEDS
+rain: rain medium on metal roof, kyles, https://freesound.org/people/kyles/sounds/454142/ · rain_tin_roof, Cheeseness, https://freesound.org/people/Cheeseness/sounds/415236/
+rainout: ylmir, https://opengameart.org/content/rain-loopable
+wind: 130111 Wind, window moan howl soft, TRP, https://freesound.org/people/TRP/sounds/713996/
+gale: Howling wind through window in tower, tomhannen, https://freesound.org/people/tomhannen/sounds/486599/ (synth)
+building: loganzsound, https://freesound.org/s/875512/ · peridactyloptrix 218163 · black_trillium 869018 (synth)
+motor: truck engine semi trailer idle deep close, kyles, https://freesound.org/people/kyles/sounds/637916/ · sementesonora 425039 · Sclolex 210573 · mf_gloom 517849 · kyles 637484 (synth)
+lamps: Flickering Fluorescent Light with Background Hum, kentspublicdomain, https://freesound.org/people/kentspublicdomain/sounds/777053/ (synth)
+dread: drone0020, Trebblofang, https://freesound.org/people/Trebblofang/sounds/197434/ · BowedCymbal, thecoug, https://freesound.org/people/thecoug/sounds/436678/ (synth)
+sewing: Machines, Appliance, Sewing Machine, Old, Mechanical, sementesonora, https://freesound.org/people/sementesonora/sounds/425039/ · Sclolex 210573 · black_trillium 869018 · peridactyloptrix 218163
+near: synth only
+
+BEING KILLED
+snap: bones, LamaMakesMusic, https://freesound.org/s/403646/ · Dakenber 845992 · suspensiondigital 389709 · mf_gloom 517849 (synth)
+stab: perspektywa_tn 844087 · Sclolex 210573 (synth)
+thud: Sclolex 210573 · mf_gloom 517849 · black_trillium 869018 · peridactyloptrix 218163
+haul: craigsmith 481862 · mf_gloom 517849 · Sclolex 210573 · peridactyloptrix 218163
+nails: black_trillium 869018 · Robo9418 840322 · craigsmith 481862 (synth)
+choke: female_gasp, slamaxu, https://freesound.org/people/slamaxu/sounds/509883/ · mf_gloom 517849 (synth)
+last: Kodack 271045 (synth)
+fallair: Howling wind through window in tower, tomhannen, https://freesound.org/people/tomhannen/sounds/486599/ · dynamique 554561 (synth)
+lift: vishwajai, https://opengameart.org/content/dragon-flap-0 · perspektywa_tn 844087 · mf_gloom 517849 · 6polnic 231438 (synth)
+crunch: Glass_Shards_Impact_05, BlondPanda 778608 · Hard Glass Impact, deleted_user_3656686, https://freesound.org/s/418194/ · Dakenber 845992 · Sclolex 210573 · craigsmith 481862 · peridactyloptrix 218163
+
+THE FILLING STATION
+relay, relayoff, nozzleoff, plug: kyles 451933 · Metal Latch Latching 2, deleted_user_7146007, https://freesound.org/people/deleted_user_7146007/sounds/383802/ · Sclolex 210573 (synth)
+moth: Two flies buzzing, hz37, https://freesound.org/people/hz37/sounds/866635/ (synth)
+flap, sag: vishwajai dragon-flap-0 · perspektywa_tn 844087 · dynamique 554561 · mf_gloom 517849 (synth)
+hose: brittmosel 530216 · 6polnic 231438 (synth)
+strawfall: mf_gloom 517849 · few small branches snapping, Bini_trns, https://freesound.org/people/Bini_trns/sounds/354103/
+starter: delivery truck engine start, kyles, https://freesound.org/people/kyles/sounds/455737/
+engine, driving: kyles, https://freesound.org/s/637916/ · kyles 451933 · brittmosel 530216 (synth)
+vandoor: kyles 450156, 451933, 637484 · mickyman5000, https://freesound.org/s/340539/ (synth)
+speaker: kyles 451933 (synth)    gravel, blower, drums, bell: (synth), with dynamique 554561 in blower, kyles 451933 in drums and bell
+crickets: made for this project (seven synthetic insects) · nicotep, https://freesound.org/s/614515/
+humming: woman humming, Pennywind, https://freesound.org/people/Pennywind/sounds/816688/ (synth)
+radio: an original waltz made for this project (synth)
+
+LATER
+hammer: brittmosel 530216 (synth)    train: brittmosel 530216 (synth)    wiper: (synth)
+rainvan: rain medium on metal roof, kyles, https://freesound.org/people/kyles/sounds/454142/ · rain_tin_roof, Cheeseness, https://freesound.org/people/Cheeseness/sounds/415236/
+
+THE CROSSING
+dingoff: brittmosel 530216 (synth)
+pull: Beetlemuse 532450 · 6polnic 231438 · Dakenber 845992 · brittmosel 530216 · mf_gloom 517849 (synth)
+crush: deleted_user_3656686 418194 · Bricklover 560768 · BlondPanda 778608 · Dakenber 845992 · loganzsound 878284 · Sclolex 210573 · brittmosel 530216 (synth)
+bar, barup: electric garage door, closing, chromakei, https://freesound.org/people/chromakei/sounds/516622/ · kyles 453383 · brittmosel 530216 · kyles 450156 (synth)
+knob, dead, hazard: kyles 451933 (synth)    slow, star: (synth), with deleted_user_3656686 418194 and Bricklover 560768 in star    tik: black_trillium 869018 (synth)
+bonnet: Car_hood-Slam-hollow-metallic, nmscher, https://freesound.org/people/nmscher/sounds/86236/ · Beetlemuse 532450 · 6polnic 231438 (synth)
+cough: kyles, https://freesound.org/s/637916/ · kyles 450156 (synth)
+springs: Beetlemuse 532450 · peridactyloptrix 218163 · kyles 450156 (synth)
+horn: Train Horn 71 (Distant, Clean), FunWithSound, https://freesound.org/people/FunWithSound/sounds/591873/ (synth)    wagons: Train passing by, microphone 1 meter away, rail wagon, train horn, recorded in the desert in Bagdad, California, felix.blume, https://freesound.org/people/felix.blume/sounds/667740/ · brittmosel 530216 (synth)
+cooling, bing: synth only    chime: mf_gloom 517849 (synth)
+felt: 120804 Rain, under umbrella, on fabric, like static, binaural, TRP, https://freesound.org/people/TRP/sounds/616617/ (synth)    keys: key shaking, jingle, ittou, https://freesound.org/people/ittou/sounds/465462/ (synth)    shake: kyles 450156 (synth)    lull: Wind blowing in dry grass, in a field in Texas, USA, felix.blume, https://freesound.org/people/felix.blume/sounds/215853/
+
+AFTER IT
+rock: Sclolex 210573 · peridactyloptrix 218163 · 6polnic 231438 · mf_gloom 517849 · Bini_trns 354103 · loganzsound 878284
+cut: Cutting through rope, simonjeffery13, https://freesound.org/people/simonjeffery13/sounds/349847/ · 6polnic 231438 · Bini_trns 354103 · Dakenber 845992 · perspektywa_tn 844087 (synth)    ropefall: Sclolex 210573 · 6polnic 231438 (synth)
+rear, rearstick: kyles 450156, 637484 · Beetlemuse 532450 (synth)    rearshut: mickyman5000, https://freesound.org/s/340539/ · kyles 450156, 451933 (synth)
+buckle: Seat belt unbuckle & buckling, Caitlin_100, https://freesound.org/people/Caitlin_100/sounds/384406/ (synth)
+post: wooden_rod_drop, loganzsound, https://freesound.org/people/loganzsound/sounds/774269/ · Dakenber 845992 · Bricklover 560768 (synth)
+hookup: kyles 450156 · 6polnic 231438 · perspektywa_tn 844087 · mf_gloom 517849 · Sclolex 210573 (synth)
+runs: concrete_03a_slippers_walk, sturmankin, https://freesound.org/people/sturmankin/sounds/272248/
+
+THE CORNFIELD
+corn, windon: 20161210 Kijjaz - Windy Corn Field 01, kijjaz, https://freesound.org/people/kijjaz/sounds/372552/ · Leaves Rustling, ericnorcross81, https://freesound.org/people/ericnorcross81/sounds/570759/
+windoff: kijjaz 372552 · ericnorcross81 570759 · Dry leaves rustle and break, lreeve, https://freesound.org/people/lreeve/sounds/862894/
+cornnear: ericnorcross81 570759 · Corn Husking Sequence x2, petersrin, https://freesound.org/people/petersrin/sounds/161231/
+leaf: petersrin 161231 · VEGEMisc_Walking Through Corn Field_FC_KOKORIN_8040.ORTF, zazz.sound.design, https://freesound.org/people/zazz.sound.design/sounds/613567/ · lreeve 862894
+husk: petersrin 161231 · lreeve 862894 · Leave reed rustle, JonCon_Library, https://freesound.org/people/JonCon_Library/sounds/483123/
+stalk: Snapping Plants, RICHERlandTV, https://freesound.org/people/RICHERlandTV/sounds/697264/ · 260710- Celery Stalk Snap 2, Valerie-Vivegnis, https://freesound.org/people/Valerie-Vivegnis/sounds/862074/ · Dry Leaf Rustling, ChristopherJngs, https://freesound.org/people/ChristopherJngs/sounds/829372/ (synth)
+burst: zazz.sound.design 613567 · JonCon_Library 483123 · RICHERlandTV 697264 · ChristopherJngs 829372 · lreeve 862894 (synth)
+wade: zazz.sound.design 613567 · JonCon_Library 483123 · petersrin 161231 · RICHERlandTV 697264 · lreeve 862894 (synth)    rush: zazz.sound.design 613567 · JonCon_Library 483123 · petersrin 161231 · RICHERlandTV 697264 · ChristopherJngs 829372 (synth)
+dragged: zazz.sound.design 613567 · JonCon_Library 483123 · petersrin 161231 · RICHERlandTV 697264 · ChristopherJngs 829372 · lreeve 862894 · craigsmith 481862 (synth)
+thread: Stretch - Medium, NearTheAtmoshphere, https://freesound.org/people/NearTheAtmoshphere/sounds/676987/ · Thread passing through plastic, idabrandao, https://freesound.org/people/idabrandao/sounds/383077/
+garrote: idabrandao 383077 · NearTheAtmoshphere 676987 · Sclolex 210573 · mf_gloom 517849 (synth)
+padlock: Padlock and Key Handling, loganzsound, https://freesound.org/people/loganzsound/sounds/874473/ · opening Padlock, NachtmahrTV, https://freesound.org/people/NachtmahrTV/sounds/553258/ · Old Padlock, LampEight, https://freesound.org/people/LampEight/sounds/277155/
+unlock: Small Padlock Opening, Rudmer_Rotteveel, https://freesound.org/people/Rudmer_Rotteveel/sounds/536414/ · Opening a steel padlock shackle (Take C), ani_music, https://freesound.org/people/ani_music/sounds/632489/ · LampEight 277155 (synth)
+chainfall: chains thick drop fall and small chain wrap around metal gate bars like locking it various2, kyles, https://freesound.org/people/kyles/sounds/453301/ and https://freesound.org/people/kyles/sounds/450373/ (synth)
+gateopen: 261004_MetaSqueakyFarmGate, DistinctlyAverage, https://freesound.org/people/DistinctlyAverage/sounds/873770/ · Metal Farm Gate in Wales; Bent Metal, earwicker23, https://freesound.org/people/earwicker23/sounds/193712/ (synth)
+wire: laser_2 (a steel cable between two poles, struck), caleb7777, https://freesound.org/people/caleb7777/sounds/367012/ · Barb Wire Vibration recorded by a contact microphone, felix.blume, https://freesound.org/people/felix.blume/sounds/211405/ · Alambre de púas, josecruz98, https://freesound.org/people/josecruz98/sounds/392996/
+
+THE TELEVISION
+racket: Tennis Serves 3 and Tennis Slices 1, jamesdrake89, https://freesound.org/people/jamesdrake89/sounds/662266/ and https://freesound.org/people/jamesdrake89/sounds/662270/ (synth)    bounce: jamesdrake89 662270
+tennis: happy crowd at interval, PitchyWobble, https://freesound.org/people/PitchyWobble/sounds/506719/ · crowd int show movement walla murmur active whispers no steps nice smooth detailed sweetener, kyles, https://freesound.org/people/kyles/sounds/637466/ · distant cough, TheWah, https://freesound.org/people/TheWah/sounds/98676/
+clap: Audience Clapping 03h, Department64, https://freesound.org/people/Department64/sounds/606967/ · Small applause, Breviceps, https://freesound.org/people/Breviceps/sounds/462362/
+tube: static, mrs4turn, https://freesound.org/people/mrs4turn/sounds/786065/ (synth)
+flicker: Jacobs Ladder Climbing Arc, Qvantor, https://freesound.org/people/Qvantor/sounds/881280/ · Electrical Static - crackles and pops, cb9382, https://freesound.org/people/cb9382/sounds/875011/ (synth)
+tubeoff: CRT TV turn on and off, Sanderboah, https://freesound.org/people/Sanderboah/sounds/838726/ · TV, CRT, turning on off, static, click (2012), TRP, https://freesound.org/people/TRP/sounds/616850/ (synth)    tubeon: Sanderboah 838726 (synth)
+newon: TV_turnon_plasticbuttons, kbnevel, https://freesound.org/people/kbnevel/sounds/119861/ · CRT TV turning on and off, Elijahman, https://freesound.org/people/Elijahman/sounds/533484/ (synth)
+fuse: Fluorescent Lightbulb Break, sandb1ns, https://freesound.org/people/sandb1ns/sounds/558969/ · deleted_user_3656686 418194 · kyles 451933 (synth)
+tubeburst: sandb1ns 558969 · deleted_user_3656686 418194 · BlondPanda 778608 · Bricklover 560768 · Qvantor 881280 (synth)
+
+THE CARTON
+cartonknock: foley_Cardboard Box Hit, ittou, https://freesound.org/people/ittou/sounds/465450/ · Knock on the door, HunteR4708, https://freesound.org/people/HunteR4708/sounds/256513/ · Knocking_Wooden_Door, Islabonita, https://freesound.org/people/Islabonita/sounds/541492/ · Hit_Cardboard Box 21, CAT-FOX_ALEX, https://freesound.org/people/CAT-FOX_ALEX/sounds/880220/
+cartondown: cardboard box fall impacts, ccovi, https://freesound.org/people/ccovi/sounds/720700/ · Foley_Creak_Wood_Floor_Sequence_Stereo, Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/822745/ · Sclolex 210573
+cartontear: CardBoard Tearing 1, lolamadeus, https://freesound.org/people/lolamadeus/sounds/181067/
+
+THE HOUSE IN THE EVENING
+brim: Wood Surface Scratching 1_2, Joao_Janz, https://freesound.org/people/Joao_Janz/sounds/485324/ · Sliding on Wood 01, WhiteFire43, https://freesound.org/people/WhiteFire43/sounds/641391/ (synth)
+heavy: Creaky footsteps on wood floor, lreeve, https://freesound.org/people/lreeve/sounds/874897/ · squeaky-floor-loud, alienistcog, https://freesound.org/people/alienistcog/sounds/124289/ · Nox_Sound 822745 (synth)
+chimes: Wind Chimes, sweet_niche, https://freesound.org/people/sweet_niche/sounds/501455/    chimegrab: sweet_niche 501455 (synth)    chimecrush: sweet_niche 501455 · Tin can crush and tear, lreeve, https://freesound.org/people/lreeve/sounds/862893/
+porchswing: sfx_swing_hojdacka, bajko, https://freesound.org/people/bajko/sounds/387896/ · antique-rocking-chair, alienistcog, https://freesound.org/people/alienistcog/sounds/124972/ · kyles 450373
+slipper: wood_03d_slippers_onoff, sturmankin, https://freesound.org/people/sturmankin/sounds/273413/ (synth)
+
+THE OLD MAN
+donbreath: Old Man or Middle-aged Man's Struggled Breathing, sickfin, https://freesound.org/people/sickfin/sounds/711359/ (synth)
+whisper (no word in it: pieces of one whisper over the edges of its words, in another order): whispered hello goodbye german english, balloonhead, https://freesound.org/people/balloonhead/sounds/364972/ (synth)    please: balloonhead 364972 · sickfin 711359 (synth)
+cushion: bed springs old noisy various creaks and movements get up sit down2, kyles, https://freesound.org/people/kyles/sounds/635481/ (synth)
+wrapped: Blanket, Artistic_Dragonborn, https://freesound.org/people/Artistic_Dragonborn/sounds/831454/ · Fluffing Blanket, mlestn1, https://freesound.org/people/mlestn1/sounds/83235/ · dynamique 554561
+
+THE RING
+ringtap: Jewel - Heavy ring, Vrymaa, https://freesound.org/people/Vrymaa/sounds/792479/ (synth)    clawring: Vrymaa 792479 · black_trillium 869018 · Sclolex 210573 (synth)
+ringfall: Ring Drop, danluxradium, https://freesound.org/people/danluxradium/sounds/767613/ · rings falling, siohf.b, https://freesound.org/people/siohf.b/sounds/816513/ · Dropping ring on table, afamiliarletter, https://freesound.org/people/afamiliarletter/sounds/399368/ · coin roll on wood _CsG_, csaszi, https://freesound.org/people/csaszi/sounds/275218/ · Sclolex 210573 (synth)
+ringroll: csaszi 275218 · afamiliarletter 399368 (synth)    ringspin: JEWELRY RING SPIN 01, sengjinn, https://freesound.org/people/sengjinn/sounds/241848/ · csaszi 275218 · afamiliarletter 399368 (synth)
+
+THE PHOTOGRAPH (crowds run backwards wherever somebody talks, so no word is in them)
+powder: Vintage Camera Flash Powder and Shutter, Werra, https://freesound.org/people/Werra/sounds/232130/ · Flashbulb heavy, schots, https://freesound.org/people/schots/sounds/382732/ (synth)
+lid: Camera Lens Cap, elricadavis, https://freesound.org/people/elricadavis/sounds/764583/ · Small_Wooden_Box_Hits, gokalp_gonen, https://freesound.org/people/gokalp_gonen/sounds/640602/ (synth)
+ball: 1930's Folding Camera Operation, animationIsaac, https://freesound.org/people/animationIsaac/sounds/234119/ · WoodenScratches, morgan_meryl, https://freesound.org/people/morgan_meryl/sounds/676421/ · gokalp_gonen 640602 (synth)
+upsteps: loganzsound 878284 · Sclolex 210573 · outdoor community festival crowd ext medium meal time active walla german and english voices eating spoons hit metal bowls3 calm murmur, kyles, https://freesound.org/people/kyles/sounds/405308/ · Outdoors Walla, IENBA, https://freesound.org/people/IENBA/sounds/834339/ · Voice_Crowd_Small_Expression_Laugh_Stereo, Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/752711/ · 200912_01 Woodbridge Tidemill. (edited), phonoflora, https://freesound.org/people/phonoflora/sounds/535013/
+plank: Sclolex 210573 · qubodup 802594 · peridactyloptrix 218163 · black_trillium 869018 (synth)
+hush: kyles 405308 · IENBA 834339 · (OS) Shhhhhhh, loti1134, https://freesound.org/people/loti1134/sounds/735706/
+laugh: Nox_Sound 752711 · Audience_laughing50, Alcappuccino, https://freesound.org/people/Alcappuccino/sounds/262983/ · live audience comedy show genuine laughter_moderate, HowardV, https://freesound.org/people/HowardV/sounds/581528/
+applause: people clap field recording, Garuda1982, https://freesound.org/people/Garuda1982/sounds/535321/ · applause cheer medium crowd ext close outdoor festival performance, kyles, https://freesound.org/people/kyles/sounds/629852/ · Claps Few People, Wakerone, https://freesound.org/people/Wakerone/sounds/417554/ · kyles 405308 · IENBA 834339
+rattle: Oil Lantern Rattle, ImAFoley, https://freesound.org/people/ImAFoley/sounds/516739/
+pops: Vintage Edison Bulb Flicker & Warm-Up Sound Effect, hipoidogs, https://freesound.org/people/hipoidogs/sounds/866662/ · Lightbulb Break 3, jc.sg, https://freesound.org/people/jc.sg/sounds/565638/ (synth)
+mask: Egg carton 1, TiidWunduniik, https://freesound.org/people/TiidWunduniik/sounds/489547/ · ittou 465450 · Foot Drags Dirt 2, worthahep88, https://freesound.org/people/worthahep88/sounds/319210/
+lifted: Scratch in cardboard or wood (aiff), kd_jack, https://freesound.org/people/kd_jack/sounds/271318/ · NearTheAtmoshphere 676987 · ittou 465450 · black_trillium 869018
+lampfalls: Metallic Clatter, pickanothername, https://freesound.org/people/pickanothername/sounds/592588/ · Glasses Clinking, danhelbling, https://freesound.org/people/danhelbling/sounds/272384/ · Qvantor 881280 (synth)
+undercloth: Flag Rustle 1, Foley, Close, Active, CHallSmith, https://freesound.org/people/CHallSmith/sounds/870601/ · Wild Cloth Movement for Foley, CHallSmith, https://freesound.org/people/CHallSmith/sounds/870604/ · Foot Drag Dirt 3, worthahep88, https://freesound.org/people/worthahep88/sounds/319205/ · mlestn1 83235 (synth)
+caught: Scream, frightened, giddster, https://freesound.org/people/giddster/sounds/336537/ · Running Dirt Tennis Shoes, worthahep88, https://freesound.org/people/worthahep88/sounds/319225/ · Running On Dirt, FocusBay, https://freesound.org/people/FocusBay/sounds/210866/ · dragon flap, vishwajai (see wing) · CHallSmith 870601 · Hat Impacts, Voidbitz, https://freesound.org/people/Voidbitz/sounds/646525/ (synth)
+feels: Scratching with Fingernails, danthaiwang, https://freesound.org/people/danthaiwang/sounds/417537/ · 11-Scratching wood, 16HPanskaZavadovsky_Igor, https://freesound.org/people/16HPanskaZavadovsky_Igor/sounds/498508/ · Hand digging dirt, leaves crunch, SpliceSound, https://freesound.org/people/SpliceSound/sounds/260130/ · black_trillium 869018
+tray: Hands through water in ceramic bowl., Wigglesworth, https://freesound.org/people/Wigglesworth/sounds/842637/ · dynamique 554561
+
+A BOY AND A GIRL
+boylaugh: Boy Laughing (5 y.o.), Nakhas, https://freesound.org/people/Nakhas/sounds/506937/    boyno: Mmm Molly 3, esperar, https://freesound.org/people/esperar/sounds/170794/ · Mmm girl 4, esperar, https://freesound.org/people/esperar/sounds/170791/
+blows: Blowing air long, yehdawgo, https://freesound.org/people/yehdawgo/sounds/720067/ · - Deep Breath, rrehl, https://freesound.org/people/rrehl/sounds/717167/
+kidin, kidout: Girl, female, inhale, exhale, sigh, breathing, SpliceSound, https://freesound.org/people/SpliceSound/sounds/218309/    kidgasp: kid gasp, Annapesceart, https://freesound.org/people/Annapesceart/sounds/633220/ · 50-MiniGaspNiña, wintuh, https://freesound.org/people/wintuh/sounds/471930/
+kidbreath: Young boy, fast breathing for running, SpliceSound, https://freesound.org/people/SpliceSound/sounds/260187/
+
+THE FAIR
+organ (the waltz is our own): Renaissance Organ, 8' and 4' pipes one by one, Versilian Community Sample Library, Versilian Studios LLC, https://github.com/sgossner/VCSL (synth)
+fair: kyles 405308 · IENBA 834339 · BACON FRYING SIZZLE POP, applauseav, https://freesound.org/people/applauseav/sounds/239639/ · Distant Dogs, IENBA, https://freesound.org/people/IENBA/sounds/820267/ · danhelbling 272384 · Nox_Sound 752711 · Village indigenous ouskirts with bird, children playing football far away, cricket, waterfall hum, insect sometimes recorded in Playa Blanca in Amazon rainforest, felix.blume, https://freesound.org/people/felix.blume/sounds/674658/
+ride: Old Wooden Mill, Squeaks, Stereo, CHallSmith, https://freesound.org/people/CHallSmith/sounds/870703/ · Tricycle wheel squeek, TRP, https://freesound.org/people/TRP/sounds/577320/ · Sclolex 210573 · peridactyloptrix 218163
+pinwheel: GIRANDOLA 1, rattazoom, https://freesound.org/people/rattazoom/sounds/474408/ (synth)
+arc: ELECArc_Sparking Electricity Bed, harrisonlace, https://freesound.org/people/harrisonlace/sounds/871766/ (synth)
+redroom: WATR_DRIPPING FAUCET, Patricio_San, https://freesound.org/people/Patricio_San/sounds/807590/ (synth)
+
+HOME
+phonebell, ringoff, line, fan, dawnbird: synth only
+pickup, hangup: gokalp_gonen 640602 · animationIsaac 234119 (synth)    plugdrop: gokalp_gonen 640602 · Sclolex 210573 (synth)
+fanjam: black_trillium 869018 · lreeve 862893 · pickanothername 592588 · gokalp_gonen 640602 (synth)

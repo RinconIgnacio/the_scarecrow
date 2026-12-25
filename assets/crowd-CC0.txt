@@ -1,0 +1,11 @@
+The thirteen people of the fair, their masks and the mother's hand · where everything called j-* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+models/j-crowd.glb
+  the bodies under the clothes, faces, hands, bones and skin weights | MakeHuman base mesh hm08 and its targets as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+tex/j-crowd.webp, tex/j-crowd_n.webp, tex/j-crowd-mask.webp, tex/j-crowd-mask_n.webp
+  the grain of the skin of the younger ones and of the mother's hand | middleage_lightskinned_male_diffuse.png, from the pack makehuman_system_assets | MakeHuman Community | CC0 1.0 | https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+  the grain of the skin of the older ones | old_eurasian_male_diffuse.png, from the pack skins02 | OnlyTheGhosts | CC0 1.0 | https://static.makehumancommunity.org/assets/assetpacks/skins02.html
+  where the nails of the mother's hand are | mpfb_fingernails.jpg as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+
+Dresses, suits, shawls, poncho, hats, shoes, hair, lanterns, guitar, basket, flowers, pinwheels and the rest, the cloth and how it hangs, the thirteen masks and all the paint on everything: made for this game in code (art/crowd). The faces are nobody's: they are mixed from the sliders of the base mesh. The weave of the cloth is drawn in src/crowd.js.

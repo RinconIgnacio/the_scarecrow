@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>cargo</title><style>body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas><script>window.oops=[];addEventListener("error",e=>oops.push(e.message+" "+e.filename+":"+e.lineno));addEventListener("unhandledrejection",e=>oops.push(String(e.reason?.stack??e.reason)));for(const k of ["error","warn"]){const f=console[k];console[k]=(...a)=>{const s=a.map(String).join(" ").slice(0,1500);if(!oops.includes(s))oops.push(s);f.apply(console,a);};}</script>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script><base href="../">
+<!-- The open van in the mill's yard on the next night: dev/cargo.html. The mirror and the belt: dev/cargo.html?cab
+     In the console: go(seconds) lets it run and draws once, shot({ at, look, fov, w, h, secs, set, each }) from a place of your own; van, world, him are there, and on: which lamps burn. -->
+<script type="module">
+import * as T from 'three';
+import { loadAll } from '../src/load.js';
+const canvas = document.getElementById('c'), renderer = new T.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true }), q = new URLSearchParams(location.search), V = (...a) => new T.Vector3(...a), info = () => { const i = renderer.info.render; return { calls: i.calls, tris: i.triangles }; };
+if (q.has('cab')) {
+  const { stage, needs } = await import('../art/cab/stage.js'), { Teo } = await import('../src/teo.js'), assets = await loadAll([...needs, Teo.needs]), S = stage(renderer, assets), teo = new Teo(assets); S.cab.mirror(true); S.cab.coats = 2;
+  S.cab.g.add(teo.g); teo.g.position.copy(S.cab.seat); teo.g.rotation.y = Math.PI; teo.be('sit', 5, true); teo.g.visible = false; // whoever the belt is for: teo.g.visible = true, then shot({ each: () => teo.update(1 / 60) })
+  Object.assign(window, S, { teo, V, go: (s = .5, o = {}) => S.shot({ secs: s, ...o }), info, ready: true });
+} else {
+  const { World } = await import('../src/world.js'), { Cargo } = await import('../src/cargo.js'), { Him } = await import('../src/him.js'), { Eyes } = await import('../src/post.js'), { air } = await import('../src/kit.js');
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18; renderer.info.autoReset = false;
+  const assets = await loadAll([World.needs, Cargo.needs, Him.needs]), world = new World(renderer, assets), van = new Cargo(assets), him = new Him(world.scene, assets), camera = new T.PerspectiveCamera(68, 1.6, .05, 300), eyes = new Eyes(renderer, world.scene, camera); eyes.u.black.value = 0;
+  van.g.position.set(0, 0, 46); van.g.rotation.y = Math.PI; world.scene.add(van.g); 
+  // As ninth.js lights it: the night of the ninth has a moon and no rain. on: what is lit, one number each. lamp: her torch stands in for the bulb, for all that is outside the doors; shade: it stands in the hazard lamp under his hand, hand: how much of that he covers. What a covered lamp loses here (.9 of its light outside, .65 of its beam) is not in ninth.js yet
+  world.vanAt(0, 46); const on = { hazard: 0, bulb: 0, heads: 0, torch: 0, moon: 1, lamp: 1, rim: 0, shade: 0, hand: 0 }, look = V(0, 1, 46), spot = (k, wide, color, x, y, z, to) => { const t = world.torch; t.intensity = 48 * k; t.angle = wide; t.color.set(color); t.position.set(x, y, z); t.target.position.set(...to); t.target.updateMatrixWorld(); };
+  const light = () => {
+    world.storm = 0; world.gloom = .42; world.night = on.moon; world.parked = false; world.blink = on.hazard * (1 - .45 * on.hand); world.van(on.heads); van.hazard(on.hazard); van.bulb(on.bulb); van.heads(on.heads); van.lamps.forEach((p, i) => world.blinks[i].copy(p)); world.boltLight.shadow.needsUpdate = true;
+    if (on.torch) spot(on.torch * .3, .6, 0xffe2b4, ...V(.2, -.22, 0).applyQuaternion(camera.quaternion).add(camera.position), look); else if (on.shade) spot(.62 * on.hazard * on.shade * (1 - .65 * on.hand), 1.12, 0xff7a1c, .78, 1.12, 43.90, [2.38, 1.4, 29.74]); else spot(on.lamp * .34 * on.bulb, ...(window.aimed ?? [1.15, 0xffa04a, ...van.light, [0, .3, 54]]));
+    world.face.position.copy(van.u.uBulbAt.value); world.face.intensity = on.rim * on.bulb;
+  };
+  const tick = dt => { van.update(dt); him.update(dt); light(); world.update(dt, camera); world.pool[1].intensity *= 1 - .9 * on.hand; };
+  const draw = (o = {}) => { const { w = 1280, h = 800, fov = 68 } = o; renderer.setPixelRatio(1); renderer.setSize(w, h); eyes.size(w, h, 1); camera.aspect = w / h; camera.fov = fov; camera.updateProjectionMatrix(); renderer.info.reset(); eyes.render(1 / 60); return info(); };
+  const aim = o => { if (o.at) camera.position.set(...o.at); if (o.look) look.set(...o.look); camera.lookAt(look); camera.updateMatrixWorld(); };
+  const shot = (o = {}) => { o.set?.(); aim(o); for (let t = 0; t < (o.secs ?? .5) - 1e-6; t += 1 / 60) { o.each?.(t); tick(1 / 60); } return draw(o); };
+  camera.position.set(1.5, 1.62, 51.4); shot({ secs: .1 }); if (!q.has('plain')) await world.reflections(); Object.assign(window, { T, V, world, van, him, on, light, tick, draw, shot, camera, eyes, renderer, air, info, go: (s = .5, o = {}) => shot({ secs: s, ...o }), ready: true });
+}
+document.title = 'cargo ready';
+</script>

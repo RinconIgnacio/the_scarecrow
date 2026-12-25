@@ -1,0 +1,7 @@
+# out/bake_*.npz -> out/beasts.png (colour, and how much of the coat's colour it takes) and out/beasts_n.png (the slope, in the animal's own axes). python -I art/ride/beasts_pic.py
+import os; import numpy as np; from PIL import Image; from scipy.ndimage import distance_transform_edt, gaussian_filter
+OUT = os.path.dirname(os.path.abspath(__file__)) + '/out/'; S = 2048; C = np.zeros((S, S, 4)); N = np.zeros((S, S, 3)); D = np.full((S, S), 9.)
+for n in [a + b for a in ('horse', 'bull', 'rooster', 'pig', 'hare') for b in '012']:
+    z = np.load(OUT + 'bake_' + n + '.npz'); y, x = z['y'], z['x']; k = z['d'] < D[y, x]; y, x = y[k], x[k]; D[y, x] = z['d'][k]; C[y, x, :3] = z['c'][k]; C[y, x, 3] = z['a'][k]; N[y, x] = z['n'][k]
+r = np.random.default_rng(2); q = lambda s: (lambda v: v / v.std())(gaussian_filter(r.normal(size=(S, S)), s)); hair = (lambda v: v / v.std())(gaussian_filter(r.normal(size=(S, S)), (1., 9))); C[..., :3] *= (1 + .07 * q(28) + .05 * q(6) + .05 * hair)[..., None]; i = distance_transform_edt(D > 8, return_distances=False, return_indices=True); C, N = C[i[0], i[1]], N[i[0], i[1]]
+srgb = lambda c: np.where(c < .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055); C[..., :3] = srgb(np.clip(C[..., :3], 0, 1)); Image.fromarray((np.clip(C, 0, 1) * 255).round().astype('u1'), 'RGBA').save(OUT + 'beasts.png'); Image.fromarray(((N * .5 + .5) * 255).round().clip(0, 255).astype('u1')).save(OUT + 'beasts_n.png'); print('beasts', round((D < 8).mean(), 2))

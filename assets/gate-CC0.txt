@@ -1,0 +1,13 @@
+The farm gate · where everything called k-gate* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+MODELS (models/k-gate.glb)
+Gate, posts, hinges, board, chain, padlock, shackle, key, string, tag, fence poles, stump, torn cloth: made for this game in code (art/gate/build.py, sh tools/build-gate.sh). Nothing was downloaded for them.
+
+TEXTURES
+k-gate, k-gate_n (weathered planks and posts): made for this game in code (art/gate/wood.py)
+k-gate-words_r (the words on the board): painted for this game in code, stroke by stroke (art/gate/words.py). No typeface
+k-gate-iron, k-gate-iron_r (rust, and where the paint holds): out of Rusty Metal 04, Amal Kumar, Poly Haven, https://polyhaven.com/a/rusty_metal_04 (art/gate/iron.py)
+
+The ground at the foot of the posts (s-dirt) is the petrol station's: see station-CC0.txt. The dry grass there (w-grass) is the mill's: see world-CC0.txt.
+Barbed wire, the fall of the chain and all that swings: made for this game in code (src/gate.js).

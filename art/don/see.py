@@ -1,0 +1,12 @@
+"""Looks at shapes in clay: b.sh don/see.py -- out_prefix file.npz[:part] az,el,zoom,cx,cz[,cy] ... Points v and faces F (three or four corners) out of the file, colours c if there are any. Light from the side, as from a set."""
+import bpy, sys, math
+import numpy as np
+from mathutils import Vector
+A = sys.argv[sys.argv.index('--') + 1:]; out, src = A[0], A[1].split(':'); views = [tuple(map(float, a.split(','))) for a in A[2:]]; d = np.load(src[0]); p = src[1] if len(src) > 1 else ''; V, F = d[p + 'v'], d[p + 'F']; bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene
+s.render.engine = 'CYCLES'; s.cycles.samples = 10; s.cycles.use_denoising = True; s.cycles.device = 'CPU'; s.render.resolution_x, s.render.resolution_y = 480, 600; s.view_settings.view_transform = 'Standard'; w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.06, .06, .07, 1)
+me = bpy.data.meshes.new('m'); me.from_pydata(V.tolist(), [], F.tolist()); me.shade_smooth(); o = bpy.data.objects.new('m', me); s.collection.objects.link(o); m = bpy.data.materials.new('m'); m.use_nodes = True; b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (.62, .56, .5, 1); b.inputs['Roughness'].default_value = .5; me.materials.append(m)
+if p + 'c' in d.files:
+    c = me.color_attributes.new('c', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.c_[d[p + 'c'], np.ones(len(V))].ravel()); a = m.node_tree.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'c'; m.node_tree.links.new(a.outputs[0], b.inputs['Base Color'])
+cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(cam); s.camera = cam; cam.data.lens = 70; cam.data.clip_start = .01; sun = bpy.data.objects.new('l', bpy.data.lights.new('l', 'SUN')); s.collection.objects.link(sun); sun.data.energy = 3.2; sun.data.angle = .12
+for j, q in enumerate(views):
+    az, el, z, cx, cz, cy = (*q, *(0,) * (6 - len(q)))[:6]; c = Vector((cx, cy, cz)); a, e = math.radians(az), math.radians(el); k = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))); cam.location = c + k * z; cam.rotation_euler = (-k).to_track_quat('-Z', 'Y').to_euler(); l = Vector((math.sin(a + .95), -math.cos(a + .95), .55)); sun.rotation_euler = (-l).to_track_quat('-Z', 'Y').to_euler(); s.render.filepath = f'{out}{j}.png'; bpy.ops.render.render(write_still=True)

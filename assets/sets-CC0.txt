@@ -1,0 +1,8 @@
+What the televisions, the wing chair, the carton and the old man's blanket are made of. Everything here is CC0 1.0 or made for this game.
+file | title | author | licence | page
+Every surface is a tile of tex/v-sets.webp (colour) and tex/v-sets_r.webp (how high it stands), 4 x 2, counted from 0 at the top left; every shape is in models/v-sets.glb.
+tile 0, veneer of the cabinets and the chair's wood | Rosewood Veneer1 | Jenelle van Heerden | CC0 1.0 | https://polyhaven.com/a/rosewood_veneer1
+tile 1, damask of the chair | Floral Jacquard | colormass, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/floral_jacquard
+tile 2, board of the cartons | Cardboard 004 | ambientCG (Lennart Demes) | CC0 1.0 | https://ambientcg.com/view?id=Cardboard004
+tile 3, wool of the blanket and felt of the slippers | Curly Teddy Checkered | colormass, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/curly_teddy_checkered
+Tiles 4 to 7 (the cloth over the loudspeaker, the print on the carton, lace, label, dial and signs, scratches and dust), tex/v-sets_n.webp (folds and shade) and every shape: made in art/sets/ and src/sets.js. No typeface was used, the few letters and numbers are drawn.

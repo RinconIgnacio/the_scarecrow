@@ -1,0 +1,10 @@
+Ines, her arms, her body and what she carries · where everything called h-* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+models/h-arms.glb, models/h-body.glb
+  body shape, morph targets, rig, skin weights, nail mask | MakeHuman base mesh hm08 as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+  skin, hair, boots (textures; hair and boots also as shapes) | MakeHuman system assets, by way of parts/glb/traveler.glb | MakeHuman Community | CC0 1.0 | https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+  weave on the sack | Hessian 230 | colormass, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/hessian_230
+tex/h-burlap.webp, tex/h-burlap_n.webp | Hessian 230 | colormass, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/hessian_230
+
+Jacket, jeans, sack, torch, parcel, crank handle, stitches and all the paint on them are our own (art/her).

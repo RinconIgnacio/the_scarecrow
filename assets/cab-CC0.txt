@@ -1,0 +1,14 @@
+The van from inside, its cargo room and the road · where everything called v-* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+TEXTURES made from CC0 scans, Poly Haven
+v-tar_n (bumps and stones of the tar): Worn Asphalt, Amal Kumar, https://polyhaven.com/a/worn_asphalt
+v-cloth_n (weave of visor and lining): Rough Linen, colormass and Rico Cilliers, https://polyhaven.com/a/rough_linen
+w-rust and w-gravel are the mill's: see world-CC0.txt
+
+LETTERING on dials, radio, delivery slips and map (v-print): Big Shoulders, SIL Open Font License 1.1, see fonts/shoulders-OFL.txt
+
+MADE FOR THIS GAME, no outside source
+v-cab, v-cargo: modelled and lit in Blender by the scripts in art/cab (build, join, bake, cargo, coats). The long coat and the hat in v-cargo are cut from the ones in crows-CC0.txt.
+v-paint_n, v-skin_n, v-ply, v-print, v-dirt_r, v-light_r, v-cargo_r: painted or baked by the scripts in art/cab
+Tar, cracks, line, grass, stones, fences, poles, wires, kerb posts, dust, moths, stars, moon and hills: code (src/cab.js)

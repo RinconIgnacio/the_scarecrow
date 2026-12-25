@@ -1,0 +1,7 @@
+What the crows are made of. Everything here is CC0 1.0 or made for this game.
+file | title | author | licence | page
+tex/c-iron.webp, c-iron_n.webp, c-iron_r.webp | Rusty Metal 04 | Amal Kumar | CC0 1.0 | https://polyhaven.com/a/rusty_metal_04
+tex/c-wood.webp, c-wood_n.webp, c-wood_r.webp | Dark Wooden Planks | Amal Kumar | CC0 1.0 | https://polyhaven.com/a/dark_wooden_planks
+ropes painted into tex/c-coat.webp, tex/c-driver.webp | Rope001 | ambientCG (Lennart Demes) | CC0 1.0 | https://ambientcg.com/view?id=Rope001
+models/c-coat.glb, tex/c-coat*.webp | the scarecrows on the rail: coat, hat and trousers cut from this game's own villain, sacks, straw, yarn and weave made in art/crows/
+models/c-driver.glb, tex/c-driver*.webp | the drivers in the yard: made in art/crows/

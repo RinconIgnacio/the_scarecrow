@@ -1,49 +1,22 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d0806">
-  <title>The Scarecrow · En desarrollo</title>
-  <meta name="description" content="Retiramos el prototipo web de The Scarecrow. Estamos creando el juego en Unreal Engine 5, capítulo a capítulo.">
-  <link rel="preload" as="font" href="assets/anton.ttf" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="notice.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0907">
+<!-- 1.0 is the finished game. tools/deploy.sh counts this up each time a new one goes online -->
+<meta name="version" content="0.17">
+<title>Hold still</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="assets/fonts/stencil.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
 <body>
-  <nav aria-label="Idioma" hidden>
-    <button lang="es" aria-label="Español" aria-pressed="true">ES</button>
-    <span aria-hidden="true">/</span>
-    <button lang="en" aria-label="English" aria-pressed="false">EN</button>
-  </nav>
-  <main>
-    <h1 lang="en"><span>The</span> Scarecrow</h1>
-    <section lang="es">
-      <h2>En desarrollo</h2>
-      <p>Retiramos la versión para navegador. Estamos recreando <i>The Scarecrow</i> en Unreal Engine 5, capítulo a capítulo.</p>
-    </section>
-    <section lang="en" hidden>
-      <h2>In development</h2>
-      <p>We’ve retired the browser version. We’re rebuilding <i>The Scarecrow</i> in Unreal Engine 5, one chapter at a time.</p>
-    </section>
-  </main>
-  <script>
-    const nav = document.querySelector('nav');
-    function show(lang) {
-      document.documentElement.lang = lang;
-      nav.setAttribute('aria-label', lang === 'es' ? 'Idioma' : 'Language');
-      for (const button of nav.querySelectorAll('button')) {
-        button.setAttribute('aria-pressed', button.lang === lang);
-      }
-      for (const section of document.querySelectorAll('section')) {
-        section.hidden = section.lang !== lang;
-        if (!section.hidden) document.title = 'The Scarecrow · ' + section.querySelector('h2').textContent;
-      }
-    }
-    for (const button of nav.querySelectorAll('button')) {
-      button.onclick = () => show(button.lang);
-    }
-    show(navigator.language.startsWith('en') ? 'en' : 'es');
-    nav.hidden = false;
-  </script>
+<canvas id="view" aria-label="Hold still"></canvas>
+<div id="glass"></div>
+<!-- the words first: they are up while three.js is still on its way -->
+<script type="module" src="src/ui.js"></script>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

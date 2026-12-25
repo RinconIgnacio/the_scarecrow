@@ -1,0 +1,11 @@
+Her flat · where everything called b-flat* and b-paper* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+MODELS (models/b-flat.glb)
+Walls, floor, doors, lock, key, chain, window, wardrobe, hangers, shoe boxes, slippers, picture and calendar, the house across the street: made for this game in code (art/flat/build.py, sh tools/build-flat.sh). Nothing was downloaded for them. The dress and the shirt in the wardrobe are two of the coats that fell in Blender's cloth for the farmhouse (art/farm/drape.py), see farm-CC0.txt.
+
+TEXTURES
+b-flat_n, b-flat_r (oil paint on plaster; what wears off first, smears, hairlines), b-paper (wallpaper): drawn for this game in code (art/flat/paint.py)
+
+Floorboards and bare wood (w-boards, w-boards_n) are the mill's: see world-CC0.txt. The weave of cloth and mat (v-cloth_n) is the cab's: see cab-CC0.txt. The folds of dress and shirt (v-farm-fold_n) are the farmhouse's: see farm-CC0.txt.
+The curtain, the picture on the wall and the days on the calendar: made for this game in code (src/flat.js). Nobody can read them, there is nothing on them.

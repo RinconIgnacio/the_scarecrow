@@ -1,0 +1,12 @@
+The two children at the fair · where everything called j-kids* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+models/j-kids.glb
+  both bodies to start from, the looks their faces can take, skin weights | MakeHuman base mesh hm08 and its targets (children and faces) as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+tex/j-kids-boy.webp, j-kids-boy_n.webp, j-kids-boy-limbs.webp, j-kids-boy-limbs_n.webp, j-kids-boy-cloth.webp, j-kids-boy-cloth_n.webp
+tex/j-kids-girl.webp, j-kids-girl_n.webp, j-kids-girl-limbs.webp, j-kids-girl-limbs_n.webp, j-kids-girl-cloth.webp, j-kids-girl-cloth_n.webp
+tex/j-kids-hair.webp, j-kids-masks.webp, j-kids-masks_n.webp
+  painted for this game in code (art/kids), but for this:
+  the grain, veins and blotches of their skin (faces and hands) | middleage_lightskinned_male_diffuse.png of the skin middleage_caucasian_male, and the skin in parts/glb/traveler.glb, both from the pack makehuman_system_assets | MakeHuman Community | CC0 1.0 | https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+
+Clothes, shoes, hair, plaits, ribbons, teeth, eyes, both masks and all paint on them are our own (art/kids), the tin pinwheel is made in src/wheel.js. Their faces are nobody's: they are mixed from the sliders of the base mesh.

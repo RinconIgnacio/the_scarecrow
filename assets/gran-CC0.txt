@@ -1,0 +1,11 @@
+The old woman out of doors, and the scarecrow under her sign · where everything called g-* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+models/g-gran.glb
+  the shape of her legs and feet | MakeHuman base mesh hm08 and its targets as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+  stockings, slippers and their colours: made for this game in code (art/gran/legs.py)
+models/g-thanks.glb
+  the body her dress and cardigan were hung on before it was taken out again | MakeHuman base mesh hm08 and its targets as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+  dress, cardigan, sack, the face painted on it, hair, straw, twine, post and both pictures: made for this game in code (art/gran/thanks.py, art/gran/fall.py). The sacking is the one of the other scarecrows (art/crows/weave.py)
+
+The rest of her, and what both of them wear, is f-woman: see folk-CC0.txt. The bell is made in src/gran.js.

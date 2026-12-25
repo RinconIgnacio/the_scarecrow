@@ -1,0 +1,2 @@
+The photograph of 1928
+tex/j-photo.webp | taken inside the game itself with its own camera (src/photo.js, dev/photo.sh) and printed by art/photo/print.py. Who and what is in it: crowd-CC0.txt, kids-CC0.txt, plaza-CC0.txt and him.txt | original

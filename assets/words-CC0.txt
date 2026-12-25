@@ -1,0 +1,5 @@
+fonts/jute.webp | Hessian 380 (recoloured, stained) | colormass, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/hessian_380
+fonts/cloth.webp, fonts/torn.webp | loose ends of cloth, drawn by our own script | original
+Not CC0, but free to ship with their licence beside them:
+fonts/stencil.ttf | Big Shoulders Stencil (subset) | The Big Shoulders Project Authors | OFL 1.1, fonts/stencil-OFL.txt | https://github.com/google/fonts/tree/main/ofl/bigshouldersstencil
+fonts/shoulders.ttf | Big Shoulders (subset) | The Big Shoulders Project Authors | OFL 1.1, fonts/shoulders-OFL.txt | https://github.com/google/fonts/tree/main/ofl/bigshoulders

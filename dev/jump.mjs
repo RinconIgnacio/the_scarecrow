@@ -1,0 +1,20 @@
+// The chapter list (left out: her breath and his cloth, which never start over): from the middle of every part to the beginning of every other one. What she finds there must not depend on where she came from: node dev/jump.mjs
+import { execFile } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { boot, complaints } from './headless.mjs';
+import { UI } from '../src/lines.js';
+const PARTS = [...Object.keys(UI.parts), 'shift'], [, , from, way] = process.argv; // the list in the menu, so a new part cannot be forgotten here
+if (!from) {
+  const jobs = [...PARTS.map(p => [p, 'fresh']), ...PARTS.map(p => [p, 'jump'])], found = {}; let bad = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => { for (let j; j = jobs.shift();) await new Promise(r => execFile(process.execPath, [import.meta.filename, ...j], { maxBuffer: 1e8 }, (e, out, err) => { for (const l of out.split('\n')) if (l[0] === '{') { const o = JSON.parse(l); (found[o.to] ??= {})[o.from] = o; } if (e) { bad++; console.log(j.join(' '), 'broke:', (err || out).slice(-600)); } r(); })); }));
+  for (const to of PARTS) { const f = found[to]?.fresh; for (const [from, o] of Object.entries(found[to] ?? {})) for (const k in f?.is ?? {}) if (JSON.stringify(o.is[k]) !== JSON.stringify(f.is[k])) { bad++; console.log(`${from} (${o.at} s) -> ${to}: ${k} is ${JSON.stringify(o.is[k])}, should be ${JSON.stringify(f.is[k])}`); } }
+  console.log(Object.values(found).reduce((n, f) => n + Object.keys(f).length - 1, 0), 'jumps,', bad, 'differences'); process.exit(bad ? 1 : 0);
+}
+let seed = 7; Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const g = await boot(`part=${from}`), LATE = new Set(['time', 'played', 'flashAt', 'flashNext', 'deaths', 'tries', 'storm', 'far', 'stuck', 'last', 'doing', 'phase', 'lung', 'lungs', 'was', 'breath', 'seed', 'breeze', 'at', 'rk']), flat = (o, not = []) => Object.fromEntries(Object.entries(o).filter(([k, v]) => !LATE.has(k) && !not.includes(k) && (v === null || ['string', 'boolean', 'number'].includes(typeof v))).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 5) / 5 : v]));
+const built = ({ world: w, map, crows, props }) => ({ level: JSON.stringify(Object.entries(w?.level ?? {}).filter(([, v]) => v > .01).map(([k, v]) => [k, Math.round(v * 5) / 5])), out: Object.values(w?.bulbs ?? {}).filter(b => b?.on === 'out').length, doors: JSON.stringify(map?.open), bars: crows?.list?.map(l => l.kind[0]).join(''), box: props?.m?.box?.visible, dock: w?.scene?.children.filter(o => o.position.z === 19.4).length }); // what the night shift has moved about in the mill has to be back
+const is = () => { for (let i = 0; i < 300; i++) g.tick(1 / 60); g.draw(1 / 60); const { D, player, him, her, eyes, camera } = g, o = {}; for (const [n, x] of Object.entries({ D: flat(D), player: flat(player, ['time', 'bob', 'step']), him: him.g.visible ? { ...flat(him, ['time', 'blink']), mode: him.mode } : { seen: false }, her: flat(her, ['time']), eyes: flat(Object.fromEntries(Object.entries(eyes.u).map(([k, u]) => [k, u.value])), ['time']), world: { place: D.place.id, state: D.state, dim: D.dim, fov: Math.round(camera.fov), ...built(D.place) } })) for (const k in x) o[`${n}.${k}`] = x[k]; return o; };
+(0, eval)(readFileSync(new URL('../tools/playthrough.js', import.meta.url), 'utf8'));
+if (way === 'fresh') { await g.enter(true); console.log(JSON.stringify({ from: 'fresh', to: from, at: 0, is: is() })); }
+else for (const [i, to] of PARTS.entries()) { const at = 14 + i * 5; await g.jump(from); g.play(i % g.PARTS[from].scenes.length); /* from another scene every time */ const t0 = g.time; await playthrough({ limit: 200, until: () => g.time - t0 > at || g.D.place.id !== from }); g.player.let(); while (g.state === 'move') await new Promise(r => setTimeout(r, 20)); /* the story went on by itself: nobody can open the menu while it loads */ await g.jump(to); console.log(JSON.stringify({ from, to, at, is: is() })); }
+if (complaints.length) { console.error([...new Set(complaints)].slice(0, 5).join('\n')); process.exit(1); } process.exit(0);

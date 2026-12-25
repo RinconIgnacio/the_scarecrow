@@ -1,0 +1,20 @@
+The merry-go-round, the barrel organ and the photographer's camera · where everything called j-ride* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Rebuild: tools/build-ride.sh
+
+MODELS (models/j-ride.glb)
+The camera with its lens, lid and stand, the pan of powder, the boards and everything under the floor, the turning floor, drum, poles and roof, the bulbs, the organ and its monkey, the photographer's trousers, jacket and shoes: made for this game in code (art/ride/camera.py, under.py, top.py, organ.py, man.py). Nothing was downloaded for them
+The five animals (horse, bull, rooster, pig, hare): carved for this game in code, out of round forms added to each other and cut away (art/ride/sculpt.py, herd.py, beasts.py)
+the photographer's hand, before it closed round the ball | MakeHuman base mesh hm08 as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+
+TEXTURES
+j-ride, j-ride_r: six pictures of what things are made of (art/ride/tiles.py)
+  the red wood of the camera | Rosewood Veneer1 | Jenelle van Heerden | CC0 1.0 | https://polyhaven.com/a/rosewood_veneer1
+  old boards | Worn Planks | Dimitrios Savva | CC0 1.0 | https://polyhaven.com/a/worn_planks
+  bare wood, and where paint has let go of it | Wood Peeling Paint Weathered | Rob Tuytel, Dimitrios Savva | CC0 1.0 | https://polyhaven.com/a/wood_peeling_paint_weathered
+  leather | Leather033B | ambientCG.com | CC0 1.0 | https://ambientcg.com/view?id=Leather033B
+  lacquered brass, trodden earth: made for this game in code
+j-ride-paint: roses, tulips, singing birds, scrolls, cranes and vases, painted for this game in code, stroke by stroke (art/ride/paint.py)
+j-ride-beasts, j-ride-beasts_n: the coats, saddles, eyes and the marks of the knife, made for this game in code (art/ride/herd.py, beasts_pic.py)
+
+The black cloth, the bulbs' light, the smoke, webs and all that turns, claps or swings: made for this game in code (src/ride.js).

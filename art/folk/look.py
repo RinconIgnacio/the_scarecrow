@@ -1,0 +1,21 @@
+"""Looks at her head in Cycles: art/b.sh folk/look.py -- out.jpg [size]"""
+import os, sys; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/..']
+from kit import *
+import numpy as np; HERE = os.path.dirname(os.path.abspath(__file__))
+a = sys.argv[sys.argv.index('--') + 1:]; size = int(a[1]) if len(a) > 1 else 420; s = reset(); D = np.load(HERE + '/out/skin.npz'); O = HERE + '/out/'
+def mesh(name, P, F, luv, mat):
+    me = bpy.data.meshes.new(name); me.vertices.add(len(P)); me.vertices.foreach_set('co', P.astype('f4').ravel()); me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.astype('i4').ravel()); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, F.shape[1], dtype='i4')); me.update(calc_edges=True); me.uv_layers.new(name='UVMap').data.foreach_set('uv', luv.astype('f4').ravel()); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); me.shade_smooth(); me.materials.append(mat); return o
+def pic(m, file, data): N, L = m.node_tree.nodes, m.node_tree.links; t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(file); t.image.colorspace_settings.name = 'Non-Color' if data else 'sRGB'; return t
+m = material('skin', rough=.5); N, L = m.node_tree.nodes, m.node_tree.links; b = next(x for x in N if x.type == 'BSDF_PRINCIPLED'); L.new(pic(m, O + 'skin_c.png', 0).outputs[0], b.inputs['Base Color']); L.new(pic(m, O + 'skin_r.png', 1).outputs[0], b.inputs['Roughness']); k = N.new('ShaderNodeNormalMap'); L.new(pic(m, O + 'skin_n.png', 1).outputs[0], k.inputs['Color']); L.new(k.outputs[0], b.inputs['Normal']); b.inputs['Subsurface Weight'].default_value = .3; b.inputs['Subsurface Radius'].default_value = (1, .35, .2); b.inputs['Subsurface Scale'].default_value = .003
+E = material('eye', rough=.05); img = bpy.data.images.new('iris', 512, 512, float_buffer=True); px = np.ones((512, 512, 4), 'f4'); px[..., :3] = np.load(O + 'iris.npy')[::-1]; img.pixels.foreach_set(px.ravel()); t = E.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; E.node_tree.links.new(t.outputs[0], next(x for x in E.node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Base Color'])
+R = lambda a: np.array(Matrix.Rotation(a, 3, 'Z')); c = (D['eyel'] + D['eyer']) / 2; c[2] -= .03; keep = np.isin(D['tag'], (1, 2, 3, 8)) if 'hand' not in a else np.ones(len(D['tag']), bool)
+HD = np.load(O + 'hair.npz') if os.path.exists(O + 'hair.npz') else None
+if HD is not None: hm = material('hair', rough=.42); N, L = hm.node_tree.nodes, hm.node_tree.links; b = next(x for x in N if x.type == 'BSDF_PRINCIPLED'); t = pic(hm, O + 'hair.png', 0); L.new(t.outputs[0], b.inputs['Base Color']); L.new(t.outputs[1], b.inputs['Alpha'])
+for i, (g, dx) in enumerate(((0, 0), (-.62, .27), (1.45, .56))):
+    M = R(g); f = lambda P: (P - c) @ M.T + [dx, 0, 0]; mesh('skin', f(D['p']), D['G'][keep], D['uv'][keep], m)
+    for k in 'lr': mesh('ball', f(D[f'ball{k}.p']), D[f'ball{k}.f'], D[f'ball{k}.uv'][D[f'ball{k}.f']], E)
+    if HD is not None: mesh('hair', f(HD['p']), HD['G'], HD['uv'], hm)
+w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; bg = next(x for x in w.node_tree.nodes if x.type == 'BACKGROUND'); bg.inputs[0].default_value = (.05, .06, .08, 1); bg.inputs[1].default_value = 1
+def lamp(p, e, z, col=(1, 1, 1)): o = bpy.data.objects.new('l', bpy.data.lights.new('l', 'AREA')); bpy.context.collection.objects.link(o); o.data.energy = e; o.data.size = z; o.data.color = col; o.location = p; o.rotation_euler = (Vector((.28, 0, 0)) - o.location).to_track_quat('-Z', 'Y').to_euler()
+lamp((-.5, -1.1, .9), 26, .35, (1, .86, .68)); lamp((1.5, -1.0, .1), 7, .6, (.6, .75, 1)); lamp((.3, .9, .7), 14, .4)
+cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); bpy.context.collection.objects.link(cam); cam.location = (.28, -3, 0); cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.type = 'ORTHO'; cam.data.ortho_scale = .86; s.camera = cam; s.view_settings.view_transform = 'AgX'; s.render.resolution_x, s.render.resolution_y = size * 3, int(size * 3 * .33); s.cycles.samples = 12; s.render.image_settings.file_format = 'JPEG'; s.render.filepath = a[0]; bpy.ops.render.render(write_still=True)

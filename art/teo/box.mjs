@@ -1,0 +1,7 @@
+// The box out of the mill (props.box), so that his is the same one: node art/teo/box.mjs -> out/box.json and its three pictures
+import fs from 'node:fs';
+import { io, sharp } from '../../tools/pack.mjs';
+const here = new URL('.', import.meta.url).pathname, up = here + '../../assets/', n = (await io.read(up + 'models/p-all.glb')).getRoot().listNodes().find(n => n.getName() === 'box'), p = n.getMesh().listPrimitives()[0], t = n.getWorldMatrix(), all = k => { const a = p.getAttribute(k), e = []; return Array.from({ length: a.getCount() }, (_, i) => [...a.getElement(i, e)]); };
+const src = fs.readFileSync(here + '../../src/props.js', 'utf8'), UV = +/UV = (\d+)/.exec(src)[1], c = all('COLOR_0'), lay = c.map(q => Math.round(q[3] * 255)), used = [...new Set(lay)].sort((a, b) => a - b);
+fs.writeFileSync(here + 'out/box.json', JSON.stringify({ pos: all('POSITION').map(e => [0, 1, 2].map(k => t[k] * e[0] + t[4 + k] * e[1] + t[8 + k] * e[2] + t[12 + k])), col: c.map(q => q.slice(0, 3)), lay: lay.map(l => used.indexOf(l)), uv0: all('TEXCOORD_0').map(u => u.map(x => x * UV)), tri: Array.from(p.getIndices().getArray()) }));
+for (const k of ['', '_n', '_r']) { const { width: w } = await sharp(`${up}tex/p-all${k}.webp`).metadata(), n = w / 8; for (const [i, l] of used.entries()) await sharp(`${up}tex/p-all${k}.webp`).extract({ left: l % 8 * n, top: (l >> 3) * n, width: n, height: n }).png().toFile(`${here}out/box${k}${i}.png`); console.log(k, w, n, used.join(' ')); }

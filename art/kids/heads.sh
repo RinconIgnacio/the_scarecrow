@@ -1,0 +1,5 @@
+#!/bin/sh
+# Heads in clay, to judge a shape: art/kids/heads.sh -> out/heads.jpg; art/kids/heads.sh faces -> out/faces.jpg, what they do
+cd "$(dirname "$0")/../.." && ${PY:-python3} art/kids/child.py $1 && O=$PWD/art/kids/out
+if [ "$1" = faces ]; then V=$(node -e 'const p = (n, z, a, e, f) => [[n, n + "T", n + "L", n + "R"].join(), a, e, f, 0, -.04, z]; console.log(JSON.stringify([...["blink", "laugh", "talk", "fear", "wide"].map(m => p("boy" + m, .952, 12, -4, .62)), p("boylaugh", .952, -35, 12, .62), ...["blink", "fear", "wide"].map(m => p("girl" + m, 1.16, 12, -4, .64))]))'); art/b.sh kids/see.py -- $O/faces.jpg $O/faces.npz "$V" 330 400 "[0.7,0.6,2.4,0.22]" > /dev/null 2>&1
+else art/b.sh kids/see.py -- $O/heads.jpg $O/heads.npz '[["boy,boyL,boyR",0,0,0.72,0,-0.03,0.955],["boy,boyL,boyR",38,-6,0.72,0,-0.03,0.955],["boy,boyL,boyR",90,0,0.72,0,-0.02,0.955],["girl,girlL,girlR",0,0,0.76,0,-0.03,1.165],["girl,girlL,girlR",38,-6,0.76,0,-0.03,1.165],["girl,girlL,girlR",90,0,0.76,0,-0.02,1.165]]' 330 420 "[0.8,0.6,2.6,0.16]" > /dev/null 2>&1; fi

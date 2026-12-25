@@ -1,0 +1,13 @@
+The van with its doors open, and what the mirror and the belt got new · where everything called n-* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+n-van, the outer skin only: cut out of w-van, Rusty Old Van, Mint (AI-generated with Mint Modeler), CC0 1.0, https://mint.gg/free-3d-models/rusty-old-van. Its picture stays in w-van.glb.
+
+MADE FOR THIS GAME, no outside source
+n-van, the rest: rear doors, their inner sheets, hinges, handles, rubber and glass, frame, step, bumper, lamps, wheels, the room with its shelves and parcels: modelled and lit in Blender by art/cargo/build.py. The raincoat is the one from v-cargo, see cab-CC0.txt.
+n-cab, the belt's tongue and buckle: code (art/cargo/cab.mjs). The belt itself is code too (src/cab.js).
+
+NOT CC0
+n-cab, head and arm: this project's own villain, cut out of him.glb with fewer triangles by art/cargo/cab.mjs, see him.txt.
+
+Paint (v-paint_n), plywood (v-ply) and slips (v-print) are the cab's, see cab-CC0.txt. Rust (w-rust) is the mill's, see world-CC0.txt.

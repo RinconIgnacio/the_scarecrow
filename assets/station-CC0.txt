@@ -1,0 +1,13 @@
+The filling station · where everything called s-* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+TEXTURES (tex/s-NAME.webp colour, _n bumps, _r shade + roughness + metal)
+s-dirt: Dry Ground Rocks, Rob Tuytel, Poly Haven, https://polyhaven.com/a/dry_ground_rocks (greyer)
+s-tar, s-slab: made for this game in code (art/station/textures.py)
+s-signs, s-words: drawn for this game in code (art/station/textures.py). The letters are Big Shoulders, OFL 1.1, beside fonts/shoulders-OFL.txt
+
+MODELS (models/s-all.glb)
+Pump, nozzle, lamps, posts, canopy, road sign, booth, door, tins, ice chest, barrel, tyres, bench, crates, water post, socket, plug, loudspeaker, telephone pole, fence stake, parcel, picture frames, votive lights, and what the van wears here (window rubber, mirrors, handles, belt, louvres, the neck of its tank): made for this game in code (art/station/build.py). Their surfaces are the sheet p-all, see props-CC0.txt.
+
+The van (w-van), the brush (w-brush), plaster, tin and concrete (w-*) are the mill's, see world-CC0.txt. The faces in the frames (f-faces) are in folk-CC0.txt.
+Slab, road, dirt, grass, fence wire, telephone wires, hose, haze, moths, sky and light: made for this game in code (src/station-world.js).

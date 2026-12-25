@@ -1,2 +1,8 @@
+* text=auto eol=lf
 *.webp binary
+*.glb binary
+*.mp3 binary
 *.ttf binary
+*.jpg binary
+*.png binary
+*.npy binary

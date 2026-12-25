@@ -1,0 +1,9 @@
+Teo, his clothes and what he carries · where everything called t-* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+models/t-teo.glb
+  body shape, morph targets, rig, skin weights, nail mask | MakeHuman base mesh hm08 as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+  the grain of his skin, the boots (shape and leather) | MakeHuman system assets, by way of parts/glb/traveler.glb | MakeHuman Community | CC0 1.0 | https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+  the box | the one from the mill, models/p-all.glb and tex/p-all*.webp: made for this game, see props-CC0.txt. The words on its label are set in the font Barlow (The Barlow Project Authors, SIL Open Font License 1.1). Only a picture of the words is shipped here, not the font; the licence lies in ../../prologue/assets/fonts/barlow-OFL.txt
+
+Jacket, trousers, sweater and hood, cap, hair, eyes, teeth, stubble, torch, knife, straw and all the paint on them are our own (art/teo). His face is nobody's: it is mixed from the sliders of the base mesh.

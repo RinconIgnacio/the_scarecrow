@@ -1,0 +1,14 @@
+The old woman, the dancing man and the seven couriers in their frames · where everything called f-* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+models/f-woman.glb
+  body shape, face shape, skin weights to start from | MakeHuman base mesh hm08 and its targets as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+  wrinkles, skin, eyes, teeth, hair and bun, dress, cardigan, shoes and all the paint on them: made for this game in code (art/folk)
+tex/f-faces.webp
+  bodies and faces of the seven couriers | MakeHuman base mesh hm08 and its targets as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+  their skin | MakeHuman system assets, by way of parts/glb/traveler.glb | MakeHuman Community | CC0 1.0 | https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+  jackets, caps, badges, hair, backdrops, light, grain, water and the empty card: made for this game in code (art/folk). Nobody in them ever lived.
+tex/f-ines.webp | Ines, taken with the same camera and out of the same things as the seven (art/ines)
+tex/f-dancer_r.webp, tex/f-nylon_n.webp | made for this game in code (art/folk/nylon.py)
+
+The dancing man himself, his fan and its cable: made for this game in code (src/folk.js). The rust on the fan (w-rust) is the mill's, see world-CC0.txt.

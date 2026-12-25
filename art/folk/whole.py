@@ -1,0 +1,18 @@
+"""All of her in Cycles, as the game will show her: art/b.sh folk/whole.py -- out.jpg view [size] [samples]"""
+import os, sys, time; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/..']
+from kit import *
+import numpy as np; HERE = os.path.dirname(os.path.abspath(__file__)); O = HERE + '/out/'
+a = sys.argv[sys.argv.index('--') + 1:]; view = a[1]; size = int(a[2]) if len(a) > 2 else 700; s = reset()
+bpy.ops.import_scene.gltf(filepath=O + 'f-woman.glb'); tint = {'cardigan': (.215, .285, .195)}
+for o in list(s.objects):
+    if o.type != 'MESH' or o.parent is None: bpy.data.objects.remove(o) if o.type == 'MESH' else None; continue
+    m = o.data.materials[0]; N, L = m.node_tree.nodes, m.node_tree.links; b = next(x for x in N if x.type == 'BSDF_PRINCIPLED'); k = m.name.split('.')[0]; q = b.inputs['Base Color'].links[0].from_socket; at = N.new('ShaderNodeVertexColor'); at.layer_name = o.data.color_attributes[0].name; x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1; L.new(q, x.inputs[6]); x.inputs[7].default_value = (*tint.get(k, (1, 1, 1)), 1); L.new(x.outputs[2], b.inputs['Base Color'])
+    if k == 'skin': b.inputs['Subsurface Weight'].default_value = .3; b.inputs['Subsurface Radius'].default_value = (1, .35, .2); b.inputs['Subsurface Scale'].default_value = .003
+    if k == 'eyes': b.inputs['Roughness'].default_value = .06
+    if k == 'hair': b.inputs['Roughness'].default_value = .45; u = N.new('ShaderNodeBump'); u.inputs['Distance'].default_value = .002; u.inputs['Strength'].default_value = .9; L.new(q, u.inputs['Height']); L.new(u.outputs[0], b.inputs['Normal'])
+w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; bg = next(x for x in w.node_tree.nodes if x.type == 'BACKGROUND'); bg.inputs[0].default_value = (.035, .045, .07, 1); bg.inputs[1].default_value = 1
+def lamp(p, e, z, col=(1, 1, 1), at=(0, -.2, 1.2)): o = bpy.data.objects.new('l', bpy.data.lights.new('l', 'AREA')); bpy.context.collection.objects.link(o); o.data.energy = e; o.data.size = z; o.data.color = col; o.location = p; o.rotation_euler = (Vector(at) - o.location).to_track_quat('-Z', 'Y').to_euler()
+eye, to, lens, wh = {'window': ((0, -1.35, 1.62), (-.05, -.2, 1.28), 28, (4, 3)), 'face': ((.05, -1.25, 1.50), (0, -.3, 1.355), 85, (1, 1)), 'hand': ((-.2, -1.1, 1.45), (-.33, -.27, 1.33), 85, (1, 1)), 'whole': ((.5, -3.6, 1.45), (0, -.05, .74), 60, (3, 4)), 'back': ((-1.3, 3.2, 1.5), (0, -.05, .76), 60, (3, 4)), 'side': ((-3.4, -.9, 1.45), (0, -.1, .76), 60, (3, 4)), 'hem': ((.55, -1.5, 1.0), (.10, -.12, .82), 70, (1, 1)), 'neck': ((.05, -.95, 1.42), (.0, -.2, 1.235), 110, (1, 1)), 'front': ((0, -4, .95), (0, 0, .76), 70, (3, 4))}[view]
+lamp((.25, -1.1, 2.35), 34, .12, (1, .72, .42)); lamp((-2.2, -2.5, 2.2), 26, 1.2, (.55, .7, 1)); lamp((1.2, 1.4, 2.2), 26, .5, (1, .8, .55))
+f = mesh_floor = bpy.data.meshes.new('floor'); f.from_pydata([(-9, -9, 0), (9, -9, 0), (9, 9, 0), (-9, 9, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new('floor', f); bpy.context.collection.objects.link(o); f.materials.append(material('floor', color=(.08, .075, .07), rough=.9))
+cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); bpy.context.collection.objects.link(cam); cam.location = eye; cam.rotation_euler = (Vector(to) - Vector(eye)).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens; cam.data.clip_start = .02; s.camera = cam; s.view_settings.view_transform = 'AgX'; s.render.resolution_x, s.render.resolution_y = (size * wh[0] // max(wh), size * wh[1] // max(wh)); s.cycles.samples = int(a[3]) if len(a) > 3 else 10; s.render.image_settings.file_format = 'JPEG'; s.render.filepath = a[0]; bpy.ops.render.render(write_still=True)

@@ -1,0 +1,3 @@
+The maize · where everything called k-maize* comes from
+models/k-maize.glb | three plants, trodden stalks and a stump, grown by our own script (art/maize/build.py) | original
+tex/k-maize.webp, tex/k-maize_n.webp | painted with numbers by our own script (art/maize/picture.py), no photograph in them | original

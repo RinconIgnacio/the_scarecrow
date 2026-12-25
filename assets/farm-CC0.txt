@@ -1,0 +1,13 @@
+The farmhouse · where everything called v-farm* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+MODELS (models/v-farm.glb)
+Front, porch, roof, swing, chime, door, hall, living room, sofa under its sheet, coats, sideboard, clock, telephone, plates, tins, papers, the bars and the glass of the big window: made for this game in code (art/farm/build.py, sh tools/build-farm.sh). Sheet and coats fell in Blender's cloth (art/farm/drape.py). Nothing was downloaded for them.
+
+TEXTURES
+v-farm-paint_r, v-farm-paper_r, v-farm-lace_r (paint on old boards, wallpaper, lace): drawn for this game in code (art/farm/paint.py)
+v-farm (carpet, mat, photographs, clock, labels, papers, stitching): drawn for this game in code (art/farm/atlas.py). Nobody in the photographs has ever lived. The letters are Big Shoulders, OFL 1.1, beside fonts/shoulders-OFL.txt. Only the picture is shipped
+v-farm-fold_n (the folds of sheet and coats): out of the same cloth as the model (art/farm/folds.py)
+
+Boards under the paint (k-gate, k-gate_n) are the farm gate's: see gate-CC0.txt. Varnished floorboards (w-boards, w-boards_n) are the mill's: see world-CC0.txt. The weave of cloth and carpet (v-cloth_n) is the cab's: see cab-CC0.txt.
+Curtains, glass, breath, the burst and all that swings: made for this game in code (src/farm.js).

@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>cab</title><style>body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script><base href="../">
+<!-- The van and the road alone. Move the mouse to look, click for the second coat. In the console: go(seconds), shot({ yaw, pitch, fov, secs, set, each }), check(); cab and road are there. -->
+<script type="module">
+import * as T from 'three';
+import { loadAll } from '../src/load.js';
+import { stage, needs } from '../art/cab/stage.js';
+const t0 = performance.now(), canvas = document.getElementById('c'), renderer = new T.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true }), assets = await loadAll(needs), t1 = performance.now(), S = stage(renderer, assets), look = { yaw: 0, pitch: 0 }, all = () => S.draw({ w: innerWidth, h: innerHeight, ...look });
+S.cab.mirror(true); S.box.visible = true;
+const go = s => { for (let t = 0; t < s - 1e-6; t += 1 / 60) S.drive(1 / 60); return S.draw(look); };
+addEventListener('mousemove', e => { look.yaw = -(e.clientX / innerWidth - .5) * 200; look.pitch = -(e.clientY / innerHeight - .5) * 110; }); addEventListener('click', () => { S.cab.coats = 3 - S.cab.coats; });
+let last = 0; const loop = now => { requestAnimationFrame(loop); if (window.hold) return; const dt = Math.min(.05, (now - last) / 1000); last = now; S.drive(dt); all(); }; requestAnimationFrame(loop);
+Object.assign(window, S, { go, load: Math.round(t1 - t0), make: Math.round(performance.now() - t1), ready: true }); document.title = 'cab ready';
+</script>

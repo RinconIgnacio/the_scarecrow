@@ -1,0 +1,5 @@
+him.glb: El Carroñero, the villain of this project.
+Made from the project's own model (parts/source-art/Originals/creeper.glb). The character belongs to the project owner and is not CC0.
+New here: the skeleton (148 bones), skin weights, cleaned and lighter mesh, baked surface, mouth and tongue, all movement (src/him.js).
+How it is built: art/ and tools/build-him.mjs.
+tex/him-grain_r.webp: the fine leather on his coat, hat and skin that one sees from close by. Made from two CC0 materials of ambientCG, Leather032 (https://ambientcg.com/view?id=Leather032) and Leather033B (https://ambientcg.com/view?id=Leather033B): the pebbles and scratches of the first with the cracks of the second.

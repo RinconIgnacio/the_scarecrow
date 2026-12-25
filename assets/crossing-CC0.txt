@@ -1,0 +1,8 @@
+The level crossing · where everything called x-* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+MODELS (models/x-all.glb)
+Signal post, lamps, bell and hammer, barrier with its box and its fork, rails, planks in the road, cross sign, telephone pole, white post, goods wagon, lamp of the train, lamp on its mast: made for this game in code (art/crossing/build.py, sh tools/build-crossing.sh). Nothing was downloaded for them.
+
+The stones of the tar (v-tar_n) and the flaking paint (v-paint_n) are the cab's: see cab-CC0.txt. Rust (w-rust), dark planks (w-dark) and gravel (w-gravel) are the mill's: see world-CC0.txt.
+Road, verge, reeds, wires, sky, rain, spray, haze, reflections and light: made for this game in code (src/crossing-world.js).

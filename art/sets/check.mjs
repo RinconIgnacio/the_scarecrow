@@ -1,0 +1,15 @@
+// The class in plain node with its real model: every name of the contract is there and nothing falls through the floor.   node --expose-internals art/sets/check.mjs [file]
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import { boot } from '../../dev/headless.mjs';
+await boot(); const { loadAll } = await import('../../src/load.js'), { NEW, OLD, SPOT, START } = await import('../../src/house-map.js'), { Sets } = await import(process.argv[2] ? pathToFileURL(process.argv[2]).href : '../../src/sets.js');
+const assets = await loadAll([Sets.needs]), t0 = performance.now(), s = new Sets(assets), built = performance.now() - t0, run = (n, f = () => { }) => { let worst = 0; for (let i = 0; i < n; i++) { f(i / (n - 1)); const a = performance.now(); s.update(1 / 60); worst = Math.max(worst, performance.now() - a); } return worst; };
+for (const k of ['g', 'old', 'fresh', 'glass', 'box', 'tears', 'plug', 'chair', 'sunk', 'bundle', 'slipper', 'ring', 'smoke', 'update', 'grip', 'glow']) assert.notEqual(s[k], undefined, k);
+assert.equal(s.glass.length, 2); assert.ok(!s.fresh.visible && !s.bundle.visible && !s.slipper.visible && !s.ring.visible); assert.ok(Math.abs(s.box.position.x - START[0][0]) < 1e-6);
+for (const [i, t] of [OLD, NEW].entries()) { const p = s.glass[i].getWorldPosition(s.grip.clone()).toArray(); p.forEach((v, k) => assert.ok(Math.abs(v - t.screen[k]) < .005, `tube ${i} stands at ${p}`)); }
+s.fresh.visible = true; s.sunk = 1; run(60); assert.ok(s.pressed > .99); const worst = run(156, k => { s.tears = Math.min(1, k * 2.4); s.plug = Math.max(0, (k - .42) / .58); }); run(120);
+const P = s.cord.P; for (let i = 0; i < P.length; i += 3) assert.ok(Number.isFinite(P[i]) && P[i + 1] > 0 && P[i + 1] < 1.2, `bead ${i / 3} at height ${P[i + 1]}`); const F = s.flap.geometry.attributes.position; for (let i = 0; i < F.count; i++) assert.ok(F.getY(i) > .001, `the torn front at ${F.getY(i)}`);
+assert.ok(Math.hypot(s.grip.x - SPOT.socket[0], s.grip.z - SPOT.socket[2]) < .001 && s.grip.y < .07, `the plug ends at ${s.grip.toArray()}`); s.sunk = 0; run(60); assert.ok(s.pressed > .5, 'it comes up slowly'); run(1500); assert.equal(s.pressed, 0); s.smoke(1); s.smoke(0);
+s.old.rotation.z = Math.PI; s.old.updateMatrixWorld(true); s.glass[0].onBeforeRender(); assert.ok(!s.top.visible, 'on its head it carries nothing'); assert.notEqual(s.ring.material.clone().onBeforeCompile, undefined);
+{ const card = s.box.children[0], sh = { uniforms: {}, vertexShader: '', fragmentShader: '' }, arms = s.g.clone(false), was = s.box.parent; card.material.onBeforeCompile(sh); arms.isCamera = true; for (const [to, want] of [[arms, 1], [was, 0]]) { to.add(s.box); card.onBeforeRender(); assert.equal(sh.uniforms.uNear.value, want, 'the carton is drawn as near as her arms, and only in them'); } }
+let tris = 0, n = 0; s.g.traverse(o => { if (o.isMesh) { n++; tris += o.geometry.index.count / 3; } }); assert.ok(tris <= 45000, `${tris} triangles`); console.log(`ok: ${n} meshes, ${tris} triangles, built in ${built.toFixed(0)} ms, slowest step ${worst.toFixed(1)} ms`); process.exit(0);

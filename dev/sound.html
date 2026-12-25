@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>sound</title><style>body{background:#111;color:#bbb;font:14px system-ui;margin:20px}button{margin:2px}</style>
+<p>Room <select id="r"><option>office<option selected>hall<option>plant<option>loft<option>yard</select> where <select id="w"><option value="">on you<option value="0,-2">2 m ahead<option value="0,-9">9 m ahead<option value="-3,0">3 m left<option value="0,3">3 m behind<option value="0,15">15 m behind</select> <button id="walk">he comes from behind</button></p><div id="b"></div>
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }</script><base href="/"><script type="module">
+import { Sound, SHOTS, LOOPS } from '/src/sound.js';
+const cam = { matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1.62, 0, 1] } }; // at 0, looking at -z
+// Hears a scene without a loudspeaker: script = [[second, sound => ...], ...]. Gives back both ears as base64 floats.
+window.hear = async (seconds, script, every) => {
+  const Real = window.AudioContext, off = new OfflineAudioContext(2, 44100 * seconds, 44100); Object.defineProperty(off, 'state', { value: 'running' }); window.AudioContext = function () { return off; };
+  const s = new Sound(); window.AudioContext = Real; await s.load(); s.ears(cam); const at = {}; for (const [t, f] of script) (at[Math.round(t * 50)] ??= []).push(f); if (every) for (let i = 1; i < seconds * 50; i++) (at[i] ??= []).push(() => every(s, i / 50));
+  for (const k in at) if (+k) off.suspend(k / 50).then(() => { for (const f of at[k]) f(s); OfflineAudioContext.prototype.resume.call(off); }); else for (const f of at[k]) f(s);
+  const out = await OfflineAudioContext.prototype.startRendering.call(off), a = new Float32Array(out.length * 2), l = out.getChannelData(0), r = out.getChannelData(1); for (let i = 0; i < l.length; i++) { a[2 * i] = l[i]; a[2 * i + 1] = r[i]; }
+  const b = new Uint8Array(a.buffer); let str = ''; for (let i = 0; i < b.length; i += 32768) str += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(str);
+};
+const $ = id => document.getElementById(id); let sound, loops = {}; const wake = async () => { if (!sound) { sound = new Sound(); await sound.load(); } sound.ctx.resume(); sound.ears(cam); sound.room($('r').value); return sound; }, at = () => $('w').value ? { at: (([x, z]) => [x, 1, z])($('w').value.split(',').map(Number)) } : {};
+for (const n of [...SHOTS, ...LOOPS]) { const b = document.createElement('button'); b.textContent = n; $('b').append(b); b.onclick = async () => { const s = await wake(); if (!LOOPS.includes(n)) s.play(n, at()); else if (loops[n]) { loops[n].stop(); delete loops[n]; b.style.color = ''; } else { loops[n] = s.loop(n, at()); b.style.color = 'red'; } }; }
+$('walk').onclick = async () => { const s = await wake(); for (let i = 0; i < 9; i++) setTimeout(() => s.any('claw', 6, { at: [1.2, .1, 14 - i * 1.6] }), i * 900); setTimeout(() => s.play('rasp1', { at: [.5, 1.7, .4], near: 1 }), 9300); };
+window.ready = true;
+</script>
