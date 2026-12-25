@@ -25,10 +25,10 @@ export const BEAM = 3.75; // height of the beam in his room he hangs from. It ru
 // Where each thing is: [x, height, z]
 export const SPOT = {
   start: [2.4, 0, 42], van: [0, 0, 46], counter: [-2.6, 1.08, 18.3], glass: [1.4, 1.5, 16.4], coat: [3.05, 1.6, 20.9], mirror: [1.45, 1.3, 19.6],
-  door: [-2.6, 1.2, 20.95], lever: [-20.6, 1.35, -1.5], button: [6.45, 1.35, 15.85], socket: [6.45, 1.15, 15.85], handle: [20.75, 1.5, -6.5], roost: [18.3, BEAM, -6.5], hat: [12.6, 1.9, -5.2],
+  door: [-2.6, 1.2, 20.95], lever: [-20.6, 1.35, -1.5], button: [6.45, 1.35, 15.85], socket: [6.45, 1.15, 15.85], handle: [20.75, 1.5, -6.5], roost: [18.3, BEAM, -6.5], hat: [12.6, 1.9, -5.2], among: [4.5, 1.7, 31.5], sleeves: [4.445, 1.775, 31.97],
 };
 /** Where each scene begins: x, z, and which way she looks. */
-export const START = [[SPOT.start[0], SPOT.start[2], .1], [-1.2, 19, 0], [1.4, 17.2, Math.PI], [4.3, 17.6, 0], [-19.6, -1.5, -Math.PI / 2], [8, 13.6, 0], [19.6, -6.5, Math.PI / 2], [6.6, 14.6, Math.PI], [5, 27.8, 2.96], [4.5, 31.5, 0]];
+export const START = [[SPOT.start[0], SPOT.start[2], .1], [-1.2, 19, 0], [1.4, 17.2, Math.PI], [4.3, 17.6, 0], [-19.6, -1.5, -Math.PI / 2], [8, 13.6, 0], [19.6, -6.5, Math.PI / 2], [6.6, 14.6, Math.PI], [5, 27.8, 2.96], [8.6, 20.2, 2.82]];
 export const BACK = { 1: [SPOT.glass[0], 16.88, 0], 5: [10.7, -6.4, -Math.PI / 2], 6: [5.7, 14.5, Math.PI] }; // where she wakes up when he has killed her, if that is not where the scene begins
 // Solid things nobody walks through: centre x, z, size x, z, height
 export const BOXES = {

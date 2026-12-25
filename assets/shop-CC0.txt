@@ -1,0 +1,11 @@
+The rooms of the workshop under the mill · where everything called s-shop* comes from
+file | title | author | licence | page
+
+tex/s-shop-lime.webp, s-shop-lime_n.webp, s-shop-lime_r.webp | Limewashed brick | made for this game in numbers (art/shop/paint.py) | own work | -
+tex/s-shop-floor.webp, s-shop-floor_n.webp, s-shop-floor_r.webp | Scrubbed pine boards | made for this game in numbers (art/shop/paint.py) | own work | -
+tex/s-shop-duck.webp, s-shop-duck_n.webp | Sail cloth | made for this game in numbers (art/shop/paint.py) | own work | -
+tex/s-shop-iron_n.webp, s-shop-iron_r.webp | Cast iron | made for this game in numbers (art/shop/paint.py) | own work | -
+tex/s-shop-maize.webp | A strip of maize | made for this game in numbers (art/shop/paint.py) | own work | -
+
+Walls, beams, doors, shafts, wheels, belts, rags, lamps, tools, hatch, sky, field and road: made for this game in code (src/shop.js). Nothing here was downloaded.
+The photograph over his machine is the game's own: tex/j-photo.webp, see photo-CC0.txt.

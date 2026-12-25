@@ -8,14 +8,14 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { phone } from './load.js';
 
 // Everything Ines's eyes do: grain, tunnel, blood, blur, blink, and the sack over her head.
-// Uniforms, all 0..1 and all set by the story: fear, blood, blur, black, red, sack (1 pulled down), breath (0 blown out, 1 sucked in: her.lung), thread (stitches across the eyes). his: 1 is the brim of his hat over your own eyes. white: all of it at once. gore: her own blood on her eyes. gone: life leaves the picture. mask: a child's paper mask, 1 is right down over her face. bright: the player's setting, 1 is as it was meant.
+// Uniforms, all 0..1 and all set by the story: fear, blood, blur, black, red, sack (1 pulled down), breath (0 blown out, 1 sucked in: her.lung), thread (stitches across the eyes). his: 1 is the brim of his hat over your own eyes. white: all of it at once. gore: her own blood on her eyes. gone: life leaves the picture. mask: a child's paper mask, 1 is right down over her face. slip: the sack is being pulled about, and its holes go with it. bright: the player's setting, 1 is as it was meant.
 export class Eyes {
   constructor(renderer, scene, camera) {
     this.composer = new EffectComposer(renderer, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: phone ? 2 : 0 })); this.deep = phone ? null : new Deep(scene, camera);
     this.composer.addPass(this.deep ?? new RenderPass(scene, camera)); this.bloom = new UnrealBloomPass(new T.Vector2(256, 256), .22, .5, .85); this.bloom.enabled = !phone; { const m = this.bloom.materialHighPassFilter; /* a wet stone in the headlights is no sun */ m.fragmentShader = m.fragmentShader.replace('texture2D( tDiffuse, vUv )', 'min( texture2D( tDiffuse, vUv ), vec4( 3. ) )'); } this.composer.addPass(this.bloom); this.composer.addPass(new OutputPass());
-    const p = this.pass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, time: { value: 0 }, fear: { value: 0 }, blood: { value: 0 }, blur: { value: 0 }, black: { value: 1 }, red: { value: 0 }, sack: { value: 0 }, breath: { value: 0 }, thread: { value: 0 }, aspect: { value: 1 }, his: { value: 0 }, white: { value: 0 }, gore: { value: 0 }, gone: { value: 0 }, mask: { value: 0 }, bright: { value: 1 } },
+    const p = this.pass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, time: { value: 0 }, fear: { value: 0 }, blood: { value: 0 }, blur: { value: 0 }, black: { value: 1 }, red: { value: 0 }, sack: { value: 0 }, breath: { value: 0 }, thread: { value: 0 }, aspect: { value: 1 }, his: { value: 0 }, white: { value: 0 }, gore: { value: 0 }, gone: { value: 0 }, mask: { value: 0 }, bright: { value: 1 }, slip: { value: new T.Vector2() } },
       vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `uniform sampler2D tDiffuse; uniform float time, fear, blood, blur, black, red, sack, breath, thread, aspect, his, white, gore, gone, mask, bright; varying vec2 v;
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float time, fear, blood, blur, black, red, sack, breath, thread, aspect, his, white, gore, gone, mask, bright; uniform vec2 slip; varying vec2 v;
         float h(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
         float h1(vec2 p) { p = floor(p) * .0137 + .11; return h(p); }
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
@@ -28,7 +28,7 @@ export class Eyes {
         }
         float seg(vec2 p, vec2 a, vec2 b, float k) { vec2 d = b - a; float t = dot(p - a, d) / dot(d, d); vec2 e = p - a - d * clamp(t, 0., k); return length(e); }
         vec3 veil(vec3 seen, vec2 u) {
-          float wide = smoothstep(.45, 1.7, aspect), in_ = breath * sack, drop = (1. - sack) * (1. - sack) * 1.75; vec2 p = (u - .5) * vec2(aspect, 1.); p.y -= drop;
+          float wide = smoothstep(.45, 1.7, aspect), in_ = breath * sack, drop = (1. - sack) * (1. - sack) * 1.75; vec2 p = (u - .5) * vec2(aspect, 1.) - slip; p.y -= drop;
           p *= 1. - .055 * (in_ - .5); p.x += .010 * (in_ - .5) * sin(p.y * 7.); C = vec2(mix(.125, .385, wide), .035 - .012 * in_); R = vec2(mix(.215, .425, wide), mix(.255, .375, wide)) * (1. + .05 * in_);
           float d0 = hole(p, -1., thread), d1 = hole(p, 1., thread), d = min(d0, d1); d = min(d, -log(exp(-9. * d0) + exp(-9. * d1)) / 9. + .03);
           // Loose ends of jute hang into the light, too close to be sharp

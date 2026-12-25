@@ -2,7 +2,6 @@ import * as T from 'three';
 import { BACK, FREE, GAP, HANG, HIM, HOOKS, POSTS, RAIL, SPOT, STANDS, START, SWINGER, clear, map, next, open, roomAt } from './layout.js';
 import { D, V, again, ahead, around, away, before, bed, both, camera, carried, clamp, cut, drop, ear, ease, eyes, face, fade, flash, fresh, from, go, goal, hands, her, him, hint, kept, lerp, look, looking, loops, mercy, over, palm, player, push, renderer, say, send, sleeve, sound, stare, start, stepTo, stop, tells, travel, turnTo, use, wall } from './director.js';
 import { kill, loose, struck } from './kill.js';
-import { ninth } from './ninth.js';
 import { EYE } from './player.js';
 import { cross } from './kept.js';
 import { ui } from './ui.js';
@@ -13,6 +12,8 @@ import { Crows } from './crows.js';
 import { WARN } from './house-map.js';
 import { Stolen } from './stolen.js';
 import { PI } from './kit.js';
+import { eight } from './eight.js';
+import { work } from './work.js';
 const YARD = HOOKS + STANDS.length; // the first body outside
 
 // Ines's night at the mill, ten scenes. The rest of what happens in it is in director.js
@@ -23,10 +24,10 @@ const door = (name, k) => { open[name] = k > .35; world.door(name, k); };
 function stage(n) {
   D.chapter = n; crows.body(YARD + 7, true); if (!hung) { world.scene.add(hung = her.whole.spare()); hung.position.set(4.13, 1.60, 27.24); hung.rotation.set(PI / 2 - .12, 0, .1); } /* the last driver's torch, still in his hand and nearly dead */ hung.visible = n < 1; world.level.torch = n < 1 ? .45 : 0; door('front', n < 1 ? 1 : 0); door('hall', n >= 3 ? 1 : 0); door('plant', 1); door('loft', n >= 5 ? 1 : 0); door('dock', n >= 7 ? .62 : 0);
   props.box(n < 1 ? 'hand' : 'counter'); props.sack(n < 3); props.mirror(false); props.lever(n > 3 ? 1 : 0); props.button(0); props.handle(n < 6 ? 'wall' : n > 6 ? 'socket' : null); props.crank(n > 6 ? 3 : 0); sew(0); if (n < 2) props.glass.whole(); props.glass.fog(n > 1 && !props.glass.gone ? .3 : 0); props.glass.hand(n > 1 && !props.glass.gone ? 1 : 0);
-  world.office(n < 1 ? 1 : 0); world.power(n === 4 || n === 5 ? 1 : 0); world.van(1); world.dawn = n > 8 ? 1 : 0; world.gloom = n === 5 ? .95 : .5; rolling = n === 4 || n === 5 ? 1 : 0; D.sacked = n >= 3 && n < 8; D.taught = true; ui.rule(n < 9);
-  her.carry = n < 1 ? 'box' : n === 6 ? 'handle' : 'torch'; D.torch = n < 1 ? 0 : 1; crows.him(n < 2); her.sack(D.sacked ? 1 : 0); her.stand(0); her.alive(1); her.sleeve(Math.min(3, D.deaths)); D.storm = D.stormGoal = n < 7 ? .4 : 1; D.dread = n < 2 ? 0 : .3;
+  world.office(n < 1 ? 1 : 0); world.power(n === 4 || n === 5 ? 1 : 0); world.van(1); world.dawn = n > 8 ? 1 : 0; world.gloom = n === 5 ? .95 : .5; rolling = n === 4 || n === 5 ? 1 : 0; D.sacked = n >= 3 && n < 8; D.taught = true; ui.rule(true);
+  her.carry = n < 1 ? 'box' : n === 6 ? 'handle' : 'torch'; D.torch = n < 1 ? 0 : 1; crows.him(n < 2); her.sack(D.sacked ? 1 : 0); her.stand(0); her.alive(1); her.sleeve(Math.min(3, D.deaths)); D.storm = D.stormGoal = n < 7 ? .4 : 1; D.dread = n < 2 ? 0 : .3; if (n > 8) eight.stage();
 }
-const NIGHT = [arrive, tapping, coat, hall, lamps, room, socket, out, yard, dawn];
+const NIGHT = [arrive, tapping, coat, hall, lamps, room, socket, out, yard, eight.scene];
 
 // 1. The last stop
 function* arrive() {
@@ -247,7 +248,7 @@ function* snatched() {
 function* out() {
   const back = again(7); if (fresh(7)) yield fade(0, .4); stage(7); goal(null); hands(false); D.stormGoal = 1; if (!back) { ear('shutterup', { at: [9, 2, 16], vol: 1, near: 5 }); start(function* () { yield over(2.8, k => door('dock', lerp(.3, .66, 1 - (1 - k) ** 1.6))); player.jolt = Math.max(player.jolt, .3); }()); say('up'); yield 1; } crows.gust(1); D.watch = null; him.hand = him.face = null; ui.rule(false); /* out there everything moves: for once she can run */
   // Two steps behind her, wings open. She sees what is coming before she has to run from it
-  ui.say(null); him.at(player.x, 12.2, 0).be('stalk', 5, true).show(); him.target = camera.position; him.shine = 1; him.act('rage', 9); yield turnTo(him.x, 1.8, him.z, .35); flash(1, .2); yield 1; hands(true); say('run'); goal('van'); D.fearGoal = 1; let w = 0; yield dt => (w += dt) > 3.1 + Math.min(1.5, mercy() * .5) || player.z > 16.8; flash(1, .4);
+  ui.say(null); ahead(work); him.at(player.x, 12.2, 0).be('stalk', 5, true).show(); him.target = camera.position; him.shine = 1; him.act('rage', 9); yield turnTo(him.x, 1.8, him.z, .35); flash(1, .2); yield 1; hands(true); say('run'); goal('van'); D.fearGoal = 1; let w = 0; yield dt => (w += dt) > 3.1 + Math.min(1.5, mercy() * .5) || player.z > 16.8; flash(1, .4);
   him.be('crawl', 7); /* on all fours, as fast as it takes */ let v = 0, got = false, side = 0, up = 0, bored = 0, gone = false; yield dt => {
     const d = away(); him.target = camera.position; if (gone) return false; if (!side && player.z > 17.5 && him.z > 16.3) { side = player.x > 1 ? -1 : 1; him.face = null; }
     if (side) { // past her into the light of the van, and up
@@ -272,7 +273,7 @@ function* yard() {
   if (!got) { let done = false; const look = start(function* () { yield* counts(POSTS[5]); done = true; }()); yield dt => eyesOn(dt) || done; stop(look); }
   // This time he does not have to look closer. He knows who she is, and shuts his wings round her. From here on nothing she does counts any more, and both words go
   if (!got) { goal(null); ui.rule(false); D.taught = player.may = false; start(facing()); him.be('hug', 3).want({ watch: 1, wrap: 1, fold: 0, cock: 16 }, 2.6); him.target = camera.position; ear('wingopen', { at: [him.x, 2, him.z], vol: .8 }); ear('coat', { vol: 1 }); yield over(2, k => { eyes.u.black.value = ease(clamp((k * 2 - 1.3) / .7, 0, 1)); }); }
-  if (sign) { stop(sign); hint(null); } him.face = him.hand = null; D.glow = 0; if (got) { kill('sky'); yield () => false; } cut(carried(POSTS[5], true)); yield () => !D.cutting; yield* dawn();
+  if (sign) { stop(sign); hint(null); } him.face = him.hand = null; D.glow = 0; if (got) { kill('sky'); yield () => false; } ear('haul', { vol: 1 }); yield .8; yield* travel(work, 0); /* where he takes her she does not see. She hears it first */
 }
 /** One post is empty. He goes round behind it, lays his claws on the bar where two hands belong, looks along it, and then at her. */
 function* counts(post) {
@@ -287,14 +288,6 @@ function* counts(post) {
 }
 function* turning(x, z) { yield turnTo(x, 2, z, .45); }
 function* facing() { yield () => face(player.x, player.z, 4)(1 / 60) || !him.g.visible; }
-// 9. Eight scarecrows on eight posts
-function* dawn() {
-  eyes.u.black.value = 1; drop(); D.watch = null; stage(9); ui.rule(false); goal(null); D.stormGoal = D.storm = 0; crows.gust(0); her.carry = null; D.torch = 0; hands(false); const p = POSTS[5]; her.body.visible = true; her.stand(1); her.sack(1); her.alive(1); D.fear = D.fearGoal = 0; D.dread = 0;
-  him.at(10.2, 17.3, -.38).be('stand', 5, true).show(); him.shine = 1; him.target = him.hand = him.face = null; player.x = 1.4; player.z = 38; D.showHer = { x: p.x, z: p.z, yaw: p.yaw }; for (const v of [1, .8]) { ear('sew', { vol: v }); yield .75; } yield .5;
-  // Slowly up to the one that breathes. She ends up beside the card on a wide screen, under it on a tall one
-  const wide = camera.aspect > 1, [p0, p1, l0, l1] = [V(.2, 1.72, 37.6), wide ? V(2.35, 1.66, 31.8) : V(1.1, 1.7, 31.7), V(3.2, 1.62, 30.4), wide ? V(4.4, 1.6, 30.62) : V(4.4, 2.25, 31.5)]; player.cine = { pos: p0.clone(), look: l0.clone() }; ear('exhale', { vol: .5 }); start(function* () { yield over(8, k => { player.cine.pos.lerpVectors(p0, p1, ease(k)); player.cine.look.lerpVectors(l0, l1, ease(k)); }); }());
-  ahead(ninth); yield fade(0, 2.6); yield 5; yield fade(1, 2.2); ui.card(true); yield 4.2; /* as if that was all */ ui.card(false); yield* travel(ninth, 0);
-}
 const sew = k => { sews = k; props.sewing(k); };
 /** It is over. Only who still holds her breath a moment later has to be told, and only until she lets go. */
 const breathes = () => start(function* () { yield .9; if (player.hold) hint('breathe', 99); yield () => !player.hold || ui.sign !== 'breathe'; if (ui.sign === 'breathe') hint(null); }());
@@ -302,6 +295,7 @@ const breathes = () => start(function* () { yield .9; if (player.hold) hint('bre
 // ---------- what goes on in it, once a frame -------------------------------------------------------------------------------------------
 const inFront = () => { let best = -1, far = 1.15; const s = Math.sin(player.facing), c = Math.cos(player.facing); for (const l of crows.list) { if (l.kind !== 'body' || !l.floor) continue; const dx = l.x - player.x, dz = l.z - player.z, d = Math.hypot(dx, dz); if (d < far && (dx * s + dz * c) / (d || 1) > .5) { far = d; best = l.i; } } return best; };
 function tick(dt) {
+  if (D.chapter > 8) eight.tick(dt);
   // Whoever walks through them sets them swinging
   haul += ((player.cine ? 0 : 1) - haul) * (1 - Math.exp(-3 * dt)); if (rolling * haul > .004) { crows.run(.7 * rolling * haul * dt); rail += .7 * rolling * haul * dt; if (rail > 1.6) { rail = 0; ear('tick', { at: [clamp(player.x, -9, 9), 2.9, clamp(player.z, -9, 11)], vol: .3 * rolling }); } } if (!player.bar) { const n = crows.brush(player.x, player.z, .36, player.vx, player.vz); if (n >= 0 && player.speed > .6 && D.time > pushAt) { pushAt = D.time + .55; ear('rope', { at: [crows.list[n].x, 2.7, crows.list[n].z], vol: .55 }); ear('rustle', { vol: .35 }); } } if (him.g.visible && him.y < .1 && him.flip < .5) crows.brush(him.x, him.z, .34, him.vx, him.vz);
   if (player.use && D.focus === null && !D.cutting && !player.still && D.time > pushAt) { const n = inFront(); if (n >= 0) { pushAt = D.time + 1.1; her.act('push'); crows.push(n, Math.sin(player.facing) * 1.5, Math.cos(player.facing) * 1.5); ear('bump', { vol: .5 }); ear('rope', { at: [crows.list[n].x, 2.7, crows.list[n].z], vol: 1 }); } }
@@ -313,7 +307,7 @@ function tick(dt) {
 const ROOF = { office: .34, hall: .26, plant: .2, loft: .3 }, ECHO = { yard: 'yard', dock: 'yard' };
 function air() {
   const out = ECHO[D.room] ? 1 : 0, end = D.chapter > 8;
-  bed('rain', end ? 0 : (ROOF[D.room] ?? 0) * (.7 + D.storm * .5)); bed('rainout', end ? 0 : out ? .5 : open.front || open.dock ? .2 : 0); bed('wind', end ? .12 : .1 + D.storm * .2); bed('gale', end ? 0 : D.storm > .7 ? (out ? .7 : .5) : 0, { fade: .8 }); bed('building', out ? 0 : D.room === 'hall' ? .42 : .2); bed('lamps', .16 * world.level.mill, { fade: .3 }); bed('sewing', home && player.x > 8 ? .7 * sews : 0, { at: props.needle });
+  bed('rain', end ? 0 : (ROOF[D.room] ?? 0) * (.7 + D.storm * .5)); bed('rainout', end ? 0 : out ? .5 : open.front || open.dock ? .2 : 0); bed('wind', end ? .12 : .1 + D.storm * .2); bed('gale', end ? 0 : D.storm > .7 ? (out ? .7 : .5) : 0, { fade: .8 }); bed('building', out ? 0 : D.room === 'hall' ? .42 : .2); if (end) eight.air(); bed('lamps', .16 * world.level.mill, { fade: .3 }); bed('sewing', home && player.x > 8 ? .7 * sews : 0, { at: props.needle });
   const on = open.loft && tele.glass.on, w = wall(tele.at); bed('tennis', on ? .5 : 0, { at: tele.at, near: 1.5, fade: .05 })?.muffle(w); bed('tube', on ? .35 : 0, { at: tele.at, near: 1, fade: .05 })?.muffle(w);
 }
 
@@ -329,37 +323,37 @@ let clock = 0; function watches(time) {
 const HALL = [, [[3.4, 11], [-1.9, 11], [5.3, 11]], [[3.4, 11], [-1.9, 11], [5.3, 11]], [[5, 11], [3.4, 6], [-1.9, 11]], [[2.4, 1], [4.2, 1], [-8.6, -4]], [[8.4, -4], [8.6, -9], [5, -4]], [[7, 11], [3.4, 11], [8.9, 11]], [[7, 11], [3.4, 11], [8.9, 11]]], OUTSIDE = [[-6.35, 28.5], [-6.25, 33.5], [-6.2, 38.5]].map(p => cross(...p, 4.5, 31.5));
 const onRail = (x, z) => { const far = l => Math.hypot(l.x - x, l.z - z), n = crows.list.filter(l => l.kind === 'body' && l.floor && !crows.lent.has(l.i)).sort((a, b) => far(a) - far(b))[0].i; return { n, take(on) { crows.lent[on ? 'add' : 'delete'](n); }, at(o) { crows.at(n, o); } }; };
 export const mill = {
-  id: 'mill', needs: [World.needs, Props.needs, Crows.needs, Stolen.needs], map, spot: SPOT, starts: START, back: BACK, scenes: NIGHT, stage, tick, air, echo: ECHO,
-  build(assets) { world = this.world = new World(renderer, assets); props = this.props = new Props(world.scene, assets, renderer); crows = this.crows = new Crows(world.scene, assets); world.needle = props.needle; tele = this.tele = new Stolen(assets, world.zones.loft.group, world.head); },
+  id: 'mill', needs: [World.needs, Props.needs, Crows.needs, Stolen.needs, eight.needs], map, spot: SPOT, starts: START, back: BACK, scenes: NIGHT, stage, tick, air, echo: ECHO,
+  build(assets) { world = this.world = new World(renderer, assets); props = this.props = new Props(world.scene, assets, renderer); crows = this.crows = new Crows(world.scene, assets); world.needle = props.needle; tele = this.tele = new Stolen(assets, world.zones.loft.group, world.head); eight.build(world, crows, assets); },
   /** Everything that is ever seen, so its shaders are made before anybody plays. */
   show(on) { props.mirror(on); if (on) world.power(1); },
-  leave() { belt = 0; tele.light(0); tele.glass.put(tele.live = false); },
+  leave() { eight.leave(); belt = 0; tele.light(0); tele.glass.put(tele.live = false); },
   reset() { home = posing = null; rail = rolling = 0; crows.list[HOOKS + 1].kind = 'stand'; crows.run(-crows.offset); for (const l of crows.list) { if (l.i < HOOKS && l.i !== HIM) crows.body(l.i, !FREE.has(l.i)); crows.settle(l.i, 0); crows.crook(l.i, 0, 0); } crows.gust(0); },
   /** Through the hole in the glass there is nothing in the way of a sound. */
   hears: p => props.glass.gone && player.z > 16.3 && p.z > 13 && Math.abs(p.x - 1.4) < 2,
   get bodies() { return crows.list; }, settle: (n, k) => crows.settle(n, k), busy: () => rolling > .1, bright: () => world.level.mill * (D.room === 'hall' || D.room === 'plant'),
-  find: (x, z, r) => crows.free(x, z, r),
+  find: (x, z, r) => D.chapter > 8 ? eight.find(x, z, r) : crows.free(x, z, r),
   /** The first time he hangs her up in the light, it is where the rail goes round the corner and on to him. */
   bar() { if (D.chapter !== 4 || belt) return; const l = lines(45); return { n: l.i, x: l.x, z: l.z, yaw: l.yaw }; },
   stays(b) { if (D.chapter !== 4 || belt) return false; D.watch = null; hands(false); start(works(b.n)); return true; },
   /** The rail has moved on meanwhile. */
   again(b) { if (b.n < HOOKS) { const l = crows.list[b.n]; b.x = l.x; b.z = l.z; b.yaw = l.yaw; } },
   /** Wherever the rail goes. */
-  hold(b) { const l = b.n >= 0 && crows.list[b.n]; if (!l) return; if (l.floor) { b.x = l.x; b.z = l.z; b.yaw = l.yaw; } else { player.bar = null; player.still = false; player.spent = true; player.yawAt = null; player.jolt = .5; } },
+  hold(b) { const l = b.n >= 0 && crows.list[b.n]; if (!l || l.kind === 'post') return; if (l.floor) { b.x = l.x; b.z = l.z; b.yaw = l.yaw; } else { player.bar = null; player.still = false; player.spent = true; player.yawAt = null; player.jolt = .5; } },
   /** What becomes of her: one more in the row. He is still putting her head straight when he notices who is looking. */
   grave() {
-    this.reset(); send(null); D.watch = null; world.power(0); world.office(0); world.gloom = .7; D.stormGoal = .4; const l = crows.list[29], c = V(l.x, 1.95, l.z), hold = (S, s) => ({ to: V(l.x + s * .15, 1.84, l.z + .01), k: 1, turn: him.palm(new T.Quaternion(), S, V(s * .1, .25, 1).normalize(), V(-s, -.1, .1).normalize()) });
+    if (D.chapter > 8) return eight.grave(); this.reset(); send(null); D.watch = null; world.power(0); world.office(0); world.gloom = .7; D.stormGoal = .4; const l = crows.list[29], c = V(l.x, 1.95, l.z), hold = (S, s) => ({ to: V(l.x + s * .15, 1.84, l.z + .01), k: 1, turn: him.palm(new T.Quaternion(), S, V(s * .1, .25, 1).normalize(), V(-s, -.1, .1).normalize()) });
     crows.body(30, false); her.body.visible = true; her.stand(1); her.sack(1); her.alive(0); D.showHer = { x: l.x, z: l.z, yaw: l.yaw }; him.at(l.x + .3, l.z - .8, -.1).be('lean', 5, true).show(); Object.assign(him, { flip: 0, shine: .35, calm: 0, target: c, hand: { L: hold('L', 1), R: hold('R', -1) }, face: { to: V(l.x + .3, 2.24, l.z - .16), k: 2 } });
     player.x = l.x + 1; player.z = l.z + 2.6; const a = V(l.x + .72, 1.52, l.z + 1.75), b = V(l.x + .56, 1.66, l.z + 1.2), at = V(l.x + .62, 2, l.z - .15); player.cine = { pos: a.clone(), look: at, fov: 50, lamp: { pos: V(l.x - 1.5, .5, l.z + 2), to: V(l.x + .15, 2, l.z), k: .3 } }; world.face.position.set(l.x + .42, 2.02, l.z + .42); world.face.intensity = .5;
     start(function* () { yield over(14, k => { player.cine.pos.lerpVectors(a, b, ease(k)); }); }()); start(function* () { yield .5; flash(.8, .6); ear('rustle', { at: c, vol: .8 }); him.want({ cock: -14 }, 4); yield .9; him.target = camera.position; him.shine = 1; him.want({ cock: 20, jaw: .12 }, 5); ear('rasp', { at: [l.x, 2, l.z], vol: .8 }); }());
   },
   /** From the crossing on he carries that bell. */
   on(name, p) { if (name === 'claw') ear('chime', { at: p, vol: .5, near: 2.2, muffle: wall(p) }); },
-  kept: n => HALL[n]?.map(p => onRail(...p)) ?? OUTSIDE,
+  kept: n => HALL[n]?.map(p => onRail(...p)) ?? (n > 8 ? [] /* he counts them, and the number has to be right */ : OUTSIDE),
   ground: (x, z) => { const r = roomAt(x, z); return r === 'yard' || r === 'dock' || !r ? 'grit' : 'step'; },
   way: (id, end) => [clamp(end[0], -20.6, 20.6), end[2] > 20.6 && end[2] < 21 ? 20.6 : id === 'glass' ? 16.7 : id === 'counter' ? 18.95 : id === 'van' ? 42 : Math.min(end[2], end[2] > 15.6 && end[2] < 16.3 ? 15.6 : 99)],
   draw(dt) {
-    crows.update(dt, camera); props.motor(rolling); props.update(dt, camera); world.update(dt, camera);
+    if (D.chapter > 8) world.boltLight.shadow.needsUpdate = true; crows.update(dt, camera); props.motor(rolling); props.update(dt, camera); world.update(dt, camera);
     const e = tele.update(dt, world.level.mill > .3 && D.chapter > 3 && D.chapter < 6); if (e && open.loft) ear(e === 'hit' ? 'racket' : 'bounce', { at: tele.at, vol: e === 'hit' ? .7 : .43, near: 1.5, muffle: wall(tele.at) }); tele.light(open.loft && tele.live && player.z < 0 ? clamp((player.x - 9.5) / 2.5, 0, 1) : 0);
   },
   /** Behind the menu: the yard in the rain, and the lit office door. */

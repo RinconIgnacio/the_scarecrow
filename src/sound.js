@@ -72,7 +72,8 @@ export class Sound {
     const c = this.ctx, buffer = this.buffers[name]; if (!buffer) return this.lack(name);
     if (c.state === 'running') this.waiting = 0; else if (++this.waiting > 4) return; // a phone that has not woken up yet must not get everything at once
     const s = c.createBufferSource(); s.buffer = buffer; s.playbackRate.value = (o.rate ?? 1) * (1 + (Math.random() - .5) * (o.vary ?? .06));
-    const { gain, head } = this.chain(o); s.connect(gain); s.start(c.currentTime + (o.delay ?? 0), o.from ?? 0); this.live.add(s); s.onended = () => { this.live.delete(s); this.heads.delete(head); }; return s;
+    const { gain, head } = this.chain(o); s.connect(gain); s.start(c.currentTime + (o.delay ?? 0), o.from ?? 0); this.live.add(s); s.onended = () => { this.live.delete(s); this.heads.delete(head); };
+    /* what can still be done to it while it plays: break it off softly, and move it */ s.fade = (t = .06) => { gain.gain.setTargetAtTime(0, c.currentTime, t / 3); s.stop(c.currentTime + t * 2); }; s.at = (p, muffle = 0) => { if (head) { head.muffle = muffle; this.place(head, p); } }; return s;
   }
   /** One of count, never the same twice running. */
   any(name, count, o) { let i = Math.random() * count | 0; if (i === this.last[name]) i = (i + 1) % count; this.last[name] = i; return this.play(name + i, o); }

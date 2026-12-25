@@ -1,0 +1,10 @@
+What stands and lies in his workshop: file, title, author, licence, page. Everything is made here (art/gear/, tools/build-gear.sh); nothing was downloaded for it.
+
+s-gear.glb          machine, shears, lamp, bobbins, bales, crates, press, hoist, coats, face   made for this game: art/gear/hard.py, soft.py, coats.py   CC0   no page
+s-gear-wood_r       oiled wood, grey                                    drawn by art/gear/paint.py    CC0   no page
+s-gear-cotton_r     loose cotton, grey                                  drawn by art/gear/paint.py    CC0   no page
+s-gear-soft_n       which way the cloth of coats and face looks         baked by art/gear/soft.py     CC0   no page
+s-gear-soft_r       shade, stitches and wear of coats and face          baked by art/gear/soft.py     CC0   no page
+s-gear-labels       three parcel labels in one handwriting              drawn by art/gear/labels.py   CC0   no page
+
+The weave of all linen is v-cloth_n, which was here already: see cab-CC0.txt.

@@ -24,6 +24,8 @@ const POSE = {
   limp: P([.105, -.10, .47], [-.16, .62, .77], [-.98, .10, -.12], [.4, -.9, -.2], [.18, .34, .42, .50, .56]), // on her side on the floor: one hand lies before her, on its back
   gone: P([.30, -.55, .10], [-.1, -.6, .8], [-.9, -.2, .1], [.5, -.7, -.5], [.25, .32, .40, .46, .52]),
   wheel: P([.17, -.30, .40], [-.10, .62, .78], [-.80, -.05, .60], [.62, -.78, -.1], [.55, .66, .72, .78, .84]), // round the rim, at ten to two
+  bar: P([.55, .04, 0], [.80, -.30, .30], [.05, -.88, -.46], [.10, -.96, -.2], [.10, .10, .18, .26, .36]), // along the crossbar, as it is and not as the picture is wide
+  lap: P([.12, -.32, .30], [-.16, -.10, .98], [-.10, -.99, -.08], [.20, -.70, -.68], [.16, .20, .24, .28, .34]), // on her thighs, the elbows hang down
   mouth: P([.115, -.215, .20], [-.62, .74, .26], [-.42, -.10, -.90], [.6, -.8, .1], [.62, .10, .14, .20, .28]),
 };
 // A rod in the fist: F is where it points, e the side the knuckles are on, both [out, up, ahead]
@@ -157,7 +159,7 @@ export class Body {
 const SHRUG = V(.09, .175, -.09); // hung over a bar, the shoulders come up to the ears
 export class Her {
   static needs = { models: ['h-arms', 'h-body'], tex: ['h-burlap', 'h-burlap_n'] };
-  /* seat: { at: Matrix4 of her eyes in a van, looking along -z, hands: [left, right] on its wheel } or null */ seat = null; far = .5; hold = 0; carry = null; fear = 0; breath = 0; /* guard: her free hand comes up before her. dark: it feels its way. solid: what a hand can lie on, solid(x, z, y) */ guard = 0; dark = 0; solid = null; lean = -1; feet = new Feet(); shirt = { value: 0 }; limp = 0; // 1: she is dead, on her side, one hand before her. 2: dead, and both hands gone
+  /* seat: { at: Matrix4 of her eyes in a van, looking along -z, hands: [left, right] on its wheel, pose: how they lie, 'wheel' if nothing is said } or null */ seat = null; far = .5; hold = 0; carry = null; fear = 0; breath = 0; /* guard: her free hand comes up before her. dark: it feels its way. solid: what a hand can lie on, solid(x, z, y) */ guard = 0; dark = 0; solid = null; lean = -1; feet = new Feet(); shirt = { value: 0 }; limp = 0; // 1: she is dead, on her side, one hand before her. 2: dead, and both hands gone
   constructor(camera, scene, assets) {
     this.camera = camera; const g = assets.models['h-arms'].scene, mesh = g.getObjectByName('arms'), bones = {}; g.traverse(o => { if (o.isBone) bones[o.name] = o; });
     this.arms = new T.Group(); this.arms.rotation.y = Math.PI; camera.add(this.arms); this.arms.add(g); this.mesh = mesh; mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.material = lit(mesh.material, { near: true, strip: 1, bounce: .11, shirt: this.shirt }); for (const k of ['map', 'normalMap', 'roughnessMap']) if (mesh.material[k]) mesh.material[k].anisotropy = 8;
@@ -203,7 +205,7 @@ export class Her {
     const T0 = this.doing && this.at / ACTS[this.doing]; if (this.doing) { this.at += dt; if (this.at >= ACTS[this.doing]) this.doing = null; }
     const narrow = clamp(this.camera.aspect * .5 + .42, .62, 1), wide = this.spread(), camW = this.camera.matrixWorld, seat = this.seat; if (seat || this.sat) { this.sat = !!seat; if (seat) M.copy(camW).invert().multiply(seat.at).multiply(HALF).decompose(this.arms.position, this.arms.quaternion, d); else { this.arms.position.set(0, 0, 0); this.arms.rotation.set(0, Math.PI, 0); } }
     // Behind the wheel her arms stay where the van is. Whoever looks far to the side would see where the sleeves end, so the shoulders sink out of the picture
-    let aside = 0; if (seat) { const c = camW.elements, o = seat.at.elements; aside = step(.12, .42, 1 - c[8] * o[8] - c[9] * o[9] - c[10] * o[10]); }
+    const back = +(seat?.pose === 'lap'); let aside = 0; if (seat) { const c = camW.elements, o = seat.at.elements; aside = step(.12, .42, 1 - c[8] * o[8] - c[9] * o[9] - c[10] * o[10]); }
     // The torch goes over to the other hand while this one has work to do
     const lamp = this.carry === 'torch' || this.carry === 'handle', side = this.carry === 'handle' || this.carry === 'torch' && this.rk > .02 ? 0 : 1, holds = i => lamp && i === side ? 'torch' : i === 1 && (this.carry === 'handle' || this.carry === 'nozzle') ? 'handle' : null, fist = this.fist[side], light = this.held.torch; if (light.parent !== fist.hand) { light.parent.updateWorldMatrix(true, false); fist.hand.updateWorldMatrix(true, false); fist.hand.attach(light); } const near = 1 - Math.exp(-40 * dt); light.position.lerp(fist.p, near); light.quaternion.slerp(fist.q, near);
     [this.L, this.Rr].forEach((arm, i) => {
@@ -225,12 +227,12 @@ export class Her {
       const br = this.limp ? 0 : (this.lung * 2 - 1) * lerp(.0022, .007, tired); x[0] += H.off.x * s * (1 - h); x[1] += H.off.y * (1 - h) + br; x[2] += H.off.z * (1 - h);
       // Fear: a fine tremble always, and in the arms when they have been up too long
       const am = this.limp ? 0 : (fear * .0011 + h * (.0006 + fear * .0016 + tired * tired * .0062)) * (this.carry && !h ? .7 : 1), n1 = Math.sin(t * 61 + i * 2) + Math.sin(t * 47.3 + i), n2 = Math.sin(t * 53 + i * 5) + Math.sin(t * 71.7); x[0] += n1 * am * .5; x[1] += n2 * am + h * tired * (-.018 + .010 * Math.sin(t * 2.3 + i)); for (let n = 12; n < 17; n++) x[n] += (Math.sin(t * 43 + n * 2) * am * 5 + .02 * Math.sin(t * .9 + n)) * 1; x[4] += n2 * am * 6;
-      if (seat) { const k = right ? ease(clamp(this.rk, 0, 1)) : 0; this.goTo(x, arm, 1, M.copy(seat.at).invert(), k ? d.lerpVectors(seat.hands[i], this.to, k) : seat.hands[i], k > .5 ? POSE.reach : POSE.wheel); } else if (right && this.rk > 0) this.goTo(x, arm, ease(clamp(this.rk, 0, 1)), M.copy(camW).invert(), this.to, POSE.reach);
+      if (seat) { const k = right ? ease(clamp(this.rk, 0, 1)) : 0; this.goTo(x, arm, seat.k ?? 1, M.copy(seat.at).invert(), k ? d.lerpVectors(seat.hands[i], this.to, k) : seat.hands[i], k > .5 ? POSE.reach : POSE[seat.pose ?? 'wheel']); } else if (right && this.rk > 0) this.goTo(x, arm, ease(clamp(this.rk, 0, 1)), M.copy(camW).invert(), this.to, POSE.reach);
       if (H.on > 0) this.lies(x, arm, ease(H.on), H, M.copy(camW).invert());
       // What has nothing to do hangs from her shoulder and swings against her legs. When she runs both of them pump, and the light goes with them
       const sw = (right ? 1 : -1) * beat, idles = H.idle ??= []; for (let n = 0; n < 17; n++) idles[n] = lerp(EASE[n], RUN[n] + PUMP[n] * sw, this.rush) + (n > 11 ? .02 * Math.sin(t * .9 + n) : 0); const calm = 1 - this.rush; idles[2] += .17 * sw * calm; idles[1] += (.05 * Math.max(0, sw) + .012 * br) * calm; idles[5] += .4 * sw * calm; if (holds(i) === 'torch') { x[1] += .035 * sw * this.rush; x[2] += .07 * sw * this.rush; x[4] += .12 * sw * this.rush; }
       const hangs = seen(idles, s, away, tip); for (let n = 0; n < 17; n++) x[n] = lerp(x[n], hangs[n], H.own);
-      const up = b.copy(SHRUG).multiplyScalar(h).multiply(d.set(s, 1, 1)); up.y += br * .6 - aside * .17; up.z -= aside * .07; const S = up.add(arm.S), real = Math.max(H.own, down) * (1 - h); if (real > .001 && me) { const r = seen([.165, -.255, -.075, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], s, away, tip); S.lerp(a.set(r[0] * s, r[1], r[2]).add(this.eye), real); }
+      const up = b.copy(SHRUG).multiplyScalar(h).multiply(d.set(s, 1, 1)); up.y += br * .6 - aside * .17 - back * .05; up.z -= aside * .07 + back * .17; const S = up.add(arm.S), real = Math.max(H.own, down) * (1 - h); if (real > .001 && me) { const r = seen([.165, -.255, -.075, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], s, away, tip); S.lerp(a.set(r[0] * s, r[1], r[2]).add(this.eye), real); }
       arm.bones.upperarm.position.copy(arm.rest).add(S).sub(arm.S); arm.pose(x, this.eye, S.clone(), null, .25 + .5 * h); H.last = me ? felt(x, s, away, tip) : x;
     });
     for (const n in this.held) this.held[n].visible = this.carry === n || n === 'torch' && lamp; const B = this.held.box; if (B.visible) { const [l, r] = this.hands; B.position.set(0, -.262 + (l.off.y + r.off.y) / 2, .485); B.position.x += (l.off.x + r.off.x) / 2; B.rotation.set(.10 + (l.off.z + r.off.z), (l.off.z - r.off.z) * 2, (l.off.y - r.off.y) * 2); B.scale.x = lerp(narrow, 1, .25); }
@@ -261,7 +263,7 @@ export class Her {
   }
   // A hand closes on a thing in the world
   goTo(x, arm, k, inv, to, P2) {
-    const p = a.copy(to).applyMatrix4(inv), s = arm.s; p.set(-p.x * s, p.y, -p.z); // out, up, ahead
+    const p = a.copy(to).applyMatrix4(inv), s = arm.s; p.set(-p.x * s, p.y, -p.z); /* out, up, ahead */ if (P2 === POSE.bar) { for (let n = 0; n < 17; n++) x[n] = lerp(x[n], n < 3 ? p.getComponent(n) : P2[n], k); return; }
     const D = b.set(p.x * .35 - .12, p.y * .4 + .05, 1).normalize(); for (let n = 3; n < 12; n++) x[n] = lerp(x[n], n < 6 ? D.getComponent(n - 3) : P2[n], k); x[0] = lerp(x[0], p.x - D.x * .085 + .01, k); x[1] = lerp(x[1], p.y - D.y * .085 + .028, k); x[2] = lerp(x[2], p.z - D.z * .085, k); const g = step(.7, 1, k); for (let n = 12; n < 17; n++) x[n] = lerp(lerp(x[n], .12, k), n === 12 ? .7 : .82, g);
   }
 }

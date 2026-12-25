@@ -1,6 +1,6 @@
 # The Scarecrow: Hold still (Quédate quieta)
 
-A first-person horror game in the browser, about half an hour long. Three.js, no build step, desktop and touch, English and Spanish.
+A first-person horror game in the browser, about forty minutes long. Three.js, no build step, desktop and touch, English and Spanish.
 
 **Play / Jugar:** https://rinconignacio.github.io/the_scarecrow/
 
@@ -22,12 +22,12 @@ npm start            # abre http://127.0.0.1:8124
 - `http://127.0.0.1:8124/?part=house&at=2` empieza a media historia. Las partes están en la tabla de abajo.
 - Antes de subir algo: `npm install` una sola vez y después `npm test`.
 - `main` es lo que se juega en la página pública. Trabaja en una rama y abre un pull request. Nunca `push --force`.
-- Ya en obra, para no hacerlo dos veces: el taller debajo del molino (entre `mill` y `ninth`) y una tarde antes de la primera noche (antes de `his`).
+- Ya en obra, para no hacerlo dos veces: una tarde antes de la primera noche (antes de `his`).
 - El juego anterior sigue en el historial de `main`.
 
 ## Start
 
-Nothing to build. Node 22 or newer is all it needs: clone, `npm start`, open http://127.0.0.1:8124. Change a file in `src/`, reload. Before you push: `npm install` once, then `npm test`. `main` is what people play on the public page, so work on a branch and open a pull request, never force-push. Already being built: the workshop under the mill (`src/work*.js`), the last chapter in Ines's flat (`src/home*.js`) and an afternoon before the first night. The game before this one is in the history of `main`.
+Nothing to build. Node 22 or newer is all it needs: clone, `npm start`, open http://127.0.0.1:8124. Change a file in `src/`, reload. Before you push: `npm install` once, then `npm test`. `main` is what people play on the public page, so work on a branch and open a pull request, never force-push. Already being built: an afternoon before the first night (before `his`). The game before this one is in the history of `main`.
 
 Only own or CC0 material goes in, each piece with its line in `assets/*-CC0.txt`. Nothing out of a film or another game. The villain gets better bones and movement, never another body.
 
@@ -37,7 +37,7 @@ On a Mac a double-click on `Play.command` starts it too. The version number stan
 
 W A S D walk, SHIFT run, C crouch, E use, SPACE hold still. On a touch screen: left thumb walks, right thumb looks, buttons for the rest. The menu also has volume, mouse, brightness, no flashes, Spanish, and **He hears you**: with the microphone on, a loud noise in the player's own room is a noise in hers (`src/hears.js`; only the loudness is read, on the page itself, and nothing is kept or sent).
 
-The browser remembers the scene she is in. Next time the menu says **Go on**, and **From the start** begins again. **Chapters** in the menu starts any of the twelve parts. Links with `?part` or `?at` neither read nor change what is remembered.
+The browser remembers the scene she is in. Next time the menu says **Go on**, and **From the start** begins again. **Chapters** in the menu starts any of the thirteen parts. Links with `?part` or `?at` neither read nor change what is remembered.
 
 **Night shift** in the menu is the mill without a story and without an end, and the number behind it is her best night: how many boxes she got out. See below.
 
@@ -54,6 +54,7 @@ The browser remembers the scene she is in. Next time the menu says **Go on**, an
 | `crossing` | 2 | A railway crossing in the rain. He looks in through the windscreen between two wipes |
 | `corn` | 3 | The road to the mill ends at a locked gate, and the key hangs in the maize. In the wind everything moves, so nobody sees her. When it drops, she stands still |
 | `mill` | 6 | The mill: window, sack, dark hall, lamps, his room, crank, escape, dawn |
+| `work` | 7 | His workshop under the mill. She wakes at his Sunday table, her sleeves sewn to the people left and right of her, and he sits at his machine with his back to them and hums. While the needle runs she may move. Five rooms in a ring, a hunter who learns where she hides, and up to the yard (`mill`, scene 9, `src/eight.js`) for the sunrise |
 | `ninth` | 2 | She hangs on a post. The next driver, Teo, comes with a box, and she leads him to the van |
 | `back` | 1 | The road back. Two coats hang in the mirror and only one of them is a coat |
 | `fair` | 4 | Sixty years earlier, 1928. The night of the village fair, a girl of ten and her little brother. Everybody holds still for a photograph, and he stands in the last row. What she promised him that night is why there are couriers |
@@ -76,7 +77,7 @@ The browser remembers the scene she is in. Next time the menu says **Go on**, an
 
 | What she does | What he does |
 |---|---|
-| Moves where he can see it | Comes for her, and kills her. Twenty ways, five in `src/kill.js` and fifteen in the places. One key, and she is back at the start of that scene. He keeps her: from then on her own body hangs somewhere along the way, up to three in one part (`src/kept.js`, the places say where in `kept(n)`) |
+| Moves where he can see it | Comes for her, and kills her. About thirty ways, five in `src/kill.js` and the others in the places. One key, and she is back at the start of that scene. He keeps her: from then on her own body hangs somewhere along the way, up to three in one part (`src/kept.js`, the places say where in `kept(n)`) |
 | Holds still (SPACE) | Walks up, looks her in the face, forgets her. Her breath lasts 14 s with him close and three times as long while he is far |
 | Moves at the window | One warning, then he comes through the glass |
 | Walks in the old man's room while the ball flies | Watches the ball. The set flickers before the picture goes: that is the only warning |
@@ -84,6 +85,8 @@ The browser remembers the scene she is in. Next time the menu says **Go on**, an
 | Walks through the frozen fair | Goes from mask to mask and looks under each. While his face is in somebody else's he sees nobody |
 | Holds still in the mill, but not on a bar | Picks her up and hangs her where a scarecrow belongs |
 | Hangs on an empty bar | Passes her by. With the power on, the rail carries her across the hall |
+| Moves while his needle runs (the workshop) | Hears nothing, he hums and does not look up. When the needle stops he listens |
+| Hides in the same place twice (the workshop) | Looks there first |
 | Shoves a scarecrow (E) | Goes there to calm it. A way to send him off |
 | Shouts, with the microphone on | Comes to where the noise was. Holding still does not help while she screams |
 | Moves as soon as he walks off | From the second time on his neck cracks and he looks back once. The first look only frightens, after that it counts |
@@ -96,7 +99,10 @@ Every death in the same scene makes that scene a little kinder: longer breath, l
 |---|---|
 | `src/main.js` | The page: menu, loop, which places there are |
 | `src/director.js` | Runs a scene: waits, walks, looks, fades, checkpoints, travel from one place to the next |
-| `src/his.js`, `house.js`, `road.js`, `station.js`, `crossing.js`, `corn.js`, `mill.js`, `ninth.js`, `back.js`, `fair.js`, `sender.js`, `home.js` | The twelve parts, each scene a generator that reads like a script |
+| `src/his.js`, `house.js`, `road.js`, `station.js`, `crossing.js`, `corn.js`, `mill.js`, `work.js`, `ninth.js`, `back.js`, `fair.js`, `sender.js`, `home.js` | The thirteen parts, each scene a generator that reads like a script |
+| `src/work-map.js`, `work-world.js`, `work-kills.js`, `keeper.js` | The workshop in numbers, as a place with every light in it, eight ways he kills there, and how he hunts through five rooms |
+| `src/tailor.js` | The villain at work: sews, counts his guests, sets the table, searches |
+| `src/shop.js`, `gear.js`, `kin.js` | The workshop's rooms, its machines and things, and the people of cloth at the table |
 | `src/shift.js` | The night shift: the same mill, box after box, until he gets her |
 | `src/kill.js` | How he kills her, the death picture, the way back in |
 | `src/kept.js` | Whom he has killed he keeps: her own body on a cross or on the rail, whose head only turns while nobody looks |
@@ -115,7 +121,7 @@ Every death in the same scene makes that scene a little kinder: longer breath, l
 | `src/ui.js`, `lines.js`, `style.css` | Words on the glass. The look is written down in `DESIGN.md` |
 | `art/`, `tools/build-*` | How models, pictures and sounds are made |
 
-`BUILD.md` is the contract between the parts. `HOUSE.md`, `STATION.md`, `CROSSING.md`, `CORN.md`, `NINTH.md`, `FAIR.md` and `HOME.md` are the briefs those chapters were built from.
+`BUILD.md` is the contract between the parts. `HOUSE.md`, `STATION.md`, `CROSSING.md`, `CORN.md`, `WORKSHOP.md`, `NINTH.md`, `FAIR.md` and `HOME.md` are the briefs those chapters were built from.
 
 ## Checks
 

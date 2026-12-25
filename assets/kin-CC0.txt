@@ -1,0 +1,9 @@
+The guests of the workshop: nine at his table, the choir, the one by the window, the cloth and the bowls, what the old man is sewn on with · where everything called s-kin* comes from
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+models/s-kin.glb
+  the bodies under the clothes, hands, bones and skin weights, the round of the heads | MakeHuman base mesh hm08 and its targets as shipped in MPFB 2 | MakeHuman Community | CC0 1.0 | https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
+tex/s-kin.webp, tex/s-kin_n.webp
+  painted for this game in code (art/kin/atlas.py with art/crowd/paint.py), no picture in them | this game | made here | CC0 1.0 | art/kin
+
+Faces of cotton, hair, cap, clothes, shoes, the linen and how it hangs, bowls, cotton, the frame, the sheets of music (it is no tune), the laced lips, the old man's cotton legs: made for this game in code (art/kin, with the tailor of art/crowd). The weave of the cloth and the stitches at her cuffs are drawn in src/kin.js. The old man himself is in don-CC0.txt, her own legs in her-CC0.txt.

@@ -6,6 +6,7 @@ import { crossing } from './crossing.js';
 import { mill } from './mill.js';
 import { his } from './his.js';
 import { home } from './home.js';
+import { work } from './work.js';
 import { house } from './house.js';
 import { phone } from './load.js';
 import { back } from './back.js';
@@ -19,7 +20,7 @@ import { hears } from './hears.js';
 import { ui } from './ui.js';
 
 // The page around the story: loading, the menu, the pause, the size of the picture. What happens in the story is in director.js and in one file for each place.
-const { clamp, lerp } = MathUtils, asked = new URLSearchParams(location.search), PARTS = { his, house, road, station, crossing, corn, mill, ninth, back, fair, sender, home, shift }, test = asked.has('part') || asked.has('at'); // ?part=his, ?at=3: begin in the middle, for a test
+const { clamp, lerp } = MathUtils, asked = new URLSearchParams(location.search), PARTS = { his, house, road, station, crossing, corn, mill, work, ninth, back, fair, sender, home, shift }, test = asked.has('part') || asked.has('at'); // ?part=his, ?at=3: begin in the middle, for a test
 const beginning = { part: PARTS[asked.get('part')] ? asked.get('part') : asked.has('at') ? 'mill' : 'his', at: +asked.get('at') || 0 }; let from = beginning, was = '';
 if (!test) try { const left = JSON.parse(localStorage.millAt ?? 'null'); if (PARTS[left?.part] && left.part !== 'his') { from = left; ui.left = true; } } catch { } // where she was when the page was closed
 /** Every new scene is a place to come back to. */

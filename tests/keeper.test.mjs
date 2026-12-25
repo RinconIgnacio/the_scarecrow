@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Keeper, ROWS } from '../src/keeper.js';
+import { BOBBINS, DOORS, EMPTY, ERRANDS, HE, HIDES, NODES, map, ways } from '../src/work-map.js';
+
+const { hypot } = Math, DT = 1 / 60, shut = () => { for (const k of DOORS) { map.open[k] = false; ways.open[k] = k !== 'tp'; } }, her = (o = {}) => ({ x: 13.5, z: 11.8, room: 'gallery', yaw: 0, moves: 0, still: false, low: true, under: false, seat: null, gasp: false, ...o });
+/** Lets him go on for so many seconds. each(t, k) may change her or make a noise. */
+const run = (k, me, secs, each = () => { }) => { const log = []; for (let t = 0; t < secs; t += DT) { const loud = each(t, k, log); for (const e of k.step(DT, me, { loud: loud ?? null })) log.push([+t.toFixed(2), e, k.on]); if (log.done) break; } return log; }, names = log => log.map(e => e[1]);
+
+test('every errand leads him out and back to his needle, through every door, and he shuts them behind him', () => {
+  for (const name of Object.keys(ERRANDS)) { shut(); const k = new Keeper(), me = her({ x: name === 'chairs' ? -13.2 : 13.5, z: name === 'chairs' ? -.35 : 11.8, room: 'x' }); k.sets(name); k.stands(0, -2.2, 0, 'errand'); let still = 0, worst = 0, x = k.x, z = k.z; const log = run(k, me, 150, (t, k, log) => { still = hypot(k.x - x, k.z - z) < .002 && !['counts', 'stuffs'].includes(k.state) && !(k.stay > 0) ? still + DT : 0; worst = Math.max(worst, still); x = k.x; z = k.z; if (k.state === 'sews' && t > 1) log.done = true; });
+    assert.ok(names(log).includes('sits'), `${name}: he never came back (${log.slice(-4)}, at ${k.x.toFixed(1)}, ${k.z.toFixed(1)}, ${k.state})`); assert.ok(names(log).includes('door'), `${name}: he went through no door`); assert.ok(worst < 2.6, `${name}: he stood about for ${worst.toFixed(1)} s`); assert.ok(DOORS.every(d => !map.open[d]), `${name}: he left a door open`); }
+});
+test('he counts his choir one head after the other, and the gap is no head', () => {
+  shut(); const k = new Keeper(), me = her(); k.stands(-2, 7.6, 0, 'errand'); k.sets('choir'); k.at = 7; k.counting('choir'); const log = run(k, me, 14, (t, k, log) => { if (k.state !== 'counts') log.done = true; }), tocks = log.filter(e => e[1] === 'tock'); assert.deepEqual(tocks.map(e => e[2]), ROWS.choir.map(r => r[0]).filter(id => id !== 'gap')); const gaps = tocks.slice(1).map((e, i) => e[0] - tocks[i][0]); assert.ok(Math.max(...gaps) < 1.6, `${gaps}`);
+});
+test('in an empty place she is one of them. The second time he counts to the end and comes back', () => {
+  shut(); const k = new Keeper(), [x, z] = [EMPTY.gap.x, EMPTY.gap.z], me = her({ x, z, room: 'choir', still: true, low: false, seat: 'gap' }); k.sets('choir'); k.stands(-2, 7.6, 0, 'errand'); k.at = 7; k.counting('choir'); let log = run(k, me, 20, (t, k, log) => { if (k.state !== 'counts') log.done = true; }); assert.ok(names(log).includes('dull') && names(log).includes('right'), `${names(log)}`); assert.notEqual(k.state, 'catch');
+  k.counting('choir'); log = run(k, me, 25, (t, k, log) => { if (k.state === 'catch') log.done = true; }); assert.equal(k.state, 'catch'); assert.equal(k.why, 'twice');
+  shut(); const q = new Keeper(); q.used.choir = 1; q.stands(-2, 7.6, 0, 'errand'); q.counting('choir'); const you = her({ x, z, room: 'choir', still: true, low: false, seat: 'gap' }); run(q, you, 25, (t, q) => { if (q.state === 'turns' && q.t > 1) Object.assign(you, { x: -5, z: 11.4, seat: null, low: true }); }); assert.notEqual(q.state, 'catch', 'she had left in time');
+});
+test('a bobbin: first he puts it back, then he wonders, then he comes for her', () => {
+  shut(); const k = new Keeper(), me = her({ x: 13.3, z: -11.2 }), at = { x: 9, z: -2, far: 9, kind: 'bobbin', item: 0, from: { x: 13.3, z: -11.2 } }; k.stands(11.1, 1.2, 0, 'errand'); k.sets('chairs'); k.at = 4; let done = false; let log = run(k, me, 30, (t, k, log) => { if (k.state === 'errand' && done) log.done = true; if (!done && t > .1) { done = true; return at; } }); for (const e of ['picks', 'places']) assert.ok(names(log).includes(e), `${names(log)}`); const back = BOBBINS[0]; assert.ok(hypot(k.x - back[0], k.z - back[2]) < 1.3);
+  done = false; log = run(k, me, 9, (t, k) => { if (!done) { done = true; return at; } }); assert.ok(names(log).includes('knows') && names(log).includes('search'), `${names(log)}`); assert.ok(hypot(k.mark?.x - 13.3, k.mark?.z + 11.2) < .1 || k.stay > 0);
+});
+test('he sees her walk in the open, and not when she crouches behind a bale', () => {
+  shut(); const k = new Keeper(); k.stands(-3.1, -8.1, PI2(-3.1, -8.1, 3.4, -8.3), 'waits'); k.waits = () => { }; const me = her({ x: 3.4, z: -8.3, room: 'cotton', low: false, moves: 1 }); let log = run(k, me, 4, (t, k, log) => { if (names(log).includes('notice')) log.done = true; }); assert.ok(names(log).includes('notice'), 'he is blind'); const t = log.find(e => e[1] === 'notice')[0]; assert.ok(t > .35 && t < 1.6, `noticed after ${t} s`);
+  const q = new Keeper(); q.stands(-.8, -5.6, PI2(-.8, -5.6, 3.6, -7.85), 'waits'); q.waits = () => { }; const low = her({ x: 3.6, z: -7.85, room: 'cotton', moves: .5 }); log = run(q, low, 5); assert.deepEqual(names(log), [], 'he looks through the bale');
+});
+const PI2 = (x, z, a, b) => Math.atan2(a - x, b - z);
+test('whoever holds still in the open is not killed: he puts her back', () => {
+  shut(); const k = new Keeper(); k.sets('chairs'); k.stands(8, 1.2, 1.5, 'errand'); k.at = 2; const me = her({ x: 11.1, z: .2, still: true, low: false }); const log = run(k, me, 14, (t, k, log) => { if (k.state === 'carries') log.done = true; }); assert.ok(names(log).includes('putback'), `${names(log)}`); const lean = log.find(e => e[1] === 'lean')[0], put = log.find(e => e[1] === 'putback')[0]; assert.ok(put - lean > 4.5 && put - lean < 6);
+});
+test('right in front of him: letting go for a moment makes him look up, for longer it is the end, and walking always is', () => {
+  /** She lets go for so many seconds, a metre before his face. */
+  const beside = (secs, { moves = 0, slack = .35 } = {}) => { shut(); const k = new Keeper(), me = her({ x: 0, z: 1.3, room: 'table', low: false, still: true }); k.slack = slack; k.stands(0, 2.3, Math.PI); k.waits = () => { }; const log = run(k, me, 3, (t, k, log) => { const on = t > 1 && t < 1 + secs; me.moves = on ? moves : 0; me.still = !on; if (k.state === 'catch') log.done = true; }); return [names(log).includes('slips'), k.state === 'catch']; };
+  assert.deepEqual(beside(0), [false, false]); assert.deepEqual(beside(.25), [true, false], 'a quarter of a second'); assert.deepEqual(beside(.8), [true, true], 'most of a second'); assert.deepEqual(beside(.2, { moves: 1 }), [true, true], 'a step'); assert.deepEqual(beside(.8, { slack: 1.25 }), [true, false], 'after three deaths he takes longer');
+});
+test('while he sews he hears half as far, and sees nothing at all', () => {
+  shut(); map.open.tc = map.open.tg = true; const k = new Keeper(); let log = run(k, her({ x: .9, z: -2.2, room: 'table', moves: 1, low: false, still: false }), 5.9); assert.deepEqual(names(log).filter(e => e !== 'stops' && e !== 'sews'), []); /* 1.4 m behind his back, walking */
+  const q = new Keeper(); log = run(q, her({ x: -2, z: 3.4, room: 'table', moves: 2, low: false }), 3); assert.ok(!names(log).includes('rises'), 'running 7 m away while the needle runs'); const r = new Keeper(); r.needle.sews(false); r.needle.plan = null; log = run(r, her({ x: -2, z: 3.4, room: 'table', moves: 2, low: false }), 3); assert.ok(names(log).includes('rises'), 'running 7 m away in the silence');
+});
+/** A rough player: walks from goal to goal, hides when she sees him near, stands up again when he is gone. */
+const STEP = 1 / 20, plays = (seed, secs) => {
+  shut(); let r = seed; const dice = () => (r = r * 16807 % 2147483647) / 2147483647, k = new Keeper(), me = her({ x: 8, z: -7.6, low: false }), goals = [[-13.2, -11.3], [1.45, -3.35], [-11.4, -10.2], [11.9, 3.8]]; let g = 0, hide = null, met = 0, meets = [], close = false, deaths = 0, puts = 0, chase = 0, longest = 0, hid = 0, corner = null; const at = p => hypot(p[0] - me.x, p[1] - me.z);
+  for (let t = 0; t < secs; t += STEP) {
+    const d = hypot(k.x - me.x, k.z - me.z), up = !['sews'].includes(k.state), sees = up && d < 12 && map.clear(k.x, k.z, me.x, me.z, 1.5); if (sees && d < 9 && !hide) hide = HIDES.map(h => [at([h[1], h[2]]) + dice() * 2, h]).filter(h => map.roomAt(h[1][1], h[1][2]) === map.roomAt(me.x, me.z)).sort((a, b) => a[0] - b[0])[0]?.[1] ?? [0, me.x, me.z, 1];
+    const to = hide ? [hide[1], hide[2]] : goals[g], v = me.low ? 1.1 : 2.05; if (at(to) > .15) { const [a, b] = (t - (corner?.t ?? -9) > .2 || corner.to !== String(to) ? corner = { t, to: String(to), n: ways.next(me.x, me.z, ...to) } : corner).n, l = hypot(a - me.x, b - me.z) || 1, s = Math.min(v * STEP, l); for (const q of DOORS) { const e = ways.DOOR[q]; if (!map.open[q] && ways.open[q] && hypot((e.x0 + e.x1) / 2 - me.x, (e.z0 + e.z1) / 2 - me.z) < 1) map.open[q] = true; } [me.x, me.z] = ways.walk(me.x, me.z, me.x + (a - me.x) / l * s, me.z + (b - me.z) / l * s, .28); me.moves = me.low ? .5 : 1; me.still = false; } else { me.moves = 0; me.still = !!hide; if (!hide) g = (g + 1) % goals.length; }
+    me.low = !!hide; me.room = map.roomAt(me.x, me.z) ?? ''; hid = hide && !sees ? hid + STEP : 0; if (hid > 2.5 && (d > 7 || !up)) hide = null; me.yaw = Math.atan2(k.x - me.x, k.z - me.z); k.step(STEP, me); if (k.state === 'hunt') longest = Math.max(longest, chase += STEP); else chase = 0; const now = up && d < 9 && sees; if (now && !close && t - met > 5) { meets.push(t - met); met = t; } close = now; if (process.env.TRACE && seed === 1 && (k.events.some(e => !['tock', 'sews', 'stops'].includes(e)) || Math.floor(t / 10) !== Math.floor((t - STEP) / 10))) console.log(t.toFixed(0), k.state, k.events.join(), `him ${k.x.toFixed(1)},${k.z.toFixed(1)} her ${me.x.toFixed(1)},${me.z.toFixed(1)} d ${d.toFixed(1)} ${hide ? 'hides ' + hide[0] : 'to ' + goals[g]} press ${k.press.toFixed(2)}`); if (k.state === 'catch') { deaths++; Object.assign(me, { x: 8, z: -7.6 }); hide = null; k.sits(); } if (k.state === 'carries') { puts++; Object.assign(me, { x: 0, z: 2.3 }); hide = null; k.sits(); }
+  } return { meets, deaths, puts, longest, mean: secs / Math.max(1, meets.length) };
+};
+test('she meets him often enough to be afraid and seldom enough to get on: ten minutes, six players', () => {
+  const all = [1, 7, 23, 99, 404, 1234].map(s => plays(s, 600)), mean = all.reduce((a, p) => a + p.mean, 0) / all.length; if (process.env.SHOW) console.log(all.map(p => `${p.mean.toFixed(0)} s, ${p.deaths} dead, ${p.puts} put back, longest hunt ${p.longest.toFixed(0)}`).join('\n')); assert.ok(mean > 20 && mean < 75, `he comes every ${mean.toFixed(0)} s`); assert.ok(all.every(p => p.longest < 31)); assert.ok(all.every(p => p.deaths < 12), `${all.map(p => p.deaths)}`);
+});

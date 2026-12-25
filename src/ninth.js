@@ -2,7 +2,7 @@ import * as T from 'three';
 import { Cargo } from './cargo.js';
 import { D, V, ahead, around, away, bed, before, both, camera, clamp, cut, ear, ease, eyes, face, fade, flash, fresh, from, go, goal, hands, her, him, hint, lerp, mercy, over, player, push, say, send, sound, start, stepTo, stop, tells, travel, turnTo, use } from './director.js';
 import { kill } from './kill.js';
-import { PI, SUN, air, card, soft, spark } from './kit.js';
+import { HEAT, PI, SUN, air, card, soft, spark } from './kit.js';
 import { HANG, POSTS, STANDS, HOOKS } from './layout.js';
 import { makeMap } from './map.js';
 import { mill } from './mill.js';
@@ -27,7 +27,7 @@ for (const [k, x, z] of [['post', 3.2, 31.5], ['east', 2.7, 42.5], ['eastS', 2.7
 
 function stage(n) {
   D.chapter = n; const day = n < 1, up = n < 2; Object.assign(D, { torch: 0, storm: 0, stormGoal: 0, sacked: false, taught: true, dread: day ? 0 : .3, watch: null, glow: 0, lamp: null }); ui.rule(n > 0); van.out(); scene(teo.g); scene(cargo.g); crows.gust(0); crows.him(false); crows.body(YARD + 5, false); crows.body(YARD + 7, true);
-  world.power(0); world.office(0); world.van(0); world.level.torch = 0; world.gloom = .42; world.dawn = +day; world.night = +!day; world.sun.copy(SUN); world.heat = 4.2; world.parked = day; world.vanAt(...AT.van); mill.door('front', n > 0 ? 1 : 0); mill.props.box('counter'); /* where she put it down */
+  world.power(0); world.office(0); world.van(0); world.level.torch = 0; world.gloom = .42; world.dawn = +day; world.night = +!day; world.sun.copy(SUN); world.heat = HEAT; world.parked = day; world.vanAt(...AT.van); mill.door('front', n > 0 ? 1 : 0); mill.props.box('counter'); /* where she put it down */
   Object.assign(now, { hazard: !day, clock: 0, on: 0, lit: false, hand: 0, hands: 0, engine: 0, quiet: +!day, swing: [0, 0], turn: [0, 0], sits: false, teo: { x: AT.teo[0], z: AT.teo[1], yaw: LOOKS }, tug: 0, shade: 0 }); he = eyes_ = null; dig(n > 0);
   cargo.g.position.set(AT.van[0], 0, AT.van[1]); cargo.g.rotation.y = PI; cargo.g.visible = !day; for (const i of [0, 1]) cargo.rear(i, n > 0 && n < 4 ? 1 : 0); cargo.door(0); cargo.bulb(n > 0 ? .7 : 0); cargo.sink(0); cargo.heads(0); cargo.held = 0; cargo.swing[0] = cargo.swing[1] = 0; if (van.cab) Object.assign(van.cab, { coats: n > 3 ? 2 : 1, wakes: 0, eyes: 0, turns: 0, holds: 0, leans: 0, belt: 0 });
   teo.g.visible = !day; teo.sleeve.visible = false; teo.hand = null; teo.look(null); teo.torch = 0; teo.fear = n > 1 ? .8 : 0; teo.shakes = n > 1 ? .5 : 0; teo.be(n < 2 ? 'carry' : n < 3 ? 'stand' : 'stiff', 5, true); teo.box = n === 1; glare.uBig.value = 0; her.sack(up ? 1 : 0); her.alive(1); her.shades = true; her.body.visible = true; her.carry = null; her.seat = null;
@@ -74,11 +74,11 @@ const her_ = () => gaze.set(player.x, camera.position.y, player.z);
 
 // ---------- 0. One more day -------------------------------------------------------------------------------------------------------------------
 function* wakes() {
-  hands(false); player.free = true; yield .9; ear('exhale', { vol: .7 }); yield fade(0, 1.6);
+  hands(false); player.free = true; yield .9; ear('exhale', { vol: .7 }); yield fade(0, 1.6); if (place.titled) { place.titled = false; ui.card(true); yield 3.6; ui.card(false); yield .6; } /* as if that was all */
   // It goes by in eight seconds. Every time she opens her eyes the place beside her has come one step further
   start(function* () { yield 4.2; ear('speaker', { vol: .7 }); yield .35; say('teo'); }()); /* the radio on the next driver's belt, while it gets dark */ const blinks = [.30, .56, .8], away_ = atan2(DIG[0] - HER.x, DIG[1] - HER.z), beside = r => [DIG[0] - sin(away_) * r, DIG[1] - cos(away_) * r]; let step = 0; also(eyesTo(PI / 2 + .42, 3.4)); yield over(7.5, (k, dt) => {
     if (k >= blinks[step] && ++step) { D.fearGoal = [0, .35, .6, .2][step]; if (step === 1) start(digs(...beside(.95), away_)); if (step === 2) { dig(true); him.at(...beside(.24), away_ + PI).be('crow', 9, true); him.hand = null; him.target = camera.position; him.shine = 0; him.want({ watch: 1, nod: -4, cock: 13 }, 1.4); ear('post', { at: [DIG[0], .6, DIG[1]], vol: 1.1, near: 5 }); } if (step === 3) { him.show(false); ear('rope', { at: [DIG[0], 2, DIG[1]], vol: .8, near: 4 }); } }
-    air.uTime.value += dt * 30; const a = k * PI, h = sin(a); world.sun.set(cos(a) * .95, .085 + .82 * h, -.285 + .55 * h).normalize(); world.heat = lerp(4.2, 7.5, h); if (world.night < .5) world.boltLight.color.set(0xffa45c).lerp(C.set(0xfff2dc), h); world.dawn = 1 - soft(k, .82, .97); world.night = soft(k, .88, 1); if (world.sunny) world.strike(false);
+    air.uTime.value += dt * 30; const a = k * PI, h = sin(a); world.sun.set(cos(a) * .95, .085 + .82 * h, -.285 + .55 * h).normalize(); world.heat = lerp(HEAT, 7.5, h); if (world.night < .5) world.boltLight.color.set(0xffa45c).lerp(C.set(0xfff2dc), h); world.dawn = 1 - soft(k, .82, .97); world.night = soft(k, .88, 1); if (world.sunny) world.strike(false);
     const near = Math.min(...blinks.map(b => Math.abs(k - b))); eyes.u.black.value = clamp(1.25 - near * 60, 0, 1); if (k > .3) world.parked = false; });
   world.dawn = 0; world.night = 1; eyes.u.black.value = 0; world.strike(false); ui.rule(true); yield .6; yield* drives(); yield* brings(); yield* rocks();
 }

@@ -110,6 +110,8 @@ export const LINES = {
   sisters: ['“That was my sister’s chair. Get up.”', '“Esa silla era de mi hermana. Levántate.”', 3.4],
   illmove: ['“Go. I’ll move.”', '“Vete. Yo me muevo.”', 2.6],
   imoving: ['“Here! Look! I’m moving!”', '“¡Aquí! ¡Mírame! ¡Me estoy moviendo!”', 3],
+  inmine: ['That’s my chair.', 'Esa es mi silla.', 2.4],
+  keeps: ['“He keeps a place for everyone.”', '“A todos les guarda su lugar.”', 2.8],
   morning: ['It’s morning.', 'Ya amaneció.', 2.2],
 };
 
@@ -180,9 +182,12 @@ export const GOALS = {
   seat: ['Sit among them', 'Siéntate con ellos'],
   shears: ['Take his shears', 'Quítale las tijeras'],
   mychair: ['Back to your chair', 'Regresa a tu silla'],
+  shutit: ['Shut the door', 'Cierra la puerta'],
   oldman: ['Cut the old man loose', 'Suelta al señor'],
   rope: ['Cut the rope', 'Corta la cuerda'],
   among: ['Hide among them', 'Escóndete entre ellos'],
+  needle: ['Listen to his needle', 'Escucha su aguja'],
+  hide: ['Hide', 'Escóndete'],
 };
 
 // What holding E does there, beside the ring.
@@ -230,6 +235,7 @@ export const DO = {
   below: ['slide under', 'meterte'],
   hoist: ['untie it', 'desatarla'],
   shears: ['take them', 'agarrarlas'],
+  shutit: ['shut it', 'cerrarla'],
   oldman: ['cut', 'cortar'],
   rope: ['cut', 'cortar'],
   sewn: ['cut it open', 'cortar la costura'],
@@ -306,6 +312,8 @@ export const HINTS = {
   throws: ['Throw a bobbin with [E]. He goes to look', 'Avienta un carrete con [E]. Él va a ver', 'Throw a bobbin: round button. He goes to look', 'Avienta un carrete: botón redondo. Él va a ver'],
   cracks: ['Every strand cracks. Cut, then hide', 'Cada hebra truena. Corta y escóndete'],
   release: ['Let go of [SPACE]', 'Suelta [ESPACIO]', 'Let go of [STILL]', 'Suelta [QUIETA]'],
+  crawl: ['Stay low. [C] gets you up', 'Sigue agachada. [C] te levanta', 'Stay low. Tap twice on the left to get up', 'Sigue agachada. Toca dos veces a la izquierda para levantarte'],
+  other: ['He knows where you hid. Not there again', 'Ya sabe dónde te escondiste. Ahí no'],
   putback: ['He puts back what stands in the wrong place', 'Él acomoda lo que no está en su lugar'],
   stopped: ['The needle had stopped. Hold [SPACE]', 'La aguja ya había parado. Mantén [ESPACIO]', 'The needle had stopped. Hold [STILL]', 'La aguja ya había parado. Mantén [QUIETA]'],
   feet: ['Come out where his feet are not', 'Sal por donde no estén sus pies'],
@@ -321,7 +329,7 @@ export const UI = {
   title: ['Hold still', 'No\u00a0te muevas'], now: ['Now:', 'Ahora:'],
   load: ['Loading', 'Cargando'], ready: ['Play', 'Jugar'], pause: ['Go on', 'Seguir'], end: ['Play again', 'Otra vez'], anew: ['From the start', 'Desde el principio'],
   fail: ['It did not load. Reload the page.', 'No se pudo cargar. Recarga la página.'],
-  list: ['Chapters', 'Capítulos'], parts: { his: ['The night before', 'La noche anterior'], house: ['The television', 'La televisión'], road: ['The road', 'La carretera'], station: ['The filling station', 'La gasolinera'], crossing: ['The crossing', 'El cruce'], corn: ['The cornfield', 'El maizal'], mill: ['The mill', 'El molino'], ninth: ['The ninth post', 'El noveno poste'], back: ['The way back', 'El regreso'], fair: ['The photograph', 'La fotografía'], sender: ['Return to sender', 'Devolver al remitente'], home: ['Home', 'A casa'] },
+  list: ['Chapters', 'Capítulos'], parts: { his: ['The night before', 'La noche anterior'], house: ['The television', 'La televisión'], road: ['The road', 'La carretera'], station: ['The filling station', 'La gasolinera'], crossing: ['The crossing', 'El cruce'], corn: ['The cornfield', 'El maizal'], mill: ['The mill', 'El molino'], work: ['The workshop', 'El taller'], ninth: ['The ninth post', 'El noveno poste'], back: ['The way back', 'El regreso'], fair: ['The photograph', 'La fotografía'], sender: ['Return to sender', 'Devolver al remitente'], home: ['Home', 'A casa'] },
   ways: [['Answer the phone', 'Contesta el teléfono'], ['Don’t answer', 'No contestes']], // the big button after the two endings of the last chapter: it names the other one
   sets: ['Settings', 'Ajustes'], done: ['Done', 'Listo'], other: ['Español', 'English'],
   volume: ['Sound', 'Sonido'], bright: ['Brightness', 'Brillo'], look: ['Look speed', 'Velocidad al mirar'], invert: ['Flip up and down', 'Invertir arriba y abajo'], flashes: ['Softer lightning', 'Relámpagos suaves'],

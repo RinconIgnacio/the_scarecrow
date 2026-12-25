@@ -46,5 +46,7 @@ export async function boot(query = '', { lang = 'en' } = {}) {
   Object.defineProperty(G, 'navigator', { value: { language: lang, userAgent: 'node', maxTouchPoints: 0 }, configurable: true });
   const doc = Object.assign(new EventTarget(), { getElementById: element, createElement: make, createElementNS: (_, t) => make(t), querySelector: s => /version/.test(s) ? { content: 'node' } : element(s.replace(/^#/, '')), querySelectorAll: () => [], documentElement: new Element_(), body: new Element_(), activeElement: null, hidden: false, pointerLockElement: null, title: '' }); put({ document: doc });
   for (const k of ['warn', 'error']) { const was = console[k]; console[k] = (...a) => { const s = a.map(x => x?.stack ?? String(x)).join(' ').slice(0, 700); if (!/Multiple instances of Three|KHR_|EXT_/.test(s)) complaints.push(s); }; console[k].was = was; }
-  await import('../src/main.js'); const g = G.game; g.hand(); return g;
+  await import('../src/main.js'); const g = G.game, tick = g.tick; g.hand();
+  g.tick = dt => { const r = tick(dt); for (const [who, o] of [['her eyes', g.camera], ['her right hand', g.her?.lens], ['he', g.him?.g]]) if (o && Number.isNaN(o.matrixWorld.elements[12] + o.matrixWorld.elements[0])) complaints.push(`${who}: nowhere, in ${g.D.place?.id} ${g.D.chapter}`); return r; }; // one number that is none, and in the picture everything near her is black
+  return g;
 }

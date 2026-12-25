@@ -416,7 +416,7 @@ export class World {
     this.solid = []; for (const z of Object.values(this.zones)) z.group.traverse(o => { if (o.isMesh && o.castShadow && o.name !== 'roof') this.solid.push(o); });
   }
   strike(second) { // where the lightning stands, seen from the room you are in
-    const { x, z } = this.eye, b = this.boltLight, c = b.shadow.camera, room = x > 12 && z < 0 ? 'loft' : z > 21.2 ? 'yard' : 'hall';
+    const { x, z } = this.eye, b = this.boltLight, c = b.shadow.camera, room = this.sunny || this.night > .5 || z > 21.2 ? 'yard' : x > 12 && z < 0 ? 'loft' : 'hall'; /* sun and moon belong to the yard, also while she still stands in the door */
     const [mid, way, half] = { hall: [V(0, 3, 1), second ? V(-.82, -.25, .4) : V(.84, -.25, .46), 21], loft: [V(16.6, 3, -6.5), second ? V(-.9, -.34, .1) : V(-.9, -.8, -.12), 8], yard: [V(0, 2, 36), this.sunny ? this.sun.clone().negate() : this.night > .5 ? MOON.clone().negate() : second ? V(-.8, -.34, -.3) : V(.8, -.32, -.5), 23] }[room];
     way.normalize(); b.target.position.copy(mid); b.position.copy(mid).addScaledVector(way, -46); Object.assign(c, { left: -half, right: half, top: half * .8, bottom: -half * .8, near: 1, far: 92 }); c.updateProjectionMatrix(); b.updateMatrixWorld(); b.target.updateMatrixWorld(); b.shadow.needsUpdate = true;
     if (room === 'hall') { this.mask.visible = true; for (const o of this.solid) o.castShadow = false; }
