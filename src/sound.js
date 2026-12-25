@@ -6,7 +6,8 @@ const COUNTS = { step: 6, grit: 6, cloth: 4, inhale: 2, exhale: 2, gasp: 2, mang
   dingoff: 2, crush: 2, slow: 2, tik: 3, star: 2, bonnet: 2, dead: 2, springs: 2, chime: 4, hazard: 2, rock: 3, rear: 2, post: 3,
   leaf: 6, stalk: 3, husk: 3, burst: 2, thread: 2, wire: 2,
   racket: 4, bounce: 2, flicker: 2, heavy: 4, ringtap: 4, whisper: 4,
-  powder: 2, plank: 2, rattle: 3, pops: 4, mask: 2, lifted: 3, feels: 3, kidin: 2, kidout: 2, kidgasp: 2 };
+  powder: 2, plank: 2, rattle: 3, pops: 4, mask: 2, lifted: 3, feels: 3, kidin: 2, kidout: 2, kidgasp: 2,
+  pat: 3, rag: 2, strand: 3, cotton: 4 };
 export const SHOTS = [...Object.entries(COUNTS).flatMap(([n, k]) => Array.from({ length: k }, (_, i) => n + i)),
   'heart', 'shriek', 'wingopen', 'scrape', 'doorjam', 'latch', 'hinge', 'lever', 'poweron', 'poweroff', 'button', 'tick', 'gate', 'shutterup', 'metal', 'box', 'sew', 'drop', 'sting', 'smash', 'last', 'fallair', 'lift', 'crunch',
   'relayoff', 'moth', 'sag', 'nozzleoff', 'strawfall', 'starter', 'hammer', 'train',
@@ -14,15 +15,17 @@ export const SHOTS = [...Object.entries(COUNTS).flatMap(([n, k]) => Array.from({
   'windoff', 'windon', 'dragged', 'garrote', 'padlock', 'unlock', 'chainfall', 'gateopen',
   'clap', 'tubeoff', 'tubeon', 'newon', 'fuse', 'tubeburst', 'cartonknock', 'cartondown', 'cartontear', 'chimegrab', 'chimecrush', 'brim', 'ringfall', 'ringspin', 'clawring', 'please', 'cushion', 'wrapped', 'slipper',
   'lid', 'ball', 'upsteps', 'hush', 'laugh', 'applause', 'lampfalls', 'undercloth', 'caught', 'boylaugh', 'boyno', 'blows', 'tray',
-  'ringoff', 'pickup', 'hangup', 'fanjam', 'plugdrop', 'dawnbird'];
+  'ringoff', 'pickup', 'hangup', 'fanjam', 'plugdrop', 'dawnbird',
+  'hishum0', 'hishum1', 'hishum2', 'hishum3', 'hishum4', 'tock', 'tockdull', 'tockwood', 'tocklast', 'knocktwo', 'knockone', 'snip', 'palmseat', 'bite', 'bobbin', 'rip', 'hoist', 'shearsfall', 'oldshout'];
 export const LOOPS = ['rain', 'rainout', 'wind', 'gale', 'building', 'motor', 'lamps', 'near', 'breath', 'hisbreath', 'dread', 'sewing',
   'blower', 'drums', 'engine', 'driving', 'gravel', 'crickets', 'humming', 'radio', 'bell', 'rainvan',
   'felt', 'keys', 'shake', 'wagons', 'bing', 'lull',
   'corn', 'cornnear', 'wade', 'rush', 'fan',
   'tennis', 'tube', 'chimes', 'porchswing', 'donbreath', 'ringroll',
   'organ', 'fair', 'ride', 'pinwheel', 'kidbreath', 'arc', 'redroom',
-  'phonebell', 'line'];
-const WIDE = new Set(['rain', 'rainout', 'wind', 'gale', 'building', 'lamps', 'dread', 'crickets', 'rainvan', 'felt', 'shake', 'lull', 'corn', 'cornnear', 'fair']); // mono files: a second reader half a loop later fills the other ear
+  'phonebell', 'line',
+  'shaft', 'carding', 'chord0', 'chord1', 'birds'];
+const WIDE = new Set(['rain', 'rainout', 'wind', 'gale', 'building', 'lamps', 'dread', 'crickets', 'rainvan', 'felt', 'shake', 'lull', 'corn', 'cornnear', 'fair', 'chord0', 'chord1', 'birds']); // mono files: a second reader half a loop later fills the other ear
 // Echo of each room. first: ms to the first walls. fall: seconds to -60 dB. dark: Hz left at the start and at the end. ring: Hz that hang on in sheet metal. level: against the dry sound
 const ROOMS = {
   office: { first: [4, 7, 9, 13], fall: .32, dark: [4200, 1500], level: .4 },

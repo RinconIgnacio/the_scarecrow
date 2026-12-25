@@ -22,7 +22,7 @@ npm start            # abre http://127.0.0.1:8124
 - `http://127.0.0.1:8124/?part=house&at=2` empieza a media historia. Las partes están en la tabla de abajo.
 - Antes de subir algo: `npm install` una sola vez y después `npm test`.
 - `main` es lo que se juega en la página pública. Trabaja en una rama y abre un pull request. Nunca `push --force`.
-- Ya en obra, para no hacerlo dos veces: el taller debajo del molino (`src/work*.js`), el capítulo final en casa de Inés (`src/home*.js`) y una tarde antes de la primera noche.
+- Ya en obra, para no hacerlo dos veces: el taller debajo del molino (entre `mill` y `ninth`) y una tarde antes de la primera noche (antes de `his`).
 - El juego anterior sigue en el historial de `main`.
 
 ## Start
@@ -37,7 +37,7 @@ On a Mac a double-click on `Play.command` starts it too. The version number stan
 
 W A S D walk, SHIFT run, C crouch, E use, SPACE hold still. On a touch screen: left thumb walks, right thumb looks, buttons for the rest. The menu also has volume, mouse, brightness, no flashes, Spanish, and **He hears you**: with the microphone on, a loud noise in the player's own room is a noise in hers (`src/hears.js`; only the loudness is read, on the page itself, and nothing is kept or sent).
 
-The browser remembers the scene she is in. Next time the menu says **Go on**, and **From the start** begins again. **Chapters** in the menu starts any of the eleven parts. Links with `?part` or `?at` neither read nor change what is remembered.
+The browser remembers the scene she is in. Next time the menu says **Go on**, and **From the start** begins again. **Chapters** in the menu starts any of the twelve parts. Links with `?part` or `?at` neither read nor change what is remembered.
 
 **Night shift** in the menu is the mill without a story and without an end, and the number behind it is her best night: how many boxes she got out. See below.
 
@@ -58,6 +58,7 @@ The browser remembers the scene she is in. Next time the menu says **Go on**, an
 | `back` | 1 | The road back. Two coats hang in the mirror and only one of them is a coat |
 | `fair` | 4 | Sixty years earlier, 1928. The night of the village fair, a girl of ten and her little brother. Everybody holds still for a photograph, and he stands in the last row. What she promised him that night is why there are couriers |
 | `sender` | 1 | La Última again. Return to sender |
+| `home` | 3½ | The next night, the courier's own flat. The lamp in the hall burns only while something moves, and there is one coat too many on the rack. Then the telephone rings. Two endings: answer it, or let it ring |
 
 ## The night shift
 
@@ -95,7 +96,7 @@ Every death in the same scene makes that scene a little kinder: longer breath, l
 |---|---|
 | `src/main.js` | The page: menu, loop, which places there are |
 | `src/director.js` | Runs a scene: waits, walks, looks, fades, checkpoints, travel from one place to the next |
-| `src/his.js`, `house.js`, `road.js`, `station.js`, `crossing.js`, `corn.js`, `mill.js`, `ninth.js`, `back.js`, `fair.js`, `sender.js` | The eleven parts, each scene a generator that reads like a script |
+| `src/his.js`, `house.js`, `road.js`, `station.js`, `crossing.js`, `corn.js`, `mill.js`, `ninth.js`, `back.js`, `fair.js`, `sender.js`, `home.js` | The twelve parts, each scene a generator that reads like a script |
 | `src/shift.js` | The night shift: the same mill, box after box, until he gets her |
 | `src/kill.js` | How he kills her, the death picture, the way back in |
 | `src/kept.js` | Whom he has killed he keeps: her own body on a cross or on the rail, whose head only turns while nobody looks |
@@ -114,7 +115,7 @@ Every death in the same scene makes that scene a little kinder: longer breath, l
 | `src/ui.js`, `lines.js`, `style.css` | Words on the glass. The look is written down in `DESIGN.md` |
 | `art/`, `tools/build-*` | How models, pictures and sounds are made |
 
-`BUILD.md` is the contract between the parts. `HOUSE.md`, `STATION.md`, `CROSSING.md`, `CORN.md`, `NINTH.md` and `FAIR.md` are the briefs those chapters were built from.
+`BUILD.md` is the contract between the parts. `HOUSE.md`, `STATION.md`, `CROSSING.md`, `CORN.md`, `NINTH.md`, `FAIR.md` and `HOME.md` are the briefs those chapters were built from.
 
 ## Checks
 

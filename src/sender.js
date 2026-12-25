@@ -1,8 +1,9 @@
 import * as T from 'three';
-import { D, V, around, bed, camera, clamp, cut, ear, ease, eyes, face, fade, flash, fresh, from, go, goal, hands, her, him, hint, lerp, mercy, over, player, push, say, sound, start, stop, tells, turnTo, use } from './director.js';
+import { D, V, around, bed, camera, clamp, cut, ear, ease, eyes, face, fade, flash, fresh, from, go, goal, hands, her, him, hint, lerp, mercy, over, player, push, say, sound, start, stop, tells, travel, turnTo, use } from './director.js';
 import { Ghost, Motes } from './ghost.js';
 import { Gran, Thanks } from './gran.js';
 import { mine } from './his.js';
+import { home } from './home.js';
 import { clasp, dies, kill, loose } from './kill.js';
 import { PI, Pile, air } from './kit.js';
 import { dice } from './load.js';
@@ -19,7 +20,7 @@ const { hypot, sin, cos, atan2 } = Math, EYES = 2.16, SLOW = 1.5, STEP = 2.35; /
 /** Where the van stops, where she stands under her lamp, her door, where he stands at the side window and where his face is then, the back of the van. */
 const STOP = [1.7, 0], SHE = [1.2, -7.5], DOOR = [3.45, -9.62], SIDE = [.02, -1.3], PANE = V(.60, 1.63, -1.30), REAR = [1.7, 1.2, 2.7], GLARE = [.92, 1.55, -1.15]; // where the light on his face comes from: any lower and the window sill burns
 const IN = [[42, 25.4], [28, 25.2], [14, 24.7], [6.4, 21.4], [2.7, 15.6], [1.7, 8.5], STOP], OUT = [STOP, [1.9, -2.6], [3.7, -5.3], [7.2, -5.2], [9.6, -1.6], [9.7, 4.5], [8.8, 11]];
-const GRAVES = [[8.3, 21.3, .2], [10.1, 20.9, .1]], MORNING = [8.9, 21.2, .12], LEFT = [3.6, 8.8], GAP = [2.0, 8.8]; // under the sign: x, z, which way they look. LEFT: where he stands behind the last words, GAP: where he stands all at once before
+const GRAVES = [[8.3, 21.3, .2], [10.1, 20.9, .1]], MORNING = [8.9, 21.2, .12], GAP = [2.0, 8.8], BELL = [1, 1.4, -12]; // under the sign: x, z, which way they look. GAP: where he stands all at once. BELL: the telephone in the shop
 /** near: he would see it if she moved. dark: he walks where no lamp sees him. engine: it runs. gone: he is, and the crickets know it first. rise: how high he is above the ground */
 const now = {}, sensors = station.sensors, at = [0, 1.4, 0], P = V(), roll = dice(31);
 let world, gran, thanks, teo, prey, motes, stakes, gold;
@@ -135,10 +136,9 @@ function* morning() {
   D.chapter = 4; stage(4); van.out(); teo.g.visible = false; now.engine = 0; world.van(0); world.vanAt(90, 26, PI / 2); eyes.u.black.value = 1; sensors.told.fill(0); world.window(0); world.dawn = 1; D.showHer = { x: 0, z: 0, yaw: 0 }; /* nobody's arms in this picture */ D.dread = 0; D.fear = D.fearGoal = 0; D.taught = false; hands(false); const [x, z, yaw] = MORNING; thanks.g.visible = true; thanks.g.position.set(x, world.high(x, z), z); thanks.g.rotation.y = yaw;
   const p = V(x + 1.5, 1.35, z + 4.6), q = V(x + .5, 1.42, z + 2.5); player.x = p.x; player.z = p.z; player.cine = { pos: p.clone(), look: V(x + .28, 1.3, z), fov: 40 }; also(over(12, k => { player.cine.pos.lerpVectors(p, q, ease(k)); })); him.show(false); him.shine = 0; yield 1; yield fade(0, 2.4); yield 1.8;
   // The wind gets up, and she waves
-  now.wind = 1; ear('gale', { vol: .5 }); also(over(1.8, k => { thanks.wind = ease(k); })); yield 1.1; ear('chime', { at: [x, 1.6, z], vol: 1, near: 5 }); yield 1.5; ear('chime', { at: [x, 1.6, z], vol: .8, near: 5 }); /* and whoever looks away from her hand now is not alone with her */ him.show().at(...GAP, atan2(q.x - GAP[0], q.z - GAP[1])).be('stand', 5, true); him.target = q; yield 1.9; him.shine = 1; ear('knuckle', { vol: .8 }); yield .55; ear('drop', { vol: .9 }); yield fade(1, .12); now.wind = 0; yield 1.2;
-  ui.card(true); yield 3.6; ui.card(false); D.state = 'end'; ui.menu('end', { seconds: D.played, deaths: D.deaths }); document.exitPointerLock?.();
-  // She goes on waving beside the last words, and in the mist behind her stands who put her there
-  player.cine = { pos: q, look: V(x - .8, 1.3, z), fov: 40 }; now.wind = .4; thanks.wind = .7; him.show().at(...LEFT, atan2(q.x - LEFT[0], q.z - LEFT[1])).be('stand', 5, true); him.target = q; him.shine = 1; yield fade(0, 3); yield () => false;
+  now.wind = 1; ear('gale', { vol: .5 }); also(over(1.8, k => { thanks.wind = ease(k); })); yield 1.1; ear('chime', { at: [x, 1.6, z], vol: 1, near: 5 }); yield 1.5; ear('chime', { at: [x, 1.6, z], vol: .8, near: 5 }); /* and whoever looks away from her hand now is not alone with her */ him.show().at(...GAP, atan2(q.x - GAP[0], q.z - GAP[1])).be('stand', 5, true); him.target = q; yield .8;
+  // A telephone, in the dark shop. He listens to it as well. Then it stops, and he looks back
+  now.rings = .5; yield 1.1; him.target = V(...BELL); yield 1.1; now.rings = 0; ear('ringoff', { at: BELL, vol: .5, near: 9 }); yield 1.2; him.target = q; yield .5; him.shine = 1; ear('knuckle', { vol: .8 }); yield .55; ear('drop', { vol: .9 }); yield fade(1, .12); now.wind = 0; him.show(false); now.rings = .5; yield .8; now.rings = 0; yield 1; yield* travel(home, 0);
 }
 
 // ---------- what he does to her here ----------------------------------------------------------------------------------------------------------------------------------------------
@@ -158,7 +158,7 @@ function* pulls() {
 
 export const map = lot(STOP);
 export const place = {
-  id: 'sender', needs: [Gran.needs, Thanks.needs, Teo.needs, van.needs, { tex: ['c-wood', 'c-wood_n'] }], uses: [station], map, scenes: [arrives, stands, eats, holds, morning], stage, tick, bodies: [], echo: { lot: 'yard' }, now, sensors, get van() { return van; }, get teo() { return teo; }, get gran() { return gran; }, get thanks() { return thanks; },
+  id: 'sender', needs: [Gran.needs, Thanks.needs, Teo.needs, van.needs, { tex: ['c-wood', 'c-wood_n'] }], uses: [station], map, get next() { return [home]; }, scenes: [arrives, stands, eats, holds, morning], stage, tick, bodies: [], echo: { lot: 'yard' }, now, sensors, get van() { return van; }, get teo() { return teo; }, get gran() { return gran; }, get thanks() { return thanks; },
   kept: () => [cross(2.9, -7.9, 1.7, 0), cross(-.7, -8.1, 1.7, 0), cross(5.7, -4.2, 1.7, 0)], spot: { catch: at, get start() { return station.spot.start; } }, starts: [0, 1, 2, 3, 4].map(() => [STOP[0] - .4, STOP[1] - 1.25, 0]),
   build(assets) {
     world = this.world = station.world; van.build(assets); teo = van.mate(assets); gran = new Gran(assets); thanks = new Thanks(assets); prey = new Ghost(gran.g, 1.15); motes = new Motes(world.scene); gold = new T.Mesh(new T.TorusGeometry(.0092, .0017, 8, 28), new T.MeshStandardMaterial({ color: 0xd9a84e, metalness: .55, roughness: .28, emissive: 0x2a1b06 })); gold.position.set(-.0173, -.0463, .0045); gold.quaternion.setFromUnitVectors(V(0, 0, 1), V(-.75, -.66, .05).normalize()); gold.scale.z = 1.7; /* the old man's ring, half way down a claw */ stakes = new T.Group(); const wood = new Pile(); for (const [x, z, yaw] of GRAVES) { const s = sin(yaw), c = cos(yaw), X = x - s * .16, Z = z - c * .16; wood.box(X, 1.1, Z, .1, 2.2, .1); wood.bar([X - c * .8, HANG.bar, Z + s * .8], [X + c * .8, HANG.bar, Z - s * .8], .05); }
@@ -166,14 +166,14 @@ export const place = {
   },
   /** Everything that is ever seen, so its shaders are made before anybody plays. */
   show(on) { gold.visible = gran.g.visible = thanks.g.visible = stakes.visible = on; if (on) him.at(.1, -2, 0); else van.out(); },
-  reset() { sight(false); gold.visible = false; prey.wild.value = 0; now.hugs = false; now.wind = 0; him.hand = him.face = null; her.reach(null, 0); van.out(); },
+  reset() { sight(false); gold.visible = false; prey.wild.value = 0; now.hugs = false; now.wind = now.rings = 0; him.hand = him.face = null; her.reach(null, 0); van.out(); },
   leave() { this.reset(); him.show(false); gran.g.visible = thanks.g.visible = stakes.visible = teo.g.visible = her.body.visible = false; station.woman.g.visible = true; world.dawn = 0; world.van(0); },
   /** Two more under her sign. She waves at whoever comes next. */
   grave() {
     this.reset(); stage(1); van.out(); world.vanAt(90, 26, PI / 2); world.window(.55); world.sign(1); sensors.told.fill(0); sensors.told[1] = 1; world.lamp(1, 1); stakes.visible = true; gran.wave = 1; gran.still = false; gran.look(null); const [[x, z, yaw], [tx, tz, tyaw]] = GRAVES; world.scene.add(teo.g); teo.g.visible = true; teo.be('stiff', 5, true); teo.shakes = 0; hangs(tx, tz, tyaw); her.body.visible = true; her.stand(1); her.sack(1); her.alive(0); her.body.position.set(x, HANG.lift, z); D.showHer = { x, z, yaw }; eyes.u.sack.value = 0; him.show(false);
     const a = V(10.4, 1.32, 26.3), b = V(10.4, 1.38, 25.3); /* the old woman stands between the two of them, far away */ player.x = a.x; player.z = a.z; player.cine = { pos: a.clone(), look: V(11.25, 1.62, 20), fov: 48, lamp: { pos: V(6.4, .5, 25), to: V(9.2, 1.4, 21), k: .10 } }; also(over(14, k => { player.cine.pos.lerpVectors(a, b, ease(k)); })); start(function* () { yield 2.2; him.show().at(11.25, 19.3, -.05).be('stand', 5, true); him.shine = 0; him.target = camera.position; yield .5; ear('knuckle', { at: him.where('head'), vol: 1 }); him.shine = 1; him.want({ cock: 18 }, 4); ear('rasp', { at: him.where('head'), vol: .8 }); }());
   },
-  air() { const quiet = D.chapter > 0 && D.chapter < 4 && !now.gone; bed('crickets', quiet || D.his ? 0 : .4, { fade: quiet ? .06 : 1.5 }); bed('wind', D.his ? .3 : .08 + .5 * (now.wind ?? 0)); bed('engine', now.engine * .7, { fade: .25 }); bed('driving', van.seated ? clamp(van.speed / 12, 0, 1) * .6 : 0, { fade: .3 }); bed('hisbreath', D.his ? .3 : 0, { fade: .8 }); },
+  air() { const quiet = D.chapter > 0 && D.chapter < 4 && !now.gone; bed('crickets', quiet || D.his ? 0 : .4, { fade: quiet ? .06 : 1.5 }); bed('wind', D.his ? .3 : .08 + .5 * (now.wind ?? 0)); bed('engine', now.engine * .7, { fade: .25 }); bed('driving', van.seated ? clamp(van.speed / 12, 0, 1) * .6 : 0, { fade: .3 }); bed('hisbreath', D.his ? .3 : 0, { fade: .8 }); bed('phonebell', now.rings ?? 0, { at: BELL, near: 9, fade: .03 }); },
   ground: station.ground, find: () => null, draw(dt) { station.draw(dt); if (D.his) { mine().update(dt, player.vx * .72, player.vz * .72); prey.update(dt); } },
 };
 export { place as sender };

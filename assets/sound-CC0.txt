@@ -192,3 +192,21 @@ HOME
 phonebell, ringoff, line, fan, dawnbird: synth only
 pickup, hangup: gokalp_gonen 640602 · animationIsaac 234119 (synth)    plugdrop: gokalp_gonen 640602 · Sclolex 210573 (synth)
 fanjam: black_trillium 869018 · lreeve 862893 · pickanothername 592588 · gokalp_gonen 640602 (synth)
+
+THE WORKSHOP
+hishum (the waltz is our own): Male Breathing Slow, Kodack 271045, for the breath between the phrases; the voice is made in code (synth)
+tock, tockdull, tocklast: black_trillium 869018 (synth)    tockwood: black_trillium 869018 · gokalp_gonen 640602 (synth)
+knocktwo: Wooden door knock, 775noise, https://freesound.org/people/775noise/sounds/494569/ (synth)    knockone: 775noise 494569 · black_trillium 869018 (synth)
+snip: Scissor Foley Snips and Cuts 9, CVLTIV8R, https://freesound.org/people/CVLTIV8R/sounds/800082/ (synth)
+pat: gokalp_gonen 640602 · Sclolex 210573 (synth)    palmseat: mf_gloom 517849 · black_trillium 869018 · 6polnic 231438 (synth)
+bite: Stretch - Medium, NearTheAtmoshphere, https://freesound.org/people/NearTheAtmoshphere/sounds/676987/ · Dakenber 845992 · Thread passing through plastic, idabrandao, https://freesound.org/people/idabrandao/sounds/383077/ (synth)
+rag: dynamique 554561 · A squeak from HELL, Beetlemuse, https://freesound.org/people/Beetlemuse/sounds/532450/
+bobbin: gokalp_gonen 640602 · black_trillium 869018 · Wooden Wheeled Cart Rolling On Wooden Surface, Sonicquinn, https://freesound.org/people/Sonicquinn/sounds/518790/
+rip: FabricRipping2Stereo, SomewhatImmoral, https://freesound.org/people/SomewhatImmoral/sounds/688081/ · Dakenber 845992 (synth)
+strand: Snapping Plants, RICHERlandTV 697264 · bones, LamaMakesMusic 403646 · 6polnic 231438 · Dakenber 845992 (synth)
+hoist: chain being pulled on ratchet pulley, pnwheeler, https://freesound.org/people/pnwheeler/sounds/832096/ · Sclolex 210573 · black_trillium 869018 · Beetlemuse 532450 · Hitting a Pipe with a Hammer, brittmosel, https://freesound.org/people/brittmosel/sounds/530216/ · door latch metal open close rattly, kyles, https://freesound.org/people/kyles/sounds/450156/ · 6polnic 231438 (synth)
+shearsfall: 11-Scratching wood, 16HPanskaZavadovsky_Igor 498508 · black_trillium 869018 · brittmosel 530216 (synth)
+cotton: Blanket noises d7s(2), dark7string, https://freesound.org/people/dark7string/sounds/660155/ (synth)
+oldshout: Man frightened yelling, EricSueiro, https://freesound.org/people/EricSueiro/sounds/220818/ · Old Man or Middle-aged Man's Struggled Breathing, sickfin 711359 (synth)
+shaft: dynamique 554561 · Sclolex 210573 · peridactyloptrix 218163 (synth)    carding: Spinning wheel for wool, Vrymaa, https://freesound.org/people/Vrymaa/sounds/785157/ · Sclolex 210573 (synth)
+chord0, chord1: synth only    birds: Patricio_San 807590 (synth)

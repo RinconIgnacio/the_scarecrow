@@ -26,7 +26,7 @@ export function route(bends, long) {
 export const { bend, light } = route(BENDS, LONG);
 const p = V(), map = makeMap({ ROOM: { cab: { x0: -9, x1: 9, z0: -9, z1: 9, h: 2 } } });
 const HOLDS = Object.fromEntries(Object.entries({ f: 14, o: -6, e: 58, w: 10, c: .5, s: 0, u: 4 }).flatMap(([k, v]) => [[k + 'L', v], [k + 'R', v]])); // both arms round the old man, whatever his wings do
-export const now = { lane: 0, gap: 1.15, edge: LEFT, side: 0, noise: 0, hush: false, off: false }; // lane: where she drove when he came into sight, and there he stands. gap: how far she has to be from it, in metres. edge: how far to the left she gets, and past him that is only as far as his arm. side: he goes by on her right (1) or her left (-1). noise: how loud the radio hisses, and hush: it is dead. off: the van stands
+export const now = { lane: 0, gap: 1.15, edge: LEFT, side: 0, noise: 0, hush: false, off: false, another: false }; // lane: where she drove when he came into sight, and there he stands. gap: how far she has to be from it, in metres. edge: how far to the left she gets, and past him that is only as far as his arm. side: he goes by on her right (1) or her left (-1). noise: how loud the radio hisses, and hush: it is dead. off: the van stands
 let world, tar, glow, load, stake, glass, way = 0, off = 0, nose = 0, pace = 1, up = false; // load: the old man in his blanket. pace: how fast it all goes by. up: he is in the air
 
 // The lights of the mill in a world of their own, so that he keeps his shaders. The road lights itself
@@ -52,7 +52,7 @@ export function lantern(scene) {
 export function sits(m = 0) {
   way = m; off = nose = 0; pace = 1; tar.bend = 0; him.show(false); glass?.on(false); stake.visible = false; world.head.distance = 60; Object.assign(now, { lane: 0, gap: 1.15, edge: LEFT, side: 0, noise: 0, hush: false, off: false }); Object.assign(D, { torch: 0, storm: 0, stormGoal: 0, sacked: false, taught: false, dread: .15, glow: .07 }); world.face.position.set(.2, 1.58, -.25); /* on her hands */ tar.yaw = 0; tar.lights(1); world.head.intensity = 80; van.sit(world.scene, 0, 0, Math.PI, 1.55); van.speed = FAST;
 }
-function stage(n) { D.chapter = n; ui.rule(false); sits(n ? WAITS[1].at - 110 : 0); her.body.visible = false; }
+function stage(n) { D.chapter = n; ui.rule(false); sits(n === 1 ? WAITS[1].at - 110 : 0); now.another = n === 2; her.body.visible = false; }
 
 /** While she calls for help he goes over her with the old man in his arms, and comes down where that one light burns. The same way as she does. */
 function* flies() {
@@ -64,9 +64,13 @@ function* flies() {
   }); him.show(false); up = load.visible = false;
 }
 
+/** The lamp of the radio goes with the voice. And before it clicks off, somebody there breathes */
+const speaks = s => { let t = 0; return dt => { const on = (t += dt) <= s; van.cab.radio = on ? .55 + .45 * Math.abs(Math.sin(D.time * 9.1) * Math.sin(D.time * 3.7)) : .25; return !on; }; };
+function* breath(s) { yield s; ear('rasp', { vol: .25, muffle: 1400 }); }
+
 function* drive() {
   start(function* () { yield fade(0, 1.8); }()); yield 1.4; goal('light'); hint('steer', 2.4);
-  yield 1.8; van.cab.radio = .5; ear('speaker', { vol: .5 }); say('callin'); yield .6; yield* flies(); hint('steer', 3); /* not across him */ yield .4; ear('speaker', { vol: .7 }); say('cant'); let t = 0; yield dt => { van.cab.radio = .55 + .45 * Math.abs(Math.sin(D.time * 9.1) * Math.sin(D.time * 3.7)); return (t += dt) > 4.5; }; van.cab.radio = .25;
+  yield 1.8; van.cab.radio = .5; ear('speaker', { vol: .5 }); say('callin'); yield .6; yield* flies(); hint('steer', 3); /* not across him */ yield .4; ear('speaker', { vol: .7 }); say('cant'); start(breath(3.2)); yield speaks(4.5);
   // The first one gets no more than a look and a gust
   start(function* () { const [first] = WAITS; yield () => way > first.at - 34; yield dt => { player.yaw += around(clamp(player.yawTo(him.x, him.z) * .55, -.42, 0) - player.yaw) * (1 - Math.exp(-2.6 * dt)); return way > first.at - 1; }; ear('wind', { at: [him.x, 1.5, 0], vol: .55 }); yield over(1.1, (k, dt) => { player.yaw += around(-player.yaw) * (1 - Math.exp(-3 * dt)); }); }());
   yield () => way > WAITS[0].at + 14; yield* rounds();
@@ -87,6 +91,13 @@ function* rounds() {
   yield dt => { player.yaw += around(clamp(player.yawTo(him.x, him.z), -1.3, 1.45) - player.yaw) * (1 - Math.exp(-9 * dt)); return left() < -1.5; }; now.side = 0; D.glow = .07; D.fearGoal = .15; yield over(.8, (k, dt) => { player.yaw += around(-player.yaw) * (1 - Math.exp(-5 * dt)); }); now.hush = false; now.noise = 0; cab.radio = .25; ear('speaker', { vol: .6 });
   yield () => way > LONG - 78; goal(null); yield fade(1, 1.7); yield* travel(station, 0);
 }
+/** The end for whoever answered the telephone: the same van, the same voice, and two coats in the back. Reached only out of home.js */
+function* another() {
+  D.chapter = 2; if (fresh(2)) stage(2); const { cab } = van; cab.coats = 2; yield .4; start(function* () { yield fade(0, 1.2); }()); yield 1.6; ear('speaker', { vol: .8 }); say('thengo'); start(breath(3.2)); yield speaks(3.2); yield .8; goal('mill'); yield 1.4; ui.rule(true); ear('thread', { vol: .5 }); yield 2.4; yield fade(1, .12); goal(null); ui.rule(false); yield .6;
+  ui.card(true); yield 3.6; ui.card(false); D.state = 'end'; ui.menu('end', { seconds: D.played, deaths: D.deaths, said: true }); document.exitPointerLock?.();
+  // She drives on behind the last words. In the mirror the second coat lifts its hat
+  yield fade(0, 3); yield 4; ear('creak', { vol: .5, muffle: 1800 }); yield over(3, k => { cab.wakes = ease(k); cab.eyes = .8 * ease(clamp(k * 2 - 1, 0, 1)); }); yield () => false;
+}
 /** He does not step aside for a van either. For one second nothing happens at all, and then he closes his arms. */
 function* stands() {
   const h = loose(66), { x, y, z } = h.pos, at = x - .04 /* right before her, or the mirror hides his face */, light = world.face; now.off = true; van.speed = D.zoom = D.glow = 0; up = load.visible = false; him.hand = him.face = null; him.at(at, -1.66, 0).be('crow', 9, true).show(); him.want({ watch: 1, nod: 4, crane: 14 }, 60); Object.assign(him.now, him.goal); him.calm = 1; him.shine = 1; him.target = h.pos;
@@ -103,7 +114,7 @@ export function rolls(dt, s, b, pull = .014, far = null) {
   glow.uAt.value.set((right - off) * k, 1.7 + 3.4 * k, -ahead * k); glow.uBig.value = 17 * k; glow.uNear.value = 1 - soft(ahead, 70, 330);
 }
 function tick(dt) {
-  if (glass.flying) glass.flies(dt); if (!van.seated || now.off) return; const b = bend(way), [first, last] = WAITS, w = up ? null : WAITS.find(o => way > o.at - 86 && way < o.at + 9), hers = w === last; pace += ((hers && w.at - way < 2.6 && w.at - way > -1.3 && Math.abs(now.lane - off) > now.gap ? .16 : hers ? now.gap - .15 : 1) - pace) * (1 - Math.exp(-15 * dt)); /* past him it takes as long as it feels. After a death he comes a little slower */
+  if (glass.flying) glass.flies(dt); if (!van.seated || now.off) return; if (now.another) { him.show(false); return rolls(dt, van.steer(dt), 0); /* no bend, no light ahead, nobody at the road */ } const b = bend(way), [first, last] = WAITS, w = up ? null : WAITS.find(o => way > o.at - 86 && way < o.at + 9), hers = w === last; pace += ((hers && w.at - way < 2.6 && w.at - way > -1.3 && Math.abs(now.lane - off) > now.gap ? .16 : hers ? now.gap - .15 : 1) - pace) * (1 - Math.exp(-15 * dt)); /* past him it takes as long as it feels. After a death he comes a little slower */
   rolls(dt, van.steer(dt), b, way < first.at ? .014 : hers ? 0 : -.045 * (off + .35) /* so that she is in her lane when he comes into sight, with a metre and a half on either side */, light(way)); if (up) return; const { head } = world; head.distance = hers ? 130 : 60; if (!w) { if (him.g.visible) him.show(false); head.intensity = 80; now.edge = LEFT; return; }
   if (!him.g.visible) { now.lane = hers ? clamp(off, -1.5, -.35) : 0; if (hers) now.edge = now.lane - 1.7; him.be('crow', 5, true).show(); him.shine = 0; him.calm = 1; him.target = him.hand = him.face = null; }
   const d = w.at - way, far = Math.max(0, d), x = now.lane - off, wide = hers && Math.abs(x) > now.gap ? lerp(x, Math.sign(x) * Math.max(Math.abs(x), 1.75), soft(8 - d, 0, 5)) : x; /* he needs room to bend down to her */ him.at(w.x + wide + b / 260 * far * far, -d, w.yaw); if (now.side) goesBy(d);
@@ -117,7 +128,7 @@ function goesBy(d) {
 }
 
 export const road = {
-  id: 'road', needs: [Road.needs, van.needs, Sets.needs, { tex: ['c-wood', 'c-wood_n'] }], next: [station], map, get spot() { const [r, f] = light(way); return { light: [r - off, 5 + f * .1, -f] }; /* over the light, not on it */ }, starts: [[0, 0, 0], [0, 0, 0]], scenes: [drive, rounds], stage, tick, bodies: [], death: stands, kept: n => n ? [-78, -92, -64].map(m => beside(WAITS[1].at + m)) : [], echo: { cab: 'office' }, now, get van() { return van; }, get far() { return { way, off }; }, get tar() { return tar; }, get glow() { return glow; }, get load() { return load; },
+  id: 'road', needs: [Road.needs, van.needs, Sets.needs, { tex: ['c-wood', 'c-wood_n'] }], next: [station], map, get spot() { const [r, f] = light(way); return { light: [r - off, 5 + f * .1, -f] }; /* over the light, not on it */ }, starts: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], scenes: [drive, rounds, another], last: 2 /* nothing comes after it */, stage, tick, bodies: [], death: stands, kept: n => n === 1 ? [-78, -92, -64].map(m => beside(WAITS[1].at + m)) : [], echo: { cab: 'office' }, now, get van() { return van; }, get far() { return { way, off }; }, get tar() { return tar; }, get glow() { return glow; }, get load() { return load; },
   build(assets) { this.world = world = new Dark(); tar = new Road(assets); world.scene.add(tar.g); glow = lantern(world.scene); van.build(assets); glass = windscreen(renderer, van.cab, camera); load = new Sets(assets).bundle; world.scene.add(load); /* the same old man in the same blanket */
     const wood = new Pile(); wood.box(0, 1.1, -.16, .1, 2.2, .1); wood.bar([-.8, HANG.bar, -.16], [.8, HANG.bar, -.16], .05); stake = new T.Mesh(wood.geometry(), new T.MeshStandardMaterial({ map: assets.tex['c-wood'], normalMap: assets.tex['c-wood_n'], color: 0x8d877c, roughness: .95 })); stake.castShadow = stake.receiveShadow = true; stake.visible = false; world.scene.add(stake); },
   /** Everything that is ever seen, so its shaders are made before anybody plays. */

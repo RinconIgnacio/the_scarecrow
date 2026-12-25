@@ -91,13 +91,26 @@ export const LINES = {
   // The night after, in her own flat
   nextnight: ['The next night.', 'La noche siguiente.', 3],
   onlysees: ['It only sees what moves.', 'Solo ve lo que se mueve.', 2.8],
-  nomore: ['No more boxes.', 'Ni una caja más.', 2.4],
+  nomore: ['No more boxes.', 'Se acabaron las cajas.', 2.4],
   bulb: ['That lamp again.', 'Otra vez ese foco.', 2.4],
   firstnight: ['“Hello? It’s my first night. Can I go home now?”', '“¿Bueno? Es mi primera noche. ¿Ya me puedo ir a casa?”', 4.4],
   onemore: ['One more box.', 'Una caja más.', 1.8],
   thengo: ['“Then go home, Lucia.”', '“Y a casa, Lucía.”', 3],
   anyone: ['“Hello? … Hello?”', '“¿Bueno? … ¿Bueno?”', 2.6],
   swingsnow: ['Now it swings.', 'Ahora sí se mece.', 2.8],
+  // His workshop
+  warm: ['This hand is warm.', 'Esta mano está tibia.', 2.4],
+  whilesews: ['“Only while he sews.”', '“Nada más mientras cose.”', 2.8],
+  oldone: ['The old man. He’s alive.', 'El señor. Está vivo.', 2.6],
+  mymother: ['“That’s my mother.”', '“Esa es mi mamá.”', 2.6],
+  mylabel: ['My name. On a parcel label.', 'Mi nombre. En una etiqueta de paquete.', 3],
+  whosteo: ['Who is Teo?', '¿Quién es Teo?', 2],
+  goesup: ['That goes up to the yard.', 'Eso sube al patio.', 2.6],
+  sharp: ['I need something sharp.', 'Necesito algo con filo.', 2.4],
+  sisters: ['“That was my sister’s chair. Get up.”', '“Esa silla era de mi hermana. Levántate.”', 3.4],
+  illmove: ['“Go. I’ll move.”', '“Vete. Yo me muevo.”', 2.6],
+  imoving: ['“Here! Look! I’m moving!”', '“¡Aquí! ¡Mírame! ¡Me estoy moviendo!”', 3],
+  morning: ['It’s morning.', 'Ya amaneció.', 2.2],
 };
 
 // What to do now. Always up, two to five words.
@@ -160,6 +173,16 @@ export const GOALS = {
   phone: ['Answer the phone', 'Contesta el teléfono'],
   tell: ['Say something', 'Dile algo'],
   free: ['Now breathe', 'Ahora respira'],
+  sleeves: ['Free your hands', 'Suéltate las manos'],
+  below: ['Crawl under the table', 'Métete debajo de la mesa'],
+  away: ['Get away from the table', 'Aléjate de la mesa'],
+  wayout: ['Find a way out', 'Busca la salida'],
+  seat: ['Sit among them', 'Siéntate con ellos'],
+  shears: ['Take his shears', 'Quítale las tijeras'],
+  mychair: ['Back to your chair', 'Regresa a tu silla'],
+  oldman: ['Cut the old man loose', 'Suelta al señor'],
+  rope: ['Cut the rope', 'Corta la cuerda'],
+  among: ['Hide among them', 'Escóndete entre ellos'],
 };
 
 // What holding E does there, beside the ring.
@@ -203,6 +226,14 @@ export const DO = {
   foot: ['pull it in', 'meterlo'],
   phone: ['pick it up', 'contestar'],
   tell: ['say it', 'decirlo'],
+  sleeves: ['pull the thread', 'jalar el hilo'],
+  below: ['slide under', 'meterte'],
+  hoist: ['untie it', 'desatarla'],
+  shears: ['take them', 'agarrarlas'],
+  oldman: ['cut', 'cortar'],
+  rope: ['cut', 'cortar'],
+  sewn: ['cut it open', 'cortar la costura'],
+  bobbin: ['take it', 'agarrarlo'],
 };
 
 export const RULE = ['He only sees what moves', 'Él solo ve lo que se mueve'];
@@ -266,13 +297,32 @@ export const HINTS = {
   sticksout: ['Nothing may stick out. Pull your foot in', 'Que no se asome nada. Mete el pie'],
   inbed: ['Lying there is not enough. Hold [SPACE]', 'No basta con estar acostada. Mantén [ESPACIO]', 'Lying there is not enough. Hold [STILL]', 'No basta con estar acostada. Mantén [QUIETA]'],
   yourbreath: ['Your breath turned it. Hold [SPACE]', 'Lo movió tu aliento. Mantén [ESPACIO]', 'Your breath turned it. Hold [STILL]', 'Lo movió tu aliento. Mantén [QUIETA]'],
+  // His workshop. One sentence rules it: while he hums he does not look up
+  needle: ['When the needle stops, hold [SPACE]', 'Cuando pare la aguja, mantén [ESPACIO]', 'When the needle stops, hold [STILL]', 'Cuando pare la aguja, mantén [QUIETA]'],
+  sings: ['While he hums, he does not look up', 'Mientras tararea, no levanta la vista'],
+  missing: ['One is missing. Sit there, hold [SPACE]', 'Falta una. Siéntate ahí, mantén [ESPACIO]', 'One is missing. Sit there, hold [STILL]', 'Falta una. Siéntate ahí, mantén [QUIETA]'],
+  once: ['Only once here. Next time he counts to the end', 'Aquí solo una vez. La próxima cuenta hasta el final'],
+  heads: ['While he counts, he only sees heads', 'Mientras cuenta, solo ve cabezas'],
+  throws: ['Throw a bobbin with [E]. He goes to look', 'Avienta un carrete con [E]. Él va a ver', 'Throw a bobbin: round button. He goes to look', 'Avienta un carrete: botón redondo. Él va a ver'],
+  cracks: ['Every strand cracks. Cut, then hide', 'Cada hebra truena. Corta y escóndete'],
+  release: ['Let go of [SPACE]', 'Suelta [ESPACIO]', 'Let go of [STILL]', 'Suelta [QUIETA]'],
+  putback: ['He puts back what stands in the wrong place', 'Él acomoda lo que no está en su lugar'],
+  stopped: ['The needle had stopped. Hold [SPACE]', 'La aguja ya había parado. Mantén [ESPACIO]', 'The needle had stopped. Hold [STILL]', 'La aguja ya había parado. Mantén [QUIETA]'],
+  feet: ['Come out where his feet are not', 'Sal por donde no estén sus pies'],
+  sawsit: ['He saw you sit down', 'Te vio sentarte'],
+  ran: ['He heard you run', 'Te oyó correr'],
+  whence: ['The second time he looks where it came from', 'La segunda vez busca de dónde vino'],
+  twice: ['Never twice in the same place', 'Nunca dos veces en el mismo lugar'],
+  reaches: ['When the needle stops, he reaches for them', 'Cuando para la aguja, las busca con la mano'],
+  post: ['Don’t run. Take the empty post', 'No corras. Ponte en el poste vacío'],
 };
 
 export const UI = {
   title: ['Hold still', 'No\u00a0te muevas'], now: ['Now:', 'Ahora:'],
   load: ['Loading', 'Cargando'], ready: ['Play', 'Jugar'], pause: ['Go on', 'Seguir'], end: ['Play again', 'Otra vez'], anew: ['From the start', 'Desde el principio'],
   fail: ['It did not load. Reload the page.', 'No se pudo cargar. Recarga la página.'],
-  list: ['Chapters', 'Capítulos'], parts: { his: ['The night before', 'La noche anterior'], house: ['The television', 'La televisión'], road: ['The road', 'La carretera'], station: ['The filling station', 'La gasolinera'], crossing: ['The crossing', 'El cruce'], corn: ['The cornfield', 'El maizal'], mill: ['The mill', 'El molino'], ninth: ['The ninth post', 'El noveno poste'], back: ['The way back', 'El regreso'], fair: ['The photograph', 'La fotografía'], sender: ['Return to sender', 'Devolver al remitente'] },
+  list: ['Chapters', 'Capítulos'], parts: { his: ['The night before', 'La noche anterior'], house: ['The television', 'La televisión'], road: ['The road', 'La carretera'], station: ['The filling station', 'La gasolinera'], crossing: ['The crossing', 'El cruce'], corn: ['The cornfield', 'El maizal'], mill: ['The mill', 'El molino'], ninth: ['The ninth post', 'El noveno poste'], back: ['The way back', 'El regreso'], fair: ['The photograph', 'La fotografía'], sender: ['Return to sender', 'Devolver al remitente'], home: ['Home', 'A casa'] },
+  ways: [['Answer the phone', 'Contesta el teléfono'], ['Don’t answer', 'No contestes']], // the big button after the two endings of the last chapter: it names the other one
   sets: ['Settings', 'Ajustes'], done: ['Done', 'Listo'], other: ['Español', 'English'],
   volume: ['Sound', 'Sonido'], bright: ['Brightness', 'Brillo'], look: ['Look speed', 'Velocidad al mirar'], invert: ['Flip up and down', 'Invertir arriba y abajo'], flashes: ['Softer lightning', 'Relámpagos suaves'],
   hears: ['He hears you', 'Él te oye'], mic: ['Your microphone. It stays on this page and is never recorded. Make a sound: red, and he hears it.', 'Tu micrófono. No sale de esta página y no se graba. Haz un ruido: si se pone rojo, te oye.'], deaf: ['The browser did not allow the microphone.', 'El navegador no permitió el micrófono.'],
@@ -280,7 +330,7 @@ export const UI = {
   warn: ['Put headphones on. Loud sounds, flashing light.', 'Ponte audífonos. Ruidos fuertes y destellos.'],
   keys: ['[W][A][S][D] walk  [SHIFT] run  [C] crouch  [E] use  [SPACE] hold still', '[W][A][S][D] caminar  [SHIFT] correr  [C] agacharse  [E] usar  [ESPACIO] quieta'],
   thumbs: ['Left thumb walks. Right thumb looks.', 'Pulgar izquierdo: caminar. Derecho: mirar.'],
-  still: ['Still', 'Quieta'], hang: ['Hang here', 'Cuélgate aquí'], stillKey: ['[SPACE] hold still', '[ESPACIO] quieta'], hangKey: ['[SPACE] hang here', '[ESPACIO] cuélgate aquí'],
+  still: ['Still', 'Quieta'], hang: ['Hang here', 'Cuélgate aquí'], stillKey: ['[SPACE] hold still', '[ESPACIO] quieta'], hangKey: ['[SPACE] hang here', '[ESPACIO] cuélgate aquí'], sit: ['Sit here', 'Siéntate aquí'], sitKey: ['[SPACE] sit here', '[ESPACIO] siéntate aquí'],
   hold: ['Hold [E] to', 'Mantén [E] para'], metres: ['m', 'm'],
   dead: ['Dead', 'Muerta'], back: ['Press any key: try again', 'Presiona una tecla para intentar de nuevo', 'Tap: try again', 'Toca para intentar de nuevo'],
   shift: ['Night shift', 'Turno de noche'],

@@ -65,8 +65,10 @@ class Arm {
 
 // ---- Cloth and skin under a torch held an arm's length away ----------------------------------------------------------------------------------
 // The torch lights a hall from here, so close up its strength is squeezed. The strip sends light back where it came from, and what the beam hits throws some light back on her.
-export function lit(m, { near = false, strip = 0, bounce = 0 } = {}) {
+/* shirt: a uniform, 1 = the jacket is off, and what was its sleeve is that of a grey shirt */
+export function lit(m, { near = false, strip = 0, bounce = 0, shirt = null } = {}) {
   m.onBeforeCompile = s => {
+    if (shirt) { s.uniforms.uShirt = shirt; s.fragmentShader = 'uniform float uShirt;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n float bare = uShirt * step(vMapUv.x, .5); if (bare > .5) { float l = dot(diffuseColor.rgb, vec3(.4)); diffuseColor.rgb = vec3(.056, .051, .049) * (.72 + .9 * smoothstep(.0, .16, l)); }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 1., bare);'); }
     if (near) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n gl_Position.z = gl_Position.z * .2 - .8 * gl_Position.w;'); // never inside a wall
     const L = T.ShaderChunk.lights_fragment_begin.replaceAll('RE_Direct( directLight,', 'directLight.color /= 1. + dot(directLight.color, vec3(.33)) * .34; back += directLight.color; RE_Direct( directLight,');
     s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', `vec3 back = vec3(0.);\n${L}
@@ -76,9 +78,9 @@ export function lit(m, { near = false, strip = 0, bounce = 0 } = {}) {
         for (int i = 0; i < NUM_SPOT_LIGHTS; i++) { vec3 o = spotLights[i].position + vViewPosition; spill += spotLights[i].color / (1. + dot(o, o) * 3.); }
       #endif
       spill /= 1. + dot(spill, vec3(.33)) * .05; irradiance += spill * ${bounce.toFixed(3)} * (.35 + .65 * max(0., dot(geometryNormal, normalize(vec3(.1, .45, -.9)))));`)
-      .replace('#include <metalnessmap_fragment>', strip ? 'float metalnessFactor = 0.; float shine = texture2D(metalnessMap, vMetalnessMapUv).b;' : '#include <metalnessmap_fragment>')
+      .replace('#include <metalnessmap_fragment>', strip ? `float metalnessFactor = 0.; float shine = texture2D(metalnessMap, vMetalnessMapUv).b${shirt ? ' * (1. - bare)' : ''};` : '#include <metalnessmap_fragment>')
       .replace('#include <opaque_fragment>', `${strip ? `outgoingLight += shine * vec3(.95, .98, 1.) * (back * ${(.08 * strip).toFixed(3)} + spill * ${(.014 * strip).toFixed(4)});` : ''}\n#include <opaque_fragment>`);
-  }; m.customProgramCacheKey = () => `her${+near}${strip}${bounce}`; return m;
+  }; m.customProgramCacheKey = () => `her${+near}${strip}${bounce}${+!!shirt}`; return m;
 }
 
 // ---- Her legs ----------------------------------------------------------------------------------------------------------------------------------
@@ -155,10 +157,10 @@ export class Body {
 const SHRUG = V(.09, .175, -.09); // hung over a bar, the shoulders come up to the ears
 export class Her {
   static needs = { models: ['h-arms', 'h-body'], tex: ['h-burlap', 'h-burlap_n'] };
-  /* seat: { at: Matrix4 of her eyes in a van, looking along -z, hands: [left, right] on its wheel } or null */ seat = null; far = .5; hold = 0; carry = null; fear = 0; breath = 0; /* guard: her free hand comes up before her. dark: it feels its way. solid: what a hand can lie on, solid(x, z, y) */ guard = 0; dark = 0; solid = null; lean = -1; feet = new Feet(); limp = 0; // 1: she is dead, on her side, one hand before her. 2: dead, and both hands gone
+  /* seat: { at: Matrix4 of her eyes in a van, looking along -z, hands: [left, right] on its wheel } or null */ seat = null; far = .5; hold = 0; carry = null; fear = 0; breath = 0; /* guard: her free hand comes up before her. dark: it feels its way. solid: what a hand can lie on, solid(x, z, y) */ guard = 0; dark = 0; solid = null; lean = -1; feet = new Feet(); shirt = { value: 0 }; limp = 0; // 1: she is dead, on her side, one hand before her. 2: dead, and both hands gone
   constructor(camera, scene, assets) {
     this.camera = camera; const g = assets.models['h-arms'].scene, mesh = g.getObjectByName('arms'), bones = {}; g.traverse(o => { if (o.isBone) bones[o.name] = o; });
-    this.arms = new T.Group(); this.arms.rotation.y = Math.PI; camera.add(this.arms); this.arms.add(g); this.mesh = mesh; mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.material = lit(mesh.material, { near: true, strip: 1, bounce: .11 }); for (const k of ['map', 'normalMap', 'roughnessMap']) if (mesh.material[k]) mesh.material[k].anisotropy = 8;
+    this.arms = new T.Group(); this.arms.rotation.y = Math.PI; camera.add(this.arms); this.arms.add(g); this.mesh = mesh; mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.material = lit(mesh.material, { near: true, strip: 1, bounce: .11, shirt: this.shirt }); for (const k of ['map', 'normalMap', 'roughnessMap']) if (mesh.material[k]) mesh.material[k].anisotropy = 8;
     const info = bones.chest.userData; this.L = new Arm(bones, 'l', info); this.Rr = new Arm(bones, 'r', info); this.chest = bones.chest; this.chest0 = bones.chest.position.clone();
     { // where her sleeves begin they are open, and she can look down into them: they close there like a shoulder
       const { position: P0, normal: N0 } = mesh.geometry.attributes, e = mesh.skeleton.boneInverses[0].elements, y0 = 1.345 - bones.chest.position.y, z0 = .018; for (let i = 0; i < P0.count; i++) { const x = P0.getX(i) * e[0] + e[12], k = Math.sqrt(Math.max(0, 1 - clamp((.168 - Math.abs(x)) / .05, 0, 1) ** 2)); if (k < 1) { P0.setY(i, (y0 + (P0.getY(i) * e[5] + e[13] - y0) * k - e[13]) / e[5]); P0.setZ(i, (z0 + (P0.getZ(i) * e[10] + e[14] - z0) * k - e[14]) / e[10]); v3.fromBufferAttribute(N0, i).multiplyScalar(k); v3.x -= Math.sign(x) * (1 - k); v3.normalize(); N0.setXYZ(i, v3.x, v3.y, v3.z); } } P0.needsUpdate = N0.needsUpdate = true;
@@ -240,7 +242,7 @@ export class Her {
   bears(o, scene) { const was = this.held.set; if (was && scene) scene.attach(was); delete this.held.set; if (o) { this.held.set = o; this.arms.add(o); } this.carry = o ? 'set' : null; this.far = .5; }
   // The body stands where she does, unless the story puts it somewhere after this
   show(p, walk, st) {
-    const g = this.body, w = this.whole, me = !!p.map && this.arms.visible && !this.seat && !this.limp && w.k < .5, mine = me && !p.cine && !p.tied && Math.abs(p.eye + p.offset.y - 1.62) < .2; w.self.visible = mine; if (!g.visible && !mine) return;
+    const g = this.body, w = this.whole, me = !!p.map && this.arms.visible && !this.seat && !this.limp && w.k < .5, mine = me && !p.cine && !p.tied && !p.bar?.rests && !(p.flat > .2) && Math.abs(p.eye + p.offset.y - 1.62) < .2; w.self.visible = mine; if (!g.visible && !mine) return;
     if (me) { const f = this.trunk + Math.PI; g.position.set(p.x + p.offset.x - Math.sin(f) * .13, 0, p.z + p.offset.z - Math.cos(f) * .13); g.rotation.y = f; this.feet.update(this.dt, g.position.x, g.position.z, f, p.vx, p.vz, p.bob, p.pace ? .98 : p.speed > 3 ? 1.18 : .74, this.rush, p.up, p.low); } else if (w.k < .5) { g.position.set(p.x ?? 0, 0, p.z ?? 0); g.rotation.y = (p.yaw ?? 0) + Math.PI; } const e = this.camera.matrixWorld.elements; w.inside = Math.hypot(e[12] - g.position.x, e[14] - g.position.z) < .6; for (const m of w.meshes) m.castShadow = !w.inside || !!this.shades; /* up on her post she throws the shadow of a cross */ const b = this.h > .02 || !!this.doing || this.carry === 'box' || this.carry === 'set'; this.busy[0] = b; this.busy[1] = b || !!this.carry || this.rk > 0; w.torch.visible = this.carry === 'torch' && w.k < .5; w.time = this.time; w.rush += ((p.running && w.k < .5 ? 1 : 0) - w.rush) * .16; w.update(this.hands, this.busy, this.lung, walk, st, w.rush, me ? this.feet : null, me ? [g.position.x, g.position.z, 0, g.rotation.y] : null);
   }
   /** Is there something beside her a hand can lie on? Then H knows where, and which way it faces. The furthest ahead she can reach. */

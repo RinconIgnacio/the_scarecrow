@@ -46,5 +46,10 @@
  "redroom": 6,
  "fan": 4,
  "phonebell": 2,
- "line": 6
+ "line": 6,
+ "shaft": 3.08,
+ "carding": 2.4,
+ "chord0": 6,
+ "chord1": 6,
+ "birds": 14
 }

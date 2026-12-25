@@ -83,8 +83,10 @@ function words() {
 }
 const hintText = (el = hint.querySelector('b'), id = hintId) => { const h = HINTS[id]; key(el, fingers && h[2] ? h[2 + L()] : t(h)); };
 const useText = () => { key(ring.querySelector('p'), `${t(UI.hold)} ${t(DO[useId])}`); use.querySelector('b').textContent = t(DO[useId]); };
+/** The last chapter ends in one of two ways, and the big button leads to the other */
+const twoEnds = () => state === 'end' && score.said !== undefined;
 function menuText() {
-  const go = $('go'); go.querySelector('b').textContent = state === 'load' ? `${t(UI.load)} ${loaded * 100 | 0}%` : t(UI[state === 'fail' ? 'ready' : state === 'ready' && ui.left ? 'pause' : state] ?? UI.ready); $('new').hidden = state !== 'ready' || !ui.left; $('list').hidden = $('shift').hidden = state === 'load' || state === 'fail'; $('shift').textContent = t(UI.shift) + (ui.best ? `: ${ui.best}` : ''); go.disabled = state === 'load' || state === 'fail'; sew(go, state === 'load' ? loaded : 1);
+  const go = $('go'), other = twoEnds(); go.querySelector('b').textContent = other ? t(UI.ways[+score.said]) : state === 'load' ? `${t(UI.load)} ${loaded * 100 | 0}%` : t(UI[state === 'fail' ? 'ready' : state === 'ready' && ui.left ? 'pause' : state] ?? UI.ready); $('new').hidden = !other && (state !== 'ready' || !ui.left); $('list').hidden = $('shift').hidden = state === 'load' || state === 'fail'; $('shift').textContent = t(UI.shift) + (ui.best ? `: ${ui.best}` : ''); go.disabled = state === 'load' || state === 'fail'; sew(go, state === 'load' ? loaded : 1);
   document.querySelector('#menu').dataset.state = state ?? ''; $('end').hidden = state !== 'end'; document.querySelector('#menu h1').hidden = state === 'end'; $('warn').hidden = state === 'end' && (set.hears || fingers); $('how').hidden = state === 'end'; $('warn').textContent = state === 'fail' ? t(UI.fail) : state === 'end' ? t(UI.dare) : state === 'pause' && goalId ? `${t(UI.now)} ${t(GOALS[goalId])}` : t(UI.warn);
   if (state === 'end') { const n = score.deaths; $('end').querySelector('h2').textContent = n ? UI.deaths[L()](n) : t(UI.none); $('end').querySelector('p').textContent = UI.minutes[L()](Math.max(1, Math.round(score.seconds / 60))); wound(n); }
 }
@@ -121,7 +123,7 @@ export const ui = {
     ring.querySelector('.sewn').style.strokeDasharray = `${k} 2`; if (fingers) sew(use, k); ring.classList.toggle('on', k > 0);
   },
   still({ show: on, known = on, held = false, breath = 1, hang: bar = false }) {
-    if (fingers) { show(still, !!known); still.classList.toggle('away', !on); if (!known) this.press.still = false; } else show(keys, !!on); /* a thumb that stays on it through a scene still counts afterwards */ if (bar !== hang) { hang = bar; still.classList.toggle('bar', bar); keys.classList.toggle('bar', bar); key(keys, t(bar ? UI.hangKey : UI.stillKey)); still.querySelector('b').textContent = t(bar ? UI.hang : UI.still); }
+    if (fingers) { show(still, !!known); still.classList.toggle('away', !on); if (!known) this.press.still = false; } else show(keys, !!on); /* a thumb that stays on it through a scene still counts afterwards */ if (bar !== hang) { hang = bar; still.classList.toggle('bar', !!bar); keys.classList.toggle('bar', !!bar); const k = bar === 'sit' ? 'sit' : bar ? 'hang' : 'still'; key(keys, t(UI[k + 'Key'])); still.querySelector('b').textContent = t(UI[k]); }
     still.classList.toggle('held', held); keys.classList.toggle('held', held); $('breath').classList.toggle('on', held); if (held) { pull(1 - breath); $('breath').classList.toggle('low', breath < .3); if (fingers) sew(still, breath); } else if (fingers) sew(still, 1);
   },
   mark(x, y, side = '', metres = 0) { show(mark, x !== null); if (x === null) return; mark.style.transform = `translate(${x | 0}px, ${y | 0}px)`; mark.dataset.side = side || ''; const far = `${Math.round(metres)} ${t(UI.metres)}`, b = mark.lastElementChild; if (b.textContent !== far) b.textContent = far; b.hidden = metres < 2; },
@@ -137,7 +139,7 @@ export const ui = {
   update(dt) { if (hintId && (hintFor -= dt) <= 0) this.hint(null); if (sayId && (sayFor -= dt) <= 0) this.say(null); },
 };
 
-$('go').addEventListener('click', () => calls[{ ready: 'onplay', pause: 'onresume', end: 'onagain' }[state]]?.());
+$('go').addEventListener('click', () => calls[twoEnds() ? 'onother' : { ready: 'onplay', pause: 'onresume', end: 'onagain' }[state]]?.());
 $('new').addEventListener('click', () => calls.onagain());
 $('list').addEventListener('click', () => parts.showModal());
 $('shift').addEventListener('click', () => calls.onpart('shift'));

@@ -1,4 +1,4 @@
-// The end of the story: the photograph, the face of somebody who has been cheated, and the twelve seconds in which he keeps his promise. The whole game, in plain node.
+// The photograph, the face of somebody who has been cheated, the twelve seconds in which he keeps his promise, and a telephone. The whole game, in plain node.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,17 +13,17 @@ const plays = (f, then = () => { }, first = () => { }) => { const tick = g.tick;
 
 const saw = { photo: 0, cries: 0, soft: 9, wide: 9, held: 0, unruly: 0, tap: null, mist: 0, late: null, eyes: null };
 before(async () => {
-  g.play(4); await plays(() => D.state === 'end', dt => {
+  g.play(4); await plays(() => D.place.id === 'home', dt => {
     const { gran, now, van } = D.place, face = gran?.meshes.skin.morphTargetInfluences;
     if (D.place.id === 'fair' && when('tray', 'fair4') && black() < .5) saw.photo += dt;
     if (here(1) && gran.shakes > .4) { saw.cries += dt; saw.soft = Math.min(saw.soft, face[1]); saw.wide = Math.min(saw.wide, face[0]); }
     if (here(3) && now.near) { saw.held += dt; if (g.goal !== 'stay' || !player.may || document.getElementById('rule').hidden) saw.unruly += dt; }
     if (here(3) && !saw.tap && when('ringtap', 'sender3')) saw.tap = { far: Math.hypot(him.x - player.x, him.z - player.z), there: him.g.visible, lamps: Math.max(...D.place.sensors.told, van.cab.bulb), lit: him.glow.value };
-    if (here(4) && D.state !== 'end') { if (him.g.visible) { saw.late ??= t; if (him.shine > .5) saw.eyes ??= t; } else if (black() < .5) saw.mist += dt; }
+    if (here(4)) { if (him.g.visible) { saw.late ??= t; if (him.shine > .5) saw.eyes ??= t; } else if (black() < .5) saw.mist += dt; }
   });
 });
 
-test('nobody dies who does what the screen says, from the photograph to the last picture', () => { assert.equal(D.state, 'end'); assert.equal(D.deaths, 0); });
+test('nobody dies who does what the screen says, from the photograph to the last picture', () => { assert.equal(D.place.id, 'home'); assert.equal(D.deaths, 0); assert.ok(when('ringoff', 'sender4'), 'it rings in the dark shop'); });
 test('the photograph comes in eight seconds', () => assert.ok(saw.photo > 5 && saw.photo < 9, `${saw.photo.toFixed(1)} s`));
 test('she does not smile when she cries out', () => { assert.ok(saw.cries > 1); assert.ok(saw.soft > 2.4, `the corners of her mouth: ${saw.soft.toFixed(1)}`); assert.ok(saw.wide < -.2, `her lids: ${saw.wide.toFixed(1)}`); });
 test('the rule, the goal and the key stay on as long as he can see her', () => { assert.ok(saw.held > 10, `${saw.held.toFixed(1)} s`); assert.equal(saw.unruly, 0); });

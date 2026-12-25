@@ -42,7 +42,7 @@ async function enter(again) {
 const jump = part => { from = { part, at: 0 }; return enter(true).catch(e => { ui.fail(); throw e; }); };
 function pause() { if (D.state !== 'play' || manual) return; D.state = 'pause'; sound.ctx.suspend(); player.let(); ui.mark(null); ui.menu('pause'); }
 
-ui.start({ onplay: () => enter(true), onresume: () => enter(false), onagain: () => { from = beginning; return enter(true); }, onpart: jump, onhears: listens });
+ui.start({ onplay: () => enter(true), onresume: () => enter(false), onagain: () => { from = beginning; return enter(true); }, onother: () => { from = { part: 'home', at: 5, deaths: D.deaths, seconds: D.played }; return enter(true); }, onpart: jump, onhears: listens });
 /** The microphone, on her word. A browser asks her only once, but it wants to be asked each time the page is new. */
 async function listens(on) { if (!on) return hears.close(); sound.ctx.resume(); ui.hears(await hears.open(sound.ctx)); }
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) { if (unlocked) { unlocked = false; hint(null); } } else if (!ui.fingers) pause(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });

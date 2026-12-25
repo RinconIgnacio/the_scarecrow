@@ -26,6 +26,8 @@
 //   home: fanjam -18, ringoff and hangup -21, pickup -22, plugdrop -26, dawnbird -30
 //   home loops: phonebell -14, fan -33, line -36
 //   photograph loops: organ -18, pinwheel -25, ride -27, fair -28, arc -29, kidbreath -31, redroom -36
+//   workshop: strand -14, tocklast and shearsfall -18, hoist and oldshout -19, rip and tockdull -20, tockwood and knockone -21, tock and bite -22, snip -23, knocktwo -24, hishum and pat -25, bobbin -26, palmseat -30, rag -32, cotton -40
+//   workshop loops: carding -27, chord -31, shaft -33, birds -34
 //   being killed: snap -14, stab -15, thud -15, lift -15, crunch -17, fallair -19, nails -21, choke -21, haul -23, last -28
 //   loops: hisbreath -25, near -26, breath -31, gale -27, rainout -32, motor -30, sewing -28, dread -33, rain -38, wind -39, lamps -42, building -46
 import { execFileSync } from 'node:child_process';
@@ -762,11 +764,115 @@ const LOUD = { leaf: -30, stalk: -20, husk: -24, burst: -15, windoff: -28, windo
   hisbreath: -25, near: -26, breath: -31, gale: -27, rainout: -32, motor: -30, sewing: -28, dread: -33, rain: -38, wind: -39, lamps: -42, building: -46 };
 const KBPS = { clap: 48, heavy: 48, tennis: 40, tube: 40, chimes: 48, porchswing: 48, donbreath: 48, ringroll: 64,
   organ: 64, fair: 40, ride: 32, pinwheel: 64, kidbreath: 40, arc: 40, redroom: 32, line: 40, pops: 48, mask: 48, lifted: 48, feels: 48, powder: 56, upsteps: 40, plank: 40, hush: 40, laugh: 48, applause: 56, undercloth: 48, caught: 48, blows: 40, lampfalls: 56 }; // little above 5 kHz in them, and the house has 650 KB
+// ---- The workshop: a tailor who hums at his machine, eleven people who do not, and somebody who counts ------------------------------------
+// His hum: two octaves under the organ of the fair, its waltz from the start, slower, two bars to a phrase. Where the pipe has no voice he has no voice either, and takes a breath.
+// Made, not recorded: a throat that opens and shuts, never twice the same, behind closed lips. notes = [[second, half tones over B flat, how long], ...]
+const chest = (n, notes, end, stop = 0) => {
+  const ph = Array.from({ length: 7 }, () => dice(0, TAU)), push = notes.map(([, h], k) => dice(.8, 1) * (.86 + .02 * h) * (k ? 1 : 1.05)), air = new Float32Array(n * RATE | 0); let p = 0, at = notes[0][1] - 1.1, speed = 0, i = 0, g = 1, j = 1, odd = 1;
+  const pulse = make(n, (t, s) => {
+    while (i < notes.length - 1 && t > notes[i + 1][0] - .045) i++;
+    const [t0, h, long] = notes[i], age = t - t0; speed += ((h - at) * 1900 - speed * 70) / RATE; at += speed / RATE; // he slides into every note and a little past it
+    const cents = 11 * Math.sin(TAU * .41 * t + ph[0]) + 7 * Math.sin(TAU * 1.3 * t + ph[1]) + 4 * Math.sin(TAU * 2.9 * t + ph[2]) + (long > .6 ? 22 * clamp((age - .22) / .45) * Math.sin(TAU * 4.7 * t + ph[3]) : 0);
+    p += 440 * 2 ** ((at + cents / 100 - 23) / 12) * j / RATE; if (p >= 1) { p -= 1; odd = -odd; g = 1 + .045 * noise() + .045 * odd; j = 1 + .005 * noise(); } // every second beat a little weaker: that is the gravel in it
+    let e = Math.min(1, t / .03) * (.72 + .28 * Math.sin(Math.PI * t / end)) * clamp((end - t) / (stop || .16)) * lerp(push[Math.max(0, i - 1)], push[i], clamp((age + .045) / .09)) * (1 + .07 * Math.sin(TAU * 1.9 * t + ph[4]) + .05 * Math.sin(TAU * 3.7 * t + ph[5])); for (const [a] of notes) if (a) e *= 1 - .62 * Math.exp(-(((t - a + .02) / .036) ** 2)); // one m for every note
+    e *= long > .6 ? .8 + .32 * Math.sin(Math.PI * clamp(age / long) ** .8) : 1.08 - .4 * clamp(age / long) ** 1.5; // a long one swells, a short one is let go
+    const o = .5 + .5 * clamp(e);
+    air[s] = noise() * (p < .42 ? .5 - .5 * Math.cos(Math.PI * p / .42) : p < .64 ? Math.cos(Math.PI / 2 * (p - .42) / .22) : 0) * e;
+    return g * e * (p < .42 ? 3.74 * Math.sin(Math.PI * p / .42) : p < .64 ? -7.14 * o * Math.sin(Math.PI / 2 * (p - .42) / .22) : 0); // louder is brighter
+  });
+  return lay([level(bump(bump(bump(low(low(high(pulse, 75), 760, .6), 2800), 235, 1.3, 5), 940, 2.2, 9), 2150, 3, 8)), 0, 1], [band(air, 1500, .6), 0, .05]);
+};
+const HUM = 3.2 / 6, nose = (n, g = .2) => [shape(level(high(low(pitch(cut(read(`${M}/breath_male_slow.mp3`, 14), 3.02, .42), 1.38), 3600), 500)), [0, 0], [.07, .8], [.19, 1], [.3, 0]), n - .302, g]; // through the nose
+const phrase = (...notes) => { let b = 0; const all = notes.map(([h, n]) => { const r = [b * HUM, h, n * HUM]; b += n; return r; }), end = Math.min(2.86, b * HUM - .03); return span(3.2, [chest(3.2, all, end), 0, 1], nose(3.2)); };
+// One claw comes down on a head of cotton with wood in it. hz: the note of the wood. Cotton first, then the wood, then nothing
+const skull = (hz, n, fall, claw, soft = 520) => span(n, [level(low(hiss(.09), soft)).map((v, i) => v * Math.exp(-i / RATE / .014)), 0, .55], [low(nail(.85, .014), 5200), 0, claw], [modes(n, [[hz, fall, 1], [hz * 2.004, fall * .5, .34], [hz * 2.76, fall * .36, .3], [hz * 5.4, fall * .13, .16]]), .001, 1]);
+const rough = (x, hz, k) => { let p = 0, a = 1, b = 1; return x.map(v => { p += hz * dice(.7, 1.3) / RATE; if (p >= 1) { p -= 1; a = b; b = 1 - k * dice(); } return v * lerp(a, b, p); }); }; // a voice that catches on itself
+const still = (n, ...all) => { const x = span(n, ...all); return shape(x, [0, 1], [Math.max(n * .72, n - .35), 1], [Math.max(n * .95, n - .04), 0], [n, 0]); }; // ends in nothing
+const canvas = (t, len, rate = 1, hz = 180) => high(high(pitch(cut(read(`${M}/fabric_rip_long.mp3`), t, len * rate), rate), hz), hz);
+const some = (file, t, len, rate = 1) => pitch(cut(read(file), t, len * rate), rate); // a piece of any recording
+const wall = (x, hz) => low(low(low(x, hz), hz), hz * 1.6); // heard through one
+
+Object.assign(shot, {
+  hishum0: () => phrase([7, 1], [4, 1], [7, 1], [7, 1.9], [5, .7]),
+  hishum1: () => phrase([5, 1], [2, 1], [5, 1], [4, 1], [7, 1.3]),
+  hishum2: () => phrase([4, 2], [5, .5], [7, .5], [9, 1.7], [7, .7]),
+  hishum3: () => phrase([7, 1], [9, 1.1], [11, 3.3]), // up to the last step under the note that is not there
+  hishum4: () => span(1.42, [chest(1.42, [[0, 7, HUM], [HUM, 4, HUM], [HUM * 2, 7, 1]], 1.35, .012), 0, 1], [low(modes(.03, [[210, .006, 1], [900, .003, .4]]), 1200), 1.342, .12]),
+  tock: () => still(.35, [skull(233.08, .35, .085, .3), 0, 1]),
+  tockdull: () => still(.5, [low(skull(226.4, .5, .12, .12, 300), 900), 0, 1], [modes(.4, [[88, .06, 1], [151, .05, .5]]), 0, .75], [low(nail(.5, .03), 1100), .004, .3]), // through bone: no air in it
+  tockwood: () => still(.35, [nail(1, .014), 0, .9], [modes(.3, [[322, .026, 1], [547, .03, .9], [913, .018, .6], [1480, .01, .4]]), 0, .9], [level(chop(640602, 7.199, .14, 1.25, 200)), 0, .55]),
+  tocklast: () => still(.6, [skull(466.16, .6, .15, .5, 900), 0, 1], [modes(.5, [[466.16, .19, .5], [1398, .05, .22], [2330, .03, .16]]), 0, .8]),
+  knocktwo: () => still(1.05, ...[[0, 1.777, .7, 1], [.45, 2.263, .67, .86]].flatMap(([t, a, r, g]) => [[level(wall(blow(494569, a, .3, r, 50), 420)), t, g], [modes(.3, [[96, .05, 1], [163, .035, .6]]), t, .5 * g]])),
+  knockone: () => still(.45, [drive(nail(.8, .02), 2), 0, .8], [nail(.62, .02), .001, .4], [drive(level(high(blow(494569, 3.663, .2, 1.08, 110), 140)), 2.2), 0, .8], [modes(.3, [[176, .05, 1], [268, .036, .5]]), 0, .6]),
+  snip: () => { const s = t => high(pitch(cut(read(`${M}/scissors_snips.mp3`), t, .2), .85), 350); return still(.3, [level(start(s(.705))), 0, 1], [modes(.2, [[2650, .035, 1], [4180, .024, .7], [6900, .012, .4]]), .062, .16]); },
+  ...each('pat', [[2.728, 1, 1], [4.67, .92, .9], [7.199, 1.07, .95]], (t, r, g) => still(.15, [level(low(hiss(.08), 1500)).map((v, i) => v * Math.exp(-i / RATE / .009)), 0, .8 * g], [level(low(stairs(6.945, .14), 650)), 0, .8], [low(chop(640602, t, .12, r * .8, 90), 1300), .001, .5], [modes(.12, [[142 * r, .022, 1], [231 * r, .014, .5]]), 0, .4])),
+  palmseat: () => span(.5, [shape(level(low(sack(2.45, .4, .7), 1500)), [0, .7], [.06, 1], [.4, 0]), 0, .8], [level(low(hiss(.2), 420)).map((v, i) => v * Math.exp(-i / RATE / .035)), 0, .7], ...[.07, .12, .16, .23, .27, .35].map(t => [low(nail(dice(.7, 1), .012), 3600), t + dice(0, .012), dice(.08, .2)]), [shape(level(low(hemp(15.9, .34, .85), 2600)), [0, 0], [.1, 1], [.34, 0]), .12, .28]),
+  bite: () => still(.4, [shape(solid(high(high(bend(cut(read(`${K}/676987.mp3`), .02, .5), t => 1.2 + 3 * t), 600), 600), 6).slice(0, .17 * RATE | 0), [0, .3], [.03, .5], [.16, 1], [.17, 0]), 0, .11], [level(high(pitch(hit(read(`${M}/twigs_snap_dry_high.mp3`), .46, .09), 1.15), 300)), .168, .8], [modes(.06, [[1900, .006, 1], [3300, .005, .8], [5200, .003, .5]]), .168, .6], [shape(solid(drawn(1.08, .16), 5), [0, 1], [.16, 0]), .175, .07]),
+  ...each('rag', [[3.3, .85], [8.35, .92]], (t, r, i) => { const n = .6, rub = pitch(cut(read(`${M}/fabric_rub_pull_drag.mp3`, 12), t, n * r + .05), r); return span(n, [shape(level(band(rub, 1500, .4)), [0, .4], [.05, .8], [.25, 1], [.31, .35], [.36, .9], [.5, .8], [n, 0]), 0, 1], [shape(level(low(squeal(1.2 + i, .22, () => .5), 1900)), [0, 0], [.1, 1], [.22, 0]), .34, .05]); }),
+  // A wooden reel on boards: its two rims, a gap in the floor every hand's breadth, slower and slower; then it rocks back and lies still
+  bobbin: () => { const n = 1.6, x = [], v = t => Math.max(0, 1 - t / 1.22), way = t => t < 1.22 ? t - t * t / 2.44 : .61; for (let k = 0, t = 0; t < 1.22; t += .001) if (way(t) * 15 > k) { k++; const g = .3 + .7 * v(t); x.push([level(low(chop(640602, [2.728, 4.67, 7.199, 8.997][k % 4], .09, dice(1.35, 1.6), 200), 4200)), t, .85 * g * dice(.7, 1)], [low(nail(dice(.8, 1), .01), 4500), t + dice(.012, .02), .3 * g]); }
+    for (const [t, g] of [[1.33, .3], [1.45, .16]]) x.push([level(low(chop(640602, 6.352, .09, 1.4, 200), 2600)), t, g]);
+    const roll_ = level(high(low(bend(cut(read(`${F}/518790.mp3`), 3.7, 1.25), t => 1.5 - .75 * t), 2600), 120)); return span(n, ...x, [shape(roll_, [0, .8], [.6, .7], [1.2, .05], [1.24, 0]), 0, .42]); },
+  // One stitch after the other gives, from her knees to over her head, and the canvas parts behind them
+  rip: () => { const n = 1.6, x = []; let t = .004; while (t < 1.48) { const k = t / 1.5, r = lerp(.72, 1.25, k); x.push([level(high(pitch(hit(read(`${M}/twigs_snap_dry_high.mp3`), .46, .05), r * dice(.6, .75)), 250)), t, dice(.45, .8)], [modes(.05, [[lerp(210, 390, k), .012, 1], [lerp(480, 900, k), .008, .6]]), t, .35]); t += lerp(.085, .042, k) * dice(.8, 1.2); }
+    return span(n, ...x, [shape(low(solid(bend(lay([canvas(3.72, 1.3)], [canvas(2.82, .8), 1.25]), u => lerp(.75, 1.3, u / n)), 6), 8000).slice(0, 1.55 * RATE | 0), [0, .5], [.1, .8], [1.3, 1], [1.5, .7], [1.55, 0]), 0, .16]); },
+  // A strand as thick as her thumb, with a platform hanging on it. A shot, the end that whips past, and the other strands that take the weight
+  ...each('strand', [[1, .39, 0], [.92, .39, 1], [.84, .39, 2]], (r, at, k) => { const n = 1.15, whip = hiss(.24);
+    return still(n, [drive(crack([16.6, 32.49, 25.03][k], .2, .8 * r), 3), 0, .8], [drive(level(pitch(cut(read(`${S}/403646.mp3`), at, .2), .8 * r)), 2), 0, .8], [level(low(hiss(.1), 1800)).map((v, i) => v * Math.exp(-i / RATE / .012)), 0, 1], [modes(.8, [[58 * r, .1, 1], [117 * r, .12, .7], [203 * r, .08, .5], [331 * r, .16, .3], [334.5 * r, .15, .25]]), 0, .9],
+      [shape(muffle(level(whip), t => 3800 - 12000 * t), [0, 0], [.05, 1], [.24, 0]), .03, .5], [shape(level(low(hemp([13.62, 15.88, 20.45][k], .7, .5 * r), 1700)), [0, 0], [.12, 1], [.7, 0]), .16, .42], ...Array.from({ length: 9 }, () => { const t = .07 + .6 * dice() ** 2; return [level(high(pitch(hit(read(`${M}/twigs_snap_dry_high.mp3`), .46, .05), dice(.8, 1.3)), 400)), t, .22 * dice(.3, 1) * (1 - t)]; })); }),
+  // The counterweight goes, the wheel runs, the platform rises on two wooden rails, and stops against the ceiling
+  hoist: () => { const n = 5.5, stop = 5.02, x = [], run = level(low(some(`${M}/chain_ratchet_pulley.mp3`, 4.2, 5.4, .62), 3600));
+    for (let t = .5, k = 0; t < stop - .05; t += lerp(.42, .2, t / stop) * dice(.92, 1.08), k++) x.push([level(low(stairs([.72, 1.76, 2.86, 3.82, 4.9][k % 5], .2), 1300)), t, dice(.5, .85)], [low(nail(.7, .02), 3400), t + .01, .26]); // the shoes of the platform over the joints of the rails
+    const wheel = make(stop, t => Math.max(0, Math.sin(TAU * 2.6 * t)) ** 6), squeak = level(low(squeal(.6, stop, t => .42 + .05 * Math.sin(TAU * 2.6 * t)), 2600));
+    return still(n, [level(low(hiss(.3), 500)).map((v, i) => v * Math.exp(-i / RATE / .05)), 0, .8], [modes(.5, [[64, .12, 1], [131, .08, .6]]), 0, .8], [shape(bend(run, t => .72 + .3 * Math.min(1, t / 3.2)), [0, .15], [.6, .5], [3.6, 1], [stop, .9], [stop + .06, 0]), 0, .42], [shape(level(low(hiss(stop), 190)), [0, .2], [1, .5], [stop - .1, 1], [stop, 0]), 0, .32], [squeak.map((v, i) => v * (wheel[i] ?? 0)), 0, .24], ...x,
+      [level(low(pipe(5.64, .5, .4), 900)), stop, .9], [earth(52, .1), stop, 1.3], [level(rattles(3.3, .55, .9)).map((v, i) => v * Math.exp(-i / RATE / .16)), stop + .03, .22], [shape(level(low(hemp(15.88, .6, .5), 1500)), [0, 0], [.08, 1], [.6, 0]), stop + .12, .25]); },
+  // Steel over a board, then nothing for as long as five metres take, then the iron frame of the press
+  shearsfall: () => { const n = 2.2, slide = .46, land = slide + 1.01, clang = (g, r) => modes(.7, [[1187 * r, .16, 1], [1203 * r, .13, .6], [2710 * r, .11, .8], [4390 * r, .07, .6], [6480 * r, .04, .4], [433 * r, .1, .5]]).map(v => v * g);
+    return still(n, [shape(level(high(low(some(`${F}/498508.mp3`, 4.4, slide, 1.5), 7000), 500)), [0, .5], [.05, .6], [slide - .05, 1], [slide, 0]), 0, .3], [modes(slide, [[3150, .5, 1], [4720, .4, .5]]).map((v, i) => v * (.4 + .6 * Math.abs(Math.sin(TAU * 17 * i / RATE)))), 0, .035], [nail(1.4, .012), .002, .28], [nail(1.2, .012), slide - .03, .3],
+      [level(pipe(16.699, .5, 1.25)), land, .8], [clang(1, 1), land, .9], [level(low(hiss(.05), 2500)).map((v, i) => v * Math.exp(-i / RATE / .006)), land, .7], [clang(.42, 1.06), land + .17, 1], [nail(1.2, .012), land + .17, .4], [clang(.2, .97), land + .29, 1], [clang(.1, 1.03), land + .36, 1]); },
+  ...each('cotton', [[2.62, .62], [5.62, .66], [6.72, .58], [8.55, .64]], (t, r) => span(.4, [shape(level(low(low(some(`${H}/660155.mp3`, t, .4, r), 1900), 2600)), [0, .5], [.04, 1], [.2, .5], [.4, 0]), 0, 1], [level(low(hiss(.2), 260)).map((v, i) => v * Math.exp(-i / RATE / .03)), 0, .3], [shape(level(high(low(hiss(.3), 3400), 900)), [0, .3], [.05, 1], [.12, .35], [.3, 0]), .01, .12])),
+  // Three times, each with less voice than the one before. The last one breaks and is only an old man's breath
+  oldshout: () => { const n = 2.6, call = (from, to, len, k) => { const x = bend(cut(read(`${F}/220818.mp3`), .1, .56), t => lerp(from, to, Math.min(1, t / len))), y = x.slice(0, len * RATE | 0); return shape(rough(level(y), 58, k), [0, .3], [.07, 1], [len * .45, .8], [len * .75, .5], [len, 0]); };
+    const air = (len, g) => shape(level(throat(hiss(len), [640, 2, 1], [1150, 2.5, .9], [2300, 2, .5])), [0, 0], [.06, g], [len * .8, g * .8], [len, 0]);
+    return still(n, [wall(lay([call(.72, .6, .62, .55), 0, 1], [air(.66, 1), 0, .12], [call(.76, .58, .7, .65), .84, .95], [air(.74, 1), .84, .16], [call(.7, .5, .44, .8), 1.74, .8], [shape(level(take(711359, 16.55, .62, .95, 90)), [0, 0], [.12, 1], [.6, 0]), 1.96, .55], [air(.8, 1), 1.74, .2]), 1250), 0, 1]); },
+});
+// Nine mouths sewn shut and a draught that finds its way through them: no voice, only air that has a note. m: how many half tones lower
+const mouths = m => { const n = 6, f = 1.5; return loop(lay(...[46, 53, 58, 58, 60, 65, 65, 67, 72].map((k, i) => { const hz = 440 * 2 ** ((k - m - 69 + [0, .06, -.05, .09, -.08, .04, -.1, .07, 0][i]) / 12), air = hiss(n + f), pp = dice(0, TAU), per = [6, 3, 2, 6, 3, 2, 6, 3, 6][i];
+  return [level(lay([band(band(air, hz, 26), hz, 26), 0, 1], [band(air, hz * 2.02, 18), 0, .1])).map((v, s) => v * (.62 + .38 * Math.sin(TAU * s / RATE / per + pp))), 0, [.6, .75, .85, .6, .7, .65, .5, .45, .2][i]]; }), [level(low(high(hiss(n + f), 300), 1500)), 0, .06]), f); };
+Object.assign(loops, {
+  // The shaft under the beams: four turns, its bearings, and one belt whose joint slaps the wheel once in every turn
+  shaft: () => { const n = 3.08, T = n / 4, x = []; for (let k = 0; k < 4; k++) { const t = .06 + k * T, g = [1, .86, .95, .8][k];
+      x.push([level(low(hiss(.12), [1500, 1300, 1600, 1350][k])).map((v, i) => v * Math.exp(-i / RATE / .016)), t, .75 * g], [modes(.2, [[104, .04, 1], [171, .03, .7], [388, .016, .35]]), t + .002, .8 * g], [shape(level(low(some(`${M}/fabric_rub_pull_drag.mp3`, 3.3 + k * .06, .2, .7), 1800)), [0, 0], [.05, 1], [.2, 0]), t + .05, .2],
+        [level(low(stairs(6.945, .1), 420)), t + T * .52, .24], [modes(.1, [[640 + 30 * (k % 2), .016, 1], [1130, .01, .4]]), t + T * .31, .07]); }
+    x.push([shape(level(low(high(some(`${M}/wood_creak_slow_x5.mp3`, 1.65, .4, .75), 200), 1300)), [0, 0], [.1, 1], [.4, 0]), T * 1.6, .13]);
+    const bed_ = level(loop(lay([low(hiss(n + 1), 210), 0, 1], [band(hiss(n + 1), 620, .8), 0, .3]), 1)[0].slice(0, n * RATE | 0)).map((v, i) => v * (1 + .3 * Math.sin(TAU * i / RATE / T)));
+    return ring(n, lay([bed_, 0, .5], ...x, [make(n, () => 0)])); },
+  // The drum: wire teeth that comb cotton, six turns, every turn thick in the same place, over a wooden frame
+  carding: () => { const n = 2.4, T = n / 6, once = f => level(loop(f, .5)[0].slice(0, n * RATE | 0)), wire = once(lay([band(hiss(n + .5), 3100, .7), 0, 1], [band(hiss(n + .5), 5600, 1), 0, .45], [band(hiss(n + .5), 1500, .8), 0, .5])), wool = once(solid(pick(785157, 5, n + .5, .8, 120), 5)), frame = once(low(hiss(n + .5), 160)), x = [];
+    const teeth = wire.map((v, i) => { const t = i / RATE, u = (t / T) % 1; return v * (.2 + .8 * Math.exp(-(((u - .4) / .2) ** 2))) * (.75 + .25 * Math.sin(TAU * 60 * t)); }); // thirty rows of teeth to a turn, near enough
+    for (let k = 0; k < 6; k++) x.push([level(low(stairs([6.945, 3.82][k % 2], .12), 520)), k * T + .03, dice(.4, .5)], [modes(.08, [[212, .02, 1], [347, .014, .6]]), k * T + .23, .16]);
+    return ring(n, lay([teeth, 0, 1], [wool, 0, .26], [frame, 0, .22], ...x, [make(n, () => 0)])); },
+  chord0: () => mouths(0), chord1: () => mouths(2),
+  // A yard at sunrise after a night of rain: one robin near by, one that answers from behind the houses, a dove, sparrows under a roof, and the eaves that still drip. File time: the first note falls right after the point where a loop starts
+  birds: () => { const n = 14, x = [], bent = (p, k) => { const u = k * (p.length - 1), i = Math.min(p.length - 2, u | 0); return lerp(p[i], p[i + 1], (1 - Math.cos(Math.PI * (u - i))) / 2); };
+    const note = (s, trill, ...p) => sweep(s, t => bent(p, t / s) + trill * Math.sin(TAU * 41 * t), t => Math.min(1, t / .01) * Math.sin(Math.PI * (.1 + .9 * t / s)) ** .7);
+    const song = (r, k) => { const all = []; let t = 0; for (let i = 0; i < k; i++) { const s = dice(.08, .22), a = r * dice(2700, 3500), b = a * dice(1.12, 1.4), c = a * dice(.92, 1.2); all.push([note(s, dice(0, 60), a, b, c), t, dice(.6, 1)]); t += s + dice(.03, .12) + (dice() < .25 ? .16 : 0); } return lay(...all); };
+    const yard = (y, far) => fronts(low(y, far ? 4200 : 6500), [.037, far ? .4 : .16, 2600], [.071, far ? .33 : .1, 2000], [.12, far ? .25 : .06, 1500], [.19, far ? .16 : .03, 1100]);
+    for (const [t, k, g] of [[.13, 7, 1], [3.55, 5, .85], [7.3, 8, 1], [11.1, 6, .8]]) x.push([yard(song(1, k)), t, g]);
+    for (const [t, k, g] of [[2.2, 4, .3], [5.9, 4, .26], [9.4, 4, .3], [12.55, 4, .26]]) x.push([yard(song(.86, k), 1), t, g]);
+    const coo = (s, a, b) => sweep(s, t => lerp(a, b, t / s), t => Math.sin(Math.PI * clamp(t / s)) ** .8); for (const t of [4.5, 10.2]) x.push([yard(low(lay(...[[0, .22, 440, 430], [.34, .5, 505, 455], [.95, .4, 450, 440], [1.6, .2, 440, 430], [1.9, .2, 445, 430]].map(([at, s, a, b]) => [coo(s, a, b), at, 1])), 900), 1), t, .3]);
+    for (let i = 0; i < 16; i++) { const s = dice(.05, .09); x.push([yard(note(s, 0, dice(3600, 4300), dice(4700, 5300), dice(3300, 3900)), 1), dice(0, n - .4), dice(.05, .12)]); }
+    for (const [t, s, r, g] of [[2.78, 1.4, .86, 1], [1.04, 3.1, .8, .6], [6.24, 5.2, .9, .8], [1.7, 6.7, 1.1, .4], [3.89, 8.9, .83, .7], [2.78, 12.4, .95, .5]]) x.push([low(level(chop(807590, t, .3, r, 330)), 3400), s, .16 * g]);
+    return ring(n, lay([loop(gust(low(high(hiss(n + 2), 220), 1500), .4, 1 / 7, 3 / 14), 2)[0].slice(0, n * RATE), 0, .3], ...x, [make(n, () => 0)])); },
+});
+Object.assign(LOUD, { hishum: -25, tock: -22, tockdull: -20, tockwood: -21, tocklast: -18, knocktwo: -24, knockone: -21, snip: -23, pat: -25, palmseat: -30, bite: -22, rag: -32, bobbin: -26, rip: -20, strand: -14, hoist: -19, shearsfall: -18, cotton: -40, oldshout: -19, shaft: -33, carding: -27, chord: -31, birds: -34 });
+Object.assign(KBPS, { hishum: 56, tockdull: 40, knocktwo: 40, palmseat: 48, rag: 48, cotton: 40, oldshout: 40, shaft: 48, carding: 80, chord: 48, birds: 56 });
+// ---- The workshop ends here
 const only = process.argv.slice(2), want = n => !only.length || only.includes(n) || only.includes(n.replace(/\d$/, '')), of = (t, n) => t[n] ?? t[n.replace(/\d$/, '')], aim = n => of(LOUD, n);
 const fresh = n => { seed = 7; for (const c of n) seed = seed * 31 + c.charCodeAt(0) & 0x3fffffff; for (let i = 0; i < 9; i++) noise(); }; // each sound has its own dice, so building one alone gives the same file
 const say = (n, x, how) => x.some(Number.isNaN) ? console.log(n, 'NOT A NUMBER') : console.log(n.padEnd(10), (x.length / RATE).toFixed(2).padStart(6), 's  aim', aim(n), ' got', how(x).toFixed(1), ' peak', (20 * Math.log10(top(x))).toFixed(1));
 const attempt = (n, f) => { try { fresh(n); return f(); } catch (e) { if (!e.lost) throw e; console.log(n.padEnd(10), 'KEPT AS IT WAS:', e.message); process.exitCode = 1; } }; // some recordings live on a disk that is not always there
-for (const [n, f] of Object.entries(shot)) if (want(n)) { const y = attempt(n, f); if (!y) continue; const x = edges(fit((n === 'windon' ? v => v : start)(high(y, 28)), aim(n)), .001, .03); write(n, x, of(KBPS, n)); say(n, x, loud); }
+for (const [n, f] of Object.entries(shot)) if (want(n)) { const y = attempt(n, f); if (!y) continue; const x = edges(fit((/^(windon|hishum\d)$/.test(n) ? v => v : start)(high(y, 28)), aim(n)), .001, .03); write(n, x, of(KBPS, n)); say(n, x, loud); }
 const table = `${out}/loops.json`, periods = fs.existsSync(table) ? JSON.parse(fs.readFileSync(table)) : {};
 for (const [n, f] of Object.entries(loops)) if (want(n)) { const got = attempt(n, f); if (!got) continue; const [x, p] = got, y = fit(x, aim(n), whole); write(n, y, of(KBPS, n) ?? 96); periods[n] = +p.toFixed(5); say(n, y, whole); }
 fs.writeFileSync(table, JSON.stringify(periods, null, 1) + '\n');

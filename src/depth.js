@@ -16,12 +16,12 @@ export class Deep extends Pass {
     this.world = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4, depthTexture: new T.DepthTexture(4, 4, T.UnsignedIntType) }); this.half = target(); this.soft = target(); this.lum = [0, 1].map(() => target({ minFilter: T.NearestFilter, magFilter: T.NearestFilter })); for (const l of this.lum) l.setSize(1, 1);
     const depth = this.world.depthTexture, pixel = u(new T.Vector2()); depth.minFilter = depth.magFilter = T.NearestFilter;
     this.near = pass(`precision highp sampler2DShadow; uniform sampler2D tDepth; uniform sampler2DShadow tShade; uniform mat4 uUn, uShade; uniform vec3 uEye, uAt, uDir; uniform vec2 uPixel; uniform float uWide, uTall, uDust, uSun, uTime, uContact, uCore; varying vec2 v; ${REACH}
-      vec3 at(vec2 p) { float z = away(texture2D(tDepth, p).r); return vec3((p * 2. - 1.) / uProj * z, -z); }
+      vec3 at(vec2 p) { p += uPixel * .25; float z = away(texture2D(tDepth, p).r); return vec3((p * 2. - 1.) / uProj * z, -z); }
       float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
       void main() {
         float d = texture2D(tDepth, v).r; vec3 P = at(v); float z = -P.z, j = ign(gl_FragCoord.xy), ao = 1., glow = 0.; bool hand = d < ${HAND};
         if (!hand && d < 1. && uContact > 0.) { vec3 r = at(v + vec2(uPixel.x, 0.)) - P, l = P - at(v - vec2(uPixel.x, 0.)), t = at(v + vec2(0., uPixel.y)) - P, b = P - at(v - vec2(0., uPixel.y)); vec3 N = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(t.z) < abs(b.z) ? t : b));
-          const float R = .55, R2 = R * R; float px = clamp(R * uProj.y * .5 * uTall / z, 3., 56.), sum = 0.;
+          float R = min(.55, 56. * z / (uProj.y * .5 * uTall)), R2 = R * R; float px = clamp(R * uProj.y * .5 * uTall / z, 3., 56.), sum = 0.;
           for (int i = 0; i < 12; i++) { float k = (float(i) + .35 + .3 * j) / 12., a = float(i) * 2.3999632 + j * 6.2831853; vec2 q = v + k * px * vec2(cos(a), sin(a)) * uPixel; if (texture2D(tDepth, q).r < ${HAND}) continue; vec3 e = at(q) - P; float vv = dot(e, e), f = max(0., R2 - vv); sum += f * f * f * max(0., dot(e, N) - .006 - z * .0022) / (.0004 + vv); }
           ao = max(0., 1. - sum * uContact * .5 * 5. / (R2 * R2 * R2 * 12.) * R); ao = mix(1., ao, smoothstep(46., 22., z)); }
         if (uDust > 0.) { vec4 w = uUn * vec4(v * 2. - 1., (hand ? .9 : d) * 2. - 1., 1.); vec3 way = w.xyz / w.w - uEye; float far = length(way); way /= far; far = hand ? .5 : min(far, uSun > 0. ? 34. : 17.); const int N = 16; /* many steps near her eyes, few far away */

@@ -23,10 +23,12 @@ test('the way to her bed leads past him, but never into him', () => {
   hangs(false); assert.ok(z < -6, `stuck at ${x.toFixed(2)}, ${z.toFixed(2)}`); assert.ok(near > .5 && near < 1.4, `${near.toFixed(2)} m from the coat`);
 });
 
-const eval_ = eval; let g, plays; const night = async (at, bot) => { if (!g) { g = await boot(''); eval_(fs.readFileSync(new URL('../tools/playthrough.js', import.meta.url), 'utf8')); plays = window.playthrough; } g.D.state = 'play'; await g.jump('home'); g.play(at); g.tick(1 / 60); const d = g.deaths; const r = await plays({ limit: 200, most: 3, ...bot }); return { ...r, died: g.deaths - d }; };
+const eval_ = eval, big = () => document.getElementById('go').querySelector('b').textContent; let g, plays; const night = async (at, bot) => { if (!g) { g = await boot(''); eval_(fs.readFileSync(new URL('../tools/playthrough.js', import.meta.url), 'utf8')); plays = window.playthrough; } g.D.state = 'play'; await g.jump('home'); g.play(at); g.tick(1 / 60); const d = g.deaths; const r = await plays({ limit: 200, most: 3, ...bot }); return { ...r, died: g.deaths - d }; };
 test('whoever lets the telephone ring sees the coats swing, and whoever answers drives to the mill again', async () => {
-  const quiet = await night(5, { mute: true }); assert.equal(quiet.end, 'end'); assert.equal(quiet.died, 0); assert.ok(quiet.log.some(l => /swings/.test(l)), quiet.log.join('\n'));
-  const says = await night(5, {}); assert.equal(says.end, 'end'); assert.ok(says.log.some(l => /go home, Lucia/.test(l)), says.log.join('\n'));
+  const quiet = await night(5, { mute: true }); assert.equal(quiet.end, 'end'); assert.equal(g.D.place.id, 'home'); assert.equal(big(), 'Answer the phone'); assert.equal(quiet.died, 0); assert.ok(quiet.log.some(l => /swings/.test(l)), quiet.log.join('\n'));
+  const says = await night(5, {}); assert.equal(says.end, 'end'); assert.equal(g.D.place.id, 'road', 'behind the wheel again'); assert.equal(big(), 'Don’t answer'); assert.ok(says.log.some(l => /go home, Lucia/.test(l)), says.log.join('\n'));
+  // The big button leads to the other end
+  document.getElementById('go').dispatchEvent(new Event('click')); for (let i = 0; i < 400 && !(g.D.state === 'play' && g.D.place.id === 'home'); i++) await new Promise(r => setTimeout(r, 25)); assert.equal(g.D.place.id, 'home'); assert.equal(g.chapter, 5);
 });
 
 test('nobody lives who breathes in the dark', async () => {

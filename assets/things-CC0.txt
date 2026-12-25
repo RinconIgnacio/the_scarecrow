@@ -1,0 +1,4 @@
+What stands and hangs in her flat (src/things.js). Everything is made for this game, nothing is downloaded: art/things/, tools/build-things.sh
+models/b-things.glb       telephone, receiver, plug and socket, fan, lamps, hooks, hat, two raincoats, her courier jacket, the long coat. Shaped by numbers in art/things/hard.py and bake.py, the cloth fell in Blender (art/things/coats.py). The boots are the ones of h-body.glb, see her-CC0.txt
+tex/b-things_n.webp       the folds, seams and pockets of the four coats, own work
+tex/b-things_r.webp       their shade, stitches and wear, own work

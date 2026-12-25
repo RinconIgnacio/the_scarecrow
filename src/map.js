@@ -25,10 +25,10 @@ export function makeMap({ ROOM, DOOR = {}, BOXES = {}, POSTS = [], extra = [], o
   const under = (x, z, m = .12) => low.find(k => { const [bx, bz, w, d] = BOXES[k]; return Math.abs(x - bx) < w / 2 + m && Math.abs(z - bz) < d / 2 + m; }) ?? null;
   /** Can you see from a to b? Walls and shut doors stop it, tall furniture too. Hanging bodies do not. */
   function clear(ax, az, bx, bz, tall = 1.5, m = 0) {
-    const d = Math.hypot(bx - ax, bz - az), n = Math.max(2, Math.ceil(d / .15));
+    const d = Math.hypot(bx - ax, bz - az), n = Math.max(2, Math.ceil(d / .15)), x0 = Math.min(ax, bx) - m, x1 = Math.max(ax, bx) + m, z0 = Math.min(az, bz) - m, z1 = Math.max(az, bz) + m, near = []; for (const k in BOXES) { const b = BOXES[k]; if (b[4] > tall && b[0] + b[2] / 2 > x0 && b[0] - b[2] / 2 < x1 && b[1] + b[3] / 2 > z0 && b[1] - b[3] / 2 < z1) near.push(b); } // only what stands along the line
     for (let i = 0; i <= n; i++) {
       const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (!free(x, z, m)) return false;
-      for (const k in BOXES) { const [cx, cz, w, e, h] = BOXES[k]; if (h > tall && Math.abs(x - cx) < w / 2 + m && Math.abs(z - cz) < e / 2 + m) return false; }
+      for (const [cx, cz, w, e] of near) if (Math.abs(x - cx) < w / 2 + m && Math.abs(z - cz) < e / 2 + m) return false;
     }
     return true;
   }
